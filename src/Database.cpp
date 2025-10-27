@@ -1,0 +1,322 @@
+#include "../include/Database.h"
+#include <iostream>
+#include <stdexcept>
+
+std::unique_ptr<Database> Database::instance = nullptr;
+std::mutex Database::mutex_;
+
+Database::Database() : driver(nullptr), connection(nullptr), port(3306) {
+}
+
+Database::~Database() {
+    try {
+        if (connection && !connection->isClosed()) {
+            connection->close();
+        }
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error closing database connection: " << e.what() << std::endl;
+    } catch (...) {
+        std::cerr << "Unknown error closing database connection" << std::endl;
+    }
+}
+
+Database* Database::getInstance() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!instance) {
+        try {
+            instance.reset(new Database());
+        } catch (const std::bad_alloc& e) {
+            std::cerr << "Memory allocation error creating Database instance: " 
+                      << e.what() << std::endl;
+            return nullptr;
+        }
+    }
+    return instance.get();
+}
+
+bool Database::connect(const std::string& h, const std::string& u, 
+                      const std::string& p, const std::string& d, int pt) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    
+    try {
+        // Validate inputs
+        if (h.empty() || u.empty() || d.empty()) {
+            std::cerr << "Error: Database connection parameters cannot be empty" << std::endl;
+            return false;
+        }
+        
+        if (pt <= 0 || pt > 65535) {
+            std::cerr << "Error: Invalid port number" << std::endl;
+            return false;
+        }
+        
+        // Store connection parameters
+        host = h;
+        user = u;
+        password = p;
+        database = d;
+        port = pt;
+        
+        // Get MySQL driver
+        driver = sql::mysql::get_mysql_driver_instance();
+        if (!driver) {
+            std::cerr << "Error: Failed to get MySQL driver instance" << std::endl;
+            return false;
+        }
+        
+        // Create connection string
+        std::string connectionString = "tcp://" + host + ":" + std::to_string(port);
+        
+        // Establish connection
+        connection.reset(driver->connect(connectionString, user, password));
+        if (!connection) {
+            std::cerr << "Error: Failed to create database connection" << std::endl;
+            return false;
+        }
+        
+        // Set schema/database
+        connection->setSchema(database);
+        
+        // Set connection properties for better error handling
+        connection->setAutoCommit(true);
+        connection->setClientOption("OPT_RECONNECT", &(const_cast<bool&>(true)));
+        
+        std::cout << "Database connected successfully to " << database << std::endl;
+        return true;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database connection error: " << e.what() << std::endl;
+        std::cerr << "Error code: " << e.getErrorCode() << std::endl;
+        std::cerr << "SQLState: " << e.getSQLState() << std::endl;
+        return false;
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error during connection: " << e.what() << std::endl;
+        return false;
+    } catch (const std::exception& e) {
+        std::cerr << "Unexpected error during connection: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Unknown error during database connection" << std::endl;
+        return false;
+    }
+}
+
+bool Database::reconnect() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    
+    try {
+        if (connection) {
+            connection->close();
+        }
+        
+        return connect(host, user, password, database, port);
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Reconnection error: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Unknown error during reconnection" << std::endl;
+        return false;
+    }
+}
+
+bool Database::isConnected() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    
+    try {
+        if (!connection) {
+            return false;
+        }
+        
+        return !connection->isClosed();
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error checking connection status: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        return false;
+    }
+}
+
+sql::Connection* Database::getConnection() {
+    if (!isConnected()) {
+        std::cerr << "Error: Database not connected" << std::endl;
+        return nullptr;
+    }
+    return connection.get();
+}
+
+std::unique_ptr<sql::ResultSet> Database::executeQuery(const std::string& query) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    
+    try {
+        if (!isConnected()) {
+            std::cerr << "Error: Cannot execute query - not connected" << std::endl;
+            return nullptr;
+        }
+        
+        if (query.empty()) {
+            std::cerr << "Error: Query cannot be empty" << std::endl;
+            return nullptr;
+        }
+        
+        std::unique_ptr<sql::Statement> stmt(connection->createStatement());
+        if (!stmt) {
+            std::cerr << "Error: Failed to create statement" << std::endl;
+            return nullptr;
+        }
+        
+        std::unique_ptr<sql::ResultSet> res(stmt->executeQuery(query));
+        return res;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Query execution error: " << e.what() << std::endl;
+        std::cerr << "Query: " << query << std::endl;
+        return nullptr;
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error during query: " << e.what() << std::endl;
+        return nullptr;
+    } catch (...) {
+        std::cerr << "Unknown error executing query" << std::endl;
+        return nullptr;
+    }
+}
+
+int Database::executeUpdate(const std::string& query) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    
+    try {
+        if (!isConnected()) {
+            std::cerr << "Error: Cannot execute update - not connected" << std::endl;
+            return -1;
+        }
+        
+        if (query.empty()) {
+            std::cerr << "Error: Query cannot be empty" << std::endl;
+            return -1;
+        }
+        
+        std::unique_ptr<sql::Statement> stmt(connection->createStatement());
+        if (!stmt) {
+            std::cerr << "Error: Failed to create statement" << std::endl;
+            return -1;
+        }
+        
+        int result = stmt->executeUpdate(query);
+        return result;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Update execution error: " << e.what() << std::endl;
+        std::cerr << "Query: " << query << std::endl;
+        return -1;
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error during update: " << e.what() << std::endl;
+        return -1;
+    } catch (...) {
+        std::cerr << "Unknown error executing update" << std::endl;
+        return -1;
+    }
+}
+
+std::unique_ptr<sql::PreparedStatement> Database::prepareStatement(const std::string& query) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    
+    try {
+        if (!isConnected()) {
+            std::cerr << "Error: Cannot prepare statement - not connected" << std::endl;
+            return nullptr;
+        }
+        
+        if (query.empty()) {
+            std::cerr << "Error: Query cannot be empty" << std::endl;
+            return nullptr;
+        }
+        
+        std::unique_ptr<sql::PreparedStatement> pstmt(connection->prepareStatement(query));
+        return pstmt;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Prepare statement error: " << e.what() << std::endl;
+        std::cerr << "Query: " << query << std::endl;
+        return nullptr;
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error preparing statement: " << e.what() << std::endl;
+        return nullptr;
+    } catch (...) {
+        std::cerr << "Unknown error preparing statement" << std::endl;
+        return nullptr;
+    }
+}
+
+void Database::beginTransaction() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    
+    try {
+        if (isConnected()) {
+            connection->setAutoCommit(false);
+        }
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error beginning transaction: " << e.what() << std::endl;
+        throw;
+    } catch (...) {
+        std::cerr << "Unknown error beginning transaction" << std::endl;
+        throw;
+    }
+}
+
+void Database::commit() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    
+    try {
+        if (isConnected()) {
+            connection->commit();
+            connection->setAutoCommit(true);
+        }
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error committing transaction: " << e.what() << std::endl;
+        throw;
+    } catch (...) {
+        std::cerr << "Unknown error committing transaction" << std::endl;
+        throw;
+    }
+}
+
+void Database::rollback() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    
+    try {
+        if (isConnected()) {
+            connection->rollback();
+            connection->setAutoCommit(true);
+        }
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error rolling back transaction: " << e.what() << std::endl;
+    } catch (...) {
+        std::cerr << "Unknown error rolling back transaction" << std::endl;
+    }
+}
+
+std::string Database::escapeString(const std::string& str) {
+    std::string escaped;
+    escaped.reserve(str.length() * 2); // Prevent reallocation
+    
+    try {
+        for (char c : str) {
+            switch (c) {
+                case '\0': escaped += "\\0"; break;
+                case '\n': escaped += "\\n"; break;
+                case '\r': escaped += "\\r"; break;
+                case '\\': escaped += "\\\\"; break;
+                case '\'': escaped += "\\'"; break;
+                case '\"': escaped += "\\\""; break;
+                case '\x1a': escaped += "\\Z"; break;
+                default: escaped += c; break;
+            }
+        }
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error escaping string: " << e.what() << std::endl;
+        return str; // Return original on error
+    }
+    
+    return escaped;
+}

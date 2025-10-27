@@ -1,0 +1,822 @@
+#include "../include/InventoryManager.h"
+#include "../include/Utils.h"
+#include <iostream>
+#include <iomanip>
+
+InventoryManager::InventoryManager(User* user) : db(nullptr), currentUser(user) {
+    try {
+        db = Database::getInstance();
+        if (!db) {
+            std::cerr << "Error: Failed to get database instance" << std::endl;
+        }
+    } catch (const std::exception& e) {
+        std::cerr << "Error initializing InventoryManager: " << e.what() << std::endl;
+    } catch (...) {
+        std::cerr << "Unknown error initializing InventoryManager" << std::endl;
+    }
+}
+
+InventoryManager::~InventoryManager() {
+}
+
+bool InventoryManager::addProduct(const std::string& barcode, const std::string& name,
+                                 const std::string& description, int categoryId,
+                                 double price, double cost, int initialStock,
+                                 int reorderLevel, const std::string& supplier) {
+    try {
+        // Permission check
+        if (!currentUser || !currentUser->hasPermission("manage_inventory")) {
+            std::cerr << "Error: Permission denied" << std::endl;
+            return false;
+        }
+        
+        // Input validation
+        if (!Utils::isValidBarcode(barcode)) {
+            std::cerr << "Error: Invalid barcode format" << std::endl;
+            return false;
+        }
+        
+        if (name.empty() || name.length() > 200) {
+            std::cerr << "Error: Product name must be 1-200 characters" << std::endl;
+            return false;
+        }
+        
+        if (categoryId <= 0) {
+            std::cerr << "Error: Invalid category ID" << std::endl;
+            return false;
+        }
+        
+        if (price <= 0.0 || price > 999999.99) {
+            std::cerr << "Error: Price must be between 0 and 999999.99" << std::endl;
+            return false;
+        }
+        
+        if (cost < 0.0 || cost > price) {
+            std::cerr << "Error: Cost cannot be negative or greater than price" << std::endl;
+            return false;
+        }
+        
+        if (initialStock < 0) {
+            std::cerr << "Error: Initial stock cannot be negative" << std::endl;
+            return false;
+        }
+        
+        if (reorderLevel < 0) {
+            std::cerr << "Error: Reorder level cannot be negative" << std::endl;
+            return false;
+        }
+        
+        if (!db || !db->isConnected()) {
+            std::cerr << "Error: Database not connected" << std::endl;
+            return false;
+        }
+        
+        // Check if barcode already exists
+        std::string checkQuery = "SELECT COUNT(*) as count FROM products WHERE barcode = ?";
+        auto checkStmt = db->prepareStatement(checkQuery);
+        if (!checkStmt) {
+            std::cerr << "Error: Failed to prepare statement" << std::endl;
+            return false;
+        }
+        
+        checkStmt->setString(1, barcode);
+        std::unique_ptr<sql::ResultSet> res(checkStmt->executeQuery());
+        
+        if (res && res->next() && res->getInt("count") > 0) {
+            std::cerr << "Error: Barcode already exists" << std::endl;
+            return false;
+        }
+        
+        // Insert product
+        std::string query = "INSERT INTO products (barcode, product_name, description, "
+                          "category_id, price, cost, stock_quantity, reorder_level, supplier) "
+                          "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            std::cerr << "Error: Failed to prepare insert statement" << std::endl;
+            return false;
+        }
+        
+        pstmt->setString(1, barcode);
+        pstmt->setString(2, name);
+        pstmt->setString(3, description);
+        pstmt->setInt(4, categoryId);
+        pstmt->setDouble(5, price);
+        pstmt->setDouble(6, cost);
+        pstmt->setInt(7, initialStock);
+        pstmt->setInt(8, reorderLevel);
+        pstmt->setString(9, supplier);
+        
+        int result = pstmt->executeUpdate();
+        
+        if (result > 0) {
+            std::cout << "Product added successfully!" << std::endl;
+            
+            // Log initial stock if any
+            if (initialStock > 0) {
+                int productId = 0;
+                auto idRes = db->executeQuery("SELECT LAST_INSERT_ID() as id");
+                if (idRes && idRes->next()) {
+                    productId = idRes->getInt("id");
+                    updateStock(productId, initialStock, TransactionType::RESTOCK, "Initial stock");
+                }
+            }
+            
+            return true;
+        }
+        
+        std::cerr << "Error: Failed to add product" << std::endl;
+        return false;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error adding product: " << e.what() << std::endl;
+        return false;
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error: " << e.what() << std::endl;
+        return false;
+    } catch (const std::exception& e) {
+        std::cerr << "Error adding product: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Unknown error adding product" << std::endl;
+        return false;
+    }
+}
+
+bool InventoryManager::updateProduct(int productId, const std::string& name,
+                                    const std::string& description, int categoryId,
+                                    double price, double cost, int reorderLevel,
+                                    const std::string& supplier) {
+    try {
+        if (!currentUser || !currentUser->hasPermission("manage_inventory")) {
+            std::cerr << "Error: Permission denied" << std::endl;
+            return false;
+        }
+        
+        if (productId <= 0) {
+            std::cerr << "Error: Invalid product ID" << std::endl;
+            return false;
+        }
+        
+        if (name.empty() || name.length() > 200) {
+            std::cerr << "Error: Invalid product name" << std::endl;
+            return false;
+        }
+        
+        if (price <= 0.0 || price > 999999.99) {
+            std::cerr << "Error: Invalid price" << std::endl;
+            return false;
+        }
+        
+        if (cost < 0.0 || cost > price) {
+            std::cerr << "Error: Invalid cost" << std::endl;
+            return false;
+        }
+        
+        if (!db || !db->isConnected()) {
+            std::cerr << "Error: Database not connected" << std::endl;
+            return false;
+        }
+        
+        std::string query = "UPDATE products SET product_name = ?, description = ?, "
+                          "category_id = ?, price = ?, cost = ?, reorder_level = ?, "
+                          "supplier = ? WHERE product_id = ?";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            return false;
+        }
+        
+        pstmt->setString(1, name);
+        pstmt->setString(2, description);
+        pstmt->setInt(3, categoryId);
+        pstmt->setDouble(4, price);
+        pstmt->setDouble(5, cost);
+        pstmt->setInt(6, reorderLevel);
+        pstmt->setString(7, supplier);
+        pstmt->setInt(8, productId);
+        
+        int result = pstmt->executeUpdate();
+        
+        if (result > 0) {
+            std::cout << "Product updated successfully!" << std::endl;
+            return true;
+        }
+        
+        std::cerr << "Error: Product not found" << std::endl;
+        return false;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Error updating product" << std::endl;
+        return false;
+    }
+}
+
+bool InventoryManager::deleteProduct(int productId) {
+    try {
+        if (!currentUser || !currentUser->hasPermission("manage_inventory")) {
+            std::cerr << "Error: Permission denied" << std::endl;
+            return false;
+        }
+        
+        if (productId <= 0) {
+            std::cerr << "Error: Invalid product ID" << std::endl;
+            return false;
+        }
+        
+        if (!db || !db->isConnected()) {
+            std::cerr << "Error: Database not connected" << std::endl;
+            return false;
+        }
+        
+        // Soft delete
+        std::string query = "UPDATE products SET is_active = FALSE WHERE product_id = ?";
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            return false;
+        }
+        
+        pstmt->setInt(1, productId);
+        int result = pstmt->executeUpdate();
+        
+        if (result > 0) {
+            std::cout << "Product deactivated successfully!" << std::endl;
+            return true;
+        }
+        
+        std::cerr << "Error: Product not found" << std::endl;
+        return false;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Error deleting product" << std::endl;
+        return false;
+    }
+}
+
+std::unique_ptr<Product> InventoryManager::getProductById(int productId) {
+    try {
+        if (productId <= 0) {
+            return nullptr;
+        }
+        
+        if (!db || !db->isConnected()) {
+            return nullptr;
+        }
+        
+        std::string query = "SELECT p.*, c.category_name, c.tax_rate "
+                          "FROM products p "
+                          "LEFT JOIN categories c ON p.category_id = c.category_id "
+                          "WHERE p.product_id = ? AND p.is_active = TRUE";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            return nullptr;
+        }
+        
+        pstmt->setInt(1, productId);
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        
+        if (!res || !res->next()) {
+            return nullptr;
+        }
+        
+        auto product = std::make_unique<Product>();
+        product->setProductId(res->getInt("product_id"));
+        product->setBarcode(res->getString("barcode"));
+        product->setProductName(res->getString("product_name"));
+        product->setDescription(res->getString("description"));
+        product->setCategoryId(res->getInt("category_id"));
+        product->setCategoryName(res->getString("category_name"));
+        product->setPrice(res->getDouble("price"));
+        product->setCost(res->getDouble("cost"));
+        product->setStockQuantity(res->getInt("stock_quantity"));
+        product->setReorderLevel(res->getInt("reorder_level"));
+        product->setSupplier(res->getString("supplier"));
+        product->setIsActive(res->getBoolean("is_active"));
+        product->setTaxRate(res->getDouble("tax_rate"));
+        
+        return product;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+        return nullptr;
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error: " << e.what() << std::endl;
+        return nullptr;
+    } catch (...) {
+        return nullptr;
+    }
+}
+
+std::unique_ptr<Product> InventoryManager::getProductByBarcode(const std::string& barcode) {
+    try {
+        if (!Utils::isValidBarcode(barcode)) {
+            return nullptr;
+        }
+        
+        if (!db || !db->isConnected()) {
+            return nullptr;
+        }
+        
+        std::string query = "SELECT p.*, c.category_name, c.tax_rate "
+                          "FROM products p "
+                          "LEFT JOIN categories c ON p.category_id = c.category_id "
+                          "WHERE p.barcode = ? AND p.is_active = TRUE";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            return nullptr;
+        }
+        
+        pstmt->setString(1, barcode);
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        
+        if (!res || !res->next()) {
+            return nullptr;
+        }
+        
+        auto product = std::make_unique<Product>();
+        product->setProductId(res->getInt("product_id"));
+        product->setBarcode(res->getString("barcode"));
+        product->setProductName(res->getString("product_name"));
+        product->setDescription(res->getString("description"));
+        product->setCategoryId(res->getInt("category_id"));
+        product->setCategoryName(res->getString("category_name"));
+        product->setPrice(res->getDouble("price"));
+        product->setCost(res->getDouble("cost"));
+        product->setStockQuantity(res->getInt("stock_quantity"));
+        product->setReorderLevel(res->getInt("reorder_level"));
+        product->setSupplier(res->getString("supplier"));
+        product->setIsActive(res->getBoolean("is_active"));
+        product->setTaxRate(res->getDouble("tax_rate"));
+        
+        return product;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+        return nullptr;
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error: " << e.what() << std::endl;
+        return nullptr;
+    } catch (...) {
+        return nullptr;
+    }
+}
+
+std::vector<std::unique_ptr<Product>> InventoryManager::searchProducts(const std::string& searchTerm) {
+    std::vector<std::unique_ptr<Product>> products;
+    
+    try {
+        if (searchTerm.empty() || !db || !db->isConnected()) {
+            return products;
+        }
+        
+        std::string query = "SELECT p.*, c.category_name, c.tax_rate "
+                          "FROM products p "
+                          "LEFT JOIN categories c ON p.category_id = c.category_id "
+                          "WHERE (p.product_name LIKE ? OR p.barcode LIKE ?) "
+                          "AND p.is_active = TRUE "
+                          "ORDER BY p.product_name LIMIT 100";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            return products;
+        }
+        
+        std::string searchPattern = "%" + searchTerm + "%";
+        pstmt->setString(1, searchPattern);
+        pstmt->setString(2, searchPattern);
+        
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        
+        while (res && res->next()) {
+            auto product = std::make_unique<Product>();
+            product->setProductId(res->getInt("product_id"));
+            product->setBarcode(res->getString("barcode"));
+            product->setProductName(res->getString("product_name"));
+            product->setDescription(res->getString("description"));
+            product->setCategoryId(res->getInt("category_id"));
+            product->setCategoryName(res->getString("category_name"));
+            product->setPrice(res->getDouble("price"));
+            product->setCost(res->getDouble("cost"));
+            product->setStockQuantity(res->getInt("stock_quantity"));
+            product->setReorderLevel(res->getInt("reorder_level"));
+            product->setSupplier(res->getString("supplier"));
+            product->setIsActive(res->getBoolean("is_active"));
+            product->setTaxRate(res->getDouble("tax_rate"));
+            
+            products.push_back(std::move(product));
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error: " << e.what() << std::endl;
+        products.clear();
+    } catch (...) {
+        std::cerr << "Error searching products" << std::endl;
+    }
+    
+    return products;
+}
+
+std::vector<std::unique_ptr<Product>> InventoryManager::getAllProducts() {
+    std::vector<std::unique_ptr<Product>> products;
+    
+    try {
+        if (!db || !db->isConnected()) {
+            return products;
+        }
+        
+        std::string query = "SELECT p.*, c.category_name, c.tax_rate "
+                          "FROM products p "
+                          "LEFT JOIN categories c ON p.category_id = c.category_id "
+                          "WHERE p.is_active = TRUE "
+                          "ORDER BY p.product_name LIMIT 1000";
+        
+        auto res = db->executeQuery(query);
+        
+        while (res && res->next()) {
+            auto product = std::make_unique<Product>();
+            product->setProductId(res->getInt("product_id"));
+            product->setBarcode(res->getString("barcode"));
+            product->setProductName(res->getString("product_name"));
+            product->setDescription(res->getString("description"));
+            product->setCategoryId(res->getInt("category_id"));
+            product->setCategoryName(res->getString("category_name"));
+            product->setPrice(res->getDouble("price"));
+            product->setCost(res->getDouble("cost"));
+            product->setStockQuantity(res->getInt("stock_quantity"));
+            product->setReorderLevel(res->getInt("reorder_level"));
+            product->setSupplier(res->getString("supplier"));
+            product->setIsActive(res->getBoolean("is_active"));
+            product->setTaxRate(res->getDouble("tax_rate"));
+            
+            products.push_back(std::move(product));
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error: " << e.what() << std::endl;
+        products.clear();
+    } catch (...) {
+        std::cerr << "Error getting products" << std::endl;
+    }
+    
+    return products;
+}
+
+std::vector<std::unique_ptr<Product>> InventoryManager::getLowStockProducts() {
+    std::vector<std::unique_ptr<Product>> products;
+    
+    try {
+        if (!db || !db->isConnected()) {
+            return products;
+        }
+        
+        std::string query = "SELECT p.*, c.category_name, c.tax_rate "
+                          "FROM products p "
+                          "LEFT JOIN categories c ON p.category_id = c.category_id "
+                          "WHERE p.stock_quantity <= p.reorder_level "
+                          "AND p.is_active = TRUE "
+                          "ORDER BY p.stock_quantity, p.product_name";
+        
+        auto res = db->executeQuery(query);
+        
+        while (res && res->next()) {
+            auto product = std::make_unique<Product>();
+            product->setProductId(res->getInt("product_id"));
+            product->setBarcode(res->getString("barcode"));
+            product->setProductName(res->getString("product_name"));
+            product->setDescription(res->getString("description"));
+            product->setCategoryId(res->getInt("category_id"));
+            product->setCategoryName(res->getString("category_name"));
+            product->setPrice(res->getDouble("price"));
+            product->setCost(res->getDouble("cost"));
+            product->setStockQuantity(res->getInt("stock_quantity"));
+            product->setReorderLevel(res->getInt("reorder_level"));
+            product->setSupplier(res->getString("supplier"));
+            product->setIsActive(res->getBoolean("is_active"));
+            product->setTaxRate(res->getDouble("tax_rate"));
+            
+            products.push_back(std::move(product));
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error: " << e.what() << std::endl;
+        products.clear();
+    } catch (...) {
+        std::cerr << "Error getting low stock products" << std::endl;
+    }
+    
+    return products;
+}
+
+bool InventoryManager::updateStock(int productId, int quantityChange,
+                                  TransactionType type, const std::string& notes) {
+    try {
+        if (productId <= 0) {
+            std::cerr << "Error: Invalid product ID" << std::endl;
+            return false;
+        }
+        
+        if (!db || !db->isConnected()) {
+            std::cerr << "Error: Database not connected" << std::endl;
+            return false;
+        }
+        
+        // Get current stock
+        std::string getQuery = "SELECT stock_quantity FROM products WHERE product_id = ?";
+        auto getStmt = db->prepareStatement(getQuery);
+        if (!getStmt) {
+            return false;
+        }
+        
+        getStmt->setInt(1, productId);
+        std::unique_ptr<sql::ResultSet> res(getStmt->executeQuery());
+        
+        if (!res || !res->next()) {
+            std::cerr << "Error: Product not found" << std::endl;
+            return false;
+        }
+        
+        int currentStock = res->getInt("stock_quantity");
+        int newStock = currentStock + quantityChange;
+        
+        // Prevent negative stock
+        if (newStock < 0) {
+            std::cerr << "Error: Insufficient stock. Current: " << currentStock 
+                      << ", Requested: " << (-quantityChange) << std::endl;
+            return false;
+        }
+        
+        // Update stock
+        std::string updateQuery = "UPDATE products SET stock_quantity = ? WHERE product_id = ?";
+        auto updateStmt = db->prepareStatement(updateQuery);
+        if (!updateStmt) {
+            return false;
+        }
+        
+        updateStmt->setInt(1, newStock);
+        updateStmt->setInt(2, productId);
+        
+        int result = updateStmt->executeUpdate();
+        
+        if (result <= 0) {
+            std::cerr << "Error: Failed to update stock" << std::endl;
+            return false;
+        }
+        
+        // Log transaction
+        std::string typeStr;
+        switch (type) {
+            case TransactionType::SALE: typeStr = "SALE"; break;
+            case TransactionType::RESTOCK: typeStr = "RESTOCK"; break;
+            case TransactionType::ADJUSTMENT: typeStr = "ADJUSTMENT"; break;
+            case TransactionType::AUDIT: typeStr = "AUDIT"; break;
+            case TransactionType::RETURN: typeStr = "RETURN"; break;
+            default: typeStr = "ADJUSTMENT"; break;
+        }
+        
+        std::string logQuery = "INSERT INTO inventory_transactions "
+                             "(product_id, transaction_type, quantity, previous_quantity, "
+                             "new_quantity, user_id, notes) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        
+        auto logStmt = db->prepareStatement(logQuery);
+        if (logStmt && currentUser) {
+            logStmt->setInt(1, productId);
+            logStmt->setString(2, typeStr);
+            logStmt->setInt(3, quantityChange);
+            logStmt->setInt(4, currentStock);
+            logStmt->setInt(5, newStock);
+            logStmt->setInt(6, currentUser->getUserId());
+            logStmt->setString(7, notes);
+            
+            logStmt->executeUpdate();
+        }
+        
+        return true;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error updating stock: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Error updating stock" << std::endl;
+        return false;
+    }
+}
+
+bool InventoryManager::restockProduct(int productId, int quantity, const std::string& notes) {
+    try {
+        if (quantity <= 0) {
+            std::cerr << "Error: Restock quantity must be positive" << std::endl;
+            return false;
+        }
+        
+        return updateStock(productId, quantity, TransactionType::RESTOCK, notes);
+        
+    } catch (...) {
+        return false;
+    }
+}
+
+bool InventoryManager::adjustStock(int productId, int newQuantity, const std::string& notes) {
+    try {
+        if (newQuantity < 0) {
+            std::cerr << "Error: Stock quantity cannot be negative" << std::endl;
+            return false;
+        }
+        
+        if (!db || !db->isConnected()) {
+            return false;
+        }
+        
+        // Get current stock
+        std::string getQuery = "SELECT stock_quantity FROM products WHERE product_id = ?";
+        auto getStmt = db->prepareStatement(getQuery);
+        if (!getStmt) {
+            return false;
+        }
+        
+        getStmt->setInt(1, productId);
+        std::unique_ptr<sql::ResultSet> res(getStmt->executeQuery());
+        
+        if (!res || !res->next()) {
+            std::cerr << "Error: Product not found" << std::endl;
+            return false;
+        }
+        
+        int currentStock = res->getInt("stock_quantity");
+        int difference = newQuantity - currentStock;
+        
+        return updateStock(productId, difference, TransactionType::ADJUSTMENT, notes);
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        return false;
+    }
+}
+
+std::unique_ptr<Product> InventoryManager::scanBarcode(const std::string& barcode) {
+    try {
+        std::cout << "Scanning barcode: " << barcode << std::endl;
+        return getProductByBarcode(barcode);
+    } catch (...) {
+        std::cerr << "Error scanning barcode" << std::endl;
+        return nullptr;
+    }
+}
+
+double InventoryManager::getInventoryValue() {
+    try {
+        if (!db || !db->isConnected()) {
+            return 0.0;
+        }
+        
+        std::string query = "SELECT SUM(price * stock_quantity) as total_value "
+                          "FROM products WHERE is_active = TRUE";
+        
+        auto res = db->executeQuery(query);
+        
+        if (res && res->next()) {
+            return res->getDouble("total_value");
+        }
+        
+        return 0.0;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+        return 0.0;
+    } catch (...) {
+        return 0.0;
+    }
+}
+
+void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product>>& products) {
+    try {
+        if (products.empty()) {
+            std::cout << "\nNo products found." << std::endl;
+            return;
+        }
+        
+        std::vector<std::string> headers = {"ID", "Barcode", "Name", "Category", "Price", "Stock", "Status"};
+        std::vector<int> widths = {6, 15, 30, 15, 10, 8, 10};
+        
+        Utils::printTableHeader(headers, widths);
+        
+        for (const auto& product : products) {
+            if (!product) continue;
+            
+            std::string status = product->needsReorder() ? "LOW" : "OK";
+            
+            std::vector<std::string> row = {
+                std::to_string(product->getProductId()),
+                product->getBarcode(),
+                product->getProductName(),
+                product->getCategoryName(),
+                Utils::formatCurrency(product->getPrice()),
+                std::to_string(product->getStockQuantity()),
+                status
+            };
+            
+            Utils::printTableRow(row, widths);
+        }
+        
+        Utils::printSeparator(widths);
+        std::cout << "Total products: " << products.size() << std::endl;
+        
+    } catch (...) {
+        std::cerr << "Error displaying products" << std::endl;
+    }
+}
+
+void InventoryManager::displayLowStockAlerts() {
+    try {
+        auto lowStockProducts = getLowStockProducts();
+        
+        if (lowStockProducts.empty()) {
+            std::cout << "\n✓ No low stock alerts." << std::endl;
+            return;
+        }
+        
+        std::cout << "\n⚠ LOW STOCK ALERTS ⚠" << std::endl;
+        std::cout << "===================" << std::endl;
+        
+        displayProducts(lowStockProducts);
+        
+    } catch (...) {
+        std::cerr << "Error displaying low stock alerts" << std::endl;
+    }
+}
+
+void InventoryManager::displayTransactionHistory(int productId, int limit) {
+    try {
+        if (productId <= 0 || limit <= 0 || limit > 1000) {
+            std::cerr << "Error: Invalid parameters" << std::endl;
+            return;
+        }
+        
+        if (!db || !db->isConnected()) {
+            std::cerr << "Error: Database not connected" << std::endl;
+            return;
+        }
+        
+        std::string query = "SELECT it.*, u.username "
+                          "FROM inventory_transactions it "
+                          "JOIN users u ON it.user_id = u.user_id "
+                          "WHERE it.product_id = ? "
+                          "ORDER BY it.created_at DESC LIMIT ?";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            return;
+        }
+        
+        pstmt->setInt(1, productId);
+        pstmt->setInt(2, limit);
+        
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        
+        if (!res) {
+            return;
+        }
+        
+        std::cout << "\nInventory Transaction History" << std::endl;
+        std::cout << "=============================" << std::endl;
+        
+        int count = 0;
+        while (res->next()) {
+            count++;
+            std::cout << "\nTransaction #" << count << std::endl;
+            std::cout << "Type: " << res->getString("transaction_type") << std::endl;
+            std::cout << "Quantity Change: " << res->getInt("quantity") << std::endl;
+            std::cout << "Previous Stock: " << res->getInt("previous_quantity") << std::endl;
+            std::cout << "New Stock: " << res->getInt("new_quantity") << std::endl;
+            std::cout << "User: " << res->getString("username") << std::endl;
+            std::cout << "Notes: " << res->getString("notes") << std::endl;
+            std::cout << "Date: " << res->getString("created_at") << std::endl;
+            std::cout << "-------------------------" << std::endl;
+        }
+        
+        if (count == 0) {
+            std::cout << "No transactions found." << std::endl;
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+    } catch (...) {
+        std::cerr << "Error displaying transaction history" << std::endl;
+    }
+}

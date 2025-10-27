@@ -1,0 +1,801 @@
+#include "../include/Database.h"
+#include "../include/Config.h"
+#include "../include/AuthManager.h"
+#include "../include/UserManager.h"
+#include "../include/InventoryManager.h"
+#include "../include/SalesModule.h"
+#include "../include/ReportingModule.h"
+#include "../include/Utils.h"
+#include <iostream>
+#include <string>
+#include <limits>
+#include <memory>
+
+// Function prototypes
+void displayMainMenu();
+void displaySuperadminMenu();
+void displayAdminMenu();
+void displayStoreManagerMenu();
+void displaySalesAssociateMenu();
+bool handleLogin(AuthManager& authManager);
+void handleUserManagement(UserManager& userManager);
+void handleInventoryManagement(InventoryManager& invManager);
+void handleSalesProcessing(SalesModule& salesModule);
+void handleReporting(ReportingModule& reportingModule);
+std::string getInput(const std::string& prompt);
+int getIntInput(const std::string& prompt, int min = -1, int max = -1);
+double getDoubleInput(const std::string& prompt, double min = 0.0, double max = 999999.99);
+
+int main() {
+    try {
+        std::cout << "========================================" << std::endl;
+        std::cout << " DESIGNER RETAIL MANAGEMENT SYSTEM" << std::endl;
+        std::cout << "========================================\n" << std::endl;
+        
+        // Initialize configuration
+        Config* config = Config::getInstance();
+        if (!config) {
+            std::cerr << "Fatal Error: Failed to initialize configuration" << std::endl;
+            return 1;
+        }
+        
+        config->loadConfig();
+        
+        // Initialize database connection
+        Database* db = Database::getInstance();
+        if (!db) {
+            std::cerr << "Fatal Error: Failed to get database instance" << std::endl;
+            return 1;
+        }
+        
+        std::cout << "Connecting to database..." << std::endl;
+        if (!db->connect(config->DB_HOST, config->DB_USER, config->DB_PASSWORD, 
+                        config->DB_NAME, config->DB_PORT)) {
+            std::cerr << "\nFatal Error: Database connection failed!" << std::endl;
+            std::cerr << "Please ensure XAMPP MySQL is running and database is created." << std::endl;
+            std::cerr << "Run the database_schema.sql file in phpMyAdmin first." << std::endl;
+            return 1;
+        }
+        
+        // Initialize authentication manager
+        AuthManager authManager;
+        
+        // Main application loop
+        bool running = true;
+        while (running) {
+            try {
+                if (!authManager.isLoggedIn()) {
+                    displayMainMenu();
+                    
+                    int choice = getIntInput("Enter your choice: ", 1, 2);
+                    
+                    if (choice == 1) {
+                        if (!handleLogin(authManager)) {
+                            continue;
+                        }
+                    } else if (choice == 2) {
+                        std::cout << "\nThank you for using Designer Retail Management System!" << std::endl;
+                        running = false;
+                        continue;
+                    }
+                }
+                
+                if (!authManager.isLoggedIn()) {
+                    continue;
+                }
+                
+                // Check session timeout
+                if (authManager.checkSessionTimeout()) {
+                    continue;
+                }
+                
+                User* currentUser = authManager.getCurrentUser();
+                if (!currentUser) {
+                    authManager.logout();
+                    continue;
+                }
+                
+                // Update activity timestamp
+                authManager.updateActivity();
+                
+                // Display role-specific menu
+                UserRole role = currentUser->getRole();
+                
+                switch (role) {
+                    case UserRole::SUPERADMIN:
+                        displaySuperadminMenu();
+                        break;
+                    case UserRole::ADMIN:
+                        displayAdminMenu();
+                        break;
+                    case UserRole::STORE_MANAGER:
+                        displayStoreManagerMenu();
+                        break;
+                    case UserRole::SALES_ASSOCIATE:
+                        displaySalesAssociateMenu();
+                        break;
+                    default:
+                        std::cerr << "Error: Unknown user role" << std::endl;
+                        authManager.logout();
+                        continue;
+                }
+                
+                int choice = getIntInput("\nEnter your choice: ", 0, 20);
+                
+                if (choice == 0) {
+                    authManager.logout();
+                    std::cout << "Logged out successfully!" << std::endl;
+                    continue;
+                }
+                
+                // Initialize managers
+                UserManager userManager(currentUser);
+                InventoryManager invManager(currentUser);
+                SalesModule salesModule(currentUser);
+                ReportingModule reportingModule(currentUser);
+                
+                // Handle menu choices based on role
+                switch (choice) {
+                    case 1: // Sales/User Management depending on role
+                        if (role == UserRole::SALES_ASSOCIATE) {
+                            handleSalesProcessing(salesModule);
+                        } else {
+                            handleUserManagement(userManager);
+                        }
+                        break;
+                        
+                    case 2: // Inventory/Sales
+                        if (role == UserRole::SALES_ASSOCIATE) {
+                            // View products only
+                            auto products = invManager.getAllProducts();
+                            invManager.displayProducts(products);
+                            Utils::pause();
+                        } else {
+                            handleInventoryManagement(invManager);
+                        }
+                        break;
+                        
+                    case 3: // Sales/Reports
+                        if (role == UserRole::SALES_ASSOCIATE) {
+                            Utils::pause();
+                        } else {
+                            handleSalesProcessing(salesModule);
+                        }
+                        break;
+                        
+                    case 4: // Reports
+                        if (role != UserRole::SALES_ASSOCIATE) {
+                            handleReporting(reportingModule);
+                        }
+                        break;
+                        
+                    case 5: // Low stock alerts
+                        if (role != UserRole::SALES_ASSOCIATE) {
+                            invManager.displayLowStockAlerts();
+                            Utils::pause();
+                        }
+                        break;
+                        
+                    default:
+                        std::cout << "Invalid choice. Please try again." << std::endl;
+                        Utils::pause();
+                        break;
+                }
+                
+            } catch (const std::bad_alloc& e) {
+                std::cerr << "\nMemory allocation error: " << e.what() << std::endl;
+                std::cerr << "System may be low on memory. Please restart the application." << std::endl;
+                Utils::pause();
+            } catch (const std::exception& e) {
+                std::cerr << "\nError: " << e.what() << std::endl;
+                Utils::pause();
+            } catch (...) {
+                std::cerr << "\nUnknown error occurred" << std::endl;
+                Utils::pause();
+            }
+        }
+        
+        return 0;
+        
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Fatal memory allocation error: " << e.what() << std::endl;
+        return 1;
+    } catch (const std::exception& e) {
+        std::cerr << "Fatal error: " << e.what() << std::endl;
+        return 1;
+    } catch (...) {
+        std::cerr << "Fatal unknown error occurred" << std::endl;
+        return 1;
+    }
+}
+
+void displayMainMenu() {
+    Utils::clearScreen();
+    std::cout << "\n========================================" << std::endl;
+    std::cout << "  DESIGNER RETAIL MANAGEMENT SYSTEM" << std::endl;
+    std::cout << "========================================" << std::endl;
+    std::cout << "1. Login" << std::endl;
+    std::cout << "2. Exit" << std::endl;
+    std::cout << "========================================" << std::endl;
+}
+
+void displaySuperadminMenu() {
+    Utils::clearScreen();
+    std::cout << "\n========================================" << std::endl;
+    std::cout << "    SUPERADMIN DASHBOARD" << std::endl;
+    std::cout << "========================================" << std::endl;
+    std::cout << "1. User Management" << std::endl;
+    std::cout << "2. Inventory Management" << std::endl;
+    std::cout << "3. Sales Processing" << std::endl;
+    std::cout << "4. Reports" << std::endl;
+    std::cout << "5. Low Stock Alerts" << std::endl;
+    std::cout << "0. Logout" << std::endl;
+    std::cout << "========================================" << std::endl;
+}
+
+void displayAdminMenu() {
+    Utils::clearScreen();
+    std::cout << "\n========================================" << std::endl;
+    std::cout << "      ADMIN DASHBOARD" << std::endl;
+    std::cout << "========================================" << std::endl;
+    std::cout << "1. User Management" << std::endl;
+    std::cout << "2. Inventory Management" << std::endl;
+    std::cout << "3. Sales Processing" << std::endl;
+    std::cout << "4. Reports" << std::endl;
+    std::cout << "5. Low Stock Alerts" << std::endl;
+    std::cout << "0. Logout" << std::endl;
+    std::cout << "========================================" << std::endl;
+}
+
+void displayStoreManagerMenu() {
+    Utils::clearScreen();
+    std::cout << "\n========================================" << std::endl;
+    std::cout << "    STORE MANAGER DASHBOARD" << std::endl;
+    std::cout << "========================================" << std::endl;
+    std::cout << "1. Inventory Management" << std::endl;
+    std::cout << "2. View Sales" << std::endl;
+    std::cout << "3. Reports" << std::endl;
+    std::cout << "4. Low Stock Alerts" << std::endl;
+    std::cout << "0. Logout" << std::endl;
+    std::cout << "========================================" << std::endl;
+}
+
+void displaySalesAssociateMenu() {
+    Utils::clearScreen();
+    std::cout << "\n========================================" << std::endl;
+    std::cout << "   SALES ASSOCIATE DASHBOARD" << std::endl;
+    std::cout << "========================================" << std::endl;
+    std::cout << "1. Process Sales" << std::endl;
+    std::cout << "2. View Products" << std::endl;
+    std::cout << "0. Logout" << std::endl;
+    std::cout << "========================================" << std::endl;
+}
+
+bool handleLogin(AuthManager& authManager) {
+    try {
+        std::string username = getInput("\nUsername: ");
+        std::cout << "Password: ";
+        std::string password = Utils::getPasswordInput();
+        
+        if (authManager.login(username, password)) {
+            Utils::pause();
+            return true;
+        }
+        
+        Utils::pause();
+        return false;
+        
+    } catch (const std::exception& e) {
+        std::cerr << "Login error: " << e.what() << std::endl;
+        Utils::pause();
+        return false;
+    } catch (...) {
+        std::cerr << "Unknown login error" << std::endl;
+        Utils::pause();
+        return false;
+    }
+}
+
+void handleUserManagement(UserManager& userManager) {
+    try {
+        Utils::clearScreen();
+        std::cout << "\n========== USER MANAGEMENT ==========" << std::endl;
+        std::cout << "1. View All Users" << std::endl;
+        std::cout << "2. Create New User" << std::endl;
+        std::cout << "3. Update User" << std::endl;
+        std::cout << "4. Delete User" << std::endl;
+        std::cout << "5. Reset User Password" << std::endl;
+        std::cout << "0. Back to Main Menu" << std::endl;
+        std::cout << "=====================================" << std::endl;
+        
+        int choice = getIntInput("Enter your choice: ", 0, 5);
+        
+        switch (choice) {
+            case 0:
+                return;
+                
+            case 1: {
+                auto users = userManager.getAllUsers();
+                userManager.displayUsers(users);
+                Utils::pause();
+                break;
+            }
+            
+            case 2: {
+                std::string username = getInput("Username: ");
+                std::cout << "Password: ";
+                std::string password = Utils::getPasswordInput();
+                std::string email = getInput("Email: ");
+                std::string fullName = getInput("Full Name: ");
+                
+                std::cout << "\nSelect Role:" << std::endl;
+                std::cout << "1. Superadmin" << std::endl;
+                std::cout << "2. Admin" << std::endl;
+                std::cout << "3. Sales Associate" << std::endl;
+                std::cout << "4. Store Manager" << std::endl;
+                
+                int roleChoice = getIntInput("Role: ", 1, 4);
+                UserRole role;
+                
+                switch (roleChoice) {
+                    case 1: role = UserRole::SUPERADMIN; break;
+                    case 2: role = UserRole::ADMIN; break;
+                    case 3: role = UserRole::SALES_ASSOCIATE; break;
+                    case 4: role = UserRole::STORE_MANAGER; break;
+                    default: role = UserRole::SALES_ASSOCIATE; break;
+                }
+                
+                userManager.createUser(username, password, email, fullName, role);
+                Utils::pause();
+                break;
+            }
+            
+            case 3: {
+                int userId = getIntInput("Enter User ID to update: ", 1);
+                std::string email = getInput("New Email: ");
+                std::string fullName = getInput("New Full Name: ");
+                
+                std::cout << "\nSelect New Role:" << std::endl;
+                std::cout << "1. Superadmin" << std::endl;
+                std::cout << "2. Admin" << std::endl;
+                std::cout << "3. Sales Associate" << std::endl;
+                std::cout << "4. Store Manager" << std::endl;
+                
+                int roleChoice = getIntInput("Role: ", 1, 4);
+                UserRole role;
+                
+                switch (roleChoice) {
+                    case 1: role = UserRole::SUPERADMIN; break;
+                    case 2: role = UserRole::ADMIN; break;
+                    case 3: role = UserRole::SALES_ASSOCIATE; break;
+                    case 4: role = UserRole::STORE_MANAGER; break;
+                    default: role = UserRole::SALES_ASSOCIATE; break;
+                }
+                
+                userManager.updateUser(userId, email, fullName, role);
+                Utils::pause();
+                break;
+            }
+            
+            case 4: {
+                int userId = getIntInput("Enter User ID to delete: ", 1);
+                std::string confirm = getInput("Are you sure? (yes/no): ");
+                
+                if (Utils::toLowerCase(confirm) == "yes") {
+                    userManager.deleteUser(userId);
+                }
+                Utils::pause();
+                break;
+            }
+            
+            case 5: {
+                int userId = getIntInput("Enter User ID: ", 1);
+                std::cout << "New Password: ";
+                std::string newPassword = Utils::getPasswordInput();
+                
+                userManager.resetPassword(userId, newPassword);
+                Utils::pause();
+                break;
+            }
+        }
+        
+    } catch (const std::exception& e) {
+        std::cerr << "Error in user management: " << e.what() << std::endl;
+        Utils::pause();
+    } catch (...) {
+        std::cerr << "Unknown error in user management" << std::endl;
+        Utils::pause();
+    }
+}
+
+void handleInventoryManagement(InventoryManager& invManager) {
+    try {
+        Utils::clearScreen();
+        std::cout << "\n========== INVENTORY MANAGEMENT ==========" << std::endl;
+        std::cout << "1. View All Products" << std::endl;
+        std::cout << "2. Add New Product" << std::endl;
+        std::cout << "3. Update Product" << std::endl;
+        std::cout << "4. Search Products" << std::endl;
+        std::cout << "5. Restock Product" << std::endl;
+        std::cout << "6. Adjust Stock" << std::endl;
+        std::cout << "7. View Low Stock Products" << std::endl;
+        std::cout << "8. Scan Barcode" << std::endl;
+        std::cout << "0. Back to Main Menu" << std::endl;
+        std::cout << "===========================================" << std::endl;
+        
+        int choice = getIntInput("Enter your choice: ", 0, 8);
+        
+        switch (choice) {
+            case 0:
+                return;
+                
+            case 1: {
+                auto products = invManager.getAllProducts();
+                invManager.displayProducts(products);
+                Utils::pause();
+                break;
+            }
+            
+            case 2: {
+                std::string barcode = getInput("Barcode: ");
+                std::string name = getInput("Product Name: ");
+                std::string description = getInput("Description: ");
+                int categoryId = getIntInput("Category ID: ", 1);
+                double price = getDoubleInput("Price: ");
+                double cost = getDoubleInput("Cost: ");
+                int stock = getIntInput("Initial Stock: ", 0);
+                int reorderLevel = getIntInput("Reorder Level: ", 0);
+                std::string supplier = getInput("Supplier: ");
+                
+                invManager.addProduct(barcode, name, description, categoryId,
+                                     price, cost, stock, reorderLevel, supplier);
+                Utils::pause();
+                break;
+            }
+            
+            case 3: {
+                int productId = getIntInput("Enter Product ID to update: ", 1);
+                std::string name = getInput("Product Name: ");
+                std::string description = getInput("Description: ");
+                int categoryId = getIntInput("Category ID: ", 1);
+                double price = getDoubleInput("Price: ");
+                double cost = getDoubleInput("Cost: ");
+                int reorderLevel = getIntInput("Reorder Level: ", 0);
+                std::string supplier = getInput("Supplier: ");
+                
+                invManager.updateProduct(productId, name, description, categoryId,
+                                        price, cost, reorderLevel, supplier);
+                Utils::pause();
+                break;
+            }
+            
+            case 4: {
+                std::string searchTerm = getInput("Search (name or barcode): ");
+                auto products = invManager.searchProducts(searchTerm);
+                invManager.displayProducts(products);
+                Utils::pause();
+                break;
+            }
+            
+            case 5: {
+                int productId = getIntInput("Enter Product ID: ", 1);
+                int quantity = getIntInput("Quantity to add: ", 1);
+                std::string notes = getInput("Notes: ");
+                
+                invManager.restockProduct(productId, quantity, notes);
+                Utils::pause();
+                break;
+            }
+            
+            case 6: {
+                int productId = getIntInput("Enter Product ID: ", 1);
+                int newQuantity = getIntInput("New Stock Quantity: ", 0);
+                std::string notes = getInput("Notes: ");
+                
+                invManager.adjustStock(productId, newQuantity, notes);
+                Utils::pause();
+                break;
+            }
+            
+            case 7: {
+                auto products = invManager.getLowStockProducts();
+                invManager.displayProducts(products);
+                Utils::pause();
+                break;
+            }
+            
+            case 8: {
+                std::string barcode = getInput("Scan Barcode: ");
+                auto product = invManager.scanBarcode(barcode);
+                
+                if (product) {
+                    product->display();
+                }
+                Utils::pause();
+                break;
+            }
+        }
+        
+    } catch (const std::exception& e) {
+        std::cerr << "Error in inventory management: " << e.what() << std::endl;
+        Utils::pause();
+    } catch (...) {
+        std::cerr << "Unknown error in inventory management" << std::endl;
+        Utils::pause();
+    }
+}
+
+void handleSalesProcessing(SalesModule& salesModule) {
+    try {
+        Utils::clearScreen();
+        std::cout << "\n========== SALES PROCESSING ==========" << std::endl;
+        std::cout << "1. Add Item to Cart (by Barcode)" << std::endl;
+        std::cout << "2. Add Item to Cart (by ID)" << std::endl;
+        std::cout << "3. View Cart" << std::endl;
+        std::cout << "4. Remove Item from Cart" << std::endl;
+        std::cout << "5. Update Item Quantity" << std::endl;
+        std::cout << "6. Apply Percentage Discount" << std::endl;
+        std::cout << "7. Apply Fixed Discount" << std::endl;
+        std::cout << "8. Apply Coupon" << std::endl;
+        std::cout << "9. Checkout" << std::endl;
+        std::cout << "10. Clear Cart" << std::endl;
+        std::cout << "0. Back to Main Menu" << std::endl;
+        std::cout << "=======================================" << std::endl;
+        
+        int choice = getIntInput("Enter your choice: ", 0, 10);
+        
+        switch (choice) {
+            case 0:
+                return;
+                
+            case 1: {
+                std::string barcode = getInput("Scan/Enter Barcode: ");
+                int quantity = getIntInput("Quantity: ", 1, 10000);
+                salesModule.addToCart(barcode, quantity);
+                Utils::pause();
+                break;
+            }
+            
+            case 2: {
+                int productId = getIntInput("Product ID: ", 1);
+                int quantity = getIntInput("Quantity: ", 1, 10000);
+                salesModule.addToCartById(productId, quantity);
+                Utils::pause();
+                break;
+            }
+            
+            case 3:
+                salesModule.displayCart();
+                Utils::pause();
+                break;
+                
+            case 4: {
+                salesModule.displayCart();
+                int index = getIntInput("Item number to remove: ", 1) - 1;
+                salesModule.removeFromCart(index);
+                Utils::pause();
+                break;
+            }
+            
+            case 5: {
+                salesModule.displayCart();
+                int index = getIntInput("Item number: ", 1) - 1;
+                int quantity = getIntInput("New quantity: ", 0, 10000);
+                salesModule.updateCartItemQuantity(index, quantity);
+                Utils::pause();
+                break;
+            }
+            
+            case 6: {
+                double percentage = getDoubleInput("Discount Percentage: ", 0.0, 100.0);
+                salesModule.applyPercentageDiscount(percentage);
+                salesModule.displayCart();
+                Utils::pause();
+                break;
+            }
+            
+            case 7: {
+                double amount = getDoubleInput("Discount Amount: ");
+                salesModule.applyFixedDiscount(amount);
+                salesModule.displayCart();
+                Utils::pause();
+                break;
+            }
+            
+            case 8: {
+                std::string couponCode = getInput("Coupon Code: ");
+                salesModule.applyCoupon(couponCode);
+                salesModule.displayCart();
+                Utils::pause();
+                break;
+            }
+            
+            case 9: {
+                salesModule.displayCart();
+                
+                std::cout << "\nPayment Method:" << std::endl;
+                std::cout << "1. Cash" << std::endl;
+                std::cout << "2. Card" << std::endl;
+                std::cout << "3. Mobile" << std::endl;
+                std::cout << "4. Check" << std::endl;
+                
+                int methodChoice = getIntInput("Select: ", 1, 4);
+                PaymentMethod method;
+                
+                switch (methodChoice) {
+                    case 1: method = PaymentMethod::CASH; break;
+                    case 2: method = PaymentMethod::CARD; break;
+                    case 3: method = PaymentMethod::MOBILE; break;
+                    case 4: method = PaymentMethod::CHECK; break;
+                    default: method = PaymentMethod::CASH; break;
+                }
+                
+                double payment = getDoubleInput("Payment Amount: ");
+                
+                if (salesModule.checkout(method, payment)) {
+                    std::cout << "\n✓ Transaction completed successfully!" << std::endl;
+                }
+                
+                Utils::pause();
+                break;
+            }
+            
+            case 10:
+                salesModule.clearCart();
+                std::cout << "Cart cleared!" << std::endl;
+                Utils::pause();
+                break;
+        }
+        
+    } catch (const std::exception& e) {
+        std::cerr << "Error in sales processing: " << e.what() << std::endl;
+        Utils::pause();
+    } catch (...) {
+        std::cerr << "Unknown error in sales processing" << std::endl;
+        Utils::pause();
+    }
+}
+
+void handleReporting(ReportingModule& reportingModule) {
+    try {
+        Utils::clearScreen();
+        std::cout << "\n========== REPORTING MODULE ==========" << std::endl;
+        std::cout << "1. Sales Summary Report" << std::endl;
+        std::cout << "2. Inventory Report" << std::endl;
+        std::cout << "3. Low Stock Report" << std::endl;
+        std::cout << "4. Employee Performance Report" << std::endl;
+        std::cout << "5. Daily Sales Report" << std::endl;
+        std::cout << "6. Monthly Sales Report" << std::endl;
+        std::cout << "7. Product Performance Report" << std::endl;
+        std::cout << "0. Back to Main Menu" << std::endl;
+        std::cout << "=======================================" << std::endl;
+        
+        int choice = getIntInput("Enter your choice: ", 0, 7);
+        
+        switch (choice) {
+            case 0:
+                return;
+                
+            case 1: {
+                std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
+                std::string endDate = getInput("End Date (YYYY-MM-DD): ");
+                reportingModule.generateSalesSummary(startDate, endDate);
+                Utils::pause();
+                break;
+            }
+            
+            case 2:
+                reportingModule.generateInventoryReport();
+                Utils::pause();
+                break;
+                
+            case 3:
+                reportingModule.generateLowStockReport();
+                Utils::pause();
+                break;
+                
+            case 4: {
+                std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
+                std::string endDate = getInput("End Date (YYYY-MM-DD): ");
+                reportingModule.generateEmployeePerformanceReport(startDate, endDate);
+                Utils::pause();
+                break;
+            }
+            
+            case 5: {
+                std::string date = getInput("Date (YYYY-MM-DD): ");
+                reportingModule.generateDailySalesReport(date);
+                Utils::pause();
+                break;
+            }
+            
+            case 6: {
+                int month = getIntInput("Month (1-12): ", 1, 12);
+                int year = getIntInput("Year: ", 2000, 2100);
+                reportingModule.generateMonthlySalesReport(month, year);
+                Utils::pause();
+                break;
+            }
+            
+            case 7: {
+                std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
+                std::string endDate = getInput("End Date (YYYY-MM-DD): ");
+                reportingModule.generateProductPerformanceReport(startDate, endDate);
+                Utils::pause();
+                break;
+            }
+        }
+        
+    } catch (const std::exception& e) {
+        std::cerr << "Error in reporting: " << e.what() << std::endl;
+        Utils::pause();
+    } catch (...) {
+        std::cerr << "Unknown error in reporting" << std::endl;
+        Utils::pause();
+    }
+}
+
+std::string getInput(const std::string& prompt) {
+    std::string input;
+    try {
+        std::cout << prompt;
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::getline(std::cin, input);
+        return Utils::trim(input);
+    } catch (...) {
+        return "";
+    }
+}
+
+int getIntInput(const std::string& prompt, int min, int max) {
+    std::string input;
+    int result;
+    
+    while (true) {
+        try {
+            std::cout << prompt;
+            std::cin >> input;
+            
+            if (Utils::safeStringToInt(input, result)) {
+                if (min == -1 && max == -1) {
+                    return result;
+                }
+                if (result >= min && result <= max) {
+                    return result;
+                }
+                std::cerr << "Error: Please enter a number between " << min << " and " << max << std::endl;
+            } else {
+                std::cerr << "Error: Invalid number format" << std::endl;
+            }
+        } catch (...) {
+            std::cerr << "Error: Invalid input" << std::endl;
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        }
+    }
+}
+
+double getDoubleInput(const std::string& prompt, double min, double max) {
+    std::string input;
+    double result;
+    
+    while (true) {
+        try {
+            std::cout << prompt;
+            std::cin >> input;
+            
+            if (Utils::safeStringToDouble(input, result)) {
+                if (result >= min && result <= max) {
+                    return result;
+                }
+                std::cerr << "Error: Please enter a number between " << min << " and " << max << std::endl;
+            } else {
+                std::cerr << "Error: Invalid number format" << std::endl;
+            }
+        } catch (...) {
+            std::cerr << "Error: Invalid input" << std::endl;
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        }
+    }
+}
