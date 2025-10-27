@@ -758,7 +758,19 @@ int getIntInput(const std::string& prompt, int min, int max) {
     while (true) {
         try {
             std::cout << prompt;
-            std::cin >> input;
+            
+            // Clear input buffer first
+            if (std::cin.peek() == '\n') {
+                std::cin.ignore();
+            }
+            
+            std::getline(std::cin, input);
+            input = Utils::trim(input);
+            
+            if (input.empty()) {
+                std::cout << "⚠️  Input cannot be empty. Please try again." << std::endl;
+                continue;
+            }
             
             if (Utils::safeStringToInt(input, result)) {
                 if (min == -1 && max == -1) {
@@ -767,12 +779,16 @@ int getIntInput(const std::string& prompt, int min, int max) {
                 if (result >= min && result <= max) {
                     return result;
                 }
-                std::cerr << "Error: Please enter a number between " << min << " and " << max << std::endl;
+                std::cout << "⚠️  Please enter a valid number between " << min << " and " << max << std::endl;
+                std::cout << "💡 Example: " << min << " or " << max << std::endl;
             } else {
-                std::cerr << "Error: Invalid number format" << std::endl;
+                std::cout << "⚠️  Invalid input! Please enter NUMBERS ONLY." << std::endl;
+                std::cout << "💡 Example: ";
+                if (min != -1) std::cout << min; else std::cout << "123";
+                std::cout << std::endl;
             }
         } catch (...) {
-            std::cerr << "Error: Invalid input" << std::endl;
+            std::cerr << "⚠️  Unexpected error. Please try again." << std::endl;
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         }
@@ -786,18 +802,33 @@ double getDoubleInput(const std::string& prompt, double min, double max) {
     while (true) {
         try {
             std::cout << prompt;
-            std::cin >> input;
+            
+            // Clear input buffer first
+            if (std::cin.peek() == '\n') {
+                std::cin.ignore();
+            }
+            
+            std::getline(std::cin, input);
+            input = Utils::trim(input);
+            
+            if (input.empty()) {
+                std::cout << "⚠️  Input cannot be empty. Please try again." << std::endl;
+                continue;
+            }
             
             if (Utils::safeStringToDouble(input, result)) {
                 if (result >= min && result <= max) {
                     return result;
                 }
-                std::cerr << "Error: Please enter a number between " << min << " and " << max << std::endl;
+                std::cout << "⚠️  Amount must be between $" << std::fixed << std::setprecision(2) 
+                         << min << " and $" << max << std::endl;
+                std::cout << "💡 Example: 100.50 or 1500.75" << std::endl;
             } else {
-                std::cerr << "Error: Invalid number format" << std::endl;
+                std::cout << "⚠️  Invalid input! Please enter a DECIMAL NUMBER." << std::endl;
+                std::cout << "💡 Examples: 10.50, 100.00, 2500.99" << std::endl;
             }
         } catch (...) {
-            std::cerr << "Error: Invalid input" << std::endl;
+            std::cerr << "⚠️  Unexpected error. Please try again." << std::endl;
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         }
