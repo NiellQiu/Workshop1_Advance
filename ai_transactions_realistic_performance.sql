@@ -423,3 +423,94 @@ SELECT CONCAT('✅ Active Employees: ', COUNT(DISTINCT user_id))
 FROM sales WHERE sale_status = 'COMPLETED'
 UNION ALL
 SELECT '✅ AI Features Ready: Recommendations, Forecasting, Analytics';
+
+-- ============================================
+-- AI TRAINING DATA VIEWS
+-- ============================================
+
+-- Product frequency and popularity
+CREATE OR REPLACE VIEW ai_product_frequency AS
+SELECT 
+    p.product_id,
+    p.name as product_name,
+    p.category_id,
+    c.category_name,
+    COUNT(si.sale_item_id) as purchase_count,
+    SUM(si.quantity) as total_quantity_sold,
+    AVG(si.quantity) as avg_quantity_per_purchase,
+    SUM(si.total) as total_revenue,
+    COUNT(DISTINCT s.customer_id) as unique_customers,
+    SUM(si.total) / COUNT(si.sale_item_id) as frequency_score
+FROM products p
+LEFT JOIN sale_items si ON p.product_id = si.product_id
+LEFT JOIN sales s ON si.sale_id = s.sale_id AND s.sale_status = 'COMPLETED'
+LEFT JOIN categories c ON p.category_id = c.category_id
+GROUP BY p.product_id, p.name, p.category_id, c.category_name;
+
+-- Customer purchase patterns
+CREATE OR REPLACE VIEW ai_customer_patterns AS
+SELECT 
+    c.customer_id,
+    c.customer_segment,
+    si.product_id,
+    COUNT(s.sale_id) as purchase_count,
+    AVG(s.total_amount) as avg_purchase_value,
+    SUM(s.total_amount) as lifetime_value,
+    MAX(s.created_at) as last_purchase_date,
+    DATEDIFF(CURDATE(), MAX(s.created_at)) as days_since_last_purchase
+FROM customers c
+LEFT JOIN sales s ON c.customer_id = s.customer_id AND s.sale_status = 'COMPLETED'
+LEFT JOIN sale_items si ON s.sale_id = si.sale_id
+GROUP BY c.customer_id, c.customer_segment, si.product_id;
+
+-- Product affinity (frequently bought together)
+CREATE OR REPLACE VIEW ai_product_affinity AS
+SELECT 
+    si1.product_id as product1_id,
+    si2.product_id as product2_id,
+    COUNT(*) as times_bought_together,
+    COUNT(*) / (SELECT COUNT(DISTINCT sale_id) FROM sale_items WHERE sale_id IN (SELECT sale_id FROM sales WHERE sale_status = 'COMPLETED')) * 100 as affinity_score
+FROM sale_items si1
+JOIN sale_items si2 ON si1.sale_id = si2.sale_id AND si1.product_id < si2.product_id
+JOIN sales s ON si1.sale_id = s.sale_id
+WHERE s.sale_status = 'COMPLETED'
+GROUP BY si1.product_id, si2.product_id
+HAVING times_bought_together >= 2
+ORDER BY times_bought_together DESC;
+
+-- Daily sales trends
+CREATE OR REPLACE VIEW ai_daily_trends AS
+SELECT 
+    DATE(created_at) as sale_date,
+    DAYNAME(created_at) as day_of_week,
+    COUNT(*) as transaction_count,
+    SUM(total_amount) as daily_revenue,
+    AVG(total_amount) as avg_transaction_value,
+    MIN(total_amount) as min_transaction,
+    MAX(total_amount) as max_transaction
+FROM sales
+WHERE sale_status = 'COMPLETED'
+GROUP BY DATE(created_at), DAYNAME(created_at)
+ORDER BY sale_date;
+
+-- Monthly inventory movement
+CREATE OR REPLACE VIEW ai_inventory_movement AS
+SELECT 
+    p.product_id,
+    p.name as product_name,
+    YEAR(s.created_at) as year,
+    MONTH(s.created_at) as month,
+    SUM(si.quantity) as units_sold,
+    p.stock_quantity as current_stock_level,
+    p.reorder_level
+FROM products p
+LEFT JOIN sale_items si ON p.product_id = si.product_id
+LEFT JOIN sales s ON si.sale_id = s.sale_id AND s.sale_status = 'COMPLETED'
+GROUP BY p.product_id, p.name, YEAR(s.created_at), MONTH(s.created_at), p.stock_quantity, p.reorder_level;
+
+-- ============================================
+-- VERIFICATION: Show AI views are ready
+-- ============================================
+
+SELECT '✅ AI Views Created:' as status, 
+       (SELECT COUNT(*) FROM information_schema.views WHERE table_schema = 'designer_retail_db' AND table_name LIKE 'ai_%') as view_count;

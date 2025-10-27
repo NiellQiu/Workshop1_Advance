@@ -5,6 +5,9 @@
 #include "../include/InventoryManager.h"
 #include "../include/SalesModule.h"
 #include "../include/ReportingModule.h"
+#include "../include/AIRecommendations.h"
+#include "../include/AIForecasting.h"
+#include "../include/AIAnalytics.h"
 #include "../include/Utils.h"
 #include <iostream>
 #include <string>
@@ -22,6 +25,7 @@ void handleUserManagement(UserManager& userManager);
 void handleInventoryManagement(InventoryManager& invManager);
 void handleSalesProcessing(SalesModule& salesModule);
 void handleReporting(ReportingModule& reportingModule);
+void handleAIFeatures(User* currentUser);
 std::string getInput(const std::string& prompt);
 int getIntInput(const std::string& prompt, int min = -1, int max = -1);
 double getDoubleInput(const std::string& prompt, double min = 0.0, double max = 999999.99);
@@ -169,10 +173,24 @@ int main() {
                         }
                         break;
                         
-                    case 5: // Low stock alerts
-                        if (role != UserRole::SALES_ASSOCIATE) {
+                    case 5: // Low stock alerts or AI for Store Manager
+                        if (role == UserRole::STORE_MANAGER) {
+                            handleAIFeatures(currentUser);
+                        } else if (role != UserRole::SALES_ASSOCIATE) {
                             invManager.displayLowStockAlerts();
                             Utils::pause();
+                        }
+                        break;
+                        
+                    case 6: // AI Features (Superadmin/Admin only)
+                        if (role != UserRole::SALES_ASSOCIATE && role != UserRole::STORE_MANAGER) {
+                            handleAIFeatures(currentUser);
+                        }
+                        break;
+                        
+                    case 3: // AI Recommendations for Sales Associate
+                        if (role == UserRole::SALES_ASSOCIATE) {
+                            handleAIFeatures(currentUser);
                         }
                         break;
                         
@@ -229,6 +247,7 @@ void displaySuperadminMenu() {
     std::cout << "3. Sales Processing" << std::endl;
     std::cout << "4. Reports" << std::endl;
     std::cout << "5. Low Stock Alerts" << std::endl;
+    std::cout << "6. 🤖 AI Features" << std::endl;
     std::cout << "0. Logout" << std::endl;
     std::cout << "========================================" << std::endl;
 }
@@ -243,6 +262,7 @@ void displayAdminMenu() {
     std::cout << "3. Sales Processing" << std::endl;
     std::cout << "4. Reports" << std::endl;
     std::cout << "5. Low Stock Alerts" << std::endl;
+    std::cout << "6. 🤖 AI Features" << std::endl;
     std::cout << "0. Logout" << std::endl;
     std::cout << "========================================" << std::endl;
 }
@@ -256,6 +276,7 @@ void displayStoreManagerMenu() {
     std::cout << "2. View Sales" << std::endl;
     std::cout << "3. Reports" << std::endl;
     std::cout << "4. Low Stock Alerts" << std::endl;
+    std::cout << "5. 🤖 AI Features" << std::endl;
     std::cout << "0. Logout" << std::endl;
     std::cout << "========================================" << std::endl;
 }
@@ -267,6 +288,7 @@ void displaySalesAssociateMenu() {
     std::cout << "========================================" << std::endl;
     std::cout << "1. Process Sales" << std::endl;
     std::cout << "2. View Products" << std::endl;
+    std::cout << "3. 🤖 AI Product Recommendations" << std::endl;
     std::cout << "0. Logout" << std::endl;
     std::cout << "========================================" << std::endl;
 }
@@ -731,6 +753,203 @@ void handleReporting(ReportingModule& reportingModule) {
         Utils::pause();
     } catch (...) {
         std::cerr << "Unknown error in reporting" << std::endl;
+        Utils::pause();
+    }
+}
+
+void handleAIFeatures(User* currentUser) {
+    try {
+        Utils::clearScreen();
+        std::cout << "\n========== 🤖 AI FEATURES ==========" << std::endl;
+        std::cout << "1. Product Recommendations" << std::endl;
+        std::cout << "2. Inventory Forecasting" << std::endl;
+        std::cout << "3. Sales Analytics & Trends" << std::endl;
+        std::cout << "4. Analytics Dashboard" << std::endl;
+        std::cout << "0. Back to Main Menu" << std::endl;
+        std::cout << "=======================================" << std::endl;
+        
+        int choice = getIntInput("Enter your choice: ", 0, 4);
+        
+        switch (choice) {
+            case 0:
+                return;
+                
+            case 1: {
+                // AI Product Recommendations
+                AIRecommendations aiRec(currentUser);
+                
+                Utils::clearScreen();
+                std::cout << "\n=== Product Recommendations ===" << std::endl;
+                std::cout << "1. Personalized for Customer" << std::endl;
+                std::cout << "2. Frequently Bought Together" << std::endl;
+                std::cout << "3. Trending Products" << std::endl;
+                std::cout << "4. Similar Products" << std::endl;
+                std::cout << "0. Back" << std::endl;
+                
+                int recChoice = getIntInput("Choice: ", 0, 4);
+                
+                switch (recChoice) {
+                    case 1: {
+                        int customerId = getIntInput("Customer ID: ", 1);
+                        auto recs = aiRec.getPersonalizedRecommendations(customerId, 5);
+                        aiRec.displayRecommendations(recs);
+                        Utils::pause();
+                        break;
+                    }
+                    case 2: {
+                        int productId = getIntInput("Product ID: ", 1);
+                        auto recs = aiRec.getFrequentlyBoughtTogether(productId, 5);
+                        aiRec.displayRecommendations(recs);
+                        Utils::pause();
+                        break;
+                    }
+                    case 3: {
+                        int days = getIntInput("Days back (7-90): ", 7, 90);
+                        auto recs = aiRec.getTrendingProducts(days, 10);
+                        aiRec.displayRecommendations(recs);
+                        Utils::pause();
+                        break;
+                    }
+                    case 4: {
+                        int productId = getIntInput("Product ID: ", 1);
+                        auto recs = aiRec.getSimilarProducts(productId, 5);
+                        aiRec.displayRecommendations(recs);
+                        Utils::pause();
+                        break;
+                    }
+                }
+                break;
+            }
+            
+            case 2: {
+                // AI Inventory Forecasting
+                AIForecasting aiForec(currentUser);
+                
+                Utils::clearScreen();
+                std::cout << "\n=== Inventory Forecasting ===" << std::endl;
+                std::cout << "1. Forecast Single Product" << std::endl;
+                std::cout << "2. Reorder Recommendations" << std::endl;
+                std::cout << "3. Critical Stock Alerts" << std::endl;
+                std::cout << "4. Predict Stockout Date" << std::endl;
+                std::cout << "0. Back" << std::endl;
+                
+                int forecChoice = getIntInput("Choice: ", 0, 4);
+                
+                switch (forecChoice) {
+                    case 1: {
+                        int productId = getIntInput("Product ID: ", 1);
+                        auto forecast = aiForec.forecastDemand(productId, 30);
+                        std::vector<ForecastResult> forecasts = {forecast};
+                        aiForec.displayForecast(forecasts);
+                        Utils::pause();
+                        break;
+                    }
+                    case 2: {
+                        auto forecasts = aiForec.getReorderRecommendations();
+                        aiForec.displayForecast(forecasts);
+                        Utils::pause();
+                        break;
+                    }
+                    case 3: {
+                        auto alerts = aiForec.getCriticalStockAlerts();
+                        aiForec.displayForecast(alerts);
+                        Utils::pause();
+                        break;
+                    }
+                    case 4: {
+                        int productId = getIntInput("Product ID: ", 1);
+                        std::string prediction = aiForec.predictStockoutDate(productId);
+                        std::cout << "\nStockout Prediction: " << prediction << std::endl;
+                        Utils::pause();
+                        break;
+                    }
+                }
+                break;
+            }
+            
+            case 3: {
+                // AI Sales Analytics
+                AIAnalytics aiAnalytics(currentUser);
+                
+                Utils::clearScreen();
+                std::cout << "\n=== Sales Analytics ===" << std::endl;
+                std::cout << "1. Sales Trend Analysis" << std::endl;
+                std::cout << "2. Predict Next Period Sales" << std::endl;
+                std::cout << "3. Customer Segment Analysis" << std::endl;
+                std::cout << "4. Top Products" << std::endl;
+                std::cout << "5. Underperforming Products" << std::endl;
+                std::cout << "0. Back" << std::endl;
+                
+                int analyticsChoice = getIntInput("Choice: ", 0, 5);
+                
+                switch (analyticsChoice) {
+                    case 1: {
+                        std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
+                        std::string endDate = getInput("End Date (YYYY-MM-DD): ");
+                        auto trend = aiAnalytics.analyzeSalesTrend(startDate, endDate, "Daily");
+                        aiAnalytics.displayTrendAnalysis(trend);
+                        Utils::pause();
+                        break;
+                    }
+                    case 2: {
+                        int daysBack = getIntInput("Days back for analysis (7-90): ", 7, 90);
+                        double prediction = aiAnalytics.predictNextPeriodSales(daysBack);
+                        std::cout << "\nPredicted Next Period Sales: $" 
+                                  << std::fixed << std::setprecision(2) << prediction << std::endl;
+                        Utils::pause();
+                        break;
+                    }
+                    case 3: {
+                        auto segments = aiAnalytics.analyzeCustomerSegments();
+                        aiAnalytics.displaySegmentAnalysis(segments);
+                        Utils::pause();
+                        break;
+                    }
+                    case 4: {
+                        int topN = getIntInput("How many products (1-20): ", 1, 20);
+                        auto products = aiAnalytics.getTopProducts(topN);
+                        
+                        std::cout << "\n=== Top " << topN << " Products ===" << std::endl;
+                        for (size_t i = 0; i < products.size(); i++) {
+                            std::cout << (i+1) << ". " << products[i].productName 
+                                      << " - $" << std::fixed << std::setprecision(2) 
+                                      << products[i].revenue << " (" << products[i].performanceRating 
+                                      << ")" << std::endl;
+                        }
+                        Utils::pause();
+                        break;
+                    }
+                    case 5: {
+                        auto products = aiAnalytics.getUnderperformingProducts(10);
+                        
+                        std::cout << "\n=== Underperforming Products ===" << std::endl;
+                        for (size_t i = 0; i < products.size(); i++) {
+                            std::cout << (i+1) << ". " << products[i].productName 
+                                      << " - " << products[i].unitsSold << " units sold"
+                                      << " ($" << std::fixed << std::setprecision(2) 
+                                      << products[i].revenue << ")" << std::endl;
+                        }
+                        Utils::pause();
+                        break;
+                    }
+                }
+                break;
+            }
+            
+            case 4: {
+                // Analytics Dashboard
+                AIAnalytics aiAnalytics(currentUser);
+                aiAnalytics.displayAnalyticsDashboard();
+                Utils::pause();
+                break;
+            }
+        }
+        
+    } catch (const std::exception& e) {
+        std::cerr << "Error in AI features: " << e.what() << std::endl;
+        Utils::pause();
+    } catch (...) {
+        std::cerr << "Unknown error in AI features" << std::endl;
         Utils::pause();
     }
 }
