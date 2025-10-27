@@ -1,0 +1,589 @@
+#include "AIAnalytics.h"
+#include "Utils.h"
+#include <iostream>
+#include <algorithm>
+#include <cmath>
+#include <iomanip>
+#include <sstream>
+#include <numeric>
+
+AIAnalytics::AIAnalytics(User* user) : currentUser(user) {
+    db = &Database::getInstance();
+}
+
+AIAnalytics::~AIAnalytics() {
+    // No dynamic allocation to clean up
+}
+
+std::pair<double, double> AIAnalytics::calculateLinearRegression(
+    const std::vector<double>& x, const std::vector<double>& y) {
+    
+    if (x.size() != y.size() || x.empty()) {
+        return {0.0, 0.0};
+    }
+    
+    int n = x.size();
+    double sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+    
+    for (int i = 0; i < n; i++) {
+        sumX += x[i];
+        sumY += y[i];
+        sumXY += x[i] * y[i];
+        sumX2 += x[i] * x[i];
+    }
+    
+    double slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+    double intercept = (sumY - slope * sumX) / n;
+    
+    return {slope, intercept};
+}
+
+double AIAnalytics::calculateStdDev(const std::vector<double>& data) {
+    if (data.empty()) return 0.0;
+    
+    double mean = std::accumulate(data.begin(), data.end(), 0.0) / data.size();
+    double variance = 0.0;
+    
+    for (double val : data) {
+        variance += (val - mean) * (val - mean);
+    }
+    
+    variance /= data.size();
+    return std::sqrt(variance);
+}
+
+std::string AIAnalytics::detectPattern(const std::vector<double>& data) {
+    if (data.size() < 3) return "INSUFFICIENT DATA";
+    
+    // Create x values (0, 1, 2, ...)
+    std::vector<double> x(data.size());
+    std::iota(x.begin(), x.end(), 0);
+    
+    auto [slope, intercept] = calculateLinearRegression(x, data);
+    
+    double avgValue = std::accumulate(data.begin(), data.end(), 0.0) / data.size();
+    double relativeSlope = (slope / avgValue) * 100.0; // As percentage
+    
+    if (relativeSlope > 5.0) return "STRONG GROWTH";
+    if (relativeSlope > 2.0) return "MODERATE GROWTH";
+    if (relativeSlope > 0.5) return "SLIGHT GROWTH";
+    if (relativeSlope < -5.0) return "STRONG DECLINE";
+    if (relativeSlope < -2.0) return "MODERATE DECLINE";
+    if (relativeSlope < -0.5) return "SLIGHT DECLINE";
+    return "STABLE";
+}
+
+double AIAnalytics::calculateGrowthRate(double oldValue, double newValue) {
+    if (oldValue == 0) return 0.0;
+    return ((newValue - oldValue) / oldValue) * 100.0;
+}
+
+TrendAnalysis AIAnalytics::analyzeSalesTrend(const std::string& startDate,
+                                              const std::string& endDate,
+                                              const std::string& period) {
+    TrendAnalysis analysis;
+    analysis.period = period;
+    
+    try {
+        // Get sales data for the period
+        std::string query = 
+            "SELECT DATE(created_at) as sale_date, "
+            "       SUM(total_amount) as daily_revenue, "
+            "       COUNT(*) as daily_transactions "
+            "FROM sales "
+            "WHERE created_at BETWEEN ? AND ? "
+            "  AND sale_status = 'COMPLETED' "
+            "GROUP BY DATE(created_at) "
+            "ORDER BY sale_date";
+        
+        auto stmt = db->prepareStatement(query);
+        stmt->setString(1, startDate);
+        stmt->setString(2, endDate);
+        auto result = stmt->executeQuery();
+        
+        std::vector<double> revenues;
+        while (result->next()) {
+            revenues.push_back(result->getDouble("daily_revenue"));
+        }
+        
+        if (!revenues.empty()) {
+            analysis.averageSales = std::accumulate(revenues.begin(), revenues.end(), 0.0) / revenues.size();
+            analysis.volatility = calculateStdDev(revenues);
+            
+            // Calculate growth rate (first vs last)
+            if (revenues.size() >= 2) {
+                analysis.growthRate = calculateGrowthRate(revenues.front(), revenues.back());
+            }
+            
+            // Detect trend
+            std::vector<double> x(revenues.size());
+            std::iota(x.begin(), x.end(), 0);
+            auto [slope, intercept] = calculateLinearRegression(x, revenues);
+            
+            if (slope > 0.1 * analysis.averageSales) {
+                analysis.trend = "INCREASING";
+            } else if (slope < -0.1 * analysis.averageSales) {
+                analysis.trend = "DECREASING";
+            } else {
+                analysis.trend = "STABLE";
+            }
+            
+            // Predict next period
+            analysis.predictedNextPeriod = slope * revenues.size() + intercept;
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error analyzing sales trend: " << e.what() << std::endl;
+    }
+    
+    return analysis;
+}
+
+double AIAnalytics::predictNextPeriodSales(int daysBack) {
+    try {
+        std::string query = 
+            "SELECT DATE(created_at) as sale_date, "
+            "       SUM(total_amount) as daily_revenue "
+            "FROM sales "
+            "WHERE created_at >= DATE_SUB(NOW(), INTERVAL ? DAY) "
+            "  AND sale_status = 'COMPLETED' "
+            "GROUP BY DATE(created_at) "
+            "ORDER BY sale_date";
+        
+        auto stmt = db->prepareStatement(query);
+        stmt->setInt(1, daysBack);
+        auto result = stmt->executeQuery();
+        
+        std::vector<double> revenues;
+        while (result->next()) {
+            revenues.push_back(result->getDouble("daily_revenue"));
+        }
+        
+        if (revenues.size() >= 7) {
+            std::vector<double> x(revenues.size());
+            std::iota(x.begin(), x.end(), 0);
+            auto [slope, intercept] = calculateLinearRegression(x, revenues);
+            
+            return slope * revenues.size() + intercept;
+        }
+        
+        return 0.0;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error predicting sales: " << e.what() << std::endl;
+        return 0.0;
+    }
+}
+
+std::vector<CustomerSegmentAnalysis> AIAnalytics::analyzeCustomerSegments() {
+    std::vector<CustomerSegmentAnalysis> segments;
+    
+    try {
+        std::string query = 
+            "SELECT c.customer_segment, "
+            "       COUNT(DISTINCT c.customer_id) as customer_count, "
+            "       AVG(c.total_purchases) as avg_purchase_value, "
+            "       SUM(c.total_purchases) as total_revenue, "
+            "       COUNT(s.sale_id) as total_transactions "
+            "FROM customers c "
+            "LEFT JOIN sales s ON c.customer_id = s.customer_id AND s.sale_status = 'COMPLETED' "
+            "GROUP BY c.customer_segment "
+            "ORDER BY total_revenue DESC";
+        
+        auto result = db->executeQuery(query);
+        
+        double totalRevenue = 0.0;
+        std::vector<CustomerSegmentAnalysis> tempSegments;
+        
+        while (result->next()) {
+            CustomerSegmentAnalysis seg;
+            seg.segment = result->getString("customer_segment");
+            seg.customerCount = result->getInt("customer_count");
+            seg.avgPurchaseValue = result->getDouble("avg_purchase_value");
+            seg.totalRevenue = result->getDouble("total_revenue");
+            
+            int transactions = result->getInt("total_transactions");
+            seg.avgPurchaseFrequency = seg.customerCount > 0 ? transactions / seg.customerCount : 0;
+            
+            totalRevenue += seg.totalRevenue;
+            tempSegments.push_back(seg);
+        }
+        
+        // Calculate revenue percentages and churn risk
+        for (auto& seg : tempSegments) {
+            seg.revenuePercentage = totalRevenue > 0 ? (seg.totalRevenue / totalRevenue) * 100.0 : 0.0;
+            
+            // Simple churn risk calculation (inverse of purchase frequency)
+            if (seg.avgPurchaseFrequency == 0) {
+                seg.churnRisk = 1.0;
+            } else if (seg.avgPurchaseFrequency < 2) {
+                seg.churnRisk = 0.8;
+            } else if (seg.avgPurchaseFrequency < 5) {
+                seg.churnRisk = 0.5;
+            } else {
+                seg.churnRisk = 0.2;
+            }
+            
+            segments.push_back(seg);
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error analyzing customer segments: " << e.what() << std::endl;
+    }
+    
+    return segments;
+}
+
+std::vector<ProductPerformance> AIAnalytics::getTopProducts(int topN) {
+    std::vector<ProductPerformance> products;
+    
+    try {
+        std::string query = 
+            "SELECT p.product_id, p.name, c.category_name, "
+            "       COUNT(si.sale_item_id) as units_sold, "
+            "       SUM(si.total) as revenue, "
+            "       AVG((si.unit_price - p.cost_price) / si.unit_price * 100) as profit_margin "
+            "FROM products p "
+            "JOIN sale_items si ON p.product_id = si.product_id "
+            "JOIN sales s ON si.sale_id = s.sale_id "
+            "LEFT JOIN categories c ON p.category_id = c.category_id "
+            "WHERE s.sale_status = 'COMPLETED' "
+            "GROUP BY p.product_id, p.name, c.category_name "
+            "ORDER BY revenue DESC "
+            "LIMIT ?";
+        
+        auto stmt = db->prepareStatement(query);
+        stmt->setInt(1, topN);
+        auto result = stmt->executeQuery();
+        
+        while (result->next()) {
+            ProductPerformance prod;
+            prod.productId = result->getInt("product_id");
+            prod.productName = result->getString("name");
+            prod.category = result->isNull("category_name") ? "Uncategorized" : result->getString("category_name");
+            prod.unitsSold = result->getInt("units_sold");
+            prod.revenue = result->getDouble("revenue");
+            prod.profitMargin = result->isNull("profit_margin") ? 0.0 : result->getDouble("profit_margin");
+            
+            // Performance rating based on revenue
+            if (prod.revenue > 100000) {
+                prod.performanceRating = "EXCELLENT";
+            } else if (prod.revenue > 50000) {
+                prod.performanceRating = "GOOD";
+            } else if (prod.revenue > 10000) {
+                prod.performanceRating = "AVERAGE";
+            } else {
+                prod.performanceRating = "POOR";
+            }
+            
+            prod.growthTrend = 0.0; // Would need historical comparison
+            
+            products.push_back(prod);
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error getting top products: " << e.what() << std::endl;
+    }
+    
+    return products;
+}
+
+std::vector<ProductPerformance> AIAnalytics::getUnderperformingProducts(int topN) {
+    std::vector<ProductPerformance> products;
+    
+    try {
+        std::string query = 
+            "SELECT p.product_id, p.name, c.category_name, "
+            "       COALESCE(COUNT(si.sale_item_id), 0) as units_sold, "
+            "       COALESCE(SUM(si.total), 0) as revenue, "
+            "       p.cost_price "
+            "FROM products p "
+            "LEFT JOIN sale_items si ON p.product_id = si.product_id "
+            "LEFT JOIN sales s ON si.sale_id = s.sale_id AND s.sale_status = 'COMPLETED' "
+            "LEFT JOIN categories c ON p.category_id = c.category_id "
+            "WHERE p.is_active = TRUE "
+            "GROUP BY p.product_id, p.name, c.category_name, p.cost_price "
+            "HAVING units_sold < 5 OR revenue < 1000 "
+            "ORDER BY revenue ASC "
+            "LIMIT ?";
+        
+        auto stmt = db->prepareStatement(query);
+        stmt->setInt(1, topN);
+        auto result = stmt->executeQuery();
+        
+        while (result->next()) {
+            ProductPerformance prod;
+            prod.productId = result->getInt("product_id");
+            prod.productName = result->getString("name");
+            prod.category = result->isNull("category_name") ? "Uncategorized" : result->getString("category_name");
+            prod.unitsSold = result->getInt("units_sold");
+            prod.revenue = result->getDouble("revenue");
+            prod.profitMargin = 0.0;
+            prod.performanceRating = "POOR";
+            prod.growthTrend = -5.0; // Negative trend for underperforming
+            
+            products.push_back(prod);
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error getting underperforming products: " << e.what() << std::endl;
+    }
+    
+    return products;
+}
+
+std::vector<PeakTimeAnalysis> AIAnalytics::analyzePeakTimes() {
+    std::vector<PeakTimeAnalysis> peakTimes;
+    
+    try {
+        std::string query = 
+            "SELECT DAYNAME(created_at) as day_of_week, "
+            "       HOUR(created_at) as hour_of_day, "
+            "       COUNT(*) as transaction_count, "
+            "       AVG(total_amount) as avg_transaction_value, "
+            "       SUM(total_amount) as revenue_contribution "
+            "FROM sales "
+            "WHERE sale_status = 'COMPLETED' "
+            "GROUP BY day_of_week, hour_of_day "
+            "ORDER BY transaction_count DESC "
+            "LIMIT 20";
+        
+        auto result = db->executeQuery(query);
+        
+        while (result->next()) {
+            PeakTimeAnalysis peak;
+            peak.dayOfWeek = result->getString("day_of_week");
+            peak.hourOfDay = result->getInt("hour_of_day");
+            peak.transactionCount = result->getInt("transaction_count");
+            peak.avgTransactionValue = result->getDouble("avg_transaction_value");
+            peak.revenueContribution = result->getDouble("revenue_contribution");
+            
+            peakTimes.push_back(peak);
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error analyzing peak times: " << e.what() << std::endl;
+    }
+    
+    return peakTimes;
+}
+
+double AIAnalytics::calculateCustomerLTV(int customerId) {
+    try {
+        std::string query = 
+            "SELECT SUM(total_amount) as total_spent, "
+            "       COUNT(*) as purchase_count, "
+            "       DATEDIFF(NOW(), MIN(created_at)) as customer_age_days "
+            "FROM sales "
+            "WHERE customer_id = ? AND sale_status = 'COMPLETED'";
+        
+        auto stmt = db->prepareStatement(query);
+        stmt->setInt(1, customerId);
+        auto result = stmt->executeQuery();
+        
+        if (result->next()) {
+            double totalSpent = result->getDouble("total_spent");
+            int purchaseCount = result->getInt("purchase_count");
+            int ageDays = result->getInt("customer_age_days");
+            
+            if (ageDays > 0 && purchaseCount > 0) {
+                // Simple LTV: (average purchase value) * (purchase frequency) * (customer lifespan estimate)
+                double avgPurchase = totalSpent / purchaseCount;
+                double purchasesPerDay = static_cast<double>(purchaseCount) / ageDays;
+                double estimatedLifespanDays = 365.0 * 3.0; // Estimate 3 years
+                
+                return avgPurchase * purchasesPerDay * estimatedLifespanDays;
+            }
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error calculating LTV: " << e.what() << std::endl;
+    }
+    
+    return 0.0;
+}
+
+double AIAnalytics::predictChurnRisk(int customerId) {
+    try {
+        std::string query = 
+            "SELECT DATEDIFF(NOW(), MAX(created_at)) as days_since_last_purchase, "
+            "       COUNT(*) as purchase_count "
+            "FROM sales "
+            "WHERE customer_id = ? AND sale_status = 'COMPLETED'";
+        
+        auto stmt = db->prepareStatement(query);
+        stmt->setInt(1, customerId);
+        auto result = stmt->executeQuery();
+        
+        if (result->next()) {
+            int daysSinceLastPurchase = result->getInt("days_since_last_purchase");
+            int purchaseCount = result->getInt("purchase_count");
+            
+            // Simple churn risk model
+            if (daysSinceLastPurchase > 365) return 0.9;
+            if (daysSinceLastPurchase > 180) return 0.7;
+            if (daysSinceLastPurchase > 90) return 0.5;
+            if (daysSinceLastPurchase > 30) return 0.3;
+            if (purchaseCount < 2) return 0.6;
+            
+            return 0.1;
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error predicting churn: " << e.what() << std::endl;
+    }
+    
+    return 0.5; // Default moderate risk
+}
+
+std::map<std::string, double> AIAnalytics::forecastRevenue(int days) {
+    std::map<std::string, double> forecast;
+    
+    try {
+        // Get historical average
+        double predicted = predictNextPeriodSales(30);
+        
+        // Generate forecast for next N days
+        for (int i = 1; i <= days; i++) {
+            std::ostringstream dateKey;
+            dateKey << "Day+" << i;
+            forecast[dateKey.str()] = predicted * (1.0 + (std::rand() % 20 - 10) / 100.0); // ±10% variance
+        }
+        
+    } catch (std::exception& e) {
+        std::cerr << "Error forecasting revenue: " << e.what() << std::endl;
+    }
+    
+    return forecast;
+}
+
+std::map<std::string, double> AIAnalytics::identifySeasonalPatterns() {
+    std::map<std::string, double> patterns;
+    
+    try {
+        std::string query = 
+            "SELECT MONTHNAME(created_at) as month_name, "
+            "       SUM(total_amount) as monthly_revenue "
+            "FROM sales "
+            "WHERE sale_status = 'COMPLETED' "
+            "GROUP BY MONTH(created_at), month_name "
+            "ORDER BY MONTH(created_at)";
+        
+        auto result = db->executeQuery(query);
+        
+        while (result->next()) {
+            std::string month = result->getString("month_name");
+            double revenue = result->getDouble("monthly_revenue");
+            patterns[month] = revenue;
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error identifying seasonal patterns: " << e.what() << std::endl;
+    }
+    
+    return patterns;
+}
+
+double AIAnalytics::getBusinessHealthScore() {
+    double score = 50.0; // Base score
+    
+    try {
+        // Factor 1: Sales trend (30 points)
+        auto trend = analyzeSalesTrend(
+            Utils::formatDate(std::chrono::system_clock::now() - std::chrono::hours(24*30)),
+            Utils::formatDate(std::chrono::system_clock::now())
+        );
+        if (trend.trend == "INCREASING") score += 30.0;
+        else if (trend.trend == "STABLE") score += 15.0;
+        
+        // Factor 2: Customer segments (20 points)
+        auto segments = analyzeCustomerSegments();
+        if (!segments.empty() && segments[0].churnRisk < 0.5) score += 20.0;
+        else if (!segments.empty()) score += 10.0;
+        
+        score = std::min(100.0, std::max(0.0, score));
+        
+    } catch (std::exception& e) {
+        std::cerr << "Error calculating health score: " << e.what() << std::endl;
+    }
+    
+    return score;
+}
+
+void AIAnalytics::displayAnalyticsDashboard() {
+    std::cout << "\n========================================" << std::endl;
+    std::cout << "  📊 AI ANALYTICS DASHBOARD" << std::endl;
+    std::cout << "========================================\n" << std::endl;
+    
+    // Business Health Score
+    double healthScore = getBusinessHealthScore();
+    std::cout << "Business Health Score: " << std::fixed << std::setprecision(1) 
+              << healthScore << "/100 ";
+    if (healthScore >= 80) std::cout << "🟢 EXCELLENT";
+    else if (healthScore >= 60) std::cout << "🟡 GOOD";
+    else if (healthScore >= 40) std::cout << "🟠 FAIR";
+    else std::cout << "🔴 NEEDS ATTENTION";
+    std::cout << "\n" << std::endl;
+    
+    // Top Products
+    auto topProducts = getTopProducts(5);
+    if (!topProducts.empty()) {
+        std::cout << "Top 5 Products by Revenue:" << std::endl;
+        for (size_t i = 0; i < topProducts.size(); i++) {
+            std::cout << "  " << (i+1) << ". " << topProducts[i].productName 
+                      << " - $" << std::fixed << std::setprecision(2) << topProducts[i].revenue << std::endl;
+        }
+        std::cout << std::endl;
+    }
+    
+    // Customer Segments
+    auto segments = analyzeCustomerSegments();
+    if (!segments.empty()) {
+        std::cout << "Customer Segment Distribution:" << std::endl;
+        for (const auto& seg : segments) {
+            std::cout << "  " << seg.segment << ": " << seg.customerCount << " customers ("
+                      << std::fixed << std::setprecision(1) << seg.revenuePercentage << "% of revenue)" << std::endl;
+        }
+        std::cout << std::endl;
+    }
+    
+    std::cout << "========================================\n" << std::endl;
+}
+
+void AIAnalytics::displayTrendAnalysis(const TrendAnalysis& analysis) {
+    std::cout << "\n========================================" << std::endl;
+    std::cout << "  📈 SALES TREND ANALYSIS" << std::endl;
+    std::cout << "========================================\n" << std::endl;
+    
+    std::cout << "Period: " << analysis.period << std::endl;
+    std::cout << "Average Sales: $" << std::fixed << std::setprecision(2) << analysis.averageSales << std::endl;
+    std::cout << "Trend: " << analysis.trend << std::endl;
+    std::cout << "Growth Rate: " << std::fixed << std::setprecision(1) << analysis.growthRate << "%" << std::endl;
+    std::cout << "Volatility: $" << std::fixed << std::setprecision(2) << analysis.volatility << std::endl;
+    std::cout << "Predicted Next Period: $" << std::fixed << std::setprecision(2) 
+              << analysis.predictedNextPeriod << std::endl;
+    
+    std::cout << "\n========================================\n" << std::endl;
+}
+
+void AIAnalytics::displaySegmentAnalysis(const std::vector<CustomerSegmentAnalysis>& segments) {
+    std::cout << "\n========================================" << std::endl;
+    std::cout << "  👥 CUSTOMER SEGMENT ANALYSIS" << std::endl;
+    std::cout << "========================================\n" << std::endl;
+    
+    for (const auto& seg : segments) {
+        std::cout << seg.segment << " Segment:" << std::endl;
+        std::cout << "  Customers: " << seg.customerCount << std::endl;
+        std::cout << "  Avg Purchase Value: $" << std::fixed << std::setprecision(2) 
+                  << seg.avgPurchaseValue << std::endl;
+        std::cout << "  Total Revenue: $" << std::fixed << std::setprecision(2) 
+                  << seg.totalRevenue << " (" << std::setprecision(1) 
+                  << seg.revenuePercentage << "%)" << std::endl;
+        std::cout << "  Avg Purchase Frequency: " << seg.avgPurchaseFrequency << " times" << std::endl;
+        std::cout << "  Churn Risk: " << std::fixed << std::setprecision(1) 
+                  << (seg.churnRisk * 100) << "%" << std::endl;
+        std::cout << std::endl;
+    }
+    
+    std::cout << "========================================\n" << std::endl;
+}

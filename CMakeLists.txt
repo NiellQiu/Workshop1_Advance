@@ -68,6 +68,9 @@ set(SOURCES
     src/SalesModule.cpp
     src/ReportingModule.cpp
     src/Utils.cpp
+    src/AIRecommendations.cpp
+    src/AIForecasting.cpp
+    src/AIAnalytics.cpp
 )
 
 # Header files
@@ -82,6 +85,9 @@ set(HEADERS
     include/SalesModule.h
     include/ReportingModule.h
     include/Utils.h
+    include/AIRecommendations.h
+    include/AIForecasting.h
+    include/AIAnalytics.h
 )
 
 # Create executable
