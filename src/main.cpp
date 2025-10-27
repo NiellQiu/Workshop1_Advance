@@ -5,6 +5,7 @@
 #include "../include/InventoryManager.h"
 #include "../include/SalesModule.h"
 #include "../include/ReportingModule.h"
+#include "../include/CustomerManager.h"
 #include "../include/AIRecommendations.h"
 #include "../include/AIForecasting.h"
 #include "../include/AIAnalytics.h"
@@ -134,46 +135,64 @@ int main() {
                 
                 // Initialize managers
                 UserManager userManager(currentUser);
+                CustomerManager customerManager(currentUser);
                 InventoryManager invManager(currentUser);
                 SalesModule salesModule(currentUser);
                 ReportingModule reportingModule(currentUser);
                 
                 // Handle menu choices based on role
                 switch (choice) {
-                    case 1: // Sales/User Management depending on role
+                    case 1: // User Management or Customer Management for Store Manager
                         if (role == UserRole::SALES_ASSOCIATE) {
                             handleSalesProcessing(salesModule);
+                        } else if (role == UserRole::STORE_MANAGER) {
+                            handleCustomerManagement(customerManager);
                         } else {
                             handleUserManagement(userManager);
                         }
                         break;
                         
-                    case 2: // Inventory/Sales
+                    case 2: // Customer Management (Admin/Superadmin) or Inventory (Store Manager) or Products (Sales)
                         if (role == UserRole::SALES_ASSOCIATE) {
                             // View products only
                             auto products = invManager.getAllProducts();
                             invManager.displayProducts(products);
                             Utils::pause();
+                        } else if (role == UserRole::STORE_MANAGER) {
+                            handleInventoryManagement(invManager);
+                        } else {
+                            handleCustomerManagement(customerManager);
+                        }
+                        break;
+                        
+                    case 3: // Inventory (Superadmin/Admin) or View Sales (Store Manager) or AI (Sales Associate)
+                        if (role == UserRole::SALES_ASSOCIATE) {
+                            handleAIFeatures(currentUser);
+                        } else if (role == UserRole::STORE_MANAGER) {
+                            Utils::pause(); // View sales - placeholder
                         } else {
                             handleInventoryManagement(invManager);
                         }
                         break;
                         
-                    case 3: // Sales/Reports
-                        if (role == UserRole::SALES_ASSOCIATE) {
-                            Utils::pause();
-                        } else {
+                    case 4: // Sales (Superadmin/Admin) or Reports (Store Manager)
+                        if (role == UserRole::STORE_MANAGER) {
+                            handleReporting(reportingModule);
+                        } else if (role != UserRole::SALES_ASSOCIATE) {
                             handleSalesProcessing(salesModule);
                         }
                         break;
                         
-                    case 4: // Reports
-                        if (role != UserRole::SALES_ASSOCIATE) {
+                    case 5: // Reports (Superadmin/Admin) or Low Stock (Store Manager)
+                        if (role == UserRole::STORE_MANAGER) {
+                            invManager.displayLowStockAlerts();
+                            Utils::pause();
+                        } else if (role != UserRole::SALES_ASSOCIATE) {
                             handleReporting(reportingModule);
                         }
                         break;
                         
-                    case 5: // Low stock alerts or AI for Store Manager
+                    case 6: // Low Stock (Superadmin/Admin) or AI Features (Store Manager)
                         if (role == UserRole::STORE_MANAGER) {
                             handleAIFeatures(currentUser);
                         } else if (role != UserRole::SALES_ASSOCIATE) {
@@ -182,14 +201,8 @@ int main() {
                         }
                         break;
                         
-                    case 6: // AI Features (Superadmin/Admin only)
-                        if (role != UserRole::SALES_ASSOCIATE && role != UserRole::STORE_MANAGER) {
-                            handleAIFeatures(currentUser);
-                        }
-                        break;
-                        
-                    case 3: // AI Recommendations for Sales Associate
-                        if (role == UserRole::SALES_ASSOCIATE) {
+                    case 7: // AI Features (Superadmin/Admin only)
+                        if (role == UserRole::SUPERADMIN || role == UserRole::ADMIN) {
                             handleAIFeatures(currentUser);
                         }
                         break;
@@ -243,11 +256,12 @@ void displaySuperadminMenu() {
     std::cout << "    SUPERADMIN DASHBOARD" << std::endl;
     std::cout << "========================================" << std::endl;
     std::cout << "1. User Management" << std::endl;
-    std::cout << "2. Inventory Management" << std::endl;
-    std::cout << "3. Sales Processing" << std::endl;
-    std::cout << "4. Reports" << std::endl;
-    std::cout << "5. Low Stock Alerts" << std::endl;
-    std::cout << "6. 🤖 AI Features" << std::endl;
+    std::cout << "2. Customer Management" << std::endl;
+    std::cout << "3. Inventory Management" << std::endl;
+    std::cout << "4. Sales Processing" << std::endl;
+    std::cout << "5. Reports" << std::endl;
+    std::cout << "6. Low Stock Alerts" << std::endl;
+    std::cout << "7. 🤖 AI Features" << std::endl;
     std::cout << "0. Logout" << std::endl;
     std::cout << "========================================" << std::endl;
 }
@@ -258,11 +272,12 @@ void displayAdminMenu() {
     std::cout << "      ADMIN DASHBOARD" << std::endl;
     std::cout << "========================================" << std::endl;
     std::cout << "1. User Management" << std::endl;
-    std::cout << "2. Inventory Management" << std::endl;
-    std::cout << "3. Sales Processing" << std::endl;
-    std::cout << "4. Reports" << std::endl;
-    std::cout << "5. Low Stock Alerts" << std::endl;
-    std::cout << "6. 🤖 AI Features" << std::endl;
+    std::cout << "2. Customer Management" << std::endl;
+    std::cout << "3. Inventory Management" << std::endl;
+    std::cout << "4. Sales Processing" << std::endl;
+    std::cout << "5. Reports" << std::endl;
+    std::cout << "6. Low Stock Alerts" << std::endl;
+    std::cout << "7. 🤖 AI Features" << std::endl;
     std::cout << "0. Logout" << std::endl;
     std::cout << "========================================" << std::endl;
 }
@@ -272,11 +287,12 @@ void displayStoreManagerMenu() {
     std::cout << "\n========================================" << std::endl;
     std::cout << "    STORE MANAGER DASHBOARD" << std::endl;
     std::cout << "========================================" << std::endl;
-    std::cout << "1. Inventory Management" << std::endl;
-    std::cout << "2. View Sales" << std::endl;
-    std::cout << "3. Reports" << std::endl;
-    std::cout << "4. Low Stock Alerts" << std::endl;
-    std::cout << "5. 🤖 AI Features" << std::endl;
+    std::cout << "1. Customer Management" << std::endl;
+    std::cout << "2. Inventory Management" << std::endl;
+    std::cout << "3. View Sales" << std::endl;
+    std::cout << "4. Reports" << std::endl;
+    std::cout << "5. Low Stock Alerts" << std::endl;
+    std::cout << "6. 🤖 AI Features" << std::endl;
     std::cout << "0. Logout" << std::endl;
     std::cout << "========================================" << std::endl;
 }
@@ -543,6 +559,194 @@ void handleInventoryManagement(InventoryManager& invManager) {
         Utils::pause();
     } catch (...) {
         std::cerr << "Unknown error in inventory management" << std::endl;
+        Utils::pause();
+    }
+}
+
+void handleCustomerManagement(CustomerManager& customerManager) {
+    try {
+        Utils::clearScreen();
+        std::cout << "\n========== 👥 CUSTOMER MANAGEMENT ==========" << std::endl;
+        std::cout << "1. View All Customers" << std::endl;
+        std::cout << "2. Search Customer" << std::endl;
+        std::cout << "3. Add New Customer" << std::endl;
+        std::cout << "4. Update Customer" << std::endl;
+        std::cout << "5. View Customer Details & History" << std::endl;
+        std::cout << "6. Add Customer Remark/Note" << std::endl;
+        std::cout << "7. View by Segment (VIP, Premium, etc.)" << std::endl;
+        std::cout << "8. 🤖 Auto-Update All Segments" << std::endl;
+        std::cout << "9. 📊 View Segment Statistics" << std::endl;
+        std::cout << "10. ⚠️ Customers Needing Attention" << std::endl;
+        std::cout << "0. Back to Main Menu" << std::endl;
+        std::cout << "============================================" << std::endl;
+        
+        int choice = getIntInput("Enter your choice: ", 0, 10);
+        
+        switch (choice) {
+            case 0:
+                return;
+                
+            case 1: {
+                auto customers = customerManager.getAllCustomers();
+                customerManager.displayCustomers(customers);
+                Utils::pause();
+                break;
+            }
+            
+            case 2: {
+                std::string searchTerm = getInput("Search (name/email/phone): ");
+                auto customers = customerManager.searchCustomers(searchTerm);
+                customerManager.displayCustomers(customers);
+                Utils::pause();
+                break;
+            }
+            
+            case 3: {
+                std::cout << "\n=== Add New Customer ===" << std::endl;
+                std::string name = getInput("Full Name: ");
+                std::string email = getInput("Email: ");
+                std::string phone = getInput("Phone (optional): ");
+                std::string remarks = getInput("Initial Remarks (optional): ");
+                
+                customerManager.createCustomer(name, email, phone, remarks);
+                std::cout << "\n💡 Note: Customer starts as 'New' and will auto-update" << std::endl;
+                std::cout << "         to VIP/Premium/Regular based on spending!" << std::endl;
+                Utils::pause();
+                break;
+            }
+            
+            case 4: {
+                int customerId = getIntInput("Customer ID to update: ", 1);
+                
+                auto customer = customerManager.getCustomer(customerId);
+                if (!customer) {
+                    std::cerr << "❌ Customer not found!" << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
+                customer->display();
+                
+                std::cout << "\n=== Update Customer ===" << std::endl;
+                std::cout << "Press Enter to keep current value" << std::endl;
+                
+                std::string name = getInput("Full Name [" + customer->name + "]: ");
+                if (name.empty()) name = customer->name;
+                
+                std::string email = getInput("Email [" + customer->email + "]: ");
+                if (email.empty()) email = customer->email;
+                
+                std::string phone = getInput("Phone [" + customer->phone + "]: ");
+                if (phone.empty()) phone = customer->phone;
+                
+                std::string remarks = getInput("Remarks [current: " + customer->remarks.substr(0, 30) + "...]: ");
+                if (remarks.empty()) remarks = customer->remarks;
+                
+                customerManager.updateCustomer(customerId, name, email, phone, remarks);
+                Utils::pause();
+                break;
+            }
+            
+            case 5: {
+                int customerId = getIntInput("Customer ID: ", 1);
+                customerManager.viewCustomerPurchaseHistory(customerId);
+                Utils::pause();
+                break;
+            }
+            
+            case 6: {
+                int customerId = getIntInput("Customer ID: ", 1);
+                auto customer = customerManager.getCustomer(customerId);
+                if (!customer) {
+                    std::cerr << "❌ Customer not found!" << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
+                customer->display();
+                
+                std::string remark = getInput("\nEnter new remark/note: ");
+                if (!remark.empty()) {
+                    customerManager.addCustomerRemark(customerId, remark);
+                    std::cout << "✅ Remark added! This will be saved with timestamp." << std::endl;
+                }
+                Utils::pause();
+                break;
+            }
+            
+            case 7: {
+                std::cout << "\n=== Select Segment ===" << std::endl;
+                std::cout << "1. VIP (⭐ Top customers $20,000+)" << std::endl;
+                std::cout << "2. Premium (✨ Good customers $5,000+)" << std::endl;
+                std::cout << "3. Regular (Standard customers $500+)" << std::endl;
+                std::cout << "4. New (First-time buyers)" << std::endl;
+                std::cout << "5. At-Risk (⚠️ Inactive 90+ days)" << std::endl;
+                
+                int segChoice = getIntInput("Choice: ", 1, 5);
+                
+                CustomerSegment seg;
+                switch(segChoice) {
+                    case 1: seg = CustomerSegment::VIP; break;
+                    case 2: seg = CustomerSegment::PREMIUM; break;
+                    case 3: seg = CustomerSegment::REGULAR; break;
+                    case 4: seg = CustomerSegment::NEW; break;
+                    case 5: seg = CustomerSegment::AT_RISK; break;
+                    default: seg = CustomerSegment::NEW; break;
+                }
+                
+                auto customers = customerManager.getCustomersBySegment(seg);
+                customerManager.displayCustomers(customers);
+                Utils::pause();
+                break;
+            }
+            
+            case 8: {
+                std::cout << "\n🤖 AUTO-UPDATING ALL CUSTOMER SEGMENTS..." << std::endl;
+                std::cout << "This will automatically update customer segments based on:" << std::endl;
+                std::cout << "  - VIP: $20,000+ total spending" << std::endl;
+                std::cout << "  - Premium: $5,000-$19,999 spending" << std::endl;
+                std::cout << "  - Regular: $500-$4,999 spending" << std::endl;
+                std::cout << "  - At-Risk: No purchase in 90+ days" << std::endl;
+                std::cout << "\nRemarks will be auto-generated for each customer." << std::endl;
+                
+                std::string confirm = getInput("\nProceed? (yes/no): ");
+                if (confirm == "yes" || confirm == "y" || confirm == "YES") {
+                    int updated = customerManager.autoUpdateAllSegments();
+                    std::cout << "\n🎉 Done! " << updated << " customers updated." << std::endl;
+                } else {
+                    std::cout << "Cancelled." << std::endl;
+                }
+                Utils::pause();
+                break;
+            }
+            
+            case 9: {
+                customerManager.displaySegmentStatistics();
+                Utils::pause();
+                break;
+            }
+            
+            case 10: {
+                std::cout << "\n⚠️  CUSTOMERS NEEDING ATTENTION" << std::endl;
+                std::cout << "Showing At-Risk customers and New customers without 2nd purchase:\n" << std::endl;
+                auto customers = customerManager.getCustomersNeedingAttention();
+                customerManager.displayCustomers(customers);
+                
+                if (!customers.empty()) {
+                    std::cout << "\n💡 Recommended Actions:" << std::endl;
+                    std::cout << "   - At-Risk customers: Send win-back offer" << std::endl;
+                    std::cout << "   - New customers: Send 2nd purchase coupon" << std::endl;
+                }
+                Utils::pause();
+                break;
+            }
+        }
+        
+    } catch (const std::exception& e) {
+        std::cerr << "Error in customer management: " << e.what() << std::endl;
+        Utils::pause();
+    } catch (...) {
+        std::cerr << "Unknown error in customer management" << std::endl;
         Utils::pause();
     }
 }

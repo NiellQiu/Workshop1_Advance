@@ -67,6 +67,7 @@ set(SOURCES
     src/InventoryManager.cpp
     src/SalesModule.cpp
     src/ReportingModule.cpp
+    src/CustomerManager.cpp
     src/Utils.cpp
     src/AIRecommendations.cpp
     src/AIForecasting.cpp
@@ -84,6 +85,7 @@ set(HEADERS
     include/InventoryManager.h
     include/SalesModule.h
     include/ReportingModule.h
+    include/CustomerManager.h
     include/Utils.h
     include/AIRecommendations.h
     include/AIForecasting.h
