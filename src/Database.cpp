@@ -79,7 +79,9 @@ bool Database::connect(const std::string& h, const std::string& u,
         
         // Set connection properties for better error handling
         connection->setAutoCommit(true);
-        connection->setClientOption("OPT_RECONNECT", &(const_cast<bool&>(true)));
+        // Enable auto-reconnect
+        bool reconnect = true;
+        connection->setClientOption("OPT_RECONNECT", &reconnect);
         
         std::cout << "Database connected successfully to " << database << std::endl;
         return true;
@@ -102,13 +104,16 @@ bool Database::connect(const std::string& h, const std::string& u,
 }
 
 bool Database::reconnect() {
-    std::lock_guard<std::mutex> lock(mutex_);
-    
     try {
-        if (connection) {
-            connection->close();
+        // Close existing connection (connect() will handle locking)
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (connection) {
+                connection->close();
+            }
         }
         
+        // Call connect which has its own mutex lock
         return connect(host, user, password, database, port);
         
     } catch (sql::SQLException& e) {
@@ -139,18 +144,26 @@ bool Database::isConnected() {
 }
 
 sql::Connection* Database::getConnection() {
-    if (!isConnected()) {
-        std::cerr << "Error: Database not connected" << std::endl;
+    std::lock_guard<std::mutex> lock(mutex_);
+    
+    try {
+        if (!connection || connection->isClosed()) {
+            std::cerr << "Error: Database not connected" << std::endl;
+            return nullptr;
+        }
+        return connection.get();
+    } catch (...) {
+        std::cerr << "Error: Cannot get connection" << std::endl;
         return nullptr;
     }
-    return connection.get();
 }
 
 std::unique_ptr<sql::ResultSet> Database::executeQuery(const std::string& query) {
     std::lock_guard<std::mutex> lock(mutex_);
     
     try {
-        if (!isConnected()) {
+        // Check connection without calling isConnected() to avoid deadlock
+        if (!connection || connection->isClosed()) {
             std::cerr << "Error: Cannot execute query - not connected" << std::endl;
             return nullptr;
         }
@@ -186,7 +199,8 @@ int Database::executeUpdate(const std::string& query) {
     std::lock_guard<std::mutex> lock(mutex_);
     
     try {
-        if (!isConnected()) {
+        // Check connection without calling isConnected() to avoid deadlock
+        if (!connection || connection->isClosed()) {
             std::cerr << "Error: Cannot execute update - not connected" << std::endl;
             return -1;
         }
@@ -222,7 +236,8 @@ std::unique_ptr<sql::PreparedStatement> Database::prepareStatement(const std::st
     std::lock_guard<std::mutex> lock(mutex_);
     
     try {
-        if (!isConnected()) {
+        // Check connection without calling isConnected() to avoid deadlock
+        if (!connection || connection->isClosed()) {
             std::cerr << "Error: Cannot prepare statement - not connected" << std::endl;
             return nullptr;
         }
@@ -252,7 +267,7 @@ void Database::beginTransaction() {
     std::lock_guard<std::mutex> lock(mutex_);
     
     try {
-        if (isConnected()) {
+        if (connection && !connection->isClosed()) {
             connection->setAutoCommit(false);
         }
     } catch (sql::SQLException& e) {
@@ -268,7 +283,7 @@ void Database::commit() {
     std::lock_guard<std::mutex> lock(mutex_);
     
     try {
-        if (isConnected()) {
+        if (connection && !connection->isClosed()) {
             connection->commit();
             connection->setAutoCommit(true);
         }
@@ -285,7 +300,7 @@ void Database::rollback() {
     std::lock_guard<std::mutex> lock(mutex_);
     
     try {
-        if (isConnected()) {
+        if (connection && !connection->isClosed()) {
             connection->rollback();
             connection->setAutoCommit(true);
         }

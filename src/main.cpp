@@ -739,10 +739,14 @@ std::string getInput(const std::string& prompt) {
     std::string input;
     try {
         std::cout << prompt;
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        // Clear any remaining input
+        if (std::cin.peek() == '\n') {
+            std::cin.ignore();
+        }
         std::getline(std::cin, input);
         return Utils::trim(input);
     } catch (...) {
+        std::cin.clear();
         return "";
     }
 }
