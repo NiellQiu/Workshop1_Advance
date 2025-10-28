@@ -125,7 +125,7 @@ int main() {
                         continue;
                 }
                 
-                int choice = getIntInput("\nEnter your choice: ", 0, 20);
+                int choice = getIntInput("\nEnter your choice: ", 0, 10);
                 
                 if (choice == 0) {
                     authManager.logout();
@@ -201,9 +201,63 @@ int main() {
                         }
                         break;
                         
-                    case 7: // AI Features (Superadmin/Admin only)
+                    case 7: // AI Features (Superadmin/Admin) or Change Password (Manager)
                         if (role == UserRole::SUPERADMIN || role == UserRole::ADMIN) {
                             handleAIFeatures(currentUser);
+                        } else if (role == UserRole::STORE_MANAGER) {
+                            // Change password for Store Manager
+                            std::cout << "\n🔑 CHANGE MY PASSWORD" << std::endl;
+                            std::cout << "Current Password: ";
+                            std::string oldPassword = Utils::getPasswordInput();
+                            std::cout << "New Password: ";
+                            std::string newPassword = Utils::getPasswordInput();
+                            std::cout << "Confirm Password: ";
+                            std::string confirmPassword = Utils::getPasswordInput();
+                            
+                            if (newPassword != confirmPassword) {
+                                std::cerr << "❌ Passwords don't match!" << std::endl;
+                            } else {
+                                userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword);
+                            }
+                            Utils::pause();
+                        }
+                        break;
+                        
+                    case 8: // Change My Password (Superadmin/Admin)
+                        if (role == UserRole::SUPERADMIN || role == UserRole::ADMIN) {
+                            std::cout << "\n🔑 CHANGE MY PASSWORD" << std::endl;
+                            std::cout << "Current Password: ";
+                            std::string oldPassword = Utils::getPasswordInput();
+                            std::cout << "New Password: ";
+                            std::string newPassword = Utils::getPasswordInput();
+                            std::cout << "Confirm Password: ";
+                            std::string confirmPassword = Utils::getPasswordInput();
+                            
+                            if (newPassword != confirmPassword) {
+                                std::cerr << "❌ Passwords don't match!" << std::endl;
+                            } else {
+                                userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword);
+                            }
+                            Utils::pause();
+                        }
+                        break;
+                        
+                    case 4: // Change My Password (Sales Associate)
+                        if (role == UserRole::SALES_ASSOCIATE) {
+                            std::cout << "\n🔑 CHANGE MY PASSWORD" << std::endl;
+                            std::cout << "Current Password: ";
+                            std::string oldPassword = Utils::getPasswordInput();
+                            std::cout << "New Password: ";
+                            std::string newPassword = Utils::getPasswordInput();
+                            std::cout << "Confirm Password: ";
+                            std::string confirmPassword = Utils::getPasswordInput();
+                            
+                            if (newPassword != confirmPassword) {
+                                std::cerr << "❌ Passwords don't match!" << std::endl;
+                            } else {
+                                userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword);
+                            }
+                            Utils::pause();
                         }
                         break;
                         
@@ -262,6 +316,7 @@ void displaySuperadminMenu() {
     std::cout << "5. Reports" << std::endl;
     std::cout << "6. Low Stock Alerts" << std::endl;
     std::cout << "7. 🤖 AI Features" << std::endl;
+    std::cout << "8. 🔑 Change My Password" << std::endl;
     std::cout << "0. Logout" << std::endl;
     std::cout << "========================================" << std::endl;
 }
@@ -278,6 +333,7 @@ void displayAdminMenu() {
     std::cout << "5. Reports" << std::endl;
     std::cout << "6. Low Stock Alerts" << std::endl;
     std::cout << "7. 🤖 AI Features" << std::endl;
+    std::cout << "8. 🔑 Change My Password" << std::endl;
     std::cout << "0. Logout" << std::endl;
     std::cout << "========================================" << std::endl;
 }
@@ -293,6 +349,7 @@ void displayStoreManagerMenu() {
     std::cout << "4. Reports" << std::endl;
     std::cout << "5. Low Stock Alerts" << std::endl;
     std::cout << "6. 🤖 AI Features" << std::endl;
+    std::cout << "7. 🔑 Change My Password" << std::endl;
     std::cout << "0. Logout" << std::endl;
     std::cout << "========================================" << std::endl;
 }
