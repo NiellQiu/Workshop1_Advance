@@ -400,10 +400,12 @@ void handleUserManagement(UserManager& userManager) {
         std::cout << "3. Update User" << std::endl;
         std::cout << "4. Delete User" << std::endl;
         std::cout << "5. Reset User Password" << std::endl;
+        std::cout << "6. 🔓 Activate/Deactivate User Account" << std::endl;
+        std::cout << "7. 🔑 Unlock User Account (Clear Failed Logins)" << std::endl;
         std::cout << "0. Back to Main Menu" << std::endl;
         std::cout << "=====================================" << std::endl;
         
-        int choice = getIntInput("Enter your choice: ", 0, 5);
+        int choice = getIntInput("Enter your choice: ", 0, 7);
         
         switch (choice) {
             case 0:
@@ -489,6 +491,45 @@ void handleUserManagement(UserManager& userManager) {
                 std::string newPassword = Utils::getPasswordInput();
                 
                 userManager.resetPassword(userId, newPassword);
+                Utils::pause();
+                break;
+            }
+            
+            case 6: {
+                int userId = getIntInput("Enter User ID: ", 1);
+                std::cout << "\nSelect Action:" << std::endl;
+                std::cout << "1. ✅ Activate Account" << std::endl;
+                std::cout << "2. 🚫 Deactivate Account" << std::endl;
+                
+                int action = getIntInput("Action: ", 1, 2);
+                bool activate = (action == 1);
+                
+                std::string confirm = getInput("Are you sure? (yes/no): ");
+                if (Utils::toLowerCase(confirm) == "yes") {
+                    userManager.toggleUserStatus(userId, activate);
+                }
+                Utils::pause();
+                break;
+            }
+            
+            case 7: {
+                std::string username = getInput("Enter Username to unlock: ");
+                std::string confirm = getInput("Clear all failed login attempts? (yes/no): ");
+                
+                if (Utils::toLowerCase(confirm) == "yes") {
+                    Database* db = Database::getInstance();
+                    try {
+                        std::string query = "DELETE FROM login_attempts WHERE username = ? AND success = FALSE";
+                        auto pstmt = db->prepareStatement(query);
+                        pstmt->setString(1, username);
+                        int deleted = pstmt->executeUpdate();
+                        
+                        std::cout << "✅ Account unlocked! Cleared " << deleted << " failed login attempts." << std::endl;
+                        std::cout << "✅ User '" << username << "' can now login again." << std::endl;
+                    } catch (sql::SQLException& e) {
+                        std::cerr << "❌ Error unlocking account: " << e.what() << std::endl;
+                    }
+                }
                 Utils::pause();
                 break;
             }
