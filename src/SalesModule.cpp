@@ -488,7 +488,7 @@ bool SalesModule::validateCoupon(const std::string& couponCode, double& discount
     }
 }
 
-bool SalesModule::checkout(PaymentMethod method, double paymentAmount) {
+bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentAmount) {
     try {
         if (!currentUser) {
             std::cerr << "Error: No user logged in" << std::endl;
@@ -543,28 +543,35 @@ bool SalesModule::checkout(PaymentMethod method, double paymentAmount) {
             else if (currentSale.getDiscountType() == DiscountType::FIXED) discountTypeStr = "FIXED";
             else if (currentSale.getDiscountType() == DiscountType::COUPON) discountTypeStr = "COUPON";
             
-            std::string saleQuery = "INSERT INTO sales (sale_number, user_id, subtotal, "
+            // Update query to include customer_id
+            std::string saleQuery = "INSERT INTO sales (customer_id, sale_number, user_id, subtotal, "
                                    "discount_amount, discount_type, discount_value, tax_amount, "
                                    "total_amount, payment_method, payment_amount, change_amount, "
-                                   "loyalty_points_earned) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                                   "loyalty_points_earned) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             
             auto salePstmt = db->prepareStatement(saleQuery);
             if (!salePstmt) {
                 throw std::runtime_error("Failed to prepare sale statement");
             }
             
-            salePstmt->setString(1, saleNumber);
-            salePstmt->setInt(2, currentSale.getUserId());
-            salePstmt->setDouble(3, currentSale.getSubtotal());
-            salePstmt->setDouble(4, currentSale.getDiscountAmount());
-            salePstmt->setString(5, discountTypeStr);
-            salePstmt->setString(6, currentSale.getDiscountValue());
-            salePstmt->setDouble(7, currentSale.getTaxAmount());
-            salePstmt->setDouble(8, currentSale.getTotalAmount());
-            salePstmt->setString(9, paymentMethodStr);
-            salePstmt->setDouble(10, paymentAmount);
-            salePstmt->setDouble(11, currentSale.getChangeAmount());
-            salePstmt->setInt(12, loyaltyPoints);
+            // Set customer_id (NULL if 0)
+            if (customerId > 0) {
+                salePstmt->setInt(1, customerId);
+            } else {
+                salePstmt->setNull(1, 0);
+            }
+            salePstmt->setString(2, saleNumber);
+            salePstmt->setInt(3, currentSale.getUserId());
+            salePstmt->setDouble(4, currentSale.getSubtotal());
+            salePstmt->setDouble(5, currentSale.getDiscountAmount());
+            salePstmt->setString(6, discountTypeStr);
+            salePstmt->setString(7, currentSale.getDiscountValue());
+            salePstmt->setDouble(8, currentSale.getTaxAmount());
+            salePstmt->setDouble(9, currentSale.getTotalAmount());
+            salePstmt->setString(10, paymentMethodStr);
+            salePstmt->setDouble(11, paymentAmount);
+            salePstmt->setDouble(12, currentSale.getChangeAmount());
+            salePstmt->setInt(13, loyaltyPoints);
             
             salePstmt->executeUpdate();
             

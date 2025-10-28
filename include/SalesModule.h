@@ -173,8 +173,11 @@ public:
     
     /**
      * Checkout and process payment
+     * @param customerId Customer ID (0 for walk-in/no customer)
+     * @param method Payment method
+     * @param paymentAmount Amount paid
      */
-    bool checkout(PaymentMethod method, double paymentAmount);
+    bool checkout(int customerId, PaymentMethod method, double paymentAmount);
     
     /**
      * Generate and print receipt
