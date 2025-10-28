@@ -246,91 +246,76 @@ A comprehensive C++ point-of-sale and retail management system with role-based a
 
 ## Installation
 
-### Step 1: Install XAMPP
+### 📥 COMPLETE INSTALLATION GUIDE
 
+**For Visual Studio 2019 + XAMPP + MySQL Connector VS14:**
+
+📄 **See:** `INSTALLATION_GUIDE_VS2019.md` - **Complete step-by-step guide!**
+
+**Quick Overview:**
+
+### Step 1: Install XAMPP (MySQL Database)
 1. Download XAMPP from [https://www.apachefriends.org](https://www.apachefriends.org)
-2. Install XAMPP to default location (C:\xampp on Windows)
-3. Start the XAMPP Control Panel
-4. Start **Apache** and **MySQL** services
+2. Install to: `C:\xampp` (default)
+3. Start **Apache** and **MySQL** services
 
-### Step 2: Create Database
+### Step 2: Install MySQL Connector/C++ VS14
+1. Download from [MySQL Downloads](https://dev.mysql.com/downloads/connector/cpp/)
+2. **IMPORTANT:** Choose **VS14 build** (mysql-connector-c++-8.0.x-winx64-**vs14**.zip)
+3. Extract to: `C:\Program Files\MySQL\`
+
+### Step 3: Install OpenSSL for Windows
+1. Download from [https://slproweb.com/products/Win32OpenSSL.html](https://slproweb.com/products/Win32OpenSSL.html)
+2. Choose: Win64 OpenSSL v3.x (NOT Light version)
+3. Install to: `C:\Program Files\OpenSSL-Win64`
+
+### Step 4: Setup Database (CRITICAL - EXACT ORDER!)
 
 **⚠️ IMPORTANT: Import files in this exact order!**
 
-Follow the detailed guide: **`DATABASE_IMPORT_ORDER.md`**
+1. Open phpMyAdmin: `http://localhost/phpmyadmin`
+2. Create database: `designer_retail_db`
+3. Import files **IN ORDER:**
+   1. `database_schema.sql` - Creates 15 tables
+   2. `ai_dataset_dior.sql` - Adds 60 Dior products & 120 customers
+   3. `ai_dataset_employees_updated.sql` - Adds 11 employees
+   4. `ai_transactions_realistic_performance.sql` - Adds ~6,240 transactions + 5 AI views
+   5. `database_customer_management_update.sql` - Adds trigger + procedure
 
-**Quick Import Steps:**
-1. Open your web browser and navigate to: `http://localhost/phpmyadmin`
-2. Import files in this order:
-   - `database_schema.sql` - Creates database structure
-   - `ai_dataset_dior.sql` - Adds 60 Dior products & 120 customers
-   - `ai_dataset_employees_updated.sql` - Adds your 11 team members
-   - `ai_transactions_realistic_performance.sql` - Generates 3 months of sales data (~6,240 transactions)
+**Default Login:**
+- **Superadmin:** Username: `superadmin`, Password: `Admin@123`
+- **Top Employee:** Username: `danil_manager`, Password: `Admin@123`
+- **See:** `EMPLOYEE_CREDENTIALS.md` for all employee logins
 
-3. Default login credentials:
-   - **Superadmin**: Username: `superadmin`, Password: `Admin@123`
-   - **Top Performer**: Username: `danil_manager`, Password: `Admin@123`
-   - **See**: `EMPLOYEE_CREDENTIALS.md` for all employee logins
+### Step 5: Open Project in Visual Studio 2019
+1. Visual Studio 2019 → Open → Folder
+2. Select project folder
+3. Wait for CMake configuration
 
-### Step 3: Install MySQL Connector/C++
+### Step 6: Configure CMake Settings
+Set these variables in CMake Settings:
+- `MYSQL_CONNECTOR_ROOT` = `C:/Program Files/MySQL/mysql-connector-c++-8.0.XX-winx64-vs14`
+- `OPENSSL_ROOT_DIR` = `C:/Program Files/OpenSSL-Win64`
+- `MYSQL_INCLUDE_DIR` = `...include`
+- `MYSQL_LIB_DIR` = `...lib64/vs14`
 
-#### Windows:
-1. Download MySQL Connector/C++ from [MySQL Downloads](https://dev.mysql.com/downloads/connector/cpp/)
-2. Choose "Windows (x86, 64-bit), ZIP Archive"
-3. Extract to `C:\Program Files\MySQL\MySQL Connector C++ 8.0\`
-4. Add the `lib64` directory to your system PATH
+### Step 7: Build
+1. Select: **x64-Release** configuration
+2. Build → Rebuild All (Ctrl + Shift + B)
+3. Wait for: "Build succeeded"
 
-#### Linux:
-```bash
-# Ubuntu/Debian
-sudo apt-get update
-sudo apt-get install libmysqlcppconn-dev
+### Step 8: Configure & Run
+1. Create `config.ini` in build output folder
+2. Set database settings (host=localhost, user=root, password=empty)
+3. Run: Ctrl + F5
+4. Login with superadmin / Admin@123
 
-# Fedora/RHEL
-sudo dnf install mysql-connector-c++-devel
-```
+---
 
-### Step 4: Install OpenSSL
-
-#### Windows:
-1. Download OpenSSL from [https://slproweb.com/products/Win32OpenSSL.html](https://slproweb.com/products/Win32OpenSSL.html)
-2. Install the Win64 OpenSSL version
-3. Add OpenSSL bin directory to system PATH
-
-#### Linux:
-```bash
-# Ubuntu/Debian
-sudo apt-get install libssl-dev
-
-# Fedora/RHEL
-sudo dnf install openssl-devel
-```
-
-### Step 5: Build the Project
-
-#### Windows (Visual Studio):
-```bash
-mkdir build
-cd build
-cmake .. -G "Visual Studio 17 2022" -A x64
-cmake --build . --config Release
-```
-
-#### Windows (MinGW):
-```bash
-mkdir build
-cd build
-cmake .. -G "MinGW Makefiles"
-cmake --build .
-```
-
-#### Linux:
-```bash
-mkdir build
-cd build
-cmake ..
-make
-```
+**📖 For detailed step-by-step instructions with troubleshooting:**
+- **Windows:** See `INSTALLATION_GUIDE_VS2019.md` (Complete guide!)
+- **Linux:** See `BUILD_INSTRUCTIONS.md`
+- **Quick Start:** See `QUICK_START.md`
 
 ## Configuration
 
