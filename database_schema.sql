@@ -110,12 +110,35 @@ CREATE TABLE IF NOT EXISTS inventory_transactions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================
+-- Customer Management Tables
+-- ============================================
+
+-- Customers Table
+CREATE TABLE IF NOT EXISTS customers (
+    customer_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    customer_segment ENUM('VIP', 'Premium', 'Regular', 'New', 'At-Risk') DEFAULT 'New',
+    total_purchases DECIMAL(12,2) DEFAULT 0.00,
+    loyalty_points INT DEFAULT 0,
+    last_purchase_date DATE NULL,
+    remarks TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_email (email),
+    INDEX idx_customer_segment (customer_segment),
+    INDEX idx_total_purchases (total_purchases)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ============================================
 -- Sales Tables
 -- ============================================
 
 -- Sales Table
 CREATE TABLE IF NOT EXISTS sales (
     sale_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NULL,
     sale_number VARCHAR(50) UNIQUE NOT NULL,
     user_id INT NOT NULL,
     subtotal DECIMAL(10,2) NOT NULL,
@@ -131,8 +154,10 @@ CREATE TABLE IF NOT EXISTS sales (
     sale_status ENUM('COMPLETED', 'REFUNDED', 'PARTIAL_REFUND') DEFAULT 'COMPLETED',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id) ON DELETE SET NULL,
     INDEX idx_sale_number (sale_number),
     INDEX idx_user_id (user_id),
+    INDEX idx_customer_id (customer_id),
     INDEX idx_created_at (created_at),
     INDEX idx_sale_status (sale_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
