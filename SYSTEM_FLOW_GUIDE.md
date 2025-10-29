@@ -251,11 +251,56 @@ Coupon: MAXUSED
 
 ---
 
-#### **Step 6: Checkout and Payment**
+#### **Step 6: Customer Selection for Loyalty Points**
 
 ```
 Enter your choice: 9
 
+SELECT CUSTOMER TYPE:
+1. 🔍 Existing Customer (Search)
+2. ➕ New Customer (Quick Add)
+3. 👤 Walk-in (No loyalty points)
+
+💡 TIP: Link to customer to earn loyalty points!
+
+Enter choice (1-3): 1
+
+Enter customer name, email, or phone: Sarah
+Searching for customers...
+
+CUSTOMER FOUND:
+ID: 123
+Name: Sarah Lee
+Email: sarah@email.com
+Segment: ⭐ VIP
+Total Spent: $25,000.00
+Loyalty Points: 25,000 pts
+
+Use this customer? (y/n): y
+✅ Customer linked: Sarah Lee
+```
+
+**📝 Customer Linking Guide:**
+- **Option 1 (Existing):** Earn loyalty points, track purchase history
+- **Option 2 (New):** Create new customer, start earning points
+- **Option 3 (Walk-in):** No points, faster checkout
+
+**💰 Loyalty Points System:**
+- ✅ **Earn Rate:** 1 point per $1 spent
+- ✅ **Applies to:** Total amount after discounts
+- ✅ **Example:** $264.60 purchase = 264 points earned
+- ✅ **Accumulation:** Points automatically added to customer balance
+- ✅ **Segments:** 
+  - New: < $500 total spent
+  - Regular: $500-$4,999
+  - Premium: $5,000-$19,999
+  - VIP: $20,000+
+
+---
+
+#### **Step 7: Checkout and Payment**
+
+```
 ========== SHOPPING CART ==========
 [Cart display showing total: $264.60]
 
@@ -327,6 +372,96 @@ Loyalty Points Earned: 264
      Thank you for shopping with us!
 ========================================
 ```
+
+---
+
+### **Checking Customer Loyalty Points (All Staff)**
+
+```
+Main Menu > Option 3: Check Customer Points & Segment
+
+Enter customer name, email, or phone: alice@email.com
+
+Searching for customers...
+
+╔═══════════════════════════════════════════════════════════╗
+║                👥 CUSTOMER DETAILS                        ║
+╚═══════════════════════════════════════════════════════════╝
+
+Personal Information:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Customer ID:       25
+  Name:              Alice Chen
+  Email:             alice@email.com
+  Phone:             +1-555-0123
+  
+Account Status:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Segment:           ⭐ VIP
+  Total Spent:       $85,420.00
+  Loyalty Points:    85,420 pts
+  Last Purchase:     2024-10-27
+  Member Since:      2023-05-15
+
+Remarks:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  VIP Customer - Priority service, Personal shopper available
+  High-value customer, Prefers handbags
+
+Press Enter to continue...
+```
+
+**📝 Customer Lookup Guide:**
+- **Who can access:** Sales Associate, Store Manager, Admin, Superadmin
+- **Search by:** Name, email, or phone number
+- **Shows:** Segment, total spent, loyalty points, last purchase
+- **Purpose:** Check customer status before/after sale
+
+**💰 How Loyalty Points Work:**
+
+1. **Earning Points:**
+   - Customer makes purchase: $100.00
+   - Points earned: 100 pts (1 point = $1)
+   - Points automatically added to customer account
+   - Shown on receipt
+
+2. **Point Accumulation:**
+   - Previous balance: 25,000 pts
+   - New purchase: +264 pts
+   - New balance: 25,264 pts
+   - Updated in database automatically via trigger
+
+3. **Segment Updates:**
+   - System checks total_purchases after each sale
+   - Automatically upgrades/downgrades segment:
+     - New → Regular (at $500)
+     - Regular → Premium (at $5,000)
+     - Premium → VIP (at $20,000)
+
+4. **Database Flow:**
+   ```
+   Sale Completed
+        ↓
+   INSERT INTO sales (customer_id, total_amount, loyalty_points_earned)
+        ↓
+   TRIGGER: after_sale_update_customer fires
+        ↓
+   UPDATE customers SET:
+     - total_purchases = SUM(all sales)
+     - loyalty_points = SUM(all points earned)
+     - last_purchase_date = NOW()
+        ↓
+   CALL auto_update_customer_segment()
+        ↓
+   UPDATE customer_segment based on total_purchases
+        ↓
+   ✅ Customer record updated!
+   ```
+
+**✅ What Staff Can See:**
+- **Sales Associate:** View only (search and display)
+- **Store Manager:** View only (search and display)
+- **Admin/Superadmin:** View + Edit customer details
 
 ---
 
