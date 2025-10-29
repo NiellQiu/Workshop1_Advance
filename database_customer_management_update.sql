@@ -81,18 +81,26 @@ CREATE TRIGGER after_sale_update_customer
 AFTER INSERT ON sales
 FOR EACH ROW
 BEGIN
-    -- Update customer totals
-    UPDATE customers
-    SET total_purchases = (
-            SELECT COALESCE(SUM(total_amount), 0)
-            FROM sales
-            WHERE customer_id = NEW.customer_id AND sale_status = 'COMPLETED'
-        ),
-        last_purchase_date = NOW()
-    WHERE customer_id = NEW.customer_id;
-    
-    -- Auto-update segment
-    CALL auto_update_customer_segment(NEW.customer_id);
+    -- Only update if customer_id is not NULL (skip walk-in customers)
+    IF NEW.customer_id IS NOT NULL THEN
+        -- Update customer totals and loyalty points
+        UPDATE customers
+        SET total_purchases = (
+                SELECT COALESCE(SUM(total_amount), 0)
+                FROM sales
+                WHERE customer_id = NEW.customer_id AND sale_status = 'COMPLETED'
+            ),
+            loyalty_points = (
+                SELECT COALESCE(SUM(loyalty_points_earned), 0)
+                FROM sales
+                WHERE customer_id = NEW.customer_id AND sale_status = 'COMPLETED'
+            ),
+            last_purchase_date = NOW()
+        WHERE customer_id = NEW.customer_id;
+        
+        -- Auto-update segment
+        CALL auto_update_customer_segment(NEW.customer_id);
+    END IF;
 END //
 
 DELIMITER ;
