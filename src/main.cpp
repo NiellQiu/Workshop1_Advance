@@ -125,7 +125,17 @@ int main() {
                         continue;
                 }
                 
-                int choice = getIntInput("\nEnter your choice: ", 0, 10);
+                // Get valid choice range based on role
+                int maxChoice;
+                if (role == UserRole::SUPERADMIN || role == UserRole::ADMIN) {
+                    maxChoice = 8;
+                } else if (role == UserRole::STORE_MANAGER) {
+                    maxChoice = 7;
+                } else { // SALES_ASSOCIATE
+                    maxChoice = 5;
+                }
+                
+                int choice = getIntInput("\nEnter your choice: ", 0, maxChoice);
                 
                 if (choice == 0) {
                     authManager.logout();
@@ -165,9 +175,15 @@ int main() {
                         }
                         break;
                         
-                    case 3: // Inventory (Superadmin/Admin) or Sales Processing (Store Manager) or AI (Sales Associate)
+                    case 3: // Inventory (Superadmin/Admin) or Sales Processing (Store Manager) or Check Customer (Sales Associate)
                         if (role == UserRole::SALES_ASSOCIATE) {
-                            handleAIFeatures(currentUser);
+                            // Quick customer lookup for Sales Associates
+                            Utils::clearScreen();
+                            std::cout << "\n========== 👥 CHECK CUSTOMER INFO ==========" << std::endl;
+                            std::string searchTerm = getInput("Enter customer name, phone, or email: ");
+                            auto customers = customerManager.searchCustomers(searchTerm);
+                            customerManager.displayCustomers(customers);
+                            Utils::pause();
                         } else if (role == UserRole::STORE_MANAGER) {
                             handleSalesProcessing(salesModule); // Store Manager can process sales
                         } else {
@@ -175,19 +191,58 @@ int main() {
                         }
                         break;
                         
-                    case 4: // Sales (Superadmin/Admin) or Reports (Store Manager)
-                        if (role == UserRole::STORE_MANAGER) {
+                    case 4: // Sales (Superadmin/Admin) or Reports (Store Manager) or AI Features (Sales Associate)
+                        if (role == UserRole::SALES_ASSOCIATE) {
+                            handleAIFeatures(currentUser);
+                        } else if (role == UserRole::STORE_MANAGER) {
                             handleReporting(reportingModule);
-                        } else if (role != UserRole::SALES_ASSOCIATE) {
+                        } else {
                             handleSalesProcessing(salesModule);
                         }
                         break;
                         
-                    case 5: // Reports (Superadmin/Admin) or Low Stock (Store Manager)
-                        if (role == UserRole::STORE_MANAGER) {
+                    case 5: // Reports (Superadmin/Admin) or Low Stock (Store Manager) or Change Password (Sales Associate)
+                        if (role == UserRole::SALES_ASSOCIATE) {
+                            // Change password for Sales Associate
+                            Utils::clearScreen();
+                            std::cout << "\n════════════════════════════════════════" << std::endl;
+                            std::cout << "    🔑 CHANGE MY PASSWORD" << std::endl;
+                            std::cout << "════════════════════════════════════════\n" << std::endl;
+                            
+                            std::cout << "📋 PASSWORD REQUIREMENTS:" << std::endl;
+                            std::cout << "   • Minimum 8 characters" << std::endl;
+                            std::cout << "   • At least 1 uppercase letter (A-Z)" << std::endl;
+                            std::cout << "   • At least 1 lowercase letter (a-z)" << std::endl;
+                            std::cout << "   • At least 1 number (0-9)" << std::endl;
+                            std::cout << "   • At least 1 special character (!@#$%^&*)" << std::endl;
+                            std::cout << "   • Example: MyPass123!" << std::endl;
+                            std::cout << "════════════════════════════════════════\n" << std::endl;
+                            
+                            std::cout << "💡 Enter your current password for verification\n";
+                            std::cout << "Current Password: ";
+                            std::string currentPassword = Utils::getPasswordInput();
+                            
+                            std::cout << "\n💡 Enter your new password (must meet requirements above)\n";
+                            std::cout << "New Password: ";
+                            std::string newPassword = Utils::getPasswordInput();
+                            
+                            std::cout << "\n💡 Re-enter your new password to confirm\n";
+                            std::cout << "Confirm Password: ";
+                            std::string confirmPassword = Utils::getPasswordInput();
+                            
+                            if (newPassword != confirmPassword) {
+                                std::cerr << "\n❌ ERROR: Passwords don't match!" << std::endl;
+                                std::cout << "💡 TIP: Make sure you type the exact same password twice." << std::endl;
+                            } else if (userManager.changePassword(currentUser->getUserId(), currentPassword, newPassword)) {
+                                std::cout << "\n✅ Password changed successfully!" << std::endl;
+                            } else {
+                                std::cerr << "\n❌ Failed to change password. Please check your current password." << std::endl;
+                            }
+                            Utils::pause();
+                        } else if (role == UserRole::STORE_MANAGER) {
                             invManager.displayLowStockAlerts();
                             Utils::pause();
-                        } else if (role != UserRole::SALES_ASSOCIATE) {
+                        } else {
                             handleReporting(reportingModule);
                         }
                         break;
@@ -415,8 +470,9 @@ void displaySalesAssociateMenu() {
     std::cout << "========================================" << std::endl;
     std::cout << "1. Sales Processing" << std::endl;
     std::cout << "2. View Products" << std::endl;
-    std::cout << "3. 🤖 AI Product Recommendations" << std::endl;
-    std::cout << "4. 🔑 Change My Password" << std::endl;
+    std::cout << "3. 👥 Check Customer Points & Segment" << std::endl;
+    std::cout << "4. 🤖 AI Product Recommendations" << std::endl;
+    std::cout << "5. 🔑 Change My Password" << std::endl;
     std::cout << "0. Logout" << std::endl;
     std::cout << "========================================" << std::endl;
 }

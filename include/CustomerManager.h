@@ -27,11 +27,12 @@ struct Customer {
     std::string phone;
     CustomerSegment segment;
     double totalPurchases;
+    int loyaltyPoints;
     std::string lastPurchaseDate;
     std::string remarks;
     std::string createdAt;
     
-    Customer() : customerId(0), segment(CustomerSegment::NEW), totalPurchases(0.0) {}
+    Customer() : customerId(0), segment(CustomerSegment::NEW), totalPurchases(0.0), loyaltyPoints(0) {}
     
     std::string getSegmentString() const {
         switch(segment) {

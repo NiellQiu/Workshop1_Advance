@@ -25,6 +25,7 @@ void Customer::display() const {
     
     std::cout << "Total Purchases: $" << std::fixed << std::setprecision(2) 
               << totalPurchases << std::endl;
+    std::cout << "Loyalty Points: " << loyaltyPoints << " points" << std::endl;
     std::cout << "Last Purchase: " << (lastPurchaseDate.empty() ? "Never" : lastPurchaseDate) 
               << std::endl;
     
@@ -294,6 +295,7 @@ std::unique_ptr<Customer> CustomerManager::getCustomer(int customerId) {
         std::string query = 
             "SELECT c.customer_id, c.name, c.email, c.phone, c.customer_segment, "
             "       COALESCE(c.total_purchases, 0) as total_purchases, "
+            "       COALESCE(c.loyalty_points, 0) as loyalty_points, "
             "       c.last_purchase_date, c.remarks, c.created_at "
             "FROM customers c "
             "WHERE c.customer_id = ?";
@@ -310,6 +312,7 @@ std::unique_ptr<Customer> CustomerManager::getCustomer(int customerId) {
             customer->phone = result->isNull("phone") ? "" : result->getString("phone");
             customer->segment = Customer::stringToSegment(result->getString("customer_segment"));
             customer->totalPurchases = result->getDouble("total_purchases");
+            customer->loyaltyPoints = result->getInt("loyalty_points");
             customer->lastPurchaseDate = result->isNull("last_purchase_date") ? "" 
                                         : result->getString("last_purchase_date");
             customer->remarks = result->isNull("remarks") ? "" : result->getString("remarks");
@@ -333,6 +336,7 @@ std::vector<Customer> CustomerManager::searchCustomers(const std::string& search
         std::string query = 
             "SELECT customer_id, name, email, phone, customer_segment, "
             "       COALESCE(total_purchases, 0) as total_purchases, "
+            "       COALESCE(loyalty_points, 0) as loyalty_points, "
             "       last_purchase_date, remarks "
             "FROM customers "
             "WHERE name LIKE ? OR email LIKE ? OR phone LIKE ? "
@@ -354,6 +358,7 @@ std::vector<Customer> CustomerManager::searchCustomers(const std::string& search
             customer.phone = result->isNull("phone") ? "" : result->getString("phone");
             customer.segment = Customer::stringToSegment(result->getString("customer_segment"));
             customer.totalPurchases = result->getDouble("total_purchases");
+            customer.loyaltyPoints = result->getInt("loyalty_points");
             customer.lastPurchaseDate = result->isNull("last_purchase_date") ? "" 
                                         : result->getString("last_purchase_date");
             customer.remarks = result->isNull("remarks") ? "" : result->getString("remarks");
@@ -379,6 +384,7 @@ std::vector<Customer> CustomerManager::getCustomersBySegment(CustomerSegment seg
         std::string query = 
             "SELECT customer_id, name, email, phone, customer_segment, "
             "       COALESCE(total_purchases, 0) as total_purchases, "
+            "       COALESCE(loyalty_points, 0) as loyalty_points, "
             "       last_purchase_date, remarks "
             "FROM customers "
             "WHERE customer_segment = ? "
@@ -396,6 +402,7 @@ std::vector<Customer> CustomerManager::getCustomersBySegment(CustomerSegment seg
             customer.phone = result->isNull("phone") ? "" : result->getString("phone");
             customer.segment = Customer::stringToSegment(result->getString("customer_segment"));
             customer.totalPurchases = result->getDouble("total_purchases");
+            customer.loyaltyPoints = result->getInt("loyalty_points");
             customer.lastPurchaseDate = result->isNull("last_purchase_date") ? "" 
                                         : result->getString("last_purchase_date");
             customer.remarks = result->isNull("remarks") ? "" : result->getString("remarks");
@@ -417,6 +424,7 @@ std::vector<Customer> CustomerManager::getAllCustomers() {
         std::string query = 
             "SELECT customer_id, name, email, phone, customer_segment, "
             "       COALESCE(total_purchases, 0) as total_purchases, "
+            "       COALESCE(loyalty_points, 0) as loyalty_points, "
             "       last_purchase_date, remarks "
             "FROM customers "
             "ORDER BY total_purchases DESC";
@@ -431,6 +439,7 @@ std::vector<Customer> CustomerManager::getAllCustomers() {
             customer.phone = result->isNull("phone") ? "" : result->getString("phone");
             customer.segment = Customer::stringToSegment(result->getString("customer_segment"));
             customer.totalPurchases = result->getDouble("total_purchases");
+            customer.loyaltyPoints = result->getInt("loyalty_points");
             customer.lastPurchaseDate = result->isNull("last_purchase_date") ? "" 
                                         : result->getString("last_purchase_date");
             customer.remarks = result->isNull("remarks") ? "" : result->getString("remarks");
@@ -563,6 +572,7 @@ std::vector<Customer> CustomerManager::getCustomersNeedingAttention() {
         std::string query = 
             "SELECT customer_id, name, email, phone, customer_segment, "
             "       COALESCE(total_purchases, 0) as total_purchases, "
+            "       COALESCE(loyalty_points, 0) as loyalty_points, "
             "       last_purchase_date, remarks "
             "FROM customers "
             "WHERE customer_segment IN ('At-Risk') "
@@ -581,6 +591,7 @@ std::vector<Customer> CustomerManager::getCustomersNeedingAttention() {
             customer.phone = result->isNull("phone") ? "" : result->getString("phone");
             customer.segment = Customer::stringToSegment(result->getString("customer_segment"));
             customer.totalPurchases = result->getDouble("total_purchases");
+            customer.loyaltyPoints = result->getInt("loyalty_points");
             customer.lastPurchaseDate = result->isNull("last_purchase_date") ? "" 
                                         : result->getString("last_purchase_date");
             customer.remarks = result->isNull("remarks") ? "" : result->getString("remarks");
@@ -650,15 +661,16 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
         return;
     }
     
-    std::cout << "\n" << std::string(120, '=') << std::endl;
+    std::cout << "\n" << std::string(140, '=') << std::endl;
     std::cout << std::left 
               << std::setw(5) << "ID"
               << std::setw(25) << "Name"
               << std::setw(30) << "Email"
               << std::setw(15) << "Segment"
               << std::setw(15) << "Total Spent"
+              << std::setw(15) << "Points"
               << std::setw(15) << "Last Purchase" << std::endl;
-    std::cout << std::string(120, '=') << std::endl;
+    std::cout << std::string(140, '=') << std::endl;
     
     for (const auto& customer : customers) {
         std::string icon;
@@ -673,11 +685,12 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
                   << std::setw(30) << customer.email.substr(0, 29)
                   << std::setw(15) << (icon + customer.getSegmentString())
                   << "$" << std::fixed << std::setprecision(2) << std::setw(14) << customer.totalPurchases
+                  << std::setw(15) << (std::to_string(customer.loyaltyPoints) + " pts")
                   << std::setw(15) << (customer.lastPurchaseDate.empty() ? "Never" : customer.lastPurchaseDate.substr(0, 10))
                   << std::endl;
     }
     
-    std::cout << std::string(120, '=') << std::endl;
+    std::cout << std::string(140, '=') << std::endl;
     std::cout << "Total: " << customers.size() << " customers" << std::endl;
 }
 
