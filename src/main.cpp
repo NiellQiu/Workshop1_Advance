@@ -405,76 +405,86 @@ int main() {
 
 void displayMainMenu() {
     Utils::clearScreen();
-    std::cout << "\n========================================" << std::endl;
-    std::cout << "  DESIGNER RETAIL MANAGEMENT SYSTEM" << std::endl;
-    std::cout << "========================================" << std::endl;
-    std::cout << "1. Login" << std::endl;
-    std::cout << "2. Exit" << std::endl;
-    std::cout << "========================================" << std::endl;
+    UI::printHeader("DESIGNER RETAIL MANAGEMENT SYSTEM", UI::MENU_WIDTH);
+    
+    std::vector<std::string> options = {
+        "1. " + UI::ICON_KEY + " Login",
+        "2. " + UI::ICON_USER + " Exit"
+    };
+    
+    UI::printMenuBox("", options);
 }
 
 void displaySuperadminMenu() {
     Utils::clearScreen();
-    std::cout << "\n========================================" << std::endl;
-    std::cout << "    SUPERADMIN DASHBOARD" << std::endl;
-    std::cout << "========================================" << std::endl;
-    std::cout << "1. User Management" << std::endl;
-    std::cout << "2. Customer Management" << std::endl;
-    std::cout << "3. Inventory Management" << std::endl;
-    std::cout << "4. Sales Processing" << std::endl;
-    std::cout << "5. Reports" << std::endl;
-    std::cout << "6. Low Stock Alerts" << std::endl;
-    std::cout << "7. 🤖 AI Features" << std::endl;
-    std::cout << "8. 🔑 Change My Password" << std::endl;
-    std::cout << "0. Logout" << std::endl;
-    std::cout << "========================================" << std::endl;
+    UI::printHeader("SUPERADMIN DASHBOARD", UI::MENU_WIDTH);
+    
+    std::vector<std::string> options = {
+        "1. " + UI::ICON_USERS + " User Management",
+        "2. " + UI::ICON_USERS + " Customer Management",
+        "3. " + UI::ICON_BOX + " Inventory Management",
+        "4. " + UI::ICON_CART + " Sales Processing",
+        "5. " + UI::ICON_CHART + " Reports",
+        "6. " + UI::ICON_WARNING + " Low Stock Alerts",
+        "7. " + UI::ICON_ROBOT + " AI Features",
+        "8. " + UI::ICON_KEY + " Change My Password",
+        "0. " + UI::ICON_USER + " Logout"
+    };
+    
+    UI::printMenuBox("", options);
 }
 
 void displayAdminMenu() {
     Utils::clearScreen();
-    std::cout << "\n========================================" << std::endl;
-    std::cout << "      ADMIN DASHBOARD" << std::endl;
-    std::cout << "========================================" << std::endl;
-    std::cout << "1. User Management" << std::endl;
-    std::cout << "2. Customer Management" << std::endl;
-    std::cout << "3. Inventory Management" << std::endl;
-    std::cout << "4. Sales Processing" << std::endl;
-    std::cout << "5. Reports" << std::endl;
-    std::cout << "6. Low Stock Alerts" << std::endl;
-    std::cout << "7. 🤖 AI Features" << std::endl;
-    std::cout << "8. 🔑 Change My Password" << std::endl;
-    std::cout << "0. Logout" << std::endl;
-    std::cout << "========================================" << std::endl;
+    UI::printHeader("ADMIN DASHBOARD", UI::MENU_WIDTH);
+    
+    std::vector<std::string> options = {
+        "1. " + UI::ICON_USERS + " User Management",
+        "2. " + UI::ICON_USERS + " Customer Management",
+        "3. " + UI::ICON_BOX + " Inventory Management",
+        "4. " + UI::ICON_CART + " Sales Processing",
+        "5. " + UI::ICON_CHART + " Reports",
+        "6. " + UI::ICON_WARNING + " Low Stock Alerts",
+        "7. " + UI::ICON_ROBOT + " AI Features",
+        "8. " + UI::ICON_KEY + " Change My Password",
+        "0. " + UI::ICON_USER + " Logout"
+    };
+    
+    UI::printMenuBox("", options);
 }
 
 void displayStoreManagerMenu() {
     Utils::clearScreen();
-    std::cout << "\n========================================" << std::endl;
-    std::cout << "    STORE MANAGER DASHBOARD" << std::endl;
-    std::cout << "========================================" << std::endl;
-    std::cout << "1. Customer Management" << std::endl;
-    std::cout << "2. Inventory Management" << std::endl;
-    std::cout << "3. Sales Processing" << std::endl;
-    std::cout << "4. Reports" << std::endl;
-    std::cout << "5. Low Stock Alerts" << std::endl;
-    std::cout << "6. 🤖 AI Features" << std::endl;
-    std::cout << "7. 🔑 Change My Password" << std::endl;
-    std::cout << "0. Logout" << std::endl;
-    std::cout << "========================================" << std::endl;
+    UI::printHeader("STORE MANAGER DASHBOARD", UI::MENU_WIDTH);
+    
+    std::vector<std::string> options = {
+        "1. " + UI::ICON_USERS + " Customer Management",
+        "2. " + UI::ICON_BOX + " Inventory Management",
+        "3. " + UI::ICON_CART + " Sales Processing",
+        "4. " + UI::ICON_CHART + " Reports",
+        "5. " + UI::ICON_WARNING + " Low Stock Alerts",
+        "6. " + UI::ICON_ROBOT + " AI Features",
+        "7. " + UI::ICON_KEY + " Change My Password",
+        "0. " + UI::ICON_USER + " Logout"
+    };
+    
+    UI::printMenuBox("", options);
 }
 
 void displaySalesAssociateMenu() {
     Utils::clearScreen();
-    std::cout << "\n========================================" << std::endl;
-    std::cout << "   SALES ASSOCIATE DASHBOARD" << std::endl;
-    std::cout << "========================================" << std::endl;
-    std::cout << "1. Sales Processing" << std::endl;
-    std::cout << "2. View Products" << std::endl;
-    std::cout << "3. 👥 Check Customer Points & Segment" << std::endl;
-    std::cout << "4. 🤖 AI Product Recommendations" << std::endl;
-    std::cout << "5. 🔑 Change My Password" << std::endl;
-    std::cout << "0. Logout" << std::endl;
-    std::cout << "========================================" << std::endl;
+    UI::printHeader("SALES ASSOCIATE DASHBOARD", UI::MENU_WIDTH);
+    
+    std::vector<std::string> options = {
+        "1. " + UI::ICON_CART + " Sales Processing",
+        "2. " + UI::ICON_SEARCH + " View Products",
+        "3. " + UI::ICON_USERS + " Check Customer Points & Segment",
+        "4. " + UI::ICON_ROBOT + " AI Product Recommendations",
+        "5. " + UI::ICON_KEY + " Change My Password",
+        "0. " + UI::ICON_USER + " Logout"
+    };
+    
+    UI::printMenuBox("", options);
 }
 
 bool handleLogin(AuthManager& authManager) {

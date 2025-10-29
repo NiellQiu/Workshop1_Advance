@@ -154,6 +154,136 @@ namespace Utils {
      * Display separator line
      */
     void printSeparator(const std::vector<int>& widths);
+    
+    /**
+     * Format datetime for display
+     */
+    std::string formatDateTime(const std::chrono::system_clock::time_point& timePoint);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// UI DESIGN SYSTEM - Consistent Visual Elements
+// ═══════════════════════════════════════════════════════════════════
+
+namespace UI {
+    // Box Drawing Characters
+    const std::string BOX_TOP_LEFT = "╔";
+    const std::string BOX_TOP_RIGHT = "╗";
+    const std::string BOX_BOTTOM_LEFT = "╚";
+    const std::string BOX_BOTTOM_RIGHT = "╝";
+    const std::string BOX_HORIZONTAL = "═";
+    const std::string BOX_VERTICAL = "║";
+    const std::string BOX_VERTICAL_RIGHT = "╠";
+    const std::string BOX_VERTICAL_LEFT = "╣";
+    
+    // Line Characters
+    const std::string LINE_DOUBLE = "═";
+    const std::string LINE_SINGLE = "─";
+    const std::string LINE_HEAVY = "━";
+    
+    // Icons & Symbols
+    const std::string ICON_SUCCESS = "✅";
+    const std::string ICON_ERROR = "❌";
+    const std::string ICON_WARNING = "⚠️";
+    const std::string ICON_INFO = "ℹ️";
+    const std::string ICON_TIP = "💡";
+    const std::string ICON_STAR = "⭐";
+    const std::string ICON_SPARKLES = "✨";
+    const std::string ICON_USER = "👤";
+    const std::string ICON_USERS = "👥";
+    const std::string ICON_KEY = "🔑";
+    const std::string ICON_BOX = "📦";
+    const std::string ICON_CART = "🛒";
+    const std::string ICON_MONEY = "💰";
+    const std::string ICON_CHART = "📊";
+    const std::string ICON_ROBOT = "🤖";
+    const std::string ICON_SEARCH = "🔍";
+    const std::string ICON_SETTINGS = "⚙️";
+    const std::string ICON_CLIPBOARD = "📋";
+    const std::string ICON_PACKAGE = "📦";
+    const std::string ICON_TAG = "🏷️";
+    
+    // Standard Widths
+    const int STANDARD_WIDTH = 80;
+    const int WIDE_WIDTH = 120;
+    const int MENU_WIDTH = 60;
+    
+    /**
+     * Print a fancy header box
+     */
+    void printHeader(const std::string& title, int width = STANDARD_WIDTH);
+    
+    /**
+     * Print a section header
+     */
+    void printSectionHeader(const std::string& title, const std::string& icon = "");
+    
+    /**
+     * Print a simple separator line
+     */
+    void printLine(char character = '=', int length = STANDARD_WIDTH);
+    
+    /**
+     * Print a double-line separator
+     */
+    void printDoubleLine(int length = STANDARD_WIDTH);
+    
+    /**
+     * Print a menu box
+     */
+    void printMenuBox(const std::string& title, const std::vector<std::string>& options);
+    
+    /**
+     * Print a success message
+     */
+    void printSuccess(const std::string& message);
+    
+    /**
+     * Print an error message
+     */
+    void printError(const std::string& message);
+    
+    /**
+     * Print a warning message
+     */
+    void printWarning(const std::string& message);
+    
+    /**
+     * Print an info message
+     */
+    void printInfo(const std::string& message);
+    
+    /**
+     * Print a tip message
+     */
+    void printTip(const std::string& message);
+    
+    /**
+     * Print a boxed message
+     */
+    void printBox(const std::string& title, const std::vector<std::string>& content, int width = MENU_WIDTH);
+    
+    /**
+     * Print table with modern styling
+     */
+    void printTable(const std::vector<std::string>& headers, 
+                   const std::vector<std::vector<std::string>>& rows,
+                   const std::vector<int>& widths);
+    
+    /**
+     * Center text in a given width
+     */
+    std::string centerText(const std::string& text, int width);
+    
+    /**
+     * Pad text to the right
+     */
+    std::string padRight(const std::string& text, int width);
+    
+    /**
+     * Pad text to the left
+     */
+    std::string padLeft(const std::string& text, int width);
 }
 
 #endif // UTILS_H

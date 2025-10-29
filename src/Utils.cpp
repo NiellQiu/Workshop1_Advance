@@ -495,3 +495,165 @@ void printSeparator(const std::vector<int>& widths) {
 }
 
 } // namespace Utils
+
+std::string formatDateTime(const std::chrono::system_clock::time_point& timePoint) {
+    auto time_t = std::chrono::system_clock::to_time_t(timePoint);
+    std::tm tm = *std::localtime(&time_t);
+    std::ostringstream oss;
+    oss << std::put_time(&tm, "%Y-%m-%d %H:%M:%S");
+    return oss.str();
+}
+
+} // namespace Utils
+
+// ═══════════════════════════════════════════════════════════════════
+// UI DESIGN SYSTEM IMPLEMENTATION
+// ═══════════════════════════════════════════════════════════════════
+
+namespace UI {
+
+void printHeader(const std::string& title, int width) {
+    std::string line(width - 2, BOX_HORIZONTAL[0]);
+    std::cout << "\n" << BOX_TOP_LEFT << line << BOX_TOP_RIGHT << std::endl;
+    
+    std::string centeredTitle = centerText(title, width - 4);
+    std::cout << BOX_VERTICAL << " " << centeredTitle << " " << BOX_VERTICAL << std::endl;
+    
+    std::cout << BOX_BOTTOM_LEFT << line << BOX_BOTTOM_RIGHT << std::endl;
+}
+
+void printSectionHeader(const std::string& title, const std::string& icon) {
+    std::cout << "\n";
+    printDoubleLine();
+    if (!icon.empty()) {
+        std::cout << icon << " " << title << std::endl;
+    } else {
+        std::cout << title << std::endl;
+    }
+    printDoubleLine();
+}
+
+void printLine(char character, int length) {
+    std::cout << std::string(length, character) << std::endl;
+}
+
+void printDoubleLine(int length) {
+    std::cout << std::string(length, LINE_DOUBLE[0]) << std::endl;
+}
+
+void printMenuBox(const std::string& title, const std::vector<std::string>& options) {
+    std::cout << "\n";
+    printDoubleLine(MENU_WIDTH);
+    std::cout << centerText(title, MENU_WIDTH) << std::endl;
+    printDoubleLine(MENU_WIDTH);
+    
+    for (const auto& option : options) {
+        std::cout << option << std::endl;
+    }
+    
+    printDoubleLine(MENU_WIDTH);
+}
+
+void printSuccess(const std::string& message) {
+    std::cout << ICON_SUCCESS << " " << message << std::endl;
+}
+
+void printError(const std::string& message) {
+    std::cerr << ICON_ERROR << " " << message << std::endl;
+}
+
+void printWarning(const std::string& message) {
+    std::cout << ICON_WARNING << " " << message << std::endl;
+}
+
+void printInfo(const std::string& message) {
+    std::cout << ICON_INFO << " " << message << std::endl;
+}
+
+void printTip(const std::string& message) {
+    std::cout << ICON_TIP << " TIP: " << message << std::endl;
+}
+
+void printBox(const std::string& title, const std::vector<std::string>& content, int width) {
+    std::string line(width - 2, BOX_HORIZONTAL[0]);
+    
+    std::cout << "\n" << BOX_TOP_LEFT << line << BOX_TOP_RIGHT << std::endl;
+    
+    if (!title.empty()) {
+        std::string centeredTitle = centerText(title, width - 4);
+        std::cout << BOX_VERTICAL << " " << centeredTitle << " " << BOX_VERTICAL << std::endl;
+        std::cout << BOX_VERTICAL_RIGHT << line << BOX_VERTICAL_LEFT << std::endl;
+    }
+    
+    for (const auto& line_content : content) {
+        std::cout << BOX_VERTICAL << " " << padRight(line_content, width - 4) << " " << BOX_VERTICAL << std::endl;
+    }
+    
+    std::cout << BOX_BOTTOM_LEFT << line << BOX_BOTTOM_RIGHT << std::endl;
+}
+
+void printTable(const std::vector<std::string>& headers, 
+               const std::vector<std::vector<std::string>>& rows,
+               const std::vector<int>& widths) {
+    if (headers.size() != widths.size()) {
+        std::cerr << "Error: Headers and widths size mismatch" << std::endl;
+        return;
+    }
+    
+    // Calculate total width
+    int totalWidth = 1; // Start with 1 for left border
+    for (int w : widths) {
+        totalWidth += w + 3; // width + " | "
+    }
+    totalWidth -= 1; // Remove last separator
+    
+    std::cout << "\n" << std::string(totalWidth, LINE_DOUBLE[0]) << std::endl;
+    
+    // Print headers
+    for (size_t i = 0; i < headers.size(); ++i) {
+        std::cout << padRight(headers[i], widths[i]);
+        if (i < headers.size() - 1) std::cout << " │ ";
+    }
+    std::cout << std::endl;
+    std::cout << std::string(totalWidth, LINE_DOUBLE[0]) << std::endl;
+    
+    // Print rows
+    for (const auto& row : rows) {
+        if (row.size() != headers.size()) continue;
+        
+        for (size_t i = 0; i < row.size(); ++i) {
+            std::cout << padRight(row[i], widths[i]);
+            if (i < row.size() - 1) std::cout << " │ ";
+        }
+        std::cout << std::endl;
+    }
+    
+    std::cout << std::string(totalWidth, LINE_DOUBLE[0]) << std::endl;
+}
+
+std::string centerText(const std::string& text, int width) {
+    if (text.length() >= static_cast<size_t>(width)) {
+        return text.substr(0, width);
+    }
+    
+    int padding = (width - text.length()) / 2;
+    int remainder = (width - text.length()) % 2;
+    
+    return std::string(padding, ' ') + text + std::string(padding + remainder, ' ');
+}
+
+std::string padRight(const std::string& text, int width) {
+    if (text.length() >= static_cast<size_t>(width)) {
+        return text.substr(0, width);
+    }
+    return text + std::string(width - text.length(), ' ');
+}
+
+std::string padLeft(const std::string& text, int width) {
+    if (text.length() >= static_cast<size_t>(width)) {
+        return text.substr(0, width);
+    }
+    return std::string(width - text.length(), ' ') + text;
+}
+
+} // namespace UI
