@@ -15,11 +15,11 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- Clear child tables FIRST (tables that reference others)
 TRUNCATE TABLE sale_items;          -- References: sales, products
 TRUNCATE TABLE inventory_transactions; -- References: products, users
-TRUNCATE TABLE returns;              -- References: sales, products
 TRUNCATE TABLE login_attempts;       -- References: users
+TRUNCATE TABLE activity_logs;        -- References: users
 
 -- Clear parent tables NEXT
-TRUNCATE TABLE sales;                -- Referenced by: sale_items, returns
+TRUNCATE TABLE sales;                -- Referenced by: sale_items
 TRUNCATE TABLE coupons;              -- May be referenced by sales
 
 -- Re-enable foreign key checks

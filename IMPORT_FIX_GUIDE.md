@@ -43,7 +43,8 @@ SET FOREIGN_KEY_CHECKS = 0;
 
 TRUNCATE TABLE sale_items;
 TRUNCATE TABLE inventory_transactions;
-TRUNCATE TABLE returns;
+TRUNCATE TABLE login_attempts;
+TRUNCATE TABLE activity_logs;
 TRUNCATE TABLE sales;
 TRUNCATE TABLE coupons;
 
