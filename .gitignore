@@ -40,6 +40,11 @@ config.ini
 *.sql.backup
 backups/
 
+# Test and verification files (keep out of repo)
+*TEST*.sql
+*VERIFY*.sql
+*CLASH*.sql
+
 # Receipts and reports
 receipts/*.txt
 reports/*.csv
