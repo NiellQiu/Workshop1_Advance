@@ -191,13 +191,20 @@ Select customer type:
 
   2. ➕ New Customer (Quick add)
      → Create customer account
-     → Start earning points
+     → Start earning points immediately
 
-  3. 👤 Walk-in Customer (No customer record)
-     → No points accumulated
+  3. 👤 Walk-in Member (Quick Register)
+     → Customer wants loyalty points tracked
+     → Capture basic info (name, phone, email)
+     → Earn points from this purchase
+     → Provide customer ID for future visits
+
+  4. 👥 Walk-in Guest (Anonymous)
+     → No customer record needed
+     → No points earned
      → Faster checkout
 
-Enter choice (1-3): [  ]
+Enter choice (1-4): [  ]
 
 IF OPTION 1 SELECTED:
 ┌───────────────────────────────────────────────┐
@@ -217,11 +224,41 @@ Display matching customers:
 │ Use this customer? (y/n): [  ]               │
 └───────────────────────────────────────────────┘
 
-IF OPTION 2 SELECTED:
-Display quick add form (Name, Email, Phone)
+IF OPTION 2 SELECTED (New Customer):
+Display quick add form:
+┌───────────────────────────────────────────────┐
+│ ➕ QUICK ADD NEW CUSTOMER                     │
+├───────────────────────────────────────────────┤
+│ Customer Name: [                            ] │
+│ Phone Number:  [                            ] │
+│ Email:         [                            ] │
+│                                               │
+│ [  Submit  ]  [  Cancel  ]                   │
+└───────────────────────────────────────────────┘
 
-IF OPTION 3 SELECTED:
+IF OPTION 3 SELECTED (Walk-in Member):
+Display walk-in member registration:
+┌───────────────────────────────────────────────┐
+│ 👤 WALK-IN MEMBER REGISTRATION                │
+├───────────────────────────────────────────────┤
+│ 💡 Capture customer info to track points     │
+│                                               │
+│ Customer Name: [                            ] │ *Required
+│ Phone Number:  [                            ] │
+│ Email:         [                            ] │ Optional
+│                                               │
+│ [  Register  ]  [  Skip - Use Guest  ]       │
+└───────────────────────────────────────────────┘
+
+On success:
+✅ Walk-in member registered! ID: 123
+✅ Customer will earn loyalty points!
+✅ They can return with ID: 123 for future purchases
+
+IF OPTION 4 SELECTED (Walk-in Guest):
 Proceed with customer_id = NULL
+Display: "✅ Proceeding without customer record"
+Display: "⚠️  Note: No loyalty points will be accumulated"
 ```
 
 ---

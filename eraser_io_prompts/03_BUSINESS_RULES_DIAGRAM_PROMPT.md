@@ -76,9 +76,10 @@ Create a flowchart showing:
 - Display: On receipt and customer lookup
 
 **RULE 3: Eligibility**
-- Registered customers ONLY
-- Walk-in customers: Points calculated but NOT accumulated
-- customer_id must NOT be NULL
+- Registered customers: Full point accumulation
+- New customers: Start earning immediately
+- Walk-in members: Full point accumulation + customer ID for future
+- Walk-in guests: Points calculated but NOT accumulated (customer_id = NULL)
 
 **RULE 4: Point Redemption (Future)**
 - Not yet implemented
@@ -92,10 +93,26 @@ Calculate Points = FLOOR(total_amount)
     ↓
 Store in sales.loyalty_points_earned
     ↓
-Customer Linked? (customer_id NOT NULL)
-    ├─ YES → Accumulate to customers.loyalty_points
-    │         (Trigger: SUM all points earned)
-    └─ NO → Points shown on receipt only (walk-in)
+Customer Type Check:
+    ├─ Existing Customer (customer_id NOT NULL)
+    │     → Accumulate to customers.loyalty_points
+    │     → Update total_purchases
+    │     → Update segment if needed
+    │
+    ├─ New Customer (just added)
+    │     → Accumulate to customers.loyalty_points
+    │     → First purchase recorded
+    │     → Segment = 'New'
+    │
+    ├─ Walk-in Member (customer_id NOT NULL)
+    │     → Accumulate to customers.loyalty_points
+    │     → Provide customer ID for future visits
+    │     → Can return and identify by ID
+    │
+    └─ Walk-in Guest (customer_id = NULL)
+          → Points shown on receipt only
+          → NOT accumulated in database
+          → No customer tracking
 ```
 
 ---

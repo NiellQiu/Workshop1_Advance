@@ -251,19 +251,35 @@ Coupon: MAXUSED
 
 ---
 
-#### **Step 6: Customer Selection for Loyalty Points**
+#### **Step 6: Customer Selection for Loyalty Points (NEW - 4 OPTIONS)**
 
 ```
 Enter your choice: 9
 
-SELECT CUSTOMER TYPE:
-1. 🔍 Existing Customer (Search)
+========== SELECT CUSTOMER ==========
+💡 TIP: Link customers to track loyalty points!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. 🔍 Existing Customer (Search/Select)
+   → Earn loyalty points
+   → Track purchase history
+
 2. ➕ New Customer (Quick Add)
-3. 👤 Walk-in (No loyalty points)
+   → Create customer account
+   → Start earning points immediately
 
-💡 TIP: Link to customer to earn loyalty points!
+3. 👤 Walk-in Member (Quick Register)
+   → Customer wants loyalty points tracked
+   → Capture basic info (name, phone, email)
+   → Earn points from this purchase
 
-Enter choice (1-3): 1
+4. 👥 Walk-in Guest (Anonymous)
+   → No customer record needed
+   → No points earned
+   → Faster checkout
+=====================================
+
+Enter choice (1-4): 1
 
 Enter customer name, email, or phone: Sarah
 Searching for customers...
@@ -280,15 +296,58 @@ Use this customer? (y/n): y
 ✅ Customer linked: Sarah Lee
 ```
 
-**📝 Customer Linking Guide:**
-- **Option 1 (Existing):** Earn loyalty points, track purchase history
-- **Option 2 (New):** Create new customer, start earning points
-- **Option 3 (Walk-in):** No points, faster checkout
+**📝 Customer Linking Guide (NEW - 4 OPTIONS):**
+
+**Option 1: 🔍 Existing Customer**
+- ✅ Search by name, email, or customer ID
+- ✅ Earn loyalty points
+- ✅ Track purchase history
+- ✅ View segment (VIP/Premium/Regular/New)
+- ✅ See current points balance
+
+**Option 2: ➕ New Customer (Quick Add)**
+- ✅ Create full customer account
+- ✅ Requires: Name, Email (unique)
+- ✅ Optional: Phone
+- ✅ Start earning points immediately
+- ✅ Segment starts as "New"
+
+**Option 3: 👤 Walk-in Member (Quick Register) - NEW!**
+- ✅ Customer walks in but WANTS loyalty points
+- ✅ Quick registration with minimal info
+- ✅ Requires: Name only (email optional)
+- ✅ System generates unique email if not provided
+- ✅ Earns loyalty points from THIS purchase
+- ✅ Receives customer ID to return with later
+- ✅ Example: "Hi, I'm John, I'd like to earn points"
+  - Staff enters: Name: "John Smith"
+  - Phone: "555-1234" (optional)
+  - Email: Auto-generated "walkin_1730073245@guest.com"
+  - Customer gets ID: 45
+  - **Customer returns later:** "I'm customer ID 45"
+
+**Option 4: 👥 Walk-in Guest (Anonymous)**
+- ✅ True anonymous walk-in (no tracking desired)
+- ✅ No customer record created
+- ✅ No points earned (customer_id = NULL)
+- ✅ Faster checkout
+- ✅ Example: Tourist buying one-time gift
 
 **💰 Loyalty Points System:**
 - ✅ **Earn Rate:** 1 point per $1 spent
 - ✅ **Applies to:** Total amount after discounts
 - ✅ **Example:** $264.60 purchase = 264 points earned
+- ✅ **Who Earns Points:**
+  - Option 1 (Existing): ✅ YES - Accumulated
+  - Option 2 (New): ✅ YES - First points
+  - Option 3 (Walk-in Member): ✅ YES - Accumulated (NEW!)
+  - Option 4 (Walk-in Guest): ❌ NO - Not tracked
+
+**🎯 When to Use Each Option:**
+- **Option 1:** Returning customer with account
+- **Option 2:** First-time customer, wants full account
+- **Option 3:** Walk-in wants points but no pre-existing account (NEW!)
+- **Option 4:** Tourist, one-time buyer, prefers anonymity
 - ✅ **Accumulation:** Points automatically added to customer balance
 - ✅ **Segments:** 
   - New: < $500 total spent

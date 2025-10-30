@@ -1066,13 +1066,26 @@ void handleSalesProcessing(SalesModule& salesModule) {
                 
                 // CUSTOMER SELECTION
                 std::cout << "\n========== SELECT CUSTOMER ==========" << std::endl;
-                std::cout << "1. Existing Customer (Search/Select)" << std::endl;
-                std::cout << "2. New Customer (Quick Add)" << std::endl;
-                std::cout << "3. Walk-in Customer (No Record)" << std::endl;
+                std::cout << "💡 TIP: Link customers to track loyalty points!" << std::endl;
+                std::cout << "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
+                std::cout << "1. 🔍 Existing Customer (Search/Select)" << std::endl;
+                std::cout << "   → Earn loyalty points" << std::endl;
+                std::cout << "   → Track purchase history" << std::endl;
+                std::cout << "\n2. ➕ New Customer (Quick Add)" << std::endl;
+                std::cout << "   → Create customer account" << std::endl;
+                std::cout << "   → Start earning points immediately" << std::endl;
+                std::cout << "\n3. 👤 Walk-in Member (Quick Register)" << std::endl;
+                std::cout << "   → Customer wants loyalty points tracked" << std::endl;
+                std::cout << "   → Capture basic info (name, phone, email)" << std::endl;
+                std::cout << "   → Earn points from this purchase" << std::endl;
+                std::cout << "\n4. 👥 Walk-in Guest (Anonymous)" << std::endl;
+                std::cout << "   → No customer record needed" << std::endl;
+                std::cout << "   → No points earned" << std::endl;
+                std::cout << "   → Faster checkout" << std::endl;
                 std::cout << "=====================================" << std::endl;
                 
-                int customerChoice = getIntInput("Select option: ", 1, 3);
-                int customerId = 0;  // 0 for walk-in
+                int customerChoice = getIntInput("Select option: ", 1, 4);
+                int customerId = 0;  // 0 for walk-in guest
                 
                 if (customerChoice == 1) {
                     // EXISTING CUSTOMER
@@ -1140,7 +1153,9 @@ void handleSalesProcessing(SalesModule& salesModule) {
                     
                 } else if (customerChoice == 2) {
                     // NEW CUSTOMER (Quick Add)
-                    std::cout << "\n--- Quick Add Customer ---" << std::endl;
+                    std::cout << "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
+                    std::cout << "   ➕ QUICK ADD NEW CUSTOMER" << std::endl;
+                    std::cout << "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
                     std::string name = getInput("Customer Name: ");
                     std::string phone = getInput("Phone Number: ");
                     std::string email = getInput("Email (optional, press Enter to skip): ");
@@ -1149,16 +1164,58 @@ void handleSalesProcessing(SalesModule& salesModule) {
                     customerId = tempCM.addCustomer(name, email.empty() ? "no-email@unknown.com" : email, phone, "");
                     
                     if (customerId > 0) {
-                        std::cout << "✓ New customer added! ID: " << customerId << std::endl;
+                        std::cout << "✓ New customer added successfully! ID: " << customerId << std::endl;
+                        std::cout << "✓ Customer will earn loyalty points from this purchase!" << std::endl;
                     } else {
-                        std::cerr << "✗ Failed to add customer. Using walk-in instead." << std::endl;
+                        std::cerr << "✗ Failed to add customer. Proceeding as walk-in guest." << std::endl;
                         customerId = 0;
                     }
                     
+                } else if (customerChoice == 3) {
+                    // WALK-IN MEMBER (Quick Register)
+                    std::cout << "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
+                    std::cout << "   👤 WALK-IN MEMBER REGISTRATION" << std::endl;
+                    std::cout << "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
+                    std::cout << "💡 Capture customer info to track loyalty points" << std::endl;
+                    std::cout << std::endl;
+                    
+                    std::string name = getInput("Customer Name: ");
+                    if (name.empty()) {
+                        std::cerr << "✗ Name is required. Proceeding as walk-in guest." << std::endl;
+                        customerId = 0;
+                    } else {
+                        std::string phone = getInput("Phone Number: ");
+                        std::string email = getInput("Email (optional, press Enter to skip): ");
+                        
+                        // Generate unique email if not provided
+                        std::string finalEmail = email;
+                        if (email.empty()) {
+                            // Generate unique email using timestamp
+                            std::time_t now = std::time(nullptr);
+                            finalEmail = "walkin_" + std::to_string(now) + "@guest.com";
+                        }
+                        
+                        CustomerManager tempCM(currentUser);
+                        customerId = tempCM.addCustomer(name, finalEmail, phone, "Walk-in member");
+                        
+                        if (customerId > 0) {
+                            std::cout << "\n✓ Walk-in member registered successfully! ID: " << customerId << std::endl;
+                            std::cout << "✓ Customer will earn loyalty points from this purchase!" << std::endl;
+                            std::cout << "✓ They can return and provide ID: " << customerId << " for future purchases" << std::endl;
+                        } else {
+                            std::cerr << "✗ Failed to register walk-in member. Proceeding as walk-in guest." << std::endl;
+                            customerId = 0;
+                        }
+                    }
+                    
                 } else {
-                    // WALK-IN
+                    // WALK-IN GUEST (Anonymous)
+                    std::cout << "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
+                    std::cout << "   👥 WALK-IN GUEST (ANONYMOUS)" << std::endl;
+                    std::cout << "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
                     customerId = 0;
                     std::cout << "✓ Proceeding without customer record" << std::endl;
+                    std::cout << "⚠️  Note: No loyalty points will be accumulated" << std::endl;
                 }
                 
                 // PAYMENT
