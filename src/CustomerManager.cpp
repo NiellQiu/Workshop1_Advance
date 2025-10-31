@@ -775,3 +775,116 @@ bool CustomerManager::deleteCustomer(int customerId) {
         return false;
     }
 }
+
+// NEW: Display loyalty points history
+void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
+    try {
+        Database* db = Database::getInstance();
+        if (!db) {
+            std::cerr << "Database connection not available" << std::endl;
+            return;
+        }
+        
+        // Get customer info first
+        auto customer = getCustomer(customerId);
+        if (!customer) {
+            std::cout << "Customer not found!" << std::endl;
+            return;
+        }
+        
+        std::cout << "\n========================================" << std::endl;
+        std::cout << "   LOYALTY POINTS HISTORY" << std::endl;
+        std::cout << "========================================" << std::endl;
+        std::cout << "Customer: " << customer->name << std::endl;
+        std::cout << "Email: " << customer->email << std::endl;
+        std::cout << "Current Total Points: " << customer->loyaltyPoints << " ⭐" << std::endl;
+        std::cout << "========================================\n" << std::endl;
+        
+        // Query loyalty points history
+        std::string query = 
+            "SELECT lp.point_id, lp.points, lp.transaction_type, lp.sale_id, "
+            "       s.sale_number, lp.notes, lp.created_at "
+            "FROM loyalty_points lp "
+            "LEFT JOIN sales s ON lp.sale_id = s.sale_id "
+            "WHERE lp.customer_id = ? "
+            "ORDER BY lp.created_at DESC "
+            "LIMIT 50";
+        
+        auto stmt = db->prepareStatement(query);
+        if (!stmt) {
+            std::cerr << "Failed to prepare statement" << std::endl;
+            return;
+        }
+        
+        stmt->setInt(1, customerId);
+        auto result = stmt->executeQuery();
+        
+        if (!result) {
+            std::cout << "No loyalty points history found." << std::endl;
+            return;
+        }
+        
+        int totalEarned = 0;
+        int totalRedeemed = 0;
+        int count = 0;
+        
+        std::cout << std::left << std::setw(12) << "Date"
+                  << std::setw(10) << "Type"
+                  << std::setw(10) << "Points"
+                  << std::setw(20) << "Sale Number"
+                  << "Notes" << std::endl;
+        std::cout << std::string(80, '-') << std::endl;
+        
+        while (result->next()) {
+            count++;
+            std::string date = result->getString("created_at").substr(0, 10);
+            std::string type = result->getString("transaction_type");
+            int points = result->getInt("points");
+            std::string saleNum = result->isNull("sale_number") ? "N/A" : result->getString("sale_number");
+            std::string notes = result->isNull("notes") ? "" : result->getString("notes");
+            
+            // Track totals
+            if (type == "EARNED") {
+                totalEarned += points;
+            } else if (type == "REDEEMED") {
+                totalRedeemed += points;
+            }
+            
+            // Format type with emoji
+            std::string typeDisplay;
+            if (type == "EARNED") typeDisplay = "✅ EARNED";
+            else if (type == "REDEEMED") typeDisplay = "🎁 REDEEMED";
+            else if (type == "EXPIRED") typeDisplay = "⏰ EXPIRED";
+            else if (type == "ADJUSTED") typeDisplay = "🔧 ADJUSTED";
+            else typeDisplay = type;
+            
+            std::cout << std::left << std::setw(12) << date
+                      << std::setw(10) << typeDisplay
+                      << std::right << std::setw(8) << points << "  "
+                      << std::left << std::setw(20) << saleNum
+                      << notes << std::endl;
+        }
+        
+        if (count == 0) {
+            std::cout << "No transactions yet. Make a purchase to earn points!" << std::endl;
+        } else {
+            std::cout << std::string(80, '-') << std::endl;
+            std::cout << "\n📊 SUMMARY:" << std::endl;
+            std::cout << "Total Transactions: " << count << std::endl;
+            std::cout << "Total Earned: " << totalEarned << " points ✅" << std::endl;
+            if (totalRedeemed > 0) {
+                std::cout << "Total Redeemed: " << totalRedeemed << " points 🎁" << std::endl;
+            }
+            std::cout << "Current Balance: " << customer->loyaltyPoints << " points ⭐" << std::endl;
+            
+            if (count >= 50) {
+                std::cout << "\n(Showing last 50 transactions)" << std::endl;
+            }
+        }
+        
+        std::cout << "========================================\n" << std::endl;
+        
+    } catch (const std::exception& e) {
+        std::cerr << "Error displaying loyalty points history: " << e.what() << std::endl;
+    }
+}

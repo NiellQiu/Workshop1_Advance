@@ -70,6 +70,13 @@ FOR EACH ROW
 BEGIN
     -- Only update if customer_id is not NULL (skip walk-in guests)
     IF NEW.customer_id IS NOT NULL THEN
+        -- Log loyalty points transaction to loyalty_points table
+        IF NEW.loyalty_points_earned > 0 THEN
+            INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes, created_at)
+            VALUES (NEW.customer_id, NEW.loyalty_points_earned, 'EARNED', NEW.sale_id, 
+                    CONCAT('Points earned from sale #', NEW.sale_number), NOW());
+        END IF;
+        
         -- Update customer totals and loyalty points
         UPDATE customers
         SET total_purchases = (
