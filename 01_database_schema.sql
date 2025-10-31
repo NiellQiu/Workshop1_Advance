@@ -127,11 +127,14 @@ CREATE TABLE IF NOT EXISTS customers (
     total_purchases DECIMAL(10,2) DEFAULT 0.00,
     loyalty_points INT DEFAULT 0,
     last_purchase_date DATE,
+    remarks TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_email (email),
     INDEX idx_customer_segment (customer_segment),
-    INDEX idx_total_purchases (total_purchases)
+    INDEX idx_total_purchases (total_purchases),
+    INDEX idx_is_active (is_active)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================

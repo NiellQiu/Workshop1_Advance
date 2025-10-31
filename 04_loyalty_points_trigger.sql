@@ -8,11 +8,6 @@
 USE designer_retail_db;
 
 -- ============================================
--- Add remarks column for customer notes
--- ============================================
-ALTER TABLE customers ADD COLUMN IF NOT EXISTS remarks TEXT;
-
--- ============================================
 -- Stored Procedure: Auto-Update Customer Segment
 -- ============================================
 DELIMITER //
