@@ -158,13 +158,13 @@ CREATE TABLE IF NOT EXISTS sales (
     change_amount DECIMAL(10,2) DEFAULT 0.00,
     loyalty_points_earned INT DEFAULT 0,
     sale_status ENUM('PENDING', 'COMPLETED', 'REFUNDED', 'CANCELLED') DEFAULT 'COMPLETED',
-    sale_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     notes TEXT,
     FOREIGN KEY (customer_id) REFERENCES customers(customer_id) ON DELETE SET NULL,
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
     INDEX idx_customer_id (customer_id),
     INDEX idx_sale_number (sale_number),
-    INDEX idx_sale_date (sale_date),
+    INDEX idx_created_at (created_at),
     INDEX idx_sale_status (sale_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
