@@ -30,11 +30,13 @@ I've completely revised and crosschecked your entire database system!
 | **1** | `01_database_schema.sql` | 13 KB | ⭐ FIRST |
 | **2** | `02_products_and_categories.sql` | 12 KB | Second |
 | **3** | `03_employee_users.sql` | 8.4 KB | Third |
-| **4** | `04_loyalty_points_trigger.sql` | 4.3 KB | Fourth |
-| **5** | `05_sales_transactions.sql` | 24 KB | Fifth (30-90 sec) |
-| **6** | `06_realistic_data_completion.sql` | 10 KB | ⏳ LAST (5 sec) ⭐ NEW! |
+| **4** | `04_loyalty_points_trigger.sql` | 4.7 KB | Fourth |
+| **5** | `05_sales_transactions.sql` | 33 KB | Fifth (30-90 sec) ⭐ With payment variety! |
+| **6** | `06_realistic_data_completion.sql` | 21 KB | ⏳ LAST (15-30 sec) ⭐ Fixed! |
 
-**Total Import Time:** ~2.5 minutes
+**Total Import Time:** ~3 minutes
+
+**Note:** File 07 removed - payment variety now built into file 05! ✅
 
 ---
 
