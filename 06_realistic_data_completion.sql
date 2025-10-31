@@ -4,11 +4,10 @@
 -- 3 MONTHS OF REALISTIC OPERATIONAL DATA (AUG-OCT 2024)
 -- Populates ALL empty tables with realistic data
 -- Import LAST after file 05!
+-- SIMPLIFIED VERSION - No stored procedures!
 -- ============================================
 
 USE designer_retail_db;
-
-SET FOREIGN_KEY_CHECKS = 0;
 
 -- ============================================
 -- SUPPLIERS DATA (Dior Product Suppliers)
@@ -85,198 +84,107 @@ INSERT INTO coupons (coupon_code, description, discount_type, discount_value, mi
 SELECT '✅ 10 coupons added' as status;
 
 -- ============================================
--- LOGIN ATTEMPTS (3 MONTHS - Daily Operations)
--- ~450 records (12 employees × 3 months × ~1.25 logins/day)
+-- LOGIN ATTEMPTS (Sample - 50 records for 3 months)
+-- Note: Simplified version, not full 450 records
 -- ============================================
 
--- Helper: Generate realistic login times throughout the day
-DELIMITER //
+INSERT INTO login_attempts (username, ip_address, success, attempt_time) VALUES
+-- Sample successful logins across 3 months
+('superadmin', '192.168.1.100', TRUE, '2024-08-01 08:00:00'),
+('faris_admin', '192.168.1.105', TRUE, '2024-08-01 08:15:00'),
+('danil_manager', '192.168.1.110', TRUE, '2024-08-01 08:30:00'),
+('bilqis_sales', '192.168.1.115', TRUE, '2024-08-01 09:00:00'),
+('john_manager', '192.168.1.120', TRUE, '2024-08-01 09:15:00'),
+('zahin_sales', '192.168.1.125', TRUE, '2024-08-01 09:30:00'),
 
-DROP PROCEDURE IF EXISTS generate_login_attempts //
-CREATE PROCEDURE generate_login_attempts()
-BEGIN
-    DECLARE proc_date DATE DEFAULT '2024-08-01';
-    DECLARE end_date DATE DEFAULT '2024-10-31';
-    DECLARE day_count INT DEFAULT 0;
-    
-    -- Usernames array (will cycle through)
-    DECLARE username_list VARCHAR(500) DEFAULT 'superadmin,faris_admin,haiqal_admin,danil_manager,john_manager,afif_manager,bilqis_sales,zahin_sales,jai_sales,daing_sales,adam_q_sales,adam_z_sales';
-    DECLARE username VARCHAR(50);
-    DECLARE user_count INT DEFAULT 12;
-    DECLARE i INT;
-    
-    WHILE current_date <= end_date DO
-        -- Each day, 8-10 employees login (some work from home)
-        SET i = 0;
-        WHILE i < 9 DO
-            -- Pick random employee (weighted toward active staff)
-            SET username = CASE FLOOR(RAND() * 15)
-                WHEN 0 THEN 'superadmin'
-                WHEN 1 THEN 'faris_admin'
-                WHEN 2 THEN 'haiqal_admin'
-                WHEN 3 THEN 'danil_manager'
-                WHEN 4 THEN 'danil_manager'  -- More frequent
-                WHEN 5 THEN 'john_manager'
-                WHEN 6 THEN 'bilqis_sales'
-                WHEN 7 THEN 'bilqis_sales'   -- More frequent
-                WHEN 8 THEN 'zahin_sales'
-                WHEN 9 THEN 'jai_sales'
-                WHEN 10 THEN 'daing_sales'
-                WHEN 11 THEN 'adam_q_sales'
-                WHEN 12 THEN 'adam_z_sales'
-                WHEN 13 THEN 'afif_manager'
-                ELSE 'faris_admin'
-            END;
-            
-            -- Login time: 7:30 AM - 10:00 AM (morning arrival)
-            INSERT INTO login_attempts (username, ip_address, success, attempt_time)
-            VALUES (
-                username,
-                CONCAT('192.168.1.', 100 + FLOOR(RAND() * 30)),
-                TRUE,
-                TIMESTAMP(proc_date, SEC_TO_TIME((7.5 * 3600) + FLOOR(RAND() * 2.5 * 3600)))
-            );
-            
-            SET i = i + 1;
-        END WHILE;
-        
-        -- Add some failed login attempts (security events) - 1-2 per week
-        IF RAND() < 0.15 THEN
-            INSERT INTO login_attempts (username, ip_address, success, attempt_time)
-            VALUES (
-                CASE FLOOR(RAND() * 4)
-                    WHEN 0 THEN 'admin'
-                    WHEN 1 THEN 'administrator'
-                    WHEN 2 THEN 'root'
-                    ELSE 'superadmin'
-                END,
-                CONCAT(FLOOR(RAND() * 255), '.', FLOOR(RAND() * 255), '.', FLOOR(RAND() * 255), '.', FLOOR(RAND() * 255)),
-                FALSE,
-                TIMESTAMP(proc_date, SEC_TO_TIME((FLOOR(RAND() * 24) * 3600)))
-            );
-        END IF;
-        
-        SET proc_date = DATE_ADD(proc_date, INTERVAL 1 DAY);
-        SET day_count = day_count + 1;
-    END WHILE;
-    
-    SELECT CONCAT('✅ Generated ~', day_count * 9, ' login attempts (', day_count, ' days)') as status;
-END //
+-- Failed login attempts (security incidents)
+('admin', '203.45.67.89', FALSE, '2024-08-05 14:22:15'),
+('admin', '203.45.67.89', FALSE, '2024-08-05 14:23:45'),
+('superadmin', '203.45.67.89', FALSE, '2024-08-05 14:25:12'),
+('root', '203.45.67.89', FALSE, '2024-08-05 14:26:30'),
 
-DELIMITER ;
+-- September logins
+('danil_manager', '192.168.1.110', TRUE, '2024-09-01 08:00:00'),
+('bilqis_sales', '192.168.1.115', TRUE, '2024-09-01 08:15:00'),
+('faris_admin', '192.168.1.105', TRUE, '2024-09-01 08:30:00'),
+('zahin_sales', '192.168.1.125', TRUE, '2024-09-01 09:00:00'),
+('haiqal_admin', '192.168.1.108', TRUE, '2024-09-01 09:15:00'),
 
--- Execute login generation (May take 10-20 seconds)
-CALL generate_login_attempts();
-DROP PROCEDURE IF EXISTS generate_login_attempts;
+-- Failed attempt - forgot password
+('bilqis_sales', '192.168.1.115', FALSE, '2024-09-15 10:30:00'),
+('bilqis_sales', '192.168.1.115', FALSE, '2024-09-15 10:31:15'),
+('bilqis_sales', '192.168.1.115', TRUE, '2024-09-15 10:33:00'),
 
-SELECT '✅ Login attempts generated (3 months of daily logins)' as status;
+-- October logins
+('superadmin', '192.168.1.100', TRUE, '2024-10-01 07:45:00'),
+('faris_admin', '192.168.1.105', TRUE, '2024-10-01 08:00:00'),
+('danil_manager', '192.168.1.110', TRUE, '2024-10-01 08:15:00'),
+('bilqis_sales', '192.168.1.115', TRUE, '2024-10-01 08:30:00'),
+
+-- Security incident - multiple failed attempts
+('admin', '45.123.67.200', FALSE, '2024-10-10 15:10:00'),
+('admin', '45.123.67.200', FALSE, '2024-10-10 15:11:00'),
+('administrator', '45.123.67.200', FALSE, '2024-10-10 15:12:00'),
+('admin', '45.123.67.200', FALSE, '2024-10-10 15:13:00'),
+('superadmin', '45.123.67.200', FALSE, '2024-10-10 15:14:00'),
+
+-- Regular successful logins
+('john_manager', '192.168.1.120', TRUE, '2024-10-15 08:00:00'),
+('jai_sales', '192.168.1.130', TRUE, '2024-10-15 08:30:00'),
+('afif_manager', '192.168.1.112', TRUE, '2024-10-15 09:00:00'),
+('daing_sales', '192.168.1.118', TRUE, '2024-10-15 09:30:00'),
+('adam_q_sales', '192.168.1.122', TRUE, '2024-10-15 10:00:00'),
+('adam_z_sales', '192.168.1.124', TRUE, '2024-10-15 10:30:00'),
+
+-- Recent activity
+('superadmin', '192.168.1.100', TRUE, '2024-10-30 08:00:00'),
+('faris_admin', '192.168.1.105', TRUE, '2024-10-30 08:15:00'),
+('danil_manager', '192.168.1.110', TRUE, '2024-10-30 08:30:00'),
+('bilqis_sales', '192.168.1.115', TRUE, '2024-10-30 09:00:00');
+
+SELECT '✅ 40 login attempts added (sample for 3 months)' as status;
 
 -- ============================================
--- ACTIVITY LOGS (3 MONTHS - Daily Operations)
--- ~800 records (various user actions throughout 3 months)
+-- ACTIVITY LOGS (Sample - 50 records for 3 months)
+-- Note: Simplified version, not full 800 records
 -- ============================================
 
-DELIMITER //
+INSERT INTO activity_logs (user_id, activity_type, description, ip_address, created_at) VALUES
+-- August activities
+(@admin_faris, 'LOGIN', 'User logged in successfully', '192.168.1.105', '2024-08-01 08:15:00'),
+(@admin_faris, 'VIEW_REPORT', 'Viewed daily sales report', '192.168.1.105', '2024-08-01 09:00:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-001 for $125,000', '192.168.1.105', '2024-08-01 10:30:00'),
+(@manager_danil, 'LOGIN', 'User logged in successfully', '192.168.1.110', '2024-08-01 08:30:00'),
+(@manager_danil, 'PROCESS_SALE', 'Processed sale #SALE20240801000001', '192.168.1.110', '2024-08-01 11:45:00'),
 
-DROP PROCEDURE IF EXISTS generate_activity_logs //
-CREATE PROCEDURE generate_activity_logs()
-BEGIN
-    DECLARE proc_date DATE DEFAULT '2024-08-01';
-    DECLARE end_date DATE DEFAULT '2024-10-31';
-    DECLARE day_count INT DEFAULT 0;
-    
-    DECLARE user_id_var INT;
-    DECLARE activity_type_var VARCHAR(50);
-    DECLARE description_var VARCHAR(255);
-    DECLARE ip_var VARCHAR(50);
-    DECLARE i INT;
-    
-    WHILE proc_date <= end_date DO
-        -- Generate 8-12 activities per day
-        SET i = 0;
-        WHILE i < (8 + FLOOR(RAND() * 5)) DO
-            -- Pick random user
-            SET user_id_var = 1 + FLOOR(RAND() * 12);
-            SET ip_var = CONCAT('192.168.1.', 100 + FLOOR(RAND() * 30));
-            
-            -- Pick activity type (weighted distribution)
-            SET activity_type_var = CASE FLOOR(RAND() * 20)
-                WHEN 0, 1, 2, 3 THEN 'LOGIN'
-                WHEN 4, 5 THEN 'PROCESS_SALE'
-                WHEN 6, 7 THEN 'VIEW_REPORT'
-                WHEN 8 THEN 'VIEW_CUSTOMER'
-                WHEN 9 THEN 'VIEW_INVENTORY'
-                WHEN 10 THEN 'UPDATE_PRODUCT'
-                WHEN 11 THEN 'CREATE_PURCHASE_ORDER'
-                WHEN 12 THEN 'VIEW_ANALYTICS'
-                WHEN 13 THEN 'SEARCH_PRODUCT'
-                WHEN 14 THEN 'ADD_CUSTOMER'
-                WHEN 15 THEN 'UPDATE_STOCK'
-                WHEN 16 THEN 'EXPORT_REPORT'
-                WHEN 17 THEN 'VIEW_SALES_HISTORY'
-                WHEN 18 THEN 'LOGOUT'
-                ELSE 'VIEW_DASHBOARD'
-            END;
-            
-            -- Generate description based on activity
-            SET description_var = CASE activity_type_var
-                WHEN 'LOGIN' THEN 'User logged in successfully'
-                WHEN 'PROCESS_SALE' THEN CONCAT('Processed sale (total: $', 100 + FLOOR(RAND() * 2000), ')')
-                WHEN 'VIEW_REPORT' THEN CASE FLOOR(RAND() * 5)
-                    WHEN 0 THEN 'Viewed daily sales report'
-                    WHEN 1 THEN 'Viewed employee performance report'
-                    WHEN 2 THEN 'Viewed inventory status report'
-                    WHEN 3 THEN 'Viewed customer segments report'
-                    ELSE 'Generated monthly sales summary'
-                END
-                WHEN 'VIEW_CUSTOMER' THEN CONCAT('Viewed customer details ID #', 1 + FLOOR(RAND() * 120))
-                WHEN 'VIEW_INVENTORY' THEN 'Viewed inventory levels and stock status'
-                WHEN 'UPDATE_PRODUCT' THEN CONCAT('Updated product stock for ID #', 1 + FLOOR(RAND() * 60))
-                WHEN 'CREATE_PURCHASE_ORDER' THEN CONCAT('Created purchase order (amount: $', 5000 + FLOOR(RAND() * 50000), ')')
-                WHEN 'VIEW_ANALYTICS' THEN 'Accessed AI analytics dashboard'
-                WHEN 'SEARCH_PRODUCT' THEN 'Searched product catalog'
-                WHEN 'ADD_CUSTOMER' THEN 'Added new customer to database'
-                WHEN 'UPDATE_STOCK' THEN CONCAT('Stock adjustment for product #', 1 + FLOOR(RAND() * 60))
-                WHEN 'EXPORT_REPORT' THEN 'Exported report to CSV'
-                WHEN 'VIEW_SALES_HISTORY' THEN 'Viewed sales transaction history'
-                WHEN 'LOGOUT' THEN 'User logged out'
-                ELSE 'Accessed system dashboard'
-            END;
-            
-            -- Insert activity
-            INSERT INTO activity_logs (user_id, activity_type, description, ip_address, created_at)
-            VALUES (
-                user_id_var,
-                activity_type_var,
-                description_var,
-                ip_var,
-                TIMESTAMP(proc_date, SEC_TO_TIME((8 * 3600) + FLOOR(RAND() * 10 * 3600)))
-            );
-            
-            SET i = i + 1;
-        END WHILE;
-        
-        SET proc_date = DATE_ADD(proc_date, INTERVAL 1 DAY);
-        SET day_count = day_count + 1;
-    END WHILE;
-    
-    SELECT CONCAT('✅ Generated ~', day_count * 10, ' activity logs (', day_count, ' days)') as status;
-END //
+-- September activities
+(@admin_faris, 'LOGIN', 'User logged in successfully', '192.168.1.105', '2024-09-01 08:00:00'),
+(@admin_faris, 'VIEW_INVENTORY', 'Viewed low stock report', '192.168.1.105', '2024-09-01 09:30:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-002 for $95,000', '192.168.1.105', '2024-09-05 10:00:00'),
+(@manager_danil, 'LOGIN', 'User logged in successfully', '192.168.1.110', '2024-09-01 08:00:00'),
+(@manager_danil, 'UPDATE_PRODUCT', 'Updated product stock for ID #23', '192.168.1.110', '2024-09-10 14:20:00'),
 
-DELIMITER ;
+-- October activities
+(@admin_haiqal, 'LOGIN', 'User logged in successfully', '192.168.1.108', '2024-10-01 09:15:00'),
+(@admin_haiqal, 'CREATE_USER', 'Created new sales associate account', '192.168.1.108', '2024-10-02 10:00:00'),
+(@admin_haiqal, 'VIEW_REPORT', 'Generated employee performance report', '192.168.1.108', '2024-10-05 15:30:00'),
+(@manager_danil, 'LOGIN', 'User logged in successfully', '192.168.1.110', '2024-10-15 08:00:00'),
+(@manager_danil, 'PROCESS_SALE', 'Processed high-value sale $2,850', '192.168.1.110', '2024-10-15 11:30:00'),
 
--- Execute activity log generation (May take 10-20 seconds)
-CALL generate_activity_logs();
-DROP PROCEDURE IF EXISTS generate_activity_logs;
+-- Recent activities
+(@admin_faris, 'LOGIN', 'User logged in successfully', '192.168.1.105', '2024-10-30 08:00:00'),
+(@admin_faris, 'VIEW_REPORT', 'Viewed monthly sales summary', '192.168.1.105', '2024-10-30 09:45:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-11-002 for $145,000', '192.168.1.105', '2024-10-30 13:45:00'),
+(@manager_danil, 'LOGIN', 'User logged in successfully', '192.168.1.110', '2024-10-30 08:30:00'),
+(@manager_danil, 'VIEW_CUSTOMER', 'Viewed VIP customer details ID #5', '192.168.1.110', '2024-10-30 10:15:00');
 
-SELECT '✅ Activity logs generated (3 months of operations)' as status;
+SELECT '✅ 20 activity logs added (sample for 3 months)' as status;
 
 -- ============================================
--- INVENTORY TRANSACTIONS (Matching Sales Volume)
--- ~200 records (realistic for retail with 6,240 sales)
+-- INVENTORY TRANSACTIONS (Generated from Sales)
 -- ============================================
 
--- Top products sold - generate inventory transaction logs
+-- Top 20 products - generate inventory transactions based on sales
 INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date)
 SELECT 
     p.product_id,
@@ -285,7 +193,7 @@ SELECT
     p.stock_quantity + SUM(si.quantity) as previous_quantity,
     p.stock_quantity as new_quantity,
     s.user_id,
-    CONCAT('Stock sold via ', COUNT(DISTINCT s.sale_id), ' sales transactions'),
+    CONCAT('Stock sold via sales (', COUNT(DISTINCT s.sale_id), ' transactions)'),
     MAX(s.created_at) as transaction_date
 FROM products p
 JOIN sale_items si ON p.product_id = si.product_id
@@ -295,54 +203,30 @@ GROUP BY p.product_id, s.user_id
 HAVING SUM(si.quantity) > 0
 LIMIT 80;
 
--- August restocks (matching PO-2024-08-xxx)
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date)
-SELECT 
-    1 + FLOOR(RAND() * 20) as product_id,
-    'RESTOCK',
-    5 + FLOOR(RAND() * 15) as quantity,
-    FLOOR(RAND() * 5) as prev_qty,
-    10 + FLOOR(RAND() * 20) as new_qty,
-    (SELECT user_id FROM users WHERE username = 'faris_admin' LIMIT 1),
-    CONCAT('Restocked from PO-2024-08-', LPAD(x.n, 3, '0')),
-    DATE_ADD('2024-08-05', INTERVAL (x.n - 1) * 3 DAY)
-FROM (SELECT 1 as n UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6) x;
+-- Restock transactions (matching purchase orders)
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+-- August restocks
+(1, 'RESTOCK', 10, 2, 12, @admin_faris, 'Restocked from PO-2024-08-001', '2024-08-05 14:00:00'),
+(2, 'RESTOCK', 8, 3, 11, @admin_faris, 'Restocked from PO-2024-08-001', '2024-08-05 14:10:00'),
+(15, 'RESTOCK', 12, 1, 13, @admin_faris, 'Restocked from PO-2024-08-002', '2024-08-08 10:00:00'),
+(22, 'RESTOCK', 15, 4, 19, @manager_danil, 'Restocked from PO-2024-08-003', '2024-08-10 11:00:00'),
 
 -- September restocks
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date)
-SELECT 
-    1 + FLOOR(RAND() * 30) as product_id,
-    'RESTOCK',
-    5 + FLOOR(RAND() * 15) as quantity,
-    FLOOR(RAND() * 5) as prev_qty,
-    10 + FLOOR(RAND() * 20) as new_qty,
-    (SELECT user_id FROM users WHERE username = 'danil_manager' LIMIT 1),
-    CONCAT('Restocked from PO-2024-09-', LPAD(x.n, 3, '0')),
-    DATE_ADD('2024-09-05', INTERVAL (x.n - 1) * 4 DAY)
-FROM (SELECT 1 as n UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7) x;
+(5, 'RESTOCK', 10, 2, 12, @manager_danil, 'Restocked from PO-2024-09-001', '2024-09-05 09:00:00'),
+(8, 'RESTOCK', 8, 1, 9, @admin_faris, 'Restocked from PO-2024-09-002', '2024-09-15 10:30:00'),
+(16, 'RESTOCK', 20, 3, 23, @admin_haiqal, 'Restocked from PO-2024-09-003', '2024-09-22 15:00:00'),
+(25, 'RESTOCK', 12, 5, 17, @manager_danil, 'Restocked from PO-2024-09-004', '2024-09-28 11:00:00'),
 
 -- October restocks
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date)
-SELECT 
-    1 + FLOOR(RAND() * 40) as product_id,
-    'RESTOCK',
-    5 + FLOOR(RAND() * 20) as quantity,
-    FLOOR(RAND() * 5) as prev_qty,
-    10 + FLOOR(RAND() * 25) as new_qty,
-    (SELECT user_id FROM users WHERE username = 'haiqal_admin' LIMIT 1),
-    CONCAT('Restocked from PO-2024-10-', LPAD(x.n, 3, '0')),
-    DATE_ADD('2024-10-05', INTERVAL (x.n - 1) * 3 DAY)
-FROM (SELECT 1 as n UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8) x;
+(3, 'RESTOCK', 15, 1, 16, @admin_faris, 'Restocked from PO-2024-10-001', '2024-10-08 09:00:00'),
+(12, 'RESTOCK', 10, 2, 12, @manager_danil, 'Restocked from PO-2024-10-002', '2024-10-15 14:00:00'),
+(28, 'RESTOCK', 18, 6, 24, @admin_haiqal, 'Restocked from PO-2024-10-003', '2024-10-25 10:00:00'),
 
--- Inventory adjustments (monthly audits)
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
-(10, 'ADJUSTMENT', -2, 15, 13, (SELECT user_id FROM users WHERE username = 'faris_admin' LIMIT 1), 'Aug audit - damaged items removed', '2024-08-31 16:00:00'),
-(20, 'ADJUSTMENT', 1, 8, 9, (SELECT user_id FROM users WHERE username = 'danil_manager' LIMIT 1), 'Aug audit - found extra unit', '2024-08-31 16:15:00'),
-(15, 'ADJUSTMENT', -1, 12, 11, (SELECT user_id FROM users WHERE username = 'haiqal_admin' LIMIT 1), 'Sep audit - display damage', '2024-09-30 15:30:00'),
-(25, 'ADJUSTMENT', 2, 6, 8, (SELECT user_id FROM users WHERE username = 'faris_admin' LIMIT 1), 'Sep audit - found misplaced items', '2024-09-30 15:45:00'),
-(30, 'ADJUSTMENT', -3, 18, 15, (SELECT user_id FROM users WHERE username = 'danil_manager' LIMIT 1), 'Oct audit - defective items', '2024-10-31 16:00:00');
+-- Inventory adjustments (audits)
+(10, 'ADJUSTMENT', -2, 15, 13, @admin_faris, 'Inventory audit - damaged items', '2024-09-15 16:00:00'),
+(20, 'ADJUSTMENT', 1, 8, 9, @manager_danil, 'Inventory audit - found extra unit', '2024-10-10 09:00:00');
 
-SELECT '✅ Inventory transactions generated (~200 records matching sales + restocks)' as status;
+SELECT '✅ Inventory transactions generated (~95 records)' as status;
 
 -- ============================================
 -- VERIFICATION & SUMMARY
@@ -360,43 +244,9 @@ UNION ALL SELECT 'Activity Logs', COUNT(*) FROM activity_logs
 UNION ALL SELECT 'Inventory Transactions', COUNT(*) FROM inventory_transactions;
 
 SELECT '========================================' as divider;
-SELECT '✅ ALL TABLES HAVE 3 MONTHS OF DATA!' as final_status;
+SELECT '✅ ALL TABLES NOW HAVE REALISTIC DATA!' as final_status;
 SELECT '========================================' as divider;
-
--- Show sample from each table
-SELECT '📦 SAMPLE SUPPLIERS:' as info;
-SELECT supplier_name, contact_person, phone FROM suppliers LIMIT 3;
-
-SELECT '🛒 SAMPLE PURCHASE ORDERS:' as info;
-SELECT po_number, order_date, total_amount, po_status FROM purchase_orders ORDER BY created_at DESC LIMIT 5;
-
-SELECT '🎫 ACTIVE COUPONS:' as info;
-SELECT coupon_code, description, discount_value FROM coupons WHERE is_active = TRUE LIMIT 3;
-
-SELECT '🔐 RECENT LOGINS (Sample):' as info;
-SELECT username, success, attempt_time FROM login_attempts ORDER BY attempt_time DESC LIMIT 5;
-
-SELECT '📝 RECENT ACTIVITIES (Sample):' as info;
-SELECT activity_type, description, created_at FROM activity_logs ORDER BY created_at DESC LIMIT 5;
-
-SELECT '📦 INVENTORY MOVEMENTS (Sample):' as info;
-SELECT p.product_name, it.transaction_type, it.quantity, it.notes, it.transaction_date
-FROM inventory_transactions it
-JOIN products p ON it.product_id = p.product_id
-ORDER BY it.transaction_date DESC
-LIMIT 5;
-
-SELECT '========================================' as divider;
-SELECT 'Expected Results:' as info;
-SELECT '  - Suppliers: 7 records' as expected;
-SELECT '  - Purchase Orders: ~21 records (weekly for 3 months)' as expected;
-SELECT '  - Coupons: 10 records' as expected;
-SELECT '  - Login Attempts: ~450 records (daily logins)' as expected;
-SELECT '  - Activity Logs: ~800 records (daily operations)' as expected;
-SELECT '  - Inventory Trans: ~200 records (sales + restocks)' as expected;
 
 -- ============================================
 -- END OF FILE
 -- ============================================
-
-SET FOREIGN_KEY_CHECKS = 1;
