@@ -98,7 +98,12 @@ BEGIN
                              total_amount, payment_method, payment_amount, loyalty_points_earned, 
                              sale_status, created_at)
             VALUES (sale_num, @user_danil, random_customer, item_subtotal, item_tax, item_total,
-                   IF(RAND() > 0.2, 'CARD', 'CASH'), item_total, FLOOR(item_total), 'COMPLETED',
+                   CASE 
+                       WHEN RAND() < 0.50 THEN 'CARD'
+                       WHEN RAND() < 0.80 THEN 'CASH'
+                       WHEN RAND() < 0.95 THEN 'MOBILE'
+                       ELSE 'BANK_TRANSFER'
+                   END, item_total, FLOOR(item_total), 'COMPLETED',
                    TIMESTAMP(proc_date, SEC_TO_TIME((8 * 3600) + FLOOR(RAND() * 10 * 3600))));
             
             SET new_sale_id = LAST_INSERT_ID();
@@ -253,7 +258,12 @@ BEGIN
                              total_amount, payment_method, payment_amount, loyalty_points_earned, 
                              sale_status, created_at)
             VALUES (sale_num, @user_daing, random_customer, item_subtotal, item_tax, item_total,
-                   'CASH', item_total, FLOOR(item_total), 'COMPLETED',
+                   CASE 
+                       WHEN RAND() < 0.50 THEN 'CARD'
+                       WHEN RAND() < 0.80 THEN 'CASH'
+                       WHEN RAND() < 0.95 THEN 'MOBILE'
+                       ELSE 'BANK_TRANSFER'
+                   END, item_total, FLOOR(item_total), 'COMPLETED',
                    TIMESTAMP(proc_date, SEC_TO_TIME((8 * 3600) + FLOOR(RAND() * 10 * 3600))));
             
             SET new_sale_id = LAST_INSERT_ID();
@@ -282,7 +292,12 @@ BEGIN
                              total_amount, payment_method, payment_amount, loyalty_points_earned, 
                              sale_status, created_at)
             VALUES (sale_num, @user_john, random_customer, item_subtotal, item_tax, item_total,
-                   'CASH', item_total, FLOOR(item_total), 'COMPLETED',
+                   CASE 
+                       WHEN RAND() < 0.50 THEN 'CARD'
+                       WHEN RAND() < 0.80 THEN 'CASH'
+                       WHEN RAND() < 0.95 THEN 'MOBILE'
+                       ELSE 'BANK_TRANSFER'
+                   END, item_total, FLOOR(item_total), 'COMPLETED',
                    TIMESTAMP(proc_date, SEC_TO_TIME((8 * 3600) + FLOOR(RAND() * 10 * 3600))));
             
             SET new_sale_id = LAST_INSERT_ID();
@@ -310,7 +325,12 @@ BEGIN
                              total_amount, payment_method, payment_amount, loyalty_points_earned, 
                              sale_status, created_at)
             VALUES (sale_num, @user_jai, random_customer, item_subtotal, item_tax, item_total,
-                   'CASH', item_total, FLOOR(item_total), 'COMPLETED',
+                   CASE 
+                       WHEN RAND() < 0.50 THEN 'CARD'
+                       WHEN RAND() < 0.80 THEN 'CASH'
+                       WHEN RAND() < 0.95 THEN 'MOBILE'
+                       ELSE 'BANK_TRANSFER'
+                   END, item_total, FLOOR(item_total), 'COMPLETED',
                    TIMESTAMP(proc_date, SEC_TO_TIME((8 * 3600) + FLOOR(RAND() * 10 * 3600))));
             
             SET new_sale_id = LAST_INSERT_ID();

@@ -93,7 +93,7 @@ DELIMITER //
 DROP PROCEDURE IF EXISTS generate_login_attempts //
 CREATE PROCEDURE generate_login_attempts()
 BEGIN
-    DECLARE current_date DATE DEFAULT '2024-08-01';
+    DECLARE proc_date DATE DEFAULT '2024-08-01';
     DECLARE end_date DATE DEFAULT '2024-10-31';
     DECLARE day_count INT DEFAULT 0;
     
@@ -132,7 +132,7 @@ BEGIN
                 username,
                 CONCAT('192.168.1.', 100 + FLOOR(RAND() * 30)),
                 TRUE,
-                TIMESTAMP(current_date, SEC_TO_TIME((7.5 * 3600) + FLOOR(RAND() * 2.5 * 3600)))
+                TIMESTAMP(proc_date, SEC_TO_TIME((7.5 * 3600) + FLOOR(RAND() * 2.5 * 3600)))
             );
             
             SET i = i + 1;
@@ -150,11 +150,11 @@ BEGIN
                 END,
                 CONCAT(FLOOR(RAND() * 255), '.', FLOOR(RAND() * 255), '.', FLOOR(RAND() * 255), '.', FLOOR(RAND() * 255)),
                 FALSE,
-                TIMESTAMP(current_date, SEC_TO_TIME((FLOOR(RAND() * 24) * 3600)))
+                TIMESTAMP(proc_date, SEC_TO_TIME((FLOOR(RAND() * 24) * 3600)))
             );
         END IF;
         
-        SET current_date = DATE_ADD(current_date, INTERVAL 1 DAY);
+        SET proc_date = DATE_ADD(proc_date, INTERVAL 1 DAY);
         SET day_count = day_count + 1;
     END WHILE;
     
@@ -179,7 +179,7 @@ DELIMITER //
 DROP PROCEDURE IF EXISTS generate_activity_logs //
 CREATE PROCEDURE generate_activity_logs()
 BEGIN
-    DECLARE current_date DATE DEFAULT '2024-08-01';
+    DECLARE proc_date DATE DEFAULT '2024-08-01';
     DECLARE end_date DATE DEFAULT '2024-10-31';
     DECLARE day_count INT DEFAULT 0;
     
@@ -189,7 +189,7 @@ BEGIN
     DECLARE ip_var VARCHAR(50);
     DECLARE i INT;
     
-    WHILE current_date <= end_date DO
+    WHILE proc_date <= end_date DO
         -- Generate 8-12 activities per day
         SET i = 0;
         WHILE i < (8 + FLOOR(RAND() * 5)) DO
@@ -248,13 +248,13 @@ BEGIN
                 activity_type_var,
                 description_var,
                 ip_var,
-                TIMESTAMP(current_date, SEC_TO_TIME((8 * 3600) + FLOOR(RAND() * 10 * 3600)))
+                TIMESTAMP(proc_date, SEC_TO_TIME((8 * 3600) + FLOOR(RAND() * 10 * 3600)))
             );
             
             SET i = i + 1;
         END WHILE;
         
-        SET current_date = DATE_ADD(current_date, INTERVAL 1 DAY);
+        SET proc_date = DATE_ADD(proc_date, INTERVAL 1 DAY);
         SET day_count = day_count + 1;
     END WHILE;
     
