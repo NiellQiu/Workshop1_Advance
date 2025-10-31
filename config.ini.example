@@ -1,0 +1,68 @@
+# Designer Retail Management System - Configuration File
+# Edit these settings to match your environment
+
+[Database]
+# MySQL Database Configuration (XAMPP default settings)
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=designer_retail_db
+DB_PORT=3306
+
+[Security]
+# Security Settings
+SESSION_TIMEOUT_SECONDS=120
+MAX_LOGIN_ATTEMPTS=5
+REQUIRE_2FA_FOR_ADMIN=0
+
+[System]
+# System Settings
+COMPANY_NAME=Designer Retail Management System
+CURRENCY_SYMBOL=$
+DEFAULT_TAX_RATE=0.10
+
+[Paths]
+# File Paths
+RECEIPTS_DIR=receipts
+REPORTS_DIR=reports
+BACKUP_DIR=backups
+
+[Features]
+# Feature Flags
+ENABLE_AI_RECOMMENDATIONS=1
+ENABLE_LOYALTY_POINTS=1
+ENABLE_AUTO_BACKUP=0
+ENABLE_EMAIL_NOTIFICATIONS=0
+
+# ============================================
+# IMPORTANT SETUP INSTRUCTIONS
+# ============================================
+# 
+# 1. XAMPP MySQL Setup:
+#    - DB_HOST: Use 'localhost' (default)
+#    - DB_USER: Use 'root' (XAMPP default)
+#    - DB_PASSWORD: Leave empty '' for XAMPP (no password by default)
+#    - DB_NAME: Must be 'designer_retail_db' (matches SQL files)
+#    - DB_PORT: Use 3306 (MySQL default)
+#
+# 2. Import Database Files (in phpMyAdmin):
+#    1. 01_database_schema.sql
+#    2. 02_products_and_categories.sql
+#    3. 03_employee_users.sql
+#    4. 04_loyalty_points_trigger.sql
+#    5. 05_sales_transactions.sql
+#    6. 06_realistic_data_completion.sql
+#
+# 3. Default Login:
+#    Username: superadmin
+#    Password: Admin@123
+#
+# 4. Session Timeout:
+#    Default: 120 seconds (2 minutes)
+#    Increase if needed for longer sessions
+#
+# 5. Tax Rate:
+#    Default: 0.10 (10%)
+#    Adjust based on your region
+#
+# ============================================
