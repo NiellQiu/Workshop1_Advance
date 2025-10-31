@@ -504,21 +504,9 @@ WHERE p.product_id IN (SELECT DISTINCT product_id FROM sale_items);
 -- ============================================
 
 SELECT 
-    '=== EMPLOYEE PERFORMANCE RANKING ===' as info,
-    '' as rank,
-    '' as employee,
-    '' as role,
-    '' as total_sales,
-    '' as total_revenue,
-    '' as avg_sale_value,
-    '' as performance
-UNION ALL
-SELECT 
-    '',
-    RANK() OVER (ORDER BY COUNT(s.sale_id) DESC, SUM(s.total_amount) DESC) as rank,
     u.full_name as employee,
     u.role,
-    CONCAT(COUNT(s.sale_id), ' sales') as total_sales,
+    COUNT(s.sale_id) as total_sales,
     CONCAT('$', FORMAT(SUM(s.total_amount), 2)) as total_revenue,
     CONCAT('$', FORMAT(AVG(s.total_amount), 2)) as avg_sale_value,
     CASE 
