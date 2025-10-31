@@ -7,15 +7,7 @@
 USE designer_retail_db;
 
 -- ============================================
--- Clear existing sales to start fresh
--- ============================================
-SET FOREIGN_KEY_CHECKS = 0;
-TRUNCATE TABLE sale_items;
-TRUNCATE TABLE sales;
-SET FOREIGN_KEY_CHECKS = 1;
-
--- ============================================
--- Get User IDs
+-- Get User IDs for Transaction Assignment
 -- ============================================
 
 SET @user_danil = (SELECT user_id FROM users WHERE username = 'danil_manager');
