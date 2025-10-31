@@ -76,7 +76,7 @@ BEGIN
         IF day_of_week IN (1, 7) THEN SET sales_for_user = sales_for_user + 3; END IF;
         
         WHILE i <= sales_for_user DO
-            SET random_customer = 1 + FLOOR(RAND() * 50); -- Serves more VIP customers
+            SET random_customer = 1 + FLOOR(RAND() * 100); -- Serves customers from all segments
             SET sale_num = CONCAT('SALE', DATE_FORMAT(proc_date, '%Y%m%d'), LPAD(FLOOR(RAND() * 1000000), 6, '0'));
             
             -- 70% chance of high-value products (handbags, jewelry)
