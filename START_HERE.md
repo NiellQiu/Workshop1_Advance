@@ -23,8 +23,9 @@ I've completely revised and crosschecked your entire database system!
 
 ---
 
-## 📁 IMPORT THESE 6 FILES (IN ORDER!)
+## 📁 IMPORT THESE 11 FILES (IN ORDER!)
 
+### Core Database (Files 01-05):
 | # | File Name | Size | Import Order |
 |---|-----------|------|--------------|
 | **1** | `01_database_schema.sql` | 13 KB | ⭐ FIRST |
@@ -32,11 +33,19 @@ I've completely revised and crosschecked your entire database system!
 | **3** | `03_employee_users.sql` | 8.4 KB | Third |
 | **4** | `04_loyalty_points_trigger.sql` | 4.7 KB | Fourth |
 | **5** | `05_sales_transactions.sql` | 33 KB | Fifth (30-90 sec) ⭐ With payment variety! |
-| **6** | `06_realistic_data_completion.sql` | 21 KB | ⏳ LAST (15-30 sec) ⭐ Fixed! |
 
-**Total Import Time:** ~3 minutes
+### Realistic 3-Month Data (Files 07-11):
+| # | File Name | Records | Import Order |
+|---|-----------|---------|--------------|
+| **7** | `07_suppliers_and_purchase_orders.sql` | 7 suppliers, 21 POs | Sixth |
+| **8** | `08_coupons.sql` | 10 coupons | Seventh |
+| **9** | `09_login_attempts.sql` | ~100 logins | Eighth |
+| **10** | `10_activity_logs.sql` | ~80 activities | Ninth |
+| **11** | `11_inventory_transactions.sql` | ~100+ transactions | ⏳ LAST |
 
-**Note:** File 07 removed - payment variety now built into file 05! ✅
+**Total Import Time:** ~4 minutes
+
+**Note:** Files 07-11 are separated by data domain for better organization! ✅
 
 ---
 
@@ -53,13 +62,14 @@ This file contains:
 
 ---
 
-### Step 2: Import All 5 Files
+### Step 2: Import All 11 Files
 
 **In phpMyAdmin:**
 1. Select database: `designer_retail_db` (create if needed)
 2. Click **Import** tab
-3. Import files **01 through 05** in exact order
-4. Wait for success message after each file
+3. Import files **01 through 05** (core database)
+4. Import files **07 through 11** (realistic data)
+5. Wait for success message after each file
 
 **Expected Results:**
 - ✅ 15 tables created
@@ -69,11 +79,11 @@ This file contains:
 - ✅ 120 customers added (VIP/Premium/Regular/New variety!)
 - ✅ 6,240 sales transactions added (varied payment methods!)
 - ✅ 7 suppliers added ⭐ NEW!
-- ✅ 14 purchase orders added ⭐ NEW!
+- ✅ 21 purchase orders added ⭐ NEW!
 - ✅ 10 coupons added ⭐ NEW!
-- ✅ 35+ login attempts added ⭐ NEW!
-- ✅ 20+ activity logs added ⭐ NEW!
-- ✅ 65+ inventory transactions added ⭐ NEW!
+- ✅ ~100 login attempts added ⭐ NEW!
+- ✅ ~80 activity logs added ⭐ NEW!
+- ✅ ~100+ inventory transactions added ⭐ NEW!
 - ✅ ~6,240 loyalty points records added ⭐ NEW!
 - ✅ 1 trigger created (uses loyalty_points table!)
 - ✅ 1 stored procedure created
@@ -182,8 +192,8 @@ Your system is now **100% ready**:
 
 ## 🚀 NEXT STEPS
 
-### 1. Import Database (2 minutes)
-Follow `IMPORT_INSTRUCTIONS.md` to import all 5 SQL files
+### 1. Import Database (4 minutes)
+Follow `IMPORT_INSTRUCTIONS.md` to import all 11 SQL files
 
 ### 2. Build C++ Project
 Open in Visual Studio 2019 → Build Solution (Ctrl+Shift+B)
