@@ -114,7 +114,7 @@ BEGIN
         IF day_of_week IN (1, 7) THEN SET sales_for_user = sales_for_user + 2; END IF;
         
         WHILE i <= sales_for_user DO
-            SET random_customer = 20 + FLOOR(RAND() * 60);
+            SET random_customer = 1 + FLOOR(RAND() * 100);
             SET sale_num = CONCAT('SALE', DATE_FORMAT(proc_date, '%Y%m%d'), LPAD(FLOOR(RAND() * 1000000), 6, '0'));
             
             -- 50% high-value, 50% medium-value
@@ -150,7 +150,7 @@ BEGIN
         -- Faris (Admin) - High performer
         SET i = 1;
         WHILE i <= faris_daily_sales DO
-            SET random_customer = 1 + FLOOR(RAND() * 80);
+            SET random_customer = 1 + FLOOR(RAND() * 100);
             SET random_product = 1 + FLOOR(RAND() * 40);
             SET sale_num = CONCAT('SALE', DATE_FORMAT(proc_date, '%Y%m%d'), LPAD(FLOOR(RAND() * 1000000), 6, '0'));
             
@@ -179,7 +179,7 @@ BEGIN
         -- Haiqal (Admin) - High performer
         SET i = 1;
         WHILE i <= haiqal_daily_sales DO
-            SET random_customer = 1 + FLOOR(RAND() * 80);
+            SET random_customer = 1 + FLOOR(RAND() * 100);
             SET random_product = 1 + FLOOR(RAND() * 40);
             SET sale_num = CONCAT('SALE', DATE_FORMAT(proc_date, '%Y%m%d'), LPAD(FLOOR(RAND() * 1000000), 6, '0'));
             
@@ -208,7 +208,7 @@ BEGIN
         -- Good performers (Zahin, Afif, Adam Q)
         SET i = 1;
         WHILE i <= zahin_daily_sales DO
-            SET random_customer = 40 + FLOOR(RAND() * 60);
+            SET random_customer = 20 + FLOOR(RAND() * 90);
             SET random_product = 10 + FLOOR(RAND() * 40);
             SET sale_num = CONCAT('SALE', DATE_FORMAT(proc_date, '%Y%m%d'), LPAD(FLOOR(RAND() * 1000000), 6, '0'));
             
@@ -237,7 +237,7 @@ BEGIN
         -- Average performers (Daing, Adam Z) - Lower volume, lower value
         SET i = 1;
         WHILE i <= daing_daily_sales DO
-            SET random_customer = 60 + FLOOR(RAND() * 40);
+            SET random_customer = 40 + FLOOR(RAND() * 80);
             SET random_product = 40 + FLOOR(RAND() * 20); -- Lower value items
             SET sale_num = CONCAT('SALE', DATE_FORMAT(proc_date, '%Y%m%d'), LPAD(FLOOR(RAND() * 1000000), 6, '0'));
             
@@ -266,7 +266,7 @@ BEGIN
         -- WORST PERFORMERS (John, Jai) - Very low volume, low value items only
         SET i = 1;
         WHILE i <= john_daily_sales DO
-            SET random_customer = 80 + FLOOR(RAND() * 40);
+            SET random_customer = 60 + FLOOR(RAND() * 60);
             SET random_product = 50 + FLOOR(RAND() * 10); -- Lowest value items
             SET sale_num = CONCAT('SALE', DATE_FORMAT(proc_date, '%Y%m%d'), LPAD(FLOOR(RAND() * 1000000), 6, '0'));
             
@@ -294,7 +294,7 @@ BEGIN
         
         SET i = 1;
         WHILE i <= jai_daily_sales DO
-            SET random_customer = 90 + FLOOR(RAND() * 30);
+            SET random_customer = 70 + FLOOR(RAND() * 50);
             SET random_product = 50 + FLOOR(RAND() * 10);
             SET sale_num = CONCAT('SALE', DATE_FORMAT(proc_date, '%Y%m%d'), LPAD(FLOOR(RAND() * 1000000), 6, '0'));
             

@@ -705,6 +705,25 @@ void SalesModule::printReceipt(int saleId) {
                   << Utils::formatCurrency(currentSale.getChangeAmount()) << std::endl;
         std::cout << "========================================" << std::endl;
         std::cout << "Loyalty Points Earned: " << currentSale.getLoyaltyPoints() << std::endl;
+        
+        // Show total loyalty points if customer is registered
+        if (currentSale.getCustomerId() > 0) {
+            try {
+                Database* db = Database::getInstance();
+                std::string query = "SELECT loyalty_points FROM customers WHERE customer_id = ?";
+                auto stmt = db->prepareStatement(query);
+                stmt->setInt(1, currentSale.getCustomerId());
+                auto result = stmt->executeQuery();
+                
+                if (result && result->next()) {
+                    int totalPoints = result->getInt("loyalty_points");
+                    std::cout << "Total Loyalty Points:  " << totalPoints << " ⭐" << std::endl;
+                }
+            } catch (const std::exception& e) {
+                // Silently fail if can't fetch points
+            }
+        }
+        
         std::cout << "========================================" << std::endl;
         std::cout << "     Thank you for shopping with us!" << std::endl;
         std::cout << "========================================\n" << std::endl;
