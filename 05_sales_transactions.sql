@@ -327,6 +327,144 @@ END //
 DELIMITER ;
 
 -- ============================================
+-- Insert 120 customers for sales transactions
+-- ============================================
+
+-- VIP Customers (20) - IDs 1-20
+INSERT IGNORE INTO customers (name, email, phone, customer_segment, total_purchases, loyalty_points) VALUES
+('Sophia Anderson', 'sophia.anderson@email.com', '555-0101', 'VIP', 0, 0),
+('Isabella Martinez', 'isabella.m@email.com', '555-0102', 'VIP', 0, 0),
+('Emma Thompson', 'emma.thompson@email.com', '555-0103', 'VIP', 0, 0),
+('Olivia Davis', 'olivia.davis@email.com', '555-0104', 'VIP', 0, 0),
+('Charlotte Wilson', 'charlotte.w@email.com', '555-0105', 'VIP', 0, 0),
+('Amelia Brown', 'amelia.brown@email.com', '555-0106', 'VIP', 0, 0),
+('Mia Taylor', 'mia.taylor@email.com', '555-0107', 'VIP', 0, 0),
+('Harper Moore', 'harper.moore@email.com', '555-0108', 'VIP', 0, 0),
+('Evelyn Jackson', 'evelyn.jackson@email.com', '555-0109', 'VIP', 0, 0),
+('Abigail White', 'abigail.white@email.com', '555-0110', 'VIP', 0, 0),
+('Emily Harris', 'emily.harris@email.com', '555-0111', 'VIP', 0, 0),
+('Elizabeth Martin', 'elizabeth.martin@email.com', '555-0112', 'VIP', 0, 0),
+('Victoria Garcia', 'victoria.garcia@email.com', '555-0113', 'VIP', 0, 0),
+('Madison Rodriguez', 'madison.r@email.com', '555-0114', 'VIP', 0, 0),
+('Scarlett Lee', 'scarlett.lee@email.com', '555-0115', 'VIP', 0, 0),
+('Grace Walker', 'grace.walker@email.com', '555-0116', 'VIP', 0, 0),
+('Chloe Hall', 'chloe.hall@email.com', '555-0117', 'VIP', 0, 0),
+('Penelope Allen', 'penelope.allen@email.com', '555-0118', 'VIP', 0, 0),
+('Layla Young', 'layla.young@email.com', '555-0119', 'VIP', 0, 0),
+('Zoe King', 'zoe.king@email.com', '555-0120', 'VIP', 0, 0);
+
+-- Premium Customers (30) - IDs 21-50
+INSERT IGNORE INTO customers (name, email, phone, customer_segment, total_purchases, loyalty_points) VALUES
+('Aria Wright', 'aria.wright@email.com', '555-0201', 'Premium', 0, 0),
+('Luna Lopez', 'luna.lopez@email.com', '555-0202', 'Premium', 0, 0),
+('Aurora Hill', 'aurora.hill@email.com', '555-0203', 'Premium', 0, 0),
+('Stella Scott', 'stella.scott@email.com', '555-0204', 'Premium', 0, 0),
+('Hazel Green', 'hazel.green@email.com', '555-0205', 'Premium', 0, 0),
+('Violet Adams', 'violet.adams@email.com', '555-0206', 'Premium', 0, 0),
+('Savannah Baker', 'savannah.baker@email.com', '555-0207', 'Premium', 0, 0),
+('Brooklyn Nelson', 'brooklyn.n@email.com', '555-0208', 'Premium', 0, 0),
+('Bella Carter', 'bella.carter@email.com', '555-0209', 'Premium', 0, 0),
+('Claire Mitchell', 'claire.mitchell@email.com', '555-0210', 'Premium', 0, 0),
+('Skylar Perez', 'skylar.perez@email.com', '555-0211', 'Premium', 0, 0),
+('Lucy Roberts', 'lucy.roberts@email.com', '555-0212', 'Premium', 0, 0),
+('Paisley Turner', 'paisley.turner@email.com', '555-0213', 'Premium', 0, 0),
+('Audrey Phillips', 'audrey.phillips@email.com', '555-0214', 'Premium', 0, 0),
+('Maya Campbell', 'maya.campbell@email.com', '555-0215', 'Premium', 0, 0),
+('Natalie Parker', 'natalie.parker@email.com', '555-0216', 'Premium', 0, 0),
+('Aaliyah Evans', 'aaliyah.evans@email.com', '555-0217', 'Premium', 0, 0),
+('Kennedy Edwards', 'kennedy.e@email.com', '555-0218', 'Premium', 0, 0),
+('Madelyn Collins', 'madelyn.collins@email.com', '555-0219', 'Premium', 0, 0),
+('Samantha Stewart', 'samantha.s@email.com', '555-0220', 'Premium', 0, 0),
+('Julia Morris', 'julia.morris@email.com', '555-0221', 'Premium', 0, 0),
+('Anna Rogers', 'anna.rogers@email.com', '555-0222', 'Premium', 0, 0),
+('Caroline Reed', 'caroline.reed@email.com', '555-0223', 'Premium', 0, 0),
+('Genesis Cook', 'genesis.cook@email.com', '555-0224', 'Premium', 0, 0),
+('Allison Morgan', 'allison.morgan@email.com', '555-0225', 'Premium', 0, 0),
+('Gabriella Bell', 'gabriella.bell@email.com', '555-0226', 'Premium', 0, 0),
+('Elena Murphy', 'elena.murphy@email.com', '555-0227', 'Premium', 0, 0),
+('Naomi Bailey', 'naomi.bailey@email.com', '555-0228', 'Premium', 0, 0),
+('Alice Rivera', 'alice.rivera@email.com', '555-0229', 'Premium', 0, 0),
+('Sarah Cooper', 'sarah.cooper@email.com', '555-0230', 'Premium', 0, 0);
+
+-- Regular Customers (40) - IDs 51-90
+INSERT IGNORE INTO customers (name, email, phone, customer_segment, total_purchases, loyalty_points) VALUES
+('Sophie Richardson', 'sophie.r@email.com', '555-0301', 'Regular', 0, 0),
+('Hannah Cox', 'hannah.cox@email.com', '555-0302', 'Regular', 0, 0),
+('Lily Howard', 'lily.howard@email.com', '555-0303', 'Regular', 0, 0),
+('Addison Ward', 'addison.ward@email.com', '555-0304', 'Regular', 0, 0),
+('Lillian Torres', 'lillian.torres@email.com', '555-0305', 'Regular', 0, 0),
+('Zoey Peterson', 'zoey.peterson@email.com', '555-0306', 'Regular', 0, 0),
+('Nora Gray', 'nora.gray@email.com', '555-0307', 'Regular', 0, 0),
+('Riley Ramirez', 'riley.ramirez@email.com', '555-0308', 'Regular', 0, 0),
+('Leah James', 'leah.james@email.com', '555-0309', 'Regular', 0, 0),
+('Ellie Watson', 'ellie.watson@email.com', '555-0310', 'Regular', 0, 0),
+('Aubrey Brooks', 'aubrey.brooks@email.com', '555-0311', 'Regular', 0, 0),
+('Camila Kelly', 'camila.kelly@email.com', '555-0312', 'Regular', 0, 0),
+('Avery Sanders', 'avery.sanders@email.com', '555-0313', 'Regular', 0, 0),
+('Ella Price', 'ella.price@email.com', '555-0314', 'Regular', 0, 0),
+('Arianna Bennett', 'arianna.bennett@email.com', '555-0315', 'Regular', 0, 0),
+('Mila Wood', 'mila.wood@email.com', '555-0316', 'Regular', 0, 0),
+('Everly Barnes', 'everly.barnes@email.com', '555-0317', 'Regular', 0, 0),
+('Nova Ross', 'nova.ross@email.com', '555-0318', 'Regular', 0, 0),
+('Emilia Henderson', 'emilia.h@email.com', '555-0319', 'Regular', 0, 0),
+('Willow Coleman', 'willow.coleman@email.com', '555-0320', 'Regular', 0, 0),
+('Ivy Jenkins', 'ivy.jenkins@email.com', '555-0321', 'Regular', 0, 0),
+('Piper Perry', 'piper.perry@email.com', '555-0322', 'Regular', 0, 0),
+('Ruby Powell', 'ruby.powell@email.com', '555-0323', 'Regular', 0, 0),
+('Serenity Long', 'serenity.long@email.com', '555-0324', 'Regular', 0, 0),
+('Autumn Patterson', 'autumn.p@email.com', '555-0325', 'Regular', 0, 0),
+('Quinn Hughes', 'quinn.hughes@email.com', '555-0326', 'Regular', 0, 0),
+('Sadie Flores', 'sadie.flores@email.com', '555-0327', 'Regular', 0, 0),
+('Delilah Washington', 'delilah.w@email.com', '555-0328', 'Regular', 0, 0),
+('Kinsley Butler', 'kinsley.butler@email.com', '555-0329', 'Regular', 0, 0),
+('Valentina Simmons', 'valentina.s@email.com', '555-0330', 'Regular', 0, 0),
+('Jade Foster', 'jade.foster@email.com', '555-0331', 'Regular', 0, 0),
+('Kaylee Gonzales', 'kaylee.g@email.com', '555-0332', 'Regular', 0, 0),
+('Athena Bryant', 'athena.bryant@email.com', '555-0333', 'Regular', 0, 0),
+('Iris Alexander', 'iris.alexander@email.com', '555-0334', 'Regular', 0, 0),
+('Brielle Russell', 'brielle.russell@email.com', '555-0335', 'Regular', 0, 0),
+('Alexandra Griffin', 'alexandra.g@email.com', '555-0336', 'Regular', 0, 0),
+('Melody Diaz', 'melody.diaz@email.com', '555-0337', 'Regular', 0, 0),
+('Mackenzie Hayes', 'mackenzie.h@email.com', '555-0338', 'Regular', 0, 0),
+('Morgan Myers', 'morgan.myers@email.com', '555-0339', 'Regular', 0, 0),
+('Josephine Ford', 'josephine.ford@email.com', '555-0340', 'Regular', 0, 0);
+
+-- New Customers (30) - IDs 91-120
+INSERT IGNORE INTO customers (name, email, phone, customer_segment, total_purchases, loyalty_points) VALUES
+('Jasmine Hamilton', 'jasmine.h@email.com', '555-0401', 'New', 0, 0),
+('Isla Graham', 'isla.graham@email.com', '555-0402', 'New', 0, 0),
+('Marley Sullivan', 'marley.sullivan@email.com', '555-0403', 'New', 0, 0),
+('Rebecca Wallace', 'rebecca.wallace@email.com', '555-0404', 'New', 0, 0),
+('Valeria Woods', 'valeria.woods@email.com', '555-0405', 'New', 0, 0),
+('Cecilia Cole', 'cecilia.cole@email.com', '555-0406', 'New', 0, 0),
+('Raelynn West', 'raelynn.west@email.com', '555-0407', 'New', 0, 0),
+('Daisy Jordan', 'daisy.jordan@email.com', '555-0408', 'New', 0, 0),
+('Aliyah Owens', 'aliyah.owens@email.com', '555-0409', 'New', 0, 0),
+('Daniela Reynolds', 'daniela.r@email.com', '555-0410', 'New', 0, 0),
+('Leilani Fisher', 'leilani.fisher@email.com', '555-0411', 'New', 0, 0),
+('Andrea Ellis', 'andrea.ellis@email.com', '555-0412', 'New', 0, 0),
+('Julianna Harrison', 'julianna.h@email.com', '555-0413', 'New', 0, 0),
+('Ariana Gibson', 'ariana.gibson@email.com', '555-0414', 'New', 0, 0),
+('Gemma McDonald', 'gemma.m@email.com', '555-0415', 'New', 0, 0),
+('Juliana Cruz', 'juliana.cruz@email.com', '555-0416', 'New', 0, 0),
+('Remi Marshall', 'remi.marshall@email.com', '555-0417', 'New', 0, 0),
+('Dakota Ortiz', 'dakota.ortiz@email.com', '555-0418', 'New', 0, 0),
+('Journee Gomez', 'journee.gomez@email.com', '555-0419', 'New', 0, 0),
+('Mya Murray', 'mya.murray@email.com', '555-0420', 'New', 0, 0),
+('Amber Freeman', 'amber.freeman@email.com', '555-0421', 'New', 0, 0),
+('Ryleigh Wells', 'ryleigh.wells@email.com', '555-0422', 'New', 0, 0),
+('Tessa Webb', 'tessa.webb@email.com', '555-0423', 'New', 0, 0),
+('Sienna Simpson', 'sienna.simpson@email.com', '555-0424', 'New', 0, 0),
+('Genevieve Stevens', 'genevieve.s@email.com', '555-0425', 'New', 0, 0),
+('Lila Tucker', 'lila.tucker@email.com', '555-0426', 'New', 0, 0),
+('Adalynn Porter', 'adalynn.porter@email.com', '555-0427', 'New', 0, 0),
+('Katelyn Hunter', 'katelyn.hunter@email.com', '555-0428', 'New', 0, 0),
+('Annabelle Hicks', 'annabelle.h@email.com', '555-0429', 'New', 0, 0),
+('Diana Crawford', 'diana.crawford@email.com', '555-0430', 'New', 0, 0);
+
+SELECT '✅ 120 customers created successfully!' as Status;
+
+-- ============================================
 -- Generate 3 months of performance-based data
 -- ============================================
 
