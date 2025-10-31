@@ -550,7 +550,7 @@ SELECT '✅ AI Features Ready: Recommendations, Forecasting, Analytics';
 CREATE OR REPLACE VIEW ai_product_frequency AS
 SELECT 
     p.product_id,
-    p.name as product_name,
+    p.product_name,
     p.category_id,
     c.category_name,
     COUNT(si.sale_item_id) as purchase_count,
@@ -563,7 +563,7 @@ FROM products p
 LEFT JOIN sale_items si ON p.product_id = si.product_id
 LEFT JOIN sales s ON si.sale_id = s.sale_id AND s.sale_status = 'COMPLETED'
 LEFT JOIN categories c ON p.category_id = c.category_id
-GROUP BY p.product_id, p.name, p.category_id, c.category_name;
+GROUP BY p.product_id, p.product_name, p.category_id, c.category_name;
 
 -- Customer purchase patterns
 CREATE OR REPLACE VIEW ai_customer_patterns AS
@@ -615,7 +615,7 @@ ORDER BY sale_date;
 CREATE OR REPLACE VIEW ai_inventory_movement AS
 SELECT 
     p.product_id,
-    p.name as product_name,
+    p.product_name,
     YEAR(s.created_at) as year,
     MONTH(s.created_at) as month,
     SUM(si.quantity) as units_sold,
@@ -624,7 +624,7 @@ SELECT
 FROM products p
 LEFT JOIN sale_items si ON p.product_id = si.product_id
 LEFT JOIN sales s ON si.sale_id = s.sale_id AND s.sale_status = 'COMPLETED'
-GROUP BY p.product_id, p.name, YEAR(s.created_at), MONTH(s.created_at), p.stock_quantity, p.reorder_level;
+GROUP BY p.product_id, p.product_name, YEAR(s.created_at), MONTH(s.created_at), p.stock_quantity, p.reorder_level;
 
 -- ============================================
 -- VERIFICATION: Show AI views are ready
