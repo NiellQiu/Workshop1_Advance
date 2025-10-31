@@ -328,7 +328,7 @@ BEGIN
             SET i = i + 1;
         END WHILE;
         
-        SET proc_date = DATE_ADD(current_date, INTERVAL 1 DAY);
+        SET proc_date = DATE_ADD(proc_date, INTERVAL 1 DAY);
     END WHILE;
 END //
 
