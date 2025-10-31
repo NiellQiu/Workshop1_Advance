@@ -61,7 +61,7 @@ BEGIN
     DECLARE item_total DECIMAL(10,2);
     DECLARE item_tax DECIMAL(10,2);
     DECLARE item_subtotal DECIMAL(10,2);
-    DECLARE current_user INT;
+    DECLARE proc_user INT;
     DECLARE sales_for_user INT;
     DECLARE high_value_chance INT;
     
