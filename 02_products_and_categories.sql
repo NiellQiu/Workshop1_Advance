@@ -9,8 +9,9 @@ USE designer_retail_db;
 
 -- ============================================
 -- Extended Categories for Dior
+-- Use INSERT IGNORE to skip if already exists
 -- ============================================
-INSERT INTO categories (category_id, category_name, description, tax_rate) VALUES
+INSERT IGNORE INTO categories (category_id, category_name, description, tax_rate) VALUES
 (1, 'Handbags & Purses', 'Luxury Dior handbags and designer purses', 8.00),
 (2, 'Fragrances', 'Dior perfumes and colognes', 8.00),
 (3, 'Ready-to-Wear', 'Dior clothing and fashion apparel', 8.00),
@@ -20,11 +21,13 @@ INSERT INTO categories (category_id, category_name, description, tax_rate) VALUE
 (7, 'Sunglasses', 'Dior designer sunglasses and eyewear', 8.00),
 (8, 'Beauty & Makeup', 'Dior cosmetics and beauty products', 8.00);
 
--- STEP 3: Authentic Dior Product Catalog (60 Products)
+-- ============================================
+-- Authentic Dior Product Catalog (60 Products)
+-- Use INSERT IGNORE to skip duplicates
 -- ============================================
 
 -- HANDBAGS & PURSES (15 products)
-INSERT INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
+INSERT IGNORE INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
 ('DIOR-BAG-001', 'Lady Dior Medium Bag - Black', 'Iconic Lady Dior bag in black lambskin with Cannage stitching', 1, 5500.00, 2750.00, 8, 3, 'Dior Boutique Paris'),
 ('DIOR-BAG-002', 'Lady Dior Medium Bag - Pink', 'Lady Dior bag in soft pink lambskin', 1, 5500.00, 2750.00, 5, 3, 'Dior Boutique Paris'),
 ('DIOR-BAG-003', 'Dior Book Tote - Navy Blue', 'Dior Oblique embroidered canvas tote bag', 1, 3200.00, 1600.00, 12, 4, 'Dior Boutique Paris'),
@@ -42,7 +45,7 @@ INSERT INTO products (barcode, product_name, description, category_id, price, co
 ('DIOR-BAG-015', 'Lady Dior Large Bag - Gray', 'Large Lady Dior in slate gray', 1, 6200.00, 3100.00, 3, 2, 'Dior Boutique Paris');
 
 -- FRAGRANCES (12 products)
-INSERT INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
+INSERT IGNORE INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
 ('DIOR-PERF-001', 'Miss Dior Eau de Parfum 100ml', 'Floral and fresh fragrance for women', 2, 135.00, 65.00, 45, 15, 'Parfums Christian Dior'),
 ('DIOR-PERF-002', 'Miss Dior Eau de Parfum 50ml', 'Floral and fresh fragrance 50ml', 2, 95.00, 45.00, 60, 20, 'Parfums Christian Dior'),
 ('DIOR-PERF-003', 'J''adore Eau de Parfum 100ml', 'Iconic feminine floral fragrance', 2, 145.00, 70.00, 50, 15, 'Parfums Christian Dior'),
@@ -57,7 +60,7 @@ INSERT INTO products (barcode, product_name, description, category_id, price, co
 ('DIOR-PERF-012', 'Gris Dior Unisex Parfum 125ml', 'Unisex chypre fragrance', 2, 320.00, 155.00, 20, 8, 'Parfums Christian Dior');
 
 -- READY-TO-WEAR (10 products)
-INSERT INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
+INSERT IGNORE INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
 ('DIOR-RTW-001', 'Dior Bar Jacket - Black', 'Iconic Bar jacket with nipped waist', 3, 4500.00, 2250.00, 6, 2, 'Dior Atelier'),
 ('DIOR-RTW-002', 'Dior Pleated Midi Skirt', 'Elegant pleated midi skirt', 3, 2200.00, 1100.00, 10, 3, 'Dior Atelier'),
 ('DIOR-RTW-003', 'Dior Oblique Silk Blouse', 'Silk blouse with Dior Oblique pattern', 3, 1800.00, 900.00, 12, 4, 'Dior Atelier'),
@@ -70,7 +73,7 @@ INSERT INTO products (barcode, product_name, description, category_id, price, co
 ('DIOR-RTW-010', 'Dior Logo T-Shirt White', 'Cotton t-shirt with Dior logo', 3, 650.00, 325.00, 25, 8, 'Dior Atelier');
 
 -- SHOES (8 products)
-INSERT INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
+INSERT IGNORE INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
 ('DIOR-SHOE-001', 'D-Connect Sneakers - White', 'Dior technical fabric sneakers', 4, 950.00, 475.00, 18, 6, 'Dior Footwear'),
 ('DIOR-SHOE-002', 'J''Dior Slingback Pumps', 'Iconic J''Dior slingback heels', 4, 1100.00, 550.00, 12, 4, 'Dior Footwear'),
 ('DIOR-SHOE-003', 'Dior Dway Slides', 'Embroidered cotton slides', 4, 580.00, 290.00, 22, 8, 'Dior Footwear'),
@@ -81,7 +84,7 @@ INSERT INTO products (barcode, product_name, description, category_id, price, co
 ('DIOR-SHOE-008', 'Dior Explorer Derby Shoes', 'Men''s lace-up derby shoes', 4, 980.00, 490.00, 11, 4, 'Dior Footwear');
 
 -- ACCESSORIES (8 products)
-INSERT INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
+INSERT IGNORE INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
 ('DIOR-ACC-001', 'Dior Oblique Silk Scarf', '90x90cm silk twill scarf', 5, 420.00, 210.00, 20, 6, 'Dior Accessories'),
 ('DIOR-ACC-002', 'Dior Logo Belt - Black', 'Reversible leather belt with CD buckle', 5, 550.00, 275.00, 16, 5, 'Dior Accessories'),
 ('DIOR-ACC-003', 'Dior Card Holder - Navy', 'Grained calfskin card holder', 5, 380.00, 190.00, 25, 8, 'Dior Accessories'),
@@ -92,14 +95,14 @@ INSERT INTO products (barcode, product_name, description, category_id, price, co
 ('DIOR-ACC-008', 'Dior Key Holder', 'Leather key holder with ring', 5, 320.00, 160.00, 22, 7, 'Dior Accessories');
 
 -- JEWELRY & WATCHES (4 products)
-INSERT INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
+INSERT IGNORE INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
 ('DIOR-JEW-001', 'Rose Dior Bagatelle Ring', '18K white gold and diamond ring', 6, 4800.00, 2400.00, 5, 2, 'Dior Fine Jewelry'),
 ('DIOR-JEW-002', 'Clair D Lune Necklace', 'Gold necklace with crystal pendant', 6, 3200.00, 1600.00, 6, 2, 'Dior Fine Jewelry'),
 ('DIOR-JEW-003', 'Dior VIII Watch - White Ceramic', 'Luxury ceramic watch for women', 6, 5500.00, 2750.00, 4, 2, 'Dior Timepieces'),
 ('DIOR-JEW-004', 'Dior Gem Watch - Diamond', 'Diamond-set luxury watch', 6, 12500.00, 6250.00, 2, 1, 'Dior Timepieces');
 
 -- SUNGLASSES (7 products)
-INSERT INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
+INSERT IGNORE INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
 ('DIOR-SUN-001', 'DiorSoStellaire1 - Black', 'Iconic square sunglasses', 7, 485.00, 242.00, 28, 10, 'Dior Eyewear'),
 ('DIOR-SUN-002', 'DiorSoStellaire1 - Tortoise', 'Tortoiseshell square sunglasses', 7, 485.00, 242.00, 24, 8, 'Dior Eyewear'),
 ('DIOR-SUN-003', 'DiorBlackSuit - Aviator', 'Aviator style sunglasses', 7, 520.00, 260.00, 20, 7, 'Dior Eyewear'),
@@ -109,7 +112,7 @@ INSERT INTO products (barcode, product_name, description, category_id, price, co
 ('DIOR-SUN-007', 'DiorDiorclub M1U - Unisex', 'Unisex sporty sunglasses', 7, 510.00, 255.00, 21, 7, 'Dior Eyewear');
 
 -- BEAUTY & MAKEUP (6 products)
-INSERT INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
+INSERT IGNORE INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
 ('DIOR-MKP-001', 'Dior Addict Lipstick 999', 'Iconic red lipstick', 8, 42.00, 21.00, 60, 20, 'Dior Beauty'),
 ('DIOR-MKP-002', 'Diorshow Mascara Black', 'Volumizing mascara', 8, 35.00, 17.50, 75, 25, 'Dior Beauty'),
 ('DIOR-MKP-003', 'Dior Backstage Face & Body Foundation', 'Professional makeup foundation', 8, 45.00, 22.50, 50, 18, 'Dior Beauty'),
