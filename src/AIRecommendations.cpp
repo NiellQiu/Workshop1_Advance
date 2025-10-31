@@ -138,7 +138,7 @@ std::vector<RecommendationScore> AIRecommendations::getPersonalizedRecommendatio
     try {
         // Use AI customer patterns to get personalized recommendations
         std::string query = 
-            "SELECT DISTINCT p.product_id, p.name, p.price, "
+            "SELECT DISTINCT p.product_id, p.product_name, p.price, "
             "       (SELECT COUNT(*) FROM ai_customer_patterns ap "
             "        WHERE ap.product_id = p.product_id AND ap.customer_id = ?) as already_bought, "
             "       pf.frequency_score "
@@ -223,8 +223,8 @@ std::vector<RecommendationScore> AIRecommendations::getTrendingProducts(int days
     
     try {
         std::string query = 
-            "SELECT p.product_id, p.name, p.price, "
-            "       COUNT(si.sale_item_id) as sales_count, "
+            "SELECT p.product_id, p.product_name, p.price, "
+            "       COUNT(si.item_id) as sales_count, "
             "       SUM(si.total) as total_revenue "
             "FROM products p "
             "JOIN sale_items si ON p.product_id = si.product_id "
@@ -232,7 +232,7 @@ std::vector<RecommendationScore> AIRecommendations::getTrendingProducts(int days
             "WHERE s.created_at >= DATE_SUB(NOW(), INTERVAL ? DAY) "
             "  AND s.sale_status = 'COMPLETED' "
             "  AND p.stock_quantity > 0 "
-            "GROUP BY p.product_id, p.name, p.price "
+            "GROUP BY p.product_id, p.product_name, p.price "
             "ORDER BY sales_count DESC, total_revenue DESC "
             "LIMIT ?";
         

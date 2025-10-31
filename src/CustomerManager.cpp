@@ -708,7 +708,7 @@ void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
         
         std::string query = 
             "SELECT s.sale_number, s.total_amount, s.created_at, "
-            "       COUNT(si.sale_item_id) as item_count "
+            "       COUNT(si.item_id) as item_count "
             "FROM sales s "
             "LEFT JOIN sale_items si ON s.sale_id = si.sale_id "
             "WHERE s.customer_id = ? AND s.sale_status = 'COMPLETED' "

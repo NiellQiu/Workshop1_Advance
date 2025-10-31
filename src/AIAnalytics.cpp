@@ -239,16 +239,16 @@ std::vector<ProductPerformance> AIAnalytics::getTopProducts(int topN) {
     
     try {
         std::string query = 
-            "SELECT p.product_id, p.name, c.category_name, "
-            "       COUNT(si.sale_item_id) as units_sold, "
+            "SELECT p.product_id, p.product_name, c.category_name, "
+            "       COUNT(si.item_id) as units_sold, "
             "       SUM(si.total) as revenue, "
-            "       AVG((si.unit_price - p.cost_price) / si.unit_price * 100) as profit_margin "
+            "       AVG((si.unit_price - p.cost) / si.unit_price * 100) as profit_margin "
             "FROM products p "
             "JOIN sale_items si ON p.product_id = si.product_id "
             "JOIN sales s ON si.sale_id = s.sale_id "
             "LEFT JOIN categories c ON p.category_id = c.category_id "
             "WHERE s.sale_status = 'COMPLETED' "
-            "GROUP BY p.product_id, p.name, c.category_name "
+            "GROUP BY p.product_id, p.product_name, c.category_name "
             "ORDER BY revenue DESC "
             "LIMIT ?";
         
@@ -293,16 +293,16 @@ std::vector<ProductPerformance> AIAnalytics::getUnderperformingProducts(int topN
     
     try {
         std::string query = 
-            "SELECT p.product_id, p.name, c.category_name, "
-            "       COALESCE(COUNT(si.sale_item_id), 0) as units_sold, "
+            "SELECT p.product_id, p.product_name, c.category_name, "
+            "       COALESCE(COUNT(si.item_id), 0) as units_sold, "
             "       COALESCE(SUM(si.total), 0) as revenue, "
-            "       p.cost_price "
+            "       p.cost "
             "FROM products p "
             "LEFT JOIN sale_items si ON p.product_id = si.product_id "
             "LEFT JOIN sales s ON si.sale_id = s.sale_id AND s.sale_status = 'COMPLETED' "
             "LEFT JOIN categories c ON p.category_id = c.category_id "
             "WHERE p.is_active = TRUE "
-            "GROUP BY p.product_id, p.name, c.category_name, p.cost_price "
+            "GROUP BY p.product_id, p.product_name, c.category_name, p.cost "
             "HAVING units_sold < 5 OR revenue < 1000 "
             "ORDER BY revenue ASC "
             "LIMIT ?";

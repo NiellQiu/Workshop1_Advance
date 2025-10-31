@@ -553,12 +553,12 @@ SELECT
     p.product_name,
     p.category_id,
     c.category_name,
-    COUNT(si.sale_item_id) as purchase_count,
+    COUNT(si.item_id) as purchase_count,
     SUM(si.quantity) as total_quantity_sold,
     AVG(si.quantity) as avg_quantity_per_purchase,
     SUM(si.total) as total_revenue,
     COUNT(DISTINCT s.customer_id) as unique_customers,
-    SUM(si.total) / COUNT(si.sale_item_id) as frequency_score
+    SUM(si.total) / COUNT(si.item_id) as frequency_score
 FROM products p
 LEFT JOIN sale_items si ON p.product_id = si.product_id
 LEFT JOIN sales s ON si.sale_id = s.sale_id AND s.sale_status = 'COMPLETED'
