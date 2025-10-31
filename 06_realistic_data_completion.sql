@@ -8,6 +8,8 @@
 
 USE designer_retail_db;
 
+SET FOREIGN_KEY_CHECKS = 0;
+
 -- ============================================
 -- SUPPLIERS DATA (Dior Product Suppliers)
 -- ============================================
@@ -163,9 +165,9 @@ END //
 
 DELIMITER ;
 
--- Execute login generation
+-- Execute login generation (May take 10-20 seconds)
 CALL generate_login_attempts();
-DROP PROCEDURE generate_login_attempts;
+DROP PROCEDURE IF EXISTS generate_login_attempts;
 
 SELECT '✅ Login attempts generated (3 months of daily logins)' as status;
 
@@ -263,9 +265,9 @@ END //
 
 DELIMITER ;
 
--- Execute activity log generation
+-- Execute activity log generation (May take 10-20 seconds)
 CALL generate_activity_logs();
-DROP PROCEDURE generate_activity_logs;
+DROP PROCEDURE IF EXISTS generate_activity_logs;
 
 SELECT '✅ Activity logs generated (3 months of operations)' as status;
 
@@ -392,3 +394,9 @@ SELECT '  - Coupons: 10 records' as expected;
 SELECT '  - Login Attempts: ~450 records (daily logins)' as expected;
 SELECT '  - Activity Logs: ~800 records (daily operations)' as expected;
 SELECT '  - Inventory Trans: ~200 records (sales + restocks)' as expected;
+
+-- ============================================
+-- END OF FILE
+-- ============================================
+
+SET FOREIGN_KEY_CHECKS = 1;
