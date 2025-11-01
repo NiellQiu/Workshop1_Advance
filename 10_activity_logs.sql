@@ -28,154 +28,154 @@ SET @sales_adam_z = (SELECT user_id FROM users WHERE username = 'adam_z_sales' L
 INSERT INTO activity_logs (user_id, activity_type, description, ip_address, created_at) VALUES
 
 -- PRE-SEASON SETUP (Late July activities logged in August)
-(@admin_faris, 'VIEW_INVENTORY', 'Checked pre-season stock levels', '192.168.1.105', '2024-08-01 08:00:00'),
-(@admin_faris, 'VIEW_REPORT', 'Generated opening month forecast report', '192.168.1.105', '2024-08-01 08:30:00'),
-(@manager_danil, 'VIEW_REPORT', 'Reviewed employee schedules', '192.168.1.110', '2024-08-01 09:00:00'),
+(@admin_faris, 'VIEW_INVENTORY', 'Checked pre-season stock levels', '192.168.1.105', '2025-08-01 08:00:00'),
+(@admin_faris, 'VIEW_REPORT', 'Generated opening month forecast report', '192.168.1.105', '2025-08-01 08:30:00'),
+(@manager_danil, 'VIEW_REPORT', 'Reviewed employee schedules', '192.168.1.110', '2025-08-01 09:00:00'),
 
 -- Day 1 - Store Opening (High activity)
-(@sales_bilqis, 'PROCESS_SALE', 'First sale of opening day - $1,250', '192.168.1.115', '2024-08-01 10:15:00'),
-(@manager_danil, 'PROCESS_SALE', 'Opening day VIP sale - $3,200', '192.168.1.110', '2024-08-01 10:45:00'),
-(@admin_faris, 'VIEW_REPORT', 'Monitored opening day performance', '192.168.1.105', '2024-08-01 14:00:00'),
-(@admin_haiqal, 'VIEW_CUSTOMER', 'Registered new VIP customer #5', '192.168.1.108', '2024-08-01 15:30:00'),
+(@sales_bilqis, 'PROCESS_SALE', 'First sale of opening day - $1,250', '192.168.1.115', '2025-08-01 10:15:00'),
+(@manager_danil, 'PROCESS_SALE', 'Opening day VIP sale - $3,200', '192.168.1.110', '2025-08-01 10:45:00'),
+(@admin_faris, 'VIEW_REPORT', 'Monitored opening day performance', '192.168.1.105', '2025-08-01 14:00:00'),
+(@admin_haiqal, 'VIEW_CUSTOMER', 'Registered new VIP customer #5', '192.168.1.108', '2025-08-01 15:30:00'),
 
 -- Week 1 - Purchase Order Activities
-(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-001 for $156,000', '192.168.1.105', '2024-08-05 09:00:00'),
-(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-002 for $68,000', '192.168.1.108', '2024-08-06 10:30:00'),
-(@admin_faris, 'RECEIVE_STOCK', 'Received PO-2024-08-001: 75 handbags', '192.168.1.105', '2024-08-12 14:00:00'),
-(@admin_haiqal, 'UPDATE_STOCK', 'Stock adjustment - Beauty products recount', '192.168.1.108', '2024-08-12 16:00:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-001 for $156,000', '192.168.1.105', '2025-08-05 09:00:00'),
+(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-002 for $68,000', '192.168.1.108', '2025-08-06 10:30:00'),
+(@admin_faris, 'RECEIVE_STOCK', 'Received PO-2024-08-001: 75 handbags', '192.168.1.105', '2025-08-12 14:00:00'),
+(@admin_haiqal, 'UPDATE_STOCK', 'Stock adjustment - Beauty products recount', '192.168.1.108', '2025-08-12 16:00:00'),
 
 -- Daily Sales Monitoring
-(@manager_danil, 'VIEW_REPORT', 'Daily sales report review', '192.168.1.110', '2024-08-07 17:00:00'),
-(@admin_faris, 'VIEW_ANALYTICS', 'Checked AI product trends', '192.168.1.105', '2024-08-08 11:00:00'),
-(@admin_haiqal, 'VIEW_CUSTOMER', 'Reviewed customer segmentation', '192.168.1.108', '2024-08-09 13:30:00'),
+(@manager_danil, 'VIEW_REPORT', 'Daily sales report review', '192.168.1.110', '2025-08-07 17:00:00'),
+(@admin_faris, 'VIEW_ANALYTICS', 'Checked AI product trends', '192.168.1.105', '2025-08-08 11:00:00'),
+(@admin_haiqal, 'VIEW_CUSTOMER', 'Reviewed customer segmentation', '192.168.1.108', '2025-08-09 13:30:00'),
 
 -- Week 2 - Continued Operations
-(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-003 for $45,000', '192.168.1.105', '2024-08-12 11:00:00'),
-(@manager_danil, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-004 for $38,000', '192.168.1.110', '2024-08-13 14:15:00'),
-(@sales_bilqis, 'PROCESS_SALE', 'High-value sale processed - $2,800', '192.168.1.115', '2024-08-14 11:30:00'),
-(@manager_danil, 'VIEW_REPORT', 'Generated employee performance report', '192.168.1.110', '2024-08-15 16:30:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-003 for $45,000', '192.168.1.105', '2025-08-12 11:00:00'),
+(@manager_danil, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-004 for $38,000', '192.168.1.110', '2025-08-13 14:15:00'),
+(@sales_bilqis, 'PROCESS_SALE', 'High-value sale processed - $2,800', '192.168.1.115', '2025-08-14 11:30:00'),
+(@manager_danil, 'VIEW_REPORT', 'Generated employee performance report', '192.168.1.110', '2025-08-15 16:30:00'),
 
 -- Week 3 - Stock Management
-(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-005 for $92,000', '192.168.1.108', '2024-08-19 09:30:00'),
-(@manager_danil, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-006 for $134,000', '192.168.1.110', '2024-08-20 13:45:00'),
-(@admin_faris, 'VIEW_INVENTORY', 'Low stock alert review - Fragrances', '192.168.1.105', '2024-08-21 10:00:00'),
-(@admin_haiqal, 'UPDATE_STOCK', 'Emergency restock - J\'adore 50ml', '192.168.1.108', '2024-08-22 14:30:00'),
-(@admin_faris, 'RECEIVE_STOCK', 'Received PO-2024-08-005: Fall collection', '192.168.1.105', '2024-08-26 11:00:00'),
+(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-005 for $92,000', '192.168.1.108', '2025-08-19 09:30:00'),
+(@manager_danil, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-006 for $134,000', '192.168.1.110', '2025-08-20 13:45:00'),
+(@admin_faris, 'VIEW_INVENTORY', 'Low stock alert review - Fragrances', '192.168.1.105', '2025-08-21 10:00:00'),
+(@admin_haiqal, 'UPDATE_STOCK', 'Emergency restock - J\'adore 50ml', '192.168.1.108', '2025-08-22 14:30:00'),
+(@admin_faris, 'RECEIVE_STOCK', 'Received PO-2024-08-005: Fall collection', '192.168.1.105', '2025-08-26 11:00:00'),
 
 -- Week 4 - Month-End Activities
-(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-007 for $72,000', '192.168.1.105', '2024-08-26 10:00:00'),
-(@manager_afif, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-008 for $55,000', '192.168.1.112', '2024-08-28 15:00:00'),
-(@admin_faris, 'VIEW_REPORT', 'August month-end sales analysis', '192.168.1.105', '2024-08-30 16:00:00'),
-(@admin_haiqal, 'VIEW_REPORT', 'Generated August inventory report', '192.168.1.108', '2024-08-30 16:30:00'),
-(@manager_danil, 'VIEW_REPORT', 'Employee performance - August summary', '192.168.1.110', '2024-08-31 17:00:00'),
-(@admin_faris, 'INVENTORY_AUDIT', 'Monthly inventory audit - August', '192.168.1.105', '2024-08-31 17:30:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-007 for $72,000', '192.168.1.105', '2025-08-26 10:00:00'),
+(@manager_afif, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-08-008 for $55,000', '192.168.1.112', '2025-08-28 15:00:00'),
+(@admin_faris, 'VIEW_REPORT', 'August month-end sales analysis', '192.168.1.105', '2025-08-30 16:00:00'),
+(@admin_haiqal, 'VIEW_REPORT', 'Generated August inventory report', '192.168.1.108', '2025-08-30 16:30:00'),
+(@manager_danil, 'VIEW_REPORT', 'Employee performance - August summary', '192.168.1.110', '2025-08-31 17:00:00'),
+(@admin_faris, 'INVENTORY_AUDIT', 'Monthly inventory audit - August', '192.168.1.105', '2025-08-31 17:30:00'),
 
 -- ============================================
 -- SEPTEMBER 2024 ACTIVITIES
 -- ============================================
 
 -- Week 1 - New Month Setup
-(@admin_faris, 'VIEW_REPORT', 'September forecast and targets', '192.168.1.105', '2024-09-01 08:30:00'),
-(@admin_haiqal, 'VIEW_ANALYTICS', 'AI customer pattern analysis', '192.168.1.108', '2024-09-01 09:30:00'),
-(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-001 for $178,000', '192.168.1.105', '2024-09-02 08:30:00'),
-(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-002 for $85,000', '192.168.1.108', '2024-09-03 11:00:00'),
+(@admin_faris, 'VIEW_REPORT', 'September forecast and targets', '192.168.1.105', '2025-09-01 08:30:00'),
+(@admin_haiqal, 'VIEW_ANALYTICS', 'AI customer pattern analysis', '192.168.1.108', '2025-09-01 09:30:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-001 for $178,000', '192.168.1.105', '2025-09-02 08:30:00'),
+(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-002 for $85,000', '192.168.1.108', '2025-09-03 11:00:00'),
 
 -- High-Activity Sales Days
-(@manager_danil, 'PROCESS_SALE', 'Weekend flash sale - $4,500', '192.168.1.110', '2024-09-07 13:00:00'),
-(@sales_bilqis, 'PROCESS_SALE', 'Multiple VIP purchases - $6,200 total', '192.168.1.115', '2024-09-07 14:30:00'),
-(@admin_faris, 'VIEW_REPORT', 'Weekend sales spike analysis', '192.168.1.105', '2024-09-08 09:00:00'),
+(@manager_danil, 'PROCESS_SALE', 'Weekend flash sale - $4,500', '192.168.1.110', '2025-09-07 13:00:00'),
+(@sales_bilqis, 'PROCESS_SALE', 'Multiple VIP purchases - $6,200 total', '192.168.1.115', '2025-09-07 14:30:00'),
+(@admin_faris, 'VIEW_REPORT', 'Weekend sales spike analysis', '192.168.1.105', '2025-09-08 09:00:00'),
 
 -- Week 2 - Continued PO Management
-(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-003 for $58,000', '192.168.1.105', '2024-09-09 09:45:00'),
-(@manager_danil, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-004 for $67,000', '192.168.1.110', '2024-09-10 14:30:00'),
-(@admin_faris, 'RECEIVE_STOCK', 'Received PO-2024-09-001: 65 premium handbags', '192.168.1.105', '2024-09-09 15:00:00'),
-(@admin_haiqal, 'RECEIVE_STOCK', 'Received PO-2024-09-002: 180 fragrance units', '192.168.1.108', '2024-09-10 16:00:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-003 for $58,000', '192.168.1.105', '2025-09-09 09:45:00'),
+(@manager_danil, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-004 for $67,000', '192.168.1.110', '2025-09-10 14:30:00'),
+(@admin_faris, 'RECEIVE_STOCK', 'Received PO-2024-09-001: 65 premium handbags', '192.168.1.105', '2025-09-09 15:00:00'),
+(@admin_haiqal, 'RECEIVE_STOCK', 'Received PO-2024-09-002: 180 fragrance units', '192.168.1.108', '2025-09-10 16:00:00'),
 
 -- Customer Management Activities
-(@admin_haiqal, 'VIEW_CUSTOMER', 'VIP customer loyalty point review', '192.168.1.108', '2024-09-11 10:00:00'),
-(@sales_bilqis, 'UPDATE_CUSTOMER', 'Updated customer #45 contact info', '192.168.1.115', '2024-09-12 11:30:00'),
-(@manager_danil, 'VIEW_CUSTOMER', 'Reviewed at-risk customers list', '192.168.1.110', '2024-09-13 14:00:00'),
+(@admin_haiqal, 'VIEW_CUSTOMER', 'VIP customer loyalty point review', '192.168.1.108', '2025-09-11 10:00:00'),
+(@sales_bilqis, 'UPDATE_CUSTOMER', 'Updated customer #45 contact info', '192.168.1.115', '2025-09-12 11:30:00'),
+(@manager_danil, 'VIEW_CUSTOMER', 'Reviewed at-risk customers list', '192.168.1.110', '2025-09-13 14:00:00'),
 
 -- Mid-September - Flash Sale Campaign
-(@admin_faris, 'CREATE_COUPON', 'Created FLASH30 weekend campaign', '192.168.1.105', '2024-09-14 10:00:00'),
-(@sales_zahin, 'PROCESS_SALE', 'Flash sale - Applied FLASH30 coupon', '192.168.1.125', '2024-09-15 11:00:00'),
-(@sales_bilqis, 'PROCESS_SALE', 'Flash sale day - $3,900', '192.168.1.115', '2024-09-15 13:30:00'),
-(@manager_danil, 'PROCESS_SALE', 'Flash sale VIP - $5,200', '192.168.1.110', '2024-09-15 15:00:00'),
-(@admin_faris, 'VIEW_REPORT', 'Flash sale performance analysis', '192.168.1.105', '2024-09-16 09:00:00'),
+(@admin_faris, 'CREATE_COUPON', 'Created FLASH30 weekend campaign', '192.168.1.105', '2025-09-14 10:00:00'),
+(@sales_zahin, 'PROCESS_SALE', 'Flash sale - Applied FLASH30 coupon', '192.168.1.125', '2025-09-15 11:00:00'),
+(@sales_bilqis, 'PROCESS_SALE', 'Flash sale day - $3,900', '192.168.1.115', '2025-09-15 13:30:00'),
+(@manager_danil, 'PROCESS_SALE', 'Flash sale VIP - $5,200', '192.168.1.110', '2025-09-15 15:00:00'),
+(@admin_faris, 'VIEW_REPORT', 'Flash sale performance analysis', '192.168.1.105', '2025-09-16 09:00:00'),
 
 -- Week 3 - More Purchase Orders
-(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-005 for $105,000', '192.168.1.108', '2024-09-16 10:15:00'),
-(@manager_john, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-006 for $48,000', '192.168.1.120', '2024-09-17 13:20:00'),
-(@admin_faris, 'VIEW_INVENTORY', 'Stock level review - Pre-holiday', '192.168.1.105', '2024-09-18 10:30:00'),
-(@admin_haiqal, 'UPDATE_STOCK', 'Stock adjustment - Display items', '192.168.1.108', '2024-09-19 14:00:00'),
+(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-005 for $105,000', '192.168.1.108', '2025-09-16 10:15:00'),
+(@manager_john, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-006 for $48,000', '192.168.1.120', '2025-09-17 13:20:00'),
+(@admin_faris, 'VIEW_INVENTORY', 'Stock level review - Pre-holiday', '192.168.1.105', '2025-09-18 10:30:00'),
+(@admin_haiqal, 'UPDATE_STOCK', 'Stock adjustment - Display items', '192.168.1.108', '2025-09-19 14:00:00'),
 
 -- Week 4 - Premium Collection Launch
-(@manager_danil, 'VIEW_PRODUCT', 'Reviewed premium collection pricing', '192.168.1.110', '2024-09-20 09:00:00'),
-(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-007 (Premium) for $195,000', '192.168.1.105', '2024-09-23 09:00:00'),
-(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-008 for $76,000', '192.168.1.105', '2024-09-25 11:45:00'),
-(@sales_bilqis, 'PROCESS_SALE', 'Premium collection launch sale - $4,800', '192.168.1.115', '2024-09-24 12:00:00'),
-(@manager_danil, 'VIEW_REPORT', 'Premium collection launch analysis', '192.168.1.110', '2024-09-25 16:00:00'),
+(@manager_danil, 'VIEW_PRODUCT', 'Reviewed premium collection pricing', '192.168.1.110', '2025-09-20 09:00:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-007 (Premium) for $195,000', '192.168.1.105', '2025-09-23 09:00:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-09-008 for $76,000', '192.168.1.105', '2025-09-25 11:45:00'),
+(@sales_bilqis, 'PROCESS_SALE', 'Premium collection launch sale - $4,800', '192.168.1.115', '2025-09-24 12:00:00'),
+(@manager_danil, 'VIEW_REPORT', 'Premium collection launch analysis', '192.168.1.110', '2025-09-25 16:00:00'),
 
 -- Month-End September
-(@admin_faris, 'VIEW_REPORT', 'September month-end report', '192.168.1.105', '2024-09-30 16:00:00'),
-(@admin_haiqal, 'VIEW_ANALYTICS', 'Q3 trend analysis', '192.168.1.108', '2024-09-30 16:30:00'),
-(@manager_danil, 'VIEW_REPORT', 'September employee rankings', '192.168.1.110', '2024-09-30 17:00:00'),
-(@admin_haiqal, 'INVENTORY_AUDIT', 'Monthly inventory audit - September', '192.168.1.108', '2024-09-30 17:30:00'),
+(@admin_faris, 'VIEW_REPORT', 'September month-end report', '192.168.1.105', '2025-09-30 16:00:00'),
+(@admin_haiqal, 'VIEW_ANALYTICS', 'Q3 trend analysis', '192.168.1.108', '2025-09-30 16:30:00'),
+(@manager_danil, 'VIEW_REPORT', 'September employee rankings', '192.168.1.110', '2025-09-30 17:00:00'),
+(@admin_haiqal, 'INVENTORY_AUDIT', 'Monthly inventory audit - September', '192.168.1.108', '2025-09-30 17:30:00'),
 
 -- ============================================
 -- OCTOBER 2024 ACTIVITIES
 -- ============================================
 
 -- Week 1 - October Kickoff
-(@admin_faris, 'VIEW_REPORT', 'October forecast & holiday prep', '192.168.1.105', '2024-10-01 08:00:00'),
-(@admin_haiqal, 'VIEW_ANALYTICS', 'AI forecasting for holiday season', '192.168.1.108', '2024-10-01 09:30:00'),
-(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-001 for $168,000', '192.168.1.105', '2024-10-01 08:00:00'),
-(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-002 for $88,000', '192.168.1.108', '2024-10-02 10:00:00'),
+(@admin_faris, 'VIEW_REPORT', 'October forecast & holiday prep', '192.168.1.105', '2025-10-01 08:00:00'),
+(@admin_haiqal, 'VIEW_ANALYTICS', 'AI forecasting for holiday season', '192.168.1.108', '2025-10-01 09:30:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-001 for $168,000', '192.168.1.105', '2025-10-01 08:00:00'),
+(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-002 for $88,000', '192.168.1.108', '2025-10-02 10:00:00'),
 
 -- Week 2 - High Sales Period
-(@manager_danil, 'PROCESS_SALE', 'High-value sale - Lady Dior Limited - $5,500', '192.168.1.110', '2024-10-05 11:00:00'),
-(@sales_bilqis, 'PROCESS_SALE', 'VIP bulk purchase - $7,800', '192.168.1.115', '2024-10-06 14:00:00'),
-(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-003 for $64,000', '192.168.1.105', '2024-10-08 09:30:00'),
-(@manager_danil, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-004 for $71,000', '192.168.1.110', '2024-10-09 14:00:00'),
+(@manager_danil, 'PROCESS_SALE', 'High-value sale - Lady Dior Limited - $5,500', '192.168.1.110', '2025-10-05 11:00:00'),
+(@sales_bilqis, 'PROCESS_SALE', 'VIP bulk purchase - $7,800', '192.168.1.115', '2025-10-06 14:00:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-003 for $64,000', '192.168.1.105', '2025-10-08 09:30:00'),
+(@manager_danil, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-004 for $71,000', '192.168.1.110', '2025-10-09 14:00:00'),
 
 -- Stock Receiving Activities
-(@admin_faris, 'RECEIVE_STOCK', 'Received PO-2024-10-001: October collection', '192.168.1.105', '2024-10-08 15:00:00'),
-(@admin_haiqal, 'RECEIVE_STOCK', 'Received PO-2024-10-002: Holiday fragrances', '192.168.1.108', '2024-10-09 16:00:00'),
-(@admin_faris, 'UPDATE_STOCK', 'Stock allocation for weekend sale', '192.168.1.105', '2024-10-10 10:00:00'),
+(@admin_faris, 'RECEIVE_STOCK', 'Received PO-2024-10-001: October collection', '192.168.1.105', '2025-10-08 15:00:00'),
+(@admin_haiqal, 'RECEIVE_STOCK', 'Received PO-2024-10-002: Holiday fragrances', '192.168.1.108', '2025-10-09 16:00:00'),
+(@admin_faris, 'UPDATE_STOCK', 'Stock allocation for weekend sale', '192.168.1.105', '2025-10-10 10:00:00'),
 
 -- Mid-Month - Holiday Prep Intensifies
-(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-005 for $112,000', '192.168.1.108', '2024-10-15 10:45:00'),
-(@manager_afif, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-006 for $52,000', '192.168.1.112', '2024-10-16 13:00:00'),
-(@admin_faris, 'CREATE_COUPON', 'Created MIDWEEK50 promotion', '192.168.1.105', '2024-10-14 09:00:00'),
-(@sales_bilqis, 'PROCESS_SALE', 'Midweek sale with coupon - $2,400', '192.168.1.115', '2024-10-16 12:00:00'),
-(@admin_faris, 'VIEW_ANALYTICS', 'Holiday season demand forecast', '192.168.1.105', '2024-10-17 10:00:00'),
+(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-005 for $112,000', '192.168.1.108', '2025-10-15 10:45:00'),
+(@manager_afif, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-006 for $52,000', '192.168.1.112', '2025-10-16 13:00:00'),
+(@admin_faris, 'CREATE_COUPON', 'Created MIDWEEK50 promotion', '192.168.1.105', '2025-10-14 09:00:00'),
+(@sales_bilqis, 'PROCESS_SALE', 'Midweek sale with coupon - $2,400', '192.168.1.115', '2025-10-16 12:00:00'),
+(@admin_faris, 'VIEW_ANALYTICS', 'Holiday season demand forecast', '192.168.1.105', '2025-10-17 10:00:00'),
 
 -- Week 3 - Major Restocking
-(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-007 (Pre-holiday major) for $215,000', '192.168.1.105', '2024-10-22 09:15:00'),
-(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-008 for $82,000', '192.168.1.105', '2024-10-23 11:30:00'),
-(@admin_faris, 'VIEW_INVENTORY', 'Critical stock review - Holiday prep', '192.168.1.105', '2024-10-20 10:00:00'),
-(@admin_haiqal, 'UPDATE_STOCK', 'Stock reallocation - Store displays', '192.168.1.108', '2024-10-21 14:00:00'),
-(@manager_danil, 'VIEW_REPORT', 'Staff scheduling for holiday rush', '192.168.1.110', '2024-10-22 16:00:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-007 (Pre-holiday major) for $215,000', '192.168.1.105', '2025-10-22 09:15:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-008 for $82,000', '192.168.1.105', '2025-10-23 11:30:00'),
+(@admin_faris, 'VIEW_INVENTORY', 'Critical stock review - Holiday prep', '192.168.1.105', '2025-10-20 10:00:00'),
+(@admin_haiqal, 'UPDATE_STOCK', 'Stock reallocation - Store displays', '192.168.1.108', '2025-10-21 14:00:00'),
+(@manager_danil, 'VIEW_REPORT', 'Staff scheduling for holiday rush', '192.168.1.110', '2025-10-22 16:00:00'),
 
 -- Holiday Preview Launch
-(@admin_faris, 'CREATE_COUPON', 'Created HOLIDAY200 preview offer', '192.168.1.105', '2024-10-19 10:00:00'),
-(@sales_bilqis, 'PROCESS_SALE', 'Holiday preview - First sale $6,200', '192.168.1.115', '2024-10-21 11:00:00'),
-(@manager_danil, 'PROCESS_SALE', 'Holiday preview VIP - $8,500', '192.168.1.110', '2024-10-21 14:30:00'),
-(@admin_faris, 'VIEW_REPORT', 'Holiday preview day 1 analysis', '192.168.1.105', '2024-10-22 09:00:00'),
+(@admin_faris, 'CREATE_COUPON', 'Created HOLIDAY200 preview offer', '192.168.1.105', '2025-10-19 10:00:00'),
+(@sales_bilqis, 'PROCESS_SALE', 'Holiday preview - First sale $6,200', '192.168.1.115', '2025-10-21 11:00:00'),
+(@manager_danil, 'PROCESS_SALE', 'Holiday preview VIP - $8,500', '192.168.1.110', '2025-10-21 14:30:00'),
+(@admin_faris, 'VIEW_REPORT', 'Holiday preview day 1 analysis', '192.168.1.105', '2025-10-22 09:00:00'),
 
 -- Week 4 - Peak Period
-(@sales_zahin, 'PROCESS_SALE', 'Late October surge - $3,100', '192.168.1.125', '2024-10-25 13:00:00'),
-(@sales_bilqis, 'PROCESS_SALE', 'Peak period sale - $4,200', '192.168.1.115', '2024-10-26 11:30:00'),
-(@manager_danil, 'PROCESS_SALE', 'Premium customer - $7,200', '192.168.1.110', '2024-10-27 15:00:00'),
-(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-009 (Nov prep) for $95,000', '192.168.1.108', '2024-10-28 15:00:00'),
-(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-010 (Holiday major) for $248,000', '192.168.1.105', '2024-10-30 16:30:00'),
+(@sales_zahin, 'PROCESS_SALE', 'Late October surge - $3,100', '192.168.1.125', '2025-10-25 13:00:00'),
+(@sales_bilqis, 'PROCESS_SALE', 'Peak period sale - $4,200', '192.168.1.115', '2025-10-26 11:30:00'),
+(@manager_danil, 'PROCESS_SALE', 'Premium customer - $7,200', '192.168.1.110', '2025-10-27 15:00:00'),
+(@admin_haiqal, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-009 (Nov prep) for $95,000', '192.168.1.108', '2025-10-28 15:00:00'),
+(@admin_faris, 'CREATE_PURCHASE_ORDER', 'Created PO-2024-10-010 (Holiday major) for $248,000', '192.168.1.105', '2025-10-30 16:30:00'),
 
 -- Month-End October
-(@admin_faris, 'VIEW_REPORT', 'October month-end comprehensive report', '192.168.1.105', '2024-10-31 16:00:00'),
-(@admin_haiqal, 'VIEW_ANALYTICS', 'Q3 complete analysis + Q4 forecast', '192.168.1.108', '2024-10-31 16:30:00'),
-(@manager_danil, 'VIEW_REPORT', 'Employee performance - October rankings', '192.168.1.110', '2024-10-31 17:00:00'),
-(@admin_faris, 'INVENTORY_AUDIT', 'Critical pre-holiday audit', '192.168.1.105', '2024-10-31 17:30:00'),
-(@admin_haiqal, 'VIEW_REPORT', 'Q4 readiness assessment', '192.168.1.108', '2024-10-31 18:00:00');
+(@admin_faris, 'VIEW_REPORT', 'October month-end comprehensive report', '192.168.1.105', '2025-10-31 16:00:00'),
+(@admin_haiqal, 'VIEW_ANALYTICS', 'Q3 complete analysis + Q4 forecast', '192.168.1.108', '2025-10-31 16:30:00'),
+(@manager_danil, 'VIEW_REPORT', 'Employee performance - October rankings', '192.168.1.110', '2025-10-31 17:00:00'),
+(@admin_faris, 'INVENTORY_AUDIT', 'Critical pre-holiday audit', '192.168.1.105', '2025-10-31 17:30:00'),
+(@admin_haiqal, 'VIEW_REPORT', 'Q4 readiness assessment', '192.168.1.108', '2025-10-31 18:00:00');
 
 SELECT '✅ 120+ critical activity logs added (3 months)' as status;
 

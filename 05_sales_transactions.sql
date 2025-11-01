@@ -488,9 +488,9 @@ SELECT '✅ 120 customers created successfully!' as Status;
 -- Generate 3 months of performance-based data
 -- ============================================
 
-CALL generate_employee_performance_sales('2024-08-01', '2024-08-31'); -- August
-CALL generate_employee_performance_sales('2024-09-01', '2024-09-30'); -- September
-CALL generate_employee_performance_sales('2024-10-01', '2024-10-31'); -- October
+CALL generate_employee_performance_sales('2025-08-01', '2025-08-31'); -- August
+CALL generate_employee_performance_sales('2025-09-01', '2025-09-30'); -- September
+CALL generate_employee_performance_sales('2025-10-01', '2025-10-31'); -- October
 
 -- ============================================
 -- Update customer totals

@@ -20,8 +20,8 @@ DROP PROCEDURE IF EXISTS generate_realistic_logins //
 
 CREATE PROCEDURE generate_realistic_logins()
 BEGIN
-    DECLARE v_date DATE DEFAULT '2024-08-01';
-    DECLARE v_end_date DATE DEFAULT '2024-10-31';
+    DECLARE v_date DATE DEFAULT '2025-08-01';
+    DECLARE v_end_date DATE DEFAULT '2025-10-31';
     DECLARE v_day_of_week INT;
     DECLARE v_hour INT;
     
@@ -117,36 +117,36 @@ BEGIN
     -- Add security incidents (failed login attempts)
     -- Brute force attempt - August
     INSERT INTO login_attempts (username, ip_address, success, attempt_time) VALUES
-    ('admin', '45.142.233.89', FALSE, '2024-08-03 03:22:15'),
-    ('admin', '45.142.233.89', FALSE, '2024-08-03 03:23:01'),
-    ('administrator', '45.142.233.89', FALSE, '2024-08-03 03:23:45'),
-    ('root', '45.142.233.89', FALSE, '2024-08-03 03:24:12'),
-    ('superadmin', '45.142.233.89', FALSE, '2024-08-03 03:24:58');
+    ('admin', '45.142.233.89', FALSE, '2025-08-03 03:22:15'),
+    ('admin', '45.142.233.89', FALSE, '2025-08-03 03:23:01'),
+    ('administrator', '45.142.233.89', FALSE, '2025-08-03 03:23:45'),
+    ('root', '45.142.233.89', FALSE, '2025-08-03 03:24:12'),
+    ('superadmin', '45.142.233.89', FALSE, '2025-08-03 03:24:58');
     
     -- SQL injection attempt - September
     INSERT INTO login_attempts (username, ip_address, success, attempt_time) VALUES
-    ('admin\' OR \'1\'=\'1', '103.45.128.67', FALSE, '2024-09-12 14:30:22'),
-    ('admin\' DROP TABLE--', '103.45.128.67', FALSE, '2024-09-12 14:31:05'),
-    ('admin\'; DROP DATABASE--', '103.45.128.67', FALSE, '2024-09-12 14:31:48');
+    ('admin\' OR \'1\'=\'1', '103.45.128.67', FALSE, '2025-09-12 14:30:22'),
+    ('admin\' DROP TABLE--', '103.45.128.67', FALSE, '2025-09-12 14:31:05'),
+    ('admin\'; DROP DATABASE--', '103.45.128.67', FALSE, '2025-09-12 14:31:48');
     
     -- Credential stuffing - October
     INSERT INTO login_attempts (username, ip_address, success, attempt_time) VALUES
-    ('superadmin', '78.142.89.201', FALSE, '2024-10-15 02:15:00'),
-    ('superadmin', '78.142.89.201', FALSE, '2024-10-15 02:15:30'),
-    ('superadmin', '78.142.89.201', FALSE, '2024-10-15 02:16:00'),
-    ('faris_admin', '78.142.89.201', FALSE, '2024-10-15 02:16:30'),
-    ('danil_manager', '78.142.89.201', FALSE, '2024-10-15 02:17:00');
+    ('superadmin', '78.142.89.201', FALSE, '2025-10-15 02:15:00'),
+    ('superadmin', '78.142.89.201', FALSE, '2025-10-15 02:15:30'),
+    ('superadmin', '78.142.89.201', FALSE, '2025-10-15 02:16:00'),
+    ('faris_admin', '78.142.89.201', FALSE, '2025-10-15 02:16:30'),
+    ('danil_manager', '78.142.89.201', FALSE, '2025-10-15 02:17:00');
     
     -- Employee password reset (legitimate forgot password)
     INSERT INTO login_attempts (username, ip_address, success, attempt_time) VALUES
-    ('bilqis_sales', '192.168.1.115', FALSE, '2024-08-14 08:28:00'),
-    ('bilqis_sales', '192.168.1.115', FALSE, '2024-08-14 08:29:15'),
-    ('bilqis_sales', '192.168.1.115', TRUE, '2024-08-14 08:31:00');
+    ('bilqis_sales', '192.168.1.115', FALSE, '2025-08-14 08:28:00'),
+    ('bilqis_sales', '192.168.1.115', FALSE, '2025-08-14 08:29:15'),
+    ('bilqis_sales', '192.168.1.115', TRUE, '2025-08-14 08:31:00');
     
     -- Another password reset - September
     INSERT INTO login_attempts (username, ip_address, success, attempt_time) VALUES
-    ('john_manager', '192.168.1.120', FALSE, '2024-09-22 09:25:00'),
-    ('john_manager', '192.168.1.120', TRUE, '2024-09-22 09:27:30');
+    ('john_manager', '192.168.1.120', FALSE, '2025-09-22 09:25:00'),
+    ('john_manager', '192.168.1.120', TRUE, '2025-09-22 09:27:30');
 
 END //
 
