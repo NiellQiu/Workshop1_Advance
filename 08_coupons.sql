@@ -9,7 +9,7 @@
 USE designer_retail_db;
 
 -- ============================================
--- PROMOTIONAL COUPONS (Aug-Oct 2024 Campaign)
+-- PROMOTIONAL COUPONS (Aug-Oct 2025 Campaign)
 -- ============================================
 
 INSERT INTO coupons (coupon_code, description, discount_type, discount_value, min_purchase, max_discount, valid_from, valid_until, usage_limit, times_used, is_active) VALUES

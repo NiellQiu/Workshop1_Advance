@@ -165,7 +165,7 @@ SELECT '✅ ~750+ login attempts generated (92 days complete coverage)' as statu
 -- ============================================
 
 SELECT '========================================' as divider;
-SELECT 'Period: Aug 1 - Oct 31, 2024 (92 days)' as period;
+SELECT 'Period: Aug 1 - Oct 31, 2025 (92 days)' as period;
 SELECT 'Successful logins: ~735' as success;
 SELECT 'Failed logins: ~20 (security incidents)' as failed;
 SELECT 'Total: ~755 login attempts' as total;

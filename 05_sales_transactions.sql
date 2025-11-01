@@ -1,7 +1,7 @@
 -- ============================================
 -- REALISTIC EMPLOYEE PERFORMANCE TRANSACTIONS
 -- 3-Month Dataset with Performance Variations
--- August 2024 - October 2024
+-- August 2025 - October 2025
 -- ============================================
 
 USE designer_retail_db;

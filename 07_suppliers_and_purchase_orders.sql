@@ -36,7 +36,7 @@ SET @manager_afif = (SELECT user_id FROM users WHERE username = 'afif_manager' L
 SET @superadmin = (SELECT user_id FROM users WHERE username = 'superadmin' LIMIT 1);
 
 -- ============================================
--- JULY 2024 - PRE-SEASON STOCK (Before sales start)
+-- JULY 2025 - PRE-SEASON STOCK (Before sales start)
 -- ============================================
 
 INSERT INTO purchase_orders (po_number, supplier_id, user_id, order_date, expected_delivery, total_amount, po_status, notes, created_at) VALUES
@@ -48,7 +48,7 @@ INSERT INTO purchase_orders (po_number, supplier_id, user_id, order_date, expect
 ('PO-2025-07-005', 5, @manager_danil, '2025-07-25', '2025-08-03', 52000.00, 'RECEIVED', 'Accessories (wallets, belts, sunglasses) - 120 units', '2025-07-25 15:20:00');
 
 -- ============================================
--- AUGUST 2024 - RESTOCKING (Support ~2,080 sales)
+-- AUGUST 2025 - RESTOCKING (Support ~2,080 sales)
 -- ============================================
 
 INSERT INTO purchase_orders (po_number, supplier_id, user_id, order_date, expected_delivery, total_amount, po_status, notes, created_at) VALUES
@@ -69,7 +69,7 @@ INSERT INTO purchase_orders (po_number, supplier_id, user_id, order_date, expect
 ('PO-2025-08-008', 7, @manager_afif, '2025-08-28', '2025-09-04', 55000.00, 'RECEIVED', 'Fashion accessories wholesale - 110 units', '2025-08-28 15:00:00');
 
 -- ============================================
--- SEPTEMBER 2024 - RESTOCKING (Support ~2,080 sales)
+-- SEPTEMBER 2025 - RESTOCKING (Support ~2,080 sales)
 -- ============================================
 
 INSERT INTO purchase_orders (po_number, supplier_id, user_id, order_date, expected_delivery, total_amount, po_status, notes, created_at) VALUES
@@ -90,7 +90,7 @@ INSERT INTO purchase_orders (po_number, supplier_id, user_id, order_date, expect
 ('PO-2025-09-008', 6, @admin_faris, '2025-09-25', '2025-10-02', 76000.00, 'RECEIVED', 'Premium fragrances September - 170 units', '2025-09-25 11:45:00');
 
 -- ============================================
--- OCTOBER 2024 - RESTOCKING (Support ~2,080 sales)
+-- OCTOBER 2025 - RESTOCKING (Support ~2,080 sales)
 -- ============================================
 
 INSERT INTO purchase_orders (po_number, supplier_id, user_id, order_date, expected_delivery, total_amount, po_status, notes, created_at) VALUES
@@ -114,7 +114,7 @@ INSERT INTO purchase_orders (po_number, supplier_id, user_id, order_date, expect
 ('PO-2025-10-009', 2, @admin_haiqal, '2025-10-28', '2025-11-04', 95000.00, 'APPROVED', 'November prep - J\'adore holiday edition 200 units', '2025-10-28 15:00:00'),
 ('PO-2025-10-010', 1, @admin_faris, '2025-10-30', '2025-11-07', 248000.00, 'PENDING', 'Holiday season major order - 100 premium units', '2025-10-30 16:30:00');
 
-SELECT '✅ 33 purchase orders added (Jul-Oct 2024)' as status;
+SELECT '✅ 33 purchase orders added (Jul-Oct 2025)' as status;
 
 -- ============================================
 -- SUMMARY
