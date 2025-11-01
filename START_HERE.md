@@ -78,15 +78,18 @@ This file contains:
 - ✅ 12 users added (including superadmin)
 - ✅ 120 customers added (VIP/Premium/Regular/New variety!)
 - ✅ 6,240 sales transactions added (varied payment methods!)
-- ✅ 7 suppliers added ⭐ NEW!
-- ✅ 21 purchase orders added ⭐ NEW!
-- ✅ 10 coupons added ⭐ NEW!
-- ✅ ~100 login attempts added ⭐ NEW!
-- ✅ ~80 activity logs added ⭐ NEW!
-- ✅ ~100+ inventory transactions added ⭐ NEW!
-- ✅ ~6,240 loyalty points records added ⭐ NEW!
+- ✅ ~15,600 sale line items ⭐
+- ✅ 7 international suppliers added ⭐ REALISTIC!
+- ✅ 33 purchase orders added ($3.3M procurement) ⭐ REALISTIC!
+- ✅ 17 promotional coupons (3,659 uses) ⭐ REALISTIC!
+- ✅ ~755 login attempts (FULL 92 days coverage) ⭐ REALISTIC!
+- ✅ 120+ activity logs (matched to POs & sales) ⭐ REALISTIC!
+- ✅ 83 inventory transactions (73 RESTOCK + 10 AUDIT) ⭐ REALISTIC!
+- ✅ ~6,240 loyalty points records ⭐
 - ✅ 1 trigger created (uses loyalty_points table!)
 - ✅ 1 stored procedure created
+
+**🔥 100% REALISTIC & INTERCONNECTED DATA!**
 
 ---
 
