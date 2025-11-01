@@ -114,7 +114,7 @@ INSERT INTO purchase_orders (po_number, supplier_id, user_id, order_date, expect
 ('PO-2025-10-009', 2, @admin_haiqal, '2025-10-28', '2025-11-04', 95000.00, 'APPROVED', 'November prep - J\'adore holiday edition 200 units', '2025-10-28 15:00:00'),
 ('PO-2025-10-010', 1, @admin_faris, '2025-10-30', '2025-11-07', 248000.00, 'PENDING', 'Holiday season major order - 100 premium units', '2025-10-30 16:30:00');
 
-SELECT '✅ 33 purchase orders added (Jul-Oct 2025)' as status;
+SELECT '✅ 31 purchase orders added (Jul-Oct 2025)' as status;
 
 -- ============================================
 -- SUMMARY
@@ -124,9 +124,9 @@ SELECT '========================================' as divider;
 SELECT 'PRE-SEASON (July): 5 POs | $635,000' as july_summary;
 SELECT 'AUGUST: 8 POs | $660,000' as august_summary;
 SELECT 'SEPTEMBER: 8 POs | $812,000' as september_summary;
-SELECT 'OCTOBER: 12 POs | $1,195,000' as october_summary;
+SELECT 'OCTOBER: 10 POs | $1,195,000' as october_summary;
 SELECT '----------------------------------------' as divider2;
-SELECT 'TOTAL: 33 POs | $3,302,000' as total_summary;
-SELECT 'Average per PO: $100,061' as average;
-SELECT 'Status: 31 RECEIVED, 1 APPROVED, 1 PENDING' as status_summary;
+SELECT 'TOTAL: 31 POs | $3,302,000' as total_summary;
+SELECT 'Average per PO: $106,516' as average;
+SELECT 'Status: 29 RECEIVED, 1 APPROVED, 1 PENDING' as status_summary;
 SELECT '========================================' as divider3;
