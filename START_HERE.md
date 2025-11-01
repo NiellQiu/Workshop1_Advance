@@ -80,7 +80,7 @@ This file contains:
 - ✅ 6,240 sales transactions added (varied payment methods!)
 - ✅ ~15,600 sale line items ⭐
 - ✅ 7 international suppliers added ⭐ REALISTIC!
-- ✅ 33 purchase orders added ($3.3M procurement) ⭐ REALISTIC!
+- ✅ 31 purchase orders added ($3.3M procurement) ⭐ REALISTIC!
 - ✅ 17 promotional coupons (3,659 uses) ⭐ REALISTIC!
 - ✅ ~755 login attempts (FULL 92 days coverage) ⭐ REALISTIC!
 - ✅ 120+ activity logs (matched to POs & sales) ⭐ REALISTIC!
