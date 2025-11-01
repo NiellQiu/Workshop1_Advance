@@ -40,7 +40,7 @@ I've completely revised and crosschecked your entire database system!
 | **7** | `07_suppliers_and_purchase_orders.sql` | 7 suppliers, 21 POs | Sixth |
 | **8** | `08_coupons.sql` | 10 coupons | Seventh |
 | **9** | `09_login_attempts.sql` | ~100 logins | Eighth |
-| **10** | `10_activity_logs.sql` | ~80 activities | Ninth |
+| **10** | `10_activity_logs.sql` | ~600+ activities | Ninth |
 | **11** | `11_inventory_transactions.sql` | ~100+ transactions | ⏳ LAST |
 
 **Total Import Time:** ~4 minutes
@@ -83,7 +83,7 @@ This file contains:
 - ✅ 31 purchase orders added ($3.3M procurement) ⭐ REALISTIC!
 - ✅ 17 promotional coupons (3,659 uses) ⭐ REALISTIC!
 - ✅ ~755 login attempts (FULL 92 days coverage) ⭐ REALISTIC!
-- ✅ 156 activity logs (matched to POs & sales) ⭐ REALISTIC!
+- ✅ ~600+ activity logs (complete 92-day coverage) ⭐ REALISTIC!
 - ✅ 73 inventory transactions (64 RESTOCK + 9 ADJUSTMENT) ⭐ REALISTIC!
 - ✅ ~6,240 loyalty points records ⭐
 - ✅ 1 trigger created (uses loyalty_points table!)
