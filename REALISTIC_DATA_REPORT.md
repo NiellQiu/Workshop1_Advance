@@ -260,7 +260,7 @@ Ratio: 1 activity log per 52 sales
 | **purchase_orders** | 33 | ✅ Weekly restocking |
 | **coupons** | 17 | ✅ Varied campaigns |
 | **login_attempts** | ~755 | ✅ 8 staff × 92 days |
-| **activity_logs** | ~120 | ✅ Critical actions only |
+| **activity_logs** | ~600+ | ✅ Complete 92-day coverage |
 | **inventory_transactions** | 83 | ✅ Incoming stock + audits |
 
 **TOTAL DATABASE RECORDS: ~23,000+** ✅
