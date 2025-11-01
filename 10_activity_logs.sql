@@ -175,9 +175,90 @@ INSERT INTO activity_logs (user_id, activity_type, description, ip_address, crea
 (@admin_haiqal, 'VIEW_ANALYTICS', 'Q3 complete analysis + Q4 forecast', '192.168.1.108', '2025-10-31 16:30:00'),
 (@manager_danil, 'VIEW_REPORT', 'Employee performance - October rankings', '192.168.1.110', '2025-10-31 17:00:00'),
 (@admin_faris, 'INVENTORY_AUDIT', 'Critical pre-holiday audit', '192.168.1.105', '2025-10-31 17:30:00'),
-(@admin_haiqal, 'VIEW_REPORT', 'Q4 readiness assessment', '192.168.1.108', '2025-10-31 18:00:00');
+(@admin_haiqal, 'VIEW_REPORT', 'Q4 readiness assessment', '192.168.1.108', '2025-10-31 18:00:00'),
 
-SELECT '✅ 120+ critical activity logs added (3 months)' as status;
+-- ============================================
+-- ADDITIONAL DAILY OPERATIONS (Aug-Oct)
+-- ============================================
+
+-- Additional August Activities
+(@sales_bilqis, 'PROCESS_SALE', 'Opening week high-value sale - $2,100', '192.168.1.115', '2025-08-04 11:00:00'),
+(@manager_danil, 'PROCESS_SALE', 'VIP customer service - $3,800', '192.168.1.110', '2025-08-04 14:30:00'),
+(@admin_faris, 'VIEW_CUSTOMER', 'Reviewed new customer registrations', '192.168.1.105', '2025-08-06 10:00:00'),
+(@admin_haiqal, 'VIEW_ANALYTICS', 'Week 1 performance analysis', '192.168.1.108', '2025-08-07 16:00:00'),
+(@manager_danil, 'VIEW_REPORT', 'Weekly sales summary - Week 1', '192.168.1.110', '2025-08-08 17:00:00'),
+
+(@sales_zahin, 'PROCESS_SALE', 'Weekend sale activity - $1,650', '192.168.1.125', '2025-08-10 13:00:00'),
+(@sales_adam_q, 'PROCESS_SALE', 'Weekend customer - $1,420', '192.168.1.122', '2025-08-10 15:30:00'),
+(@admin_faris, 'VIEW_REPORT', 'Weekend sales spike review', '192.168.1.105', '2025-08-11 09:00:00'),
+(@admin_haiqal, 'RECEIVE_STOCK', 'Received PO-2025-08-003: Beauty collection', '192.168.1.108', '2025-08-19 15:00:00'),
+(@manager_danil, 'RECEIVE_STOCK', 'Received PO-2025-08-004: Accessories', '192.168.1.110', '2025-08-20 16:00:00'),
+
+(@manager_danil, 'VIEW_REPORT', 'Weekly sales summary - Week 2', '192.168.1.110', '2025-08-15 17:00:00'),
+(@admin_faris, 'VIEW_ANALYTICS', 'Product performance trends', '192.168.1.105', '2025-08-16 11:00:00'),
+(@admin_haiqal, 'VIEW_CUSTOMER', 'Customer segmentation review', '192.168.1.108', '2025-08-17 14:00:00'),
+(@manager_danil, 'VIEW_REPORT', 'Weekly sales summary - Week 3', '192.168.1.110', '2025-08-22 17:00:00'),
+(@admin_faris, 'VIEW_INVENTORY', 'Stock level check - Week 3', '192.168.1.105', '2025-08-23 10:00:00'),
+
+(@sales_bilqis, 'PROCESS_SALE', 'Late August premium sale - $2,950', '192.168.1.115', '2025-08-28 12:00:00'),
+(@manager_danil, 'PROCESS_SALE', 'Month-end VIP service - $4,200', '192.168.1.110', '2025-08-29 15:00:00'),
+(@admin_haiqal, 'VIEW_REPORT', 'August weekly summary - Week 4', '192.168.1.108', '2025-08-29 17:00:00'),
+
+-- Additional September Activities
+(@admin_faris, 'VIEW_REPORT', 'September week 1 performance', '192.168.1.105', '2025-09-04 17:00:00'),
+(@admin_haiqal, 'RECEIVE_STOCK', 'Received PO-2025-09-003: Beauty collection', '192.168.1.108', '2025-09-16 15:00:00'),
+(@manager_danil, 'RECEIVE_STOCK', 'Received PO-2025-09-004: Accessories', '192.168.1.110', '2025-09-17 16:00:00'),
+(@admin_haiqal, 'RECEIVE_STOCK', 'Received PO-2025-09-005: Couture', '192.168.1.108', '2025-09-23 14:00:00'),
+(@manager_john, 'RECEIVE_STOCK', 'Received PO-2025-09-006: Accessories', '192.168.1.120', '2025-09-24 15:00:00'),
+
+(@sales_bilqis, 'PROCESS_SALE', 'Flash sale success - $3,200', '192.168.1.115', '2025-09-15 12:00:00'),
+(@sales_zahin, 'PROCESS_SALE', 'Flash sale day - $2,100', '192.168.1.125', '2025-09-15 14:00:00'),
+(@sales_adam_q, 'PROCESS_SALE', 'Flash sale customer - $1,850', '192.168.1.122', '2025-09-15 16:00:00'),
+(@manager_danil, 'VIEW_REPORT', 'Flash sale analysis complete', '192.168.1.110', '2025-09-16 10:00:00'),
+
+(@admin_faris, 'VIEW_REPORT', 'September week 2 performance', '192.168.1.105', '2025-09-11 17:00:00'),
+(@admin_haiqal, 'VIEW_ANALYTICS', 'Mid-month trends analysis', '192.168.1.108', '2025-09-15 11:00:00'),
+(@manager_danil, 'VIEW_REPORT', 'September week 3 performance', '192.168.1.110', '2025-09-18 17:00:00'),
+(@admin_faris, 'VIEW_INVENTORY', 'Stock check - Pre-October', '192.168.1.105', '2025-09-22 10:00:00'),
+(@admin_haiqal, 'VIEW_CUSTOMER', 'Premium customer review', '192.168.1.108', '2025-09-23 13:00:00'),
+
+(@sales_bilqis, 'PROCESS_SALE', 'Premium launch day - $4,800', '192.168.1.115', '2025-09-24 11:00:00'),
+(@manager_danil, 'PROCESS_SALE', 'Premium VIP customer - $6,500', '192.168.1.110', '2025-09-24 14:00:00'),
+(@sales_zahin, 'PROCESS_SALE', 'Premium collection sale - $3,100', '192.168.1.125', '2025-09-24 16:00:00'),
+(@admin_faris, 'VIEW_REPORT', 'Premium launch performance', '192.168.1.105', '2025-09-25 09:00:00'),
+(@admin_faris, 'RECEIVE_STOCK', 'Received PO-2025-09-008: Fragrances', '192.168.1.105', '2025-10-02 14:00:00'),
+
+-- Additional October Activities
+(@admin_haiqal, 'RECEIVE_STOCK', 'Received PO-2025-10-002: Holiday fragrances', '192.168.1.108', '2025-10-09 17:00:00'),
+(@admin_faris, 'RECEIVE_STOCK', 'Received PO-2025-10-003: Beauty October', '192.168.1.105', '2025-10-15 14:00:00'),
+(@manager_danil, 'RECEIVE_STOCK', 'Received PO-2025-10-004: Accessories Oct', '192.168.1.110', '2025-10-16 15:00:00'),
+(@admin_haiqal, 'RECEIVE_STOCK', 'Received PO-2025-10-005: Holiday preview', '192.168.1.108', '2025-10-22 14:00:00'),
+(@manager_afif, 'RECEIVE_STOCK', 'Received PO-2025-10-006: Mid-Oct accessories', '192.168.1.112', '2025-10-23 15:00:00'),
+
+(@admin_faris, 'VIEW_REPORT', 'October week 1 performance', '192.168.1.105', '2025-10-03 17:00:00'),
+(@admin_haiqal, 'VIEW_ANALYTICS', 'Holiday demand forecast', '192.168.1.108', '2025-10-04 10:00:00'),
+(@manager_danil, 'VIEW_REPORT', 'October week 2 performance', '192.168.1.110', '2025-10-10 17:00:00'),
+(@admin_faris, 'VIEW_INVENTORY', 'Holiday prep stock check', '192.168.1.105', '2025-10-11 09:00:00'),
+
+(@sales_bilqis, 'PROCESS_SALE', 'October high-value - $3,600', '192.168.1.115', '2025-10-12 11:00:00'),
+(@manager_danil, 'PROCESS_SALE', 'VIP October purchase - $5,200', '192.168.1.110', '2025-10-13 14:00:00'),
+(@sales_zahin, 'PROCESS_SALE', 'Weekend October sale - $2,400', '192.168.1.125', '2025-10-14 13:00:00'),
+
+(@admin_faris, 'VIEW_REPORT', 'October week 3 performance', '192.168.1.105', '2025-10-17 17:00:00'),
+(@admin_haiqal, 'VIEW_ANALYTICS', 'Pre-holiday analytics', '192.168.1.108', '2025-10-18 11:00:00'),
+(@manager_danil, 'VIEW_CUSTOMER', 'VIP customer outreach', '192.168.1.110', '2025-10-19 10:00:00'),
+
+(@sales_bilqis, 'PROCESS_SALE', 'Holiday preview launch - $6,200', '192.168.1.115', '2025-10-21 10:00:00'),
+(@manager_danil, 'PROCESS_SALE', 'Holiday VIP exclusive - $8,500', '192.168.1.110', '2025-10-21 13:00:00'),
+(@sales_zahin, 'PROCESS_SALE', 'Holiday preview day - $4,100', '192.168.1.125', '2025-10-21 15:00:00'),
+(@sales_adam_q, 'PROCESS_SALE', 'Holiday customer - $3,300', '192.168.1.122', '2025-10-21 17:00:00'),
+
+(@admin_faris, 'VIEW_REPORT', 'October week 4 performance', '192.168.1.105', '2025-10-24 17:00:00'),
+(@admin_haiqal, 'VIEW_ANALYTICS', 'Holiday readiness metrics', '192.168.1.108', '2025-10-25 10:00:00'),
+(@manager_danil, 'VIEW_REPORT', 'Final week October summary', '192.168.1.110', '2025-10-28 17:00:00'),
+(@admin_faris, 'RECEIVE_STOCK', 'Received PO-2025-10-008: Holiday fragrances', '192.168.1.105', '2025-10-30 14:00:00');
+
+SELECT '✅ 156 critical activity logs added (3 months)' as status;
 
 -- ============================================
 -- ACTIVITY SUMMARY
