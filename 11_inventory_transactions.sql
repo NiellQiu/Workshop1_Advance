@@ -1,7 +1,8 @@
 -- ============================================
 -- Designer Retail Management System
 -- FILE 11 OF 11 - INVENTORY TRANSACTIONS
--- ~100 additional inventory movement records
+-- Tracks incoming stock (RESTOCK) & adjustments
+-- Sales tracked separately in sale_items table
 -- Import LAST!
 -- ============================================
 
@@ -16,26 +17,11 @@ SET @admin_faris = (SELECT user_id FROM users WHERE username = 'faris_admin' LIM
 SET @manager_danil = (SELECT user_id FROM users WHERE username = 'danil_manager' LIMIT 1);
 SET @admin_haiqal = (SELECT user_id FROM users WHERE username = 'haiqal_admin' LIMIT 1);
 
--- Top products sold - generate inventory transaction logs
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date)
-SELECT 
-    p.product_id,
-    'SALE',
-    -SUM(si.quantity) as quantity,
-    p.stock_quantity + SUM(si.quantity) as previous_quantity,
-    p.stock_quantity as new_quantity,
-    s.user_id,
-    CONCAT('Stock sold via ', COUNT(DISTINCT s.sale_id), ' sales transactions'),
-    MAX(s.created_at) as transaction_date
-FROM products p
-JOIN sale_items si ON p.product_id = si.product_id
-JOIN sales s ON si.sale_id = s.sale_id
-WHERE s.sale_status = 'COMPLETED'
-GROUP BY p.product_id, s.user_id
-HAVING SUM(si.quantity) > 0
-LIMIT 80;
-
--- Restock transactions (matching purchase orders)
+-- ============================================
+-- RESTOCK TRANSACTIONS (Incoming Inventory)
+-- Note: Sales are tracked in sale_items table
+--       This table tracks incoming stock & adjustments
+-- ============================================
 INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
 -- August restocks
 (1, 'RESTOCK', 10, 2, 12, @admin_faris, 'Restocked from PO-2024-08-001', '2024-08-05 14:00:00'),
@@ -65,10 +51,11 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 (25, 'ADJUSTMENT', 2, 6, 8, @admin_faris, 'Sep audit - found misplaced items', '2024-09-30 15:45:00'),
 (30, 'ADJUSTMENT', -3, 18, 15, @manager_danil, 'Oct audit - defective items', '2024-10-31 16:00:00');
 
-SELECT '✅ ~100 inventory transactions added' as status;
+SELECT '✅ 20 inventory transactions added' as status;
 
 SELECT '========================================' as divider;
-SELECT 'Inventory Transactions: ~100+ records' as summary;
+SELECT 'RESTOCK: 15 | ADJUSTMENTS: 5 | Total: 20' as summary;
+SELECT 'Note: Sales tracked in sale_items table' as note;
 SELECT '========================================' as divider;
 
 -- ============================================
