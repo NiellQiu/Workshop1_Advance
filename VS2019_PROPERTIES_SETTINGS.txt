@@ -1,0 +1,128 @@
+═══════════════════════════════════════════════════════════════
+  🎯 VS2019 PROJECT PROPERTIES - EXACT SETTINGS
+═══════════════════════════════════════════════════════════════
+
+Right-click "Workshop1_Danil" project → Properties
+
+═══════════════════════════════════════════════════════════════
+1️⃣  CONFIGURATION & PLATFORM
+═══════════════════════════════════════════════════════════════
+
+Configuration: All Configurations (so it applies to both Debug & Release)
+Platform: x64
+
+═══════════════════════════════════════════════════════════════
+2️⃣  C/C++ → GENERAL
+═══════════════════════════════════════════════════════════════
+
+Additional Include Directories:
+───────────────────────────────────────────────────────────────
+$(ProjectDir)include
+C:\Program Files\MySQL\MySQL Connector C++ 8.0\include
+C:\Program Files\OpenSSL-Win64\include
+%(AdditionalIncludeDirectories)
+
+HOW TO SET:
+  • Click dropdown → Edit
+  • Add each path on new line
+  • Click OK
+
+═══════════════════════════════════════════════════════════════
+3️⃣  C/C++ → LANGUAGE
+═══════════════════════════════════════════════════════════════
+
+C++ Language Standard: ISO C++17 Standard (/std:c++17)
+
+═══════════════════════════════════════════════════════════════
+4️⃣  C/C++ → CODE GENERATION
+═══════════════════════════════════════════════════════════════
+
+Runtime Library:
+  • Debug: Multi-threaded Debug DLL (/MDd)
+  • Release: Multi-threaded DLL (/MD)
+
+═══════════════════════════════════════════════════════════════
+5️⃣  LINKER → GENERAL
+═══════════════════════════════════════════════════════════════
+
+Additional Library Directories:
+───────────────────────────────────────────────────────────────
+C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\vs14
+C:\Program Files\OpenSSL-Win64\lib
+%(AdditionalLibraryDirectories)
+
+HOW TO SET:
+  • Click dropdown → Edit
+  • Add each path on new line
+  • Click OK
+
+═══════════════════════════════════════════════════════════════
+6️⃣  LINKER → INPUT
+═══════════════════════════════════════════════════════════════
+
+Additional Dependencies:
+───────────────────────────────────────────────────────────────
+mysqlcppconn.lib
+libssl.lib
+libcrypto.lib
+%(AdditionalDependencies)
+
+HOW TO SET:
+  • Click dropdown → Edit
+  • Add each .lib file on new line
+  • Click OK
+
+═══════════════════════════════════════════════════════════════
+7️⃣  LINKER → SYSTEM
+═══════════════════════════════════════════════════════════════
+
+SubSystem: Console (/SUBSYSTEM:CONSOLE)
+
+═══════════════════════════════════════════════════════════════
+8️⃣  LINKER → ADVANCED
+═══════════════════════════════════════════════════════════════
+
+Target Machine: MachineX64 (/MACHINE:X64)
+
+═══════════════════════════════════════════════════════════════
+✅ AFTER SETTING PROPERTIES:
+═══════════════════════════════════════════════════════════════
+
+1. Click "Apply"
+2. Click "OK"
+3. Build → Clean Solution
+4. Build → Rebuild Solution (Ctrl+Shift+B)
+
+Expected: 0 errors! ✅
+
+═══════════════════════════════════════════════════════════════
+⚠️  BEFORE COMPILING:
+═══════════════════════════════════════════════════════════════
+
+1. Install OpenSSL v3.6.0 FULL version (248MB)
+   → C:\Program Files\OpenSSL-Win64
+
+2. Install MySQL Connector C++ 8.0 (vs14)
+   → C:\Program Files\MySQL\MySQL Connector C++ 8.0
+
+3. Pull latest code from GitHub:
+   git pull origin cursor/build-designer-retail-management-system-9c06
+
+═══════════════════════════════════════════════════════════════
+📋 QUICK CHECKLIST:
+═══════════════════════════════════════════════════════════════
+
+□ OpenSSL installed to C:\Program Files\OpenSSL-Win64
+□ MySQL Connector installed to C:\Program Files\MySQL\...
+□ Latest code pulled from GitHub
+□ Platform set to x64
+□ Include Directories set (3 paths)
+□ Library Directories set (2 paths)
+□ Additional Dependencies set (3 .lib files)
+□ Applied and closed Properties dialog
+□ Clean Solution
+□ Rebuild Solution
+
+═══════════════════════════════════════════════════════════════
+
+After setting these, your project will compile! ✅
