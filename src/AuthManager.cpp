@@ -80,8 +80,17 @@ bool AuthManager::login(const std::string& username, const std::string& password
         // Hash input password and compare
         std::string inputHash = hashPassword(password);
         
+        // DEBUG: Show hash comparison (comment out in production)
+        #ifdef _DEBUG
+        std::cout << "[DEBUG] Input password: " << password << std::endl;
+        std::cout << "[DEBUG] Input hash:     " << inputHash << std::endl;
+        std::cout << "[DEBUG] Stored hash:    " << storedHash << std::endl;
+        std::cout << "[DEBUG] Match: " << (inputHash == storedHash ? "YES" : "NO") << std::endl;
+        #endif
+        
         if (inputHash != storedHash) {
             std::cerr << "Error: Invalid username or password" << std::endl;
+            std::cerr << "Hint: Default password is 'Admin@123' (case-sensitive)" << std::endl;
             logLoginAttempt(username, false);
             return false;
         }
