@@ -661,11 +661,16 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     std::string email = getInput("Email (optional, press Enter to skip): ");
                     
                     CustomerManager tempCM(currentUser);
-                    customerId = tempCM.addCustomer(name, email.empty() ? "no-email@unknown.com" : email, phone, "");
-                    
-                    if (customerId > 0) {
-                        std::cout << "✓ New customer added successfully! ID: " << customerId << std::endl;
-                        std::cout << "✓ Customer will earn loyalty points from this purchase!" << std::endl;
+                    if (tempCM.createCustomer(name, email.empty() ? "no-email@unknown.com" : email, phone, "")) {
+                        // Get the customer ID after creation
+                        auto customers = tempCM.searchCustomers(email.empty() ? name : email);
+                        if (!customers.empty()) {
+                            customerId = customers[0]->getCustomerId();
+                            std::cout << "✓ New customer added successfully! ID: " << customerId << std::endl;
+                            std::cout << "✓ Customer will earn loyalty points from this purchase!" << std::endl;
+                        } else {
+                            customerId = 0;
+                        }
                     } else {
                         std::cerr << "✗ Failed to add customer. Proceeding as walk-in guest." << std::endl;
                         customerId = 0;
@@ -696,12 +701,20 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                         }
                         
                         CustomerManager tempCM(currentUser);
-                        customerId = tempCM.addCustomer(name, finalEmail, phone, "Walk-in member");
-                        
-                        if (customerId > 0) {
-                            std::cout << "\n✓ Walk-in member registered successfully! ID: " << customerId << std::endl;
-                            std::cout << "✓ Customer will earn loyalty points from this purchase!" << std::endl;
-                            std::cout << "✓ They can return and provide ID: " << customerId << " for future purchases" << std::endl;
+                        if (tempCM.createCustomer(name, finalEmail, phone, "Walk-in member")) {
+                            // Get the customer ID after creation
+                            auto customers = tempCM.searchCustomers(finalEmail.empty() ? name : finalEmail);
+                            if (!customers.empty()) {
+                                customerId = customers[0]->getCustomerId();
+                                std::cout << "\n✓ Walk-in member registered successfully! ID: " << customerId << std::endl;
+                                std::cout << "✓ Customer will earn loyalty points from this purchase!" << std::endl;
+                                std::cout << "✓ They can return and provide ID: " << customerId << " for future purchases" << std::endl;
+                            } else {
+                                customerId = 0;
+                            }
+                        } else {
+                            std::cerr << "✗ Failed to register walk-in member. Proceeding as guest." << std::endl;
+                            customerId = 0;
                         } else {
                             std::cerr << "✗ Failed to register walk-in member. Proceeding as walk-in guest." << std::endl;
                             customerId = 0;
