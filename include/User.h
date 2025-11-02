@@ -69,12 +69,7 @@ public:
     void setLastActivity(std::time_t time) { lastActivity = time; }
     
     /**
-     * Get role as string (for display and SQL operations)
-     */
-    std::string getRole() const;
-    
-    /**
-     * Get role as string (alias for getRole)
+     * Get role as string representation (alias for getRole)
      */
     std::string getRoleString() const;
     
