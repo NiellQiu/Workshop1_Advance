@@ -38,10 +38,10 @@ void CartItem::calculateTotals() {
 
 // Sale implementation
 Sale::Sale() 
-    : userId(0), subtotal(0.0), discountAmount(0.0), 
-      discountType(DiscountType::NONE), taxAmount(0.0), totalAmount(0.0),
-      paymentMethod(PaymentMethod::CASH), paymentAmount(0.0), 
-      changeAmount(0.0), loyaltyPoints(0) {
+    : saleId(0), saleNumber(""), saleDate(0), userId(0), customerId(0),
+      subtotal(0.0), discountAmount(0.0), discountType(DiscountType::NONE), 
+      taxAmount(0.0), totalAmount(0.0), paymentMethod(PaymentMethod::CASH), 
+      paymentAmount(0.0), changeAmount(0.0), loyaltyPoints(0) {
 }
 
 // SalesModule implementation

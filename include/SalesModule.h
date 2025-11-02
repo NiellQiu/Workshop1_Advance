@@ -47,8 +47,11 @@ struct CartItem {
  */
 class Sale {
 private:
+    int saleId;
     std::string saleNumber;
+    std::time_t saleDate;
     int userId;
+    int customerId;
     double subtotal;
     double discountAmount;
     DiscountType discountType;
@@ -63,8 +66,11 @@ private:
 public:
     Sale();
     
+    void setSaleId(int id) { saleId = id; }
     void setSaleNumber(const std::string& num) { saleNumber = num; }
+    void setSaleDate(std::time_t date) { saleDate = date; }
     void setUserId(int id) { userId = id; }
+    void setCustomerId(int id) { customerId = id; }
     void setSubtotal(double amt) { subtotal = amt; }
     void setDiscountAmount(double amt) { discountAmount = amt; }
     void setDiscountType(DiscountType type) { discountType = type; }
@@ -76,8 +82,11 @@ public:
     void setChangeAmount(double amt) { changeAmount = amt; }
     void setLoyaltyPoints(int points) { loyaltyPoints = points; }
     
+    int getSaleId() const { return saleId; }
     std::string getSaleNumber() const { return saleNumber; }
+    std::time_t getSaleDate() const { return saleDate; }
     int getUserId() const { return userId; }
+    int getCustomerId() const { return customerId; }
     double getSubtotal() const { return subtotal; }
     double getDiscountAmount() const { return discountAmount; }
     DiscountType getDiscountType() const { return discountType; }
