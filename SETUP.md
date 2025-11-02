@@ -105,7 +105,7 @@ Build → Rebuild Solution (Ctrl+Shift+B)
 Usually: x64\Release\Workshop1_Danil.exe
 ```
 
-### Copy these 4 files there:
+### Copy these 6 files there:
 
 #### **1. config.ini**
 ```
@@ -132,10 +132,25 @@ FROM: C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\vs14\mysqlcppconn-9-v
 TO: x64\Release\
 ```
 
-#### **3 & 4. OpenSSL DLLs**
+#### **3. XAMPP MySQL DLL (CRITICAL!)**
+```
+FROM: C:\xampp\mysql\bin\libmysql.dll
+TO: x64\Release\
+
+⚠️ THIS IS THE ONE YOU'RE MISSING! This fixes Error 2059!
+```
+
+#### **4 & 5. OpenSSL DLLs**
 ```
 FROM: C:\Program Files\OpenSSL-Win64\bin\
 FILES: libssl-3-x64.dll AND libcrypto-3-x64.dll
+TO: x64\Release\
+```
+
+#### **6. Visual C++ DLLs (if needed)**
+```
+FROM: C:\Windows\System32\
+FILES: vcruntime140.dll AND msvcp140.dll
 TO: x64\Release\
 ```
 
