@@ -5,8 +5,12 @@ echo ========================================
 echo.
 
 echo Checking if MySQL Connector is installed...
-if exist "C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\vs14\mysqlcppconn-9-vs14.dll" (
-    echo [OK] MySQL Connector found!
+if exist "C:\mysql-connector-cpp\lib64\mysqlcppconn-10-vs14.dll" (
+    echo [OK] MySQL Connector v8.1+ found!
+) else if exist "C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\vs14\mysqlcppconn-9-vs14.dll" (
+    echo [OK] MySQL Connector v8.0 found!
+) else if exist "C:\mysql-connector-cpp\lib64\mysqlcppconn-9-vs14.dll" (
+    echo [OK] MySQL Connector v8.0 found!
 ) else (
     echo [ERROR] MySQL Connector NOT found!
     echo Install from: https://dev.mysql.com/downloads/connector/cpp/
@@ -25,10 +29,13 @@ if exist "C:\Program Files\OpenSSL-Win64\bin\libssl-3-x64.dll" (
 echo.
 
 echo Checking if DLLs are in project root...
-if exist "mysqlcppconn-9-vs14.dll" (
-    echo [OK] mysqlcppconn-9-vs14.dll found in project root!
+if exist "mysqlcppconn-10-vs14.dll" (
+    echo [OK] mysqlcppconn-10-vs14.dll found!
+) else if exist "mysqlcppconn-9-vs14.dll" (
+    echo [OK] mysqlcppconn-9-vs14.dll found!
 ) else (
-    echo [MISSING] mysqlcppconn-9-vs14.dll NOT in project root!
+    echo [MISSING] MySQL Connector DLL NOT in project root!
+    echo          Need: mysqlcppconn-10-vs14.dll OR mysqlcppconn-9-vs14.dll
 )
 
 if exist "libssl-3-x64.dll" (

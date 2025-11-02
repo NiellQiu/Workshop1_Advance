@@ -29,9 +29,19 @@ echo.
 set "COPIED=0"
 set "FAILED=0"
 
-REM MySQL Connector C++ DLL
-if exist "C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\vs14\mysqlcppconn-9-vs14.dll" (
-    echo [1/6] Copying mysqlcppconn-9-vs14.dll...
+REM MySQL Connector C++ DLL (Check for version 10 first, then version 9)
+if exist "C:\mysql-connector-cpp\lib64\mysqlcppconn-10-vs14.dll" (
+    echo [1/6] Copying mysqlcppconn-10-vs14.dll (MySQL 8.1+)...
+    copy /Y "C:\mysql-connector-cpp\lib64\mysqlcppconn-10-vs14.dll" . >nul 2>&1
+    if %errorlevel% equ 0 (
+        echo       ✅ mysqlcppconn-10-vs14.dll
+        set /a COPIED+=1
+    ) else (
+        echo       ❌ FAILED
+        set /a FAILED+=1
+    )
+) else if exist "C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\vs14\mysqlcppconn-9-vs14.dll" (
+    echo [1/6] Copying mysqlcppconn-9-vs14.dll (MySQL 8.0)...
     copy /Y "C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\vs14\mysqlcppconn-9-vs14.dll" . >nul 2>&1
     if %errorlevel% equ 0 (
         echo       ✅ mysqlcppconn-9-vs14.dll
@@ -40,8 +50,22 @@ if exist "C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\vs14\mysqlcppconn
         echo       ❌ FAILED
         set /a FAILED+=1
     )
+) else if exist "C:\mysql-connector-cpp\lib64\mysqlcppconn-9-vs14.dll" (
+    echo [1/6] Copying mysqlcppconn-9-vs14.dll (MySQL 8.0)...
+    copy /Y "C:\mysql-connector-cpp\lib64\mysqlcppconn-9-vs14.dll" . >nul 2>&1
+    if %errorlevel% equ 0 (
+        echo       ✅ mysqlcppconn-9-vs14.dll
+        set /a COPIED+=1
+    ) else (
+        echo       ❌ FAILED
+        set /a FAILED+=1
+    )
 ) else (
-    echo [1/6] ❌ mysqlcppconn-9-vs14.dll NOT FOUND on your computer
+    echo [1/6] ❌ MySQL Connector DLL NOT FOUND!
+    echo       Looked for: mysqlcppconn-10-vs14.dll or mysqlcppconn-9-vs14.dll
+    echo       Common paths checked:
+    echo       - C:\mysql-connector-cpp\lib64\
+    echo       - C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\vs14\
     set /a FAILED+=1
 )
 
