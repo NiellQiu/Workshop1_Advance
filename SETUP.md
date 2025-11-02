@@ -132,12 +132,15 @@ FROM: C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\vs14\mysqlcppconn-9-v
 TO: x64\Release\
 ```
 
-#### **3. XAMPP MySQL DLL (CRITICAL!)**
+#### **3. XAMPP MySQL DLLs (CRITICAL!)**
 ```
-FROM: C:\xampp\mysql\bin\libmysql.dll
+FROM: C:\xampp\mysql\bin\*.dll (COPY ALL DLL FILES!)
 TO: x64\Release\
 
-⚠️ THIS IS THE ONE YOU'RE MISSING! This fixes Error 2059!
+⚠️ THIS FIXES ERROR 2059!
+
+If libmysql.dll doesn't exist, copy ALL .dll files from xampp\mysql\bin\
+This includes: libmariadb.dll, zlib1.dll, and other required files!
 ```
 
 #### **4 & 5. OpenSSL DLLs**
