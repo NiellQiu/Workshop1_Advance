@@ -5,6 +5,7 @@
 #include "../include/Utils.h"
 #include "../include/Database.h"
 #include <iostream>
+#include <iomanip>
 #include <limits>
 
 void MenuHandlers::handleUserManagement(UserManager& userManager) {
@@ -381,7 +382,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 
                 std::string remark = getInput("\nEnter new remark/note: ");
                 if (!remark.empty()) {
-                    customerManager.addCustomerRemark(customerId, remark);
+                    customerManager.createCustomerRemark(customerId, remark);
                     std::cout << "✅ Remark added! This will be saved with timestamp." << std::endl;
                 }
                 Utils::pause();
