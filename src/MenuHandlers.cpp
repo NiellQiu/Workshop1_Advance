@@ -1007,7 +1007,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         auto products = aiAnalytics.getTopProducts(topN);
                         
                         std::cout << "\n=== Top " << topN << " Products ===" << std::endl;
-                        for (size_t i = 0; i < products.size(); i++) {
+                        for (int i = 0; i < static_cast<int>(products.size()); i++) {
                             std::cout << (i+1) << ". " << products[i].productName 
                                       << " - $" << std::fixed << std::setprecision(2) 
                                       << products[i].revenue << " (" << products[i].performanceRating 
@@ -1020,7 +1020,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         auto products = aiAnalytics.getUnderperformingProducts(10);
                         
                         std::cout << "\n=== Underperforming Products ===" << std::endl;
-                        for (size_t i = 0; i < products.size(); i++) {
+                        for (int i = 0; i < static_cast<int>(products.size()); i++) {
                             std::cout << (i+1) << ". " << products[i].productName 
                                       << " - " << products[i].unitsSold << " units sold"
                                       << " ($" << std::fixed << std::setprecision(2) 
