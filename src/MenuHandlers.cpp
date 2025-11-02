@@ -715,9 +715,6 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                         } else {
                             std::cerr << "✗ Failed to register walk-in member. Proceeding as guest." << std::endl;
                             customerId = 0;
-                        } else {
-                            std::cerr << "✗ Failed to register walk-in member. Proceeding as walk-in guest." << std::endl;
-                            customerId = 0;
                         }
                     }
                     
