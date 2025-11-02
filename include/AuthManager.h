@@ -1,26 +1,59 @@
-#ifndef AUTH_MANAGER_H
-#define AUTH_MANAGER_H
+#ifndef AUTHMANAGER_H
+#define AUTHMANAGER_H
 
-#include "User.h"
 #include "Database.h"
+#include "User.h"
 #include <string>
 #include <memory>
+#include <ctime>
 
 /**
  * Authentication Manager
- * Handles user authentication, session management, and security
+ * Handles user login, logout, password hashing, and session management
+ * 
+ * Security Features:
+ * - SHA-256 password hashing
+ * - Account lockout after failed attempts
+ * - Session timeout management
+ * - Login attempt logging
  */
 class AuthManager {
 private:
     Database* db;
     std::unique_ptr<User> currentUser;
+    std::time_t lastActivityTime;
+    
+    /**
+     * Hash password using SHA-256
+     * @param password Plain text password
+     * @return SHA-256 hash (64 character hex string)
+     */
+    std::string hashPassword(const std::string& password);
+    
+    /**
+     * Check if account is locked
+     */
+    bool isAccountLocked(const std::string& username);
+    
+    /**
+     * Log login attempt
+     */
+    void logLoginAttempt(const std::string& username, bool success);
+    
+    /**
+     * Update last activity time
+     */
+    void updateLastActivity();
     
 public:
     AuthManager();
     ~AuthManager();
     
     /**
-     * Login user with username and password
+     * Login with username and password
+     * @param username Username (case-sensitive)
+     * @param password Password (case-sensitive, default: Admin@123)
+     * @return true if login successful
      */
     bool login(const std::string& username, const std::string& password);
     
@@ -40,55 +73,24 @@ public:
     bool isLoggedIn() const;
     
     /**
-     * Hash password using SHA-256
-     */
-    static std::string hashPassword(const std::string& password);
-    
-    /**
      * Verify password against hash
      */
-    static bool verifyPassword(const std::string& password, const std::string& hash);
+    bool verifyPassword(const std::string& password, const std::string& hash);
     
     /**
-     * Check session timeout
+     * Check if session has timed out
      */
     bool checkSessionTimeout();
     
     /**
-     * Update user activity
+     * Change user password
      */
-    void updateActivity();
+    bool changePassword(const std::string& oldPassword, const std::string& newPassword);
     
     /**
-     * Log user activity
+     * Reset password (admin only)
      */
-    void logActivity(const std::string& activityType, const std::string& description);
-    
-    /**
-     * Log login attempt
-     */
-    void logLoginAttempt(const std::string& username, bool success, const std::string& ipAddress = "");
-    
-    /**
-     * Check if account is locked due to failed attempts
-     */
-    bool isAccountLocked(const std::string& username);
-    
-    /**
-     * Validate password strength
-     */
-    static bool validatePasswordStrength(const std::string& password);
-    
-    // TODO: Implement proper TOTP 2FA in future (current implementation is not secure)
-    // /**
-    //  * Generate 2FA secret (simplified version)
-    //  */
-    // static std::string generate2FASecret();
-    // 
-    // /**
-    //  * Verify 2FA code
-    //  */
-    // static bool verify2FACode(const std::string& secret, const std::string& code);
+    bool resetPassword(const std::string& username, const std::string& newPassword);
 };
 
-#endif // AUTH_MANAGER_H
+#endif // AUTHMANAGER_H
