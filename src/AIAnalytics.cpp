@@ -493,13 +493,8 @@ double AIAnalytics::getBusinessHealthScore() {
         std::string endDate = Utils::getCurrentDate();
         auto trendData = analyzeSalesTrend(startDate, endDate);
         
-        std::string trend = "STABLE";  // Initialize
-        if (!trendData.trend.empty()) {
-            trend = trendData.trend;
-        }
-        
-        if (trend == "INCREASING") score += 30.0;
-        else if (trend.trend == "STABLE") score += 15.0;
+        if (trendData.trend == "INCREASING") score += 30.0;
+        else if (trendData.trend == "STABLE") score += 15.0;
         
         // Factor 2: Customer segments (20 points)
         auto segments = analyzeCustomerSegments();
