@@ -59,7 +59,7 @@ public:
     void setPasswordHash(const std::string& hash) { passwordHash = hash; }
     void setEmail(const std::string& em) { email = em; }
     void setFullName(const std::string& fname) { fullName = fname; }
-    void setRole(UserRole r) { role = r; }
+    void setRole(UserRole r);  // Implemented in .cpp
     void setRole(const std::string& roleStr);  // Overload for SQL string
     void setIsActive(bool active) { isActive = active; }
     // TODO: Implement proper TOTP 2FA

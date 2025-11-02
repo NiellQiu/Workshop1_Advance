@@ -21,7 +21,7 @@ double AIForecasting::calculateMovingAverage(const std::vector<int>& data, int w
     int n = std::min(window, static_cast<int>(data.size()));
     double sum = 0.0;
     
-    for (int i = data.size() - n; i < static_cast<int>(data.size()); i++) {
+    for (int i = static_cast<int>(data.size()) - n; i < static_cast<int>(data.size()); i++) {
         sum += data[i];
     }
     
@@ -255,7 +255,7 @@ std::string AIForecasting::predictStockoutDate(int productId) {
             return "More than 30 days (SAFE)";
         }
         
-    } catch (std::exception& e) {
+    } catch (const std::exception&) {
         return "Unable to predict";
     }
 }
