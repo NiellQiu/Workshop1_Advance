@@ -512,8 +512,6 @@ void printSeparator(const std::vector<int>& widths) {
     }
 }
 
-} // namespace Utils
-
 std::string formatDateTime(const std::chrono::system_clock::time_point& timePoint) {
     try {
         std::time_t time = std::chrono::system_clock::to_time_t(timePoint);

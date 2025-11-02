@@ -578,37 +578,9 @@ bool UserManager::toggle2FA(int userId, bool enable) {
             return false;
         }
         
-        // TODO: Implement proper TOTP 2FA
-        // For now, just return success without enabling 2FA
-        std::cerr << "⚠️  2FA not implemented yet!" << std::endl;
-        return false;  // Disabled until proper TOTP implementation
-        
-        /* OLD CODE - REMOVED (insecure):
-        std::string secret = enable ? AuthManager::generate2FASecret() : "";
-        
-        std::string query = "UPDATE users SET two_factor_enabled = ?, two_factor_secret = ? "
-                          "WHERE user_id = ?";
-        
-        auto pstmt = db->prepareStatement(query);
-        if (!pstmt) {
-            return false;
-        }
-        
-        pstmt->setBoolean(1, enable);
-        pstmt->setString(2, secret);
-        pstmt->setInt(3, userId);
-        */
-        
-        int result = pstmt->executeUpdate();
-        
-        if (result > 0) {
-            std::cout << "2FA " << (enable ? "enabled" : "disabled") << " successfully!" << std::endl;
-            if (enable && !secret.empty()) {
-                std::cout << "2FA Secret: " << secret << std::endl;
-            }
-            return true;
-        }
-        
+        // TODO: Implement proper TOTP 2FA in future
+        // Current 2FA implementation was insecure - disabled
+        std::cerr << "⚠️  2FA feature not available (security reasons)" << std::endl;
         return false;
         
     } catch (sql::SQLException& e) {
