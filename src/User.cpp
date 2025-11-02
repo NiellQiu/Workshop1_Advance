@@ -44,6 +44,18 @@ UserRole User::stringToRole(const std::string& roleStr) {
     return UserRole::SALES_ASSOCIATE; // Default safe role
 }
 
+void User::setRole(UserRole role) {
+    this->role = role;
+}
+
+void User::setRole(const std::string& roleStr) {
+    this->role = stringToRole(roleStr);
+}
+
+std::string User::getRole() const {
+    return getRoleString();
+}
+
 bool User::hasPermission(const std::string& action) const {
     try {
         // Superadmin has all permissions
