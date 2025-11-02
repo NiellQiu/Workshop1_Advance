@@ -667,7 +667,7 @@ std::string centerText(const std::string& text, int width) {
         return text.substr(0, width);
     }
     
-    int padding = (width - text.length()) / 2;
+    int padding = (width - static_cast<int>(text.length())) / 2;
     int remainder = (width - text.length()) % 2;
     
     return std::string(padding, ' ') + text + std::string(padding + remainder, ' ');
