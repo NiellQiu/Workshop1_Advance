@@ -323,7 +323,11 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 std::string phone = getInput("Phone (optional): ");
                 std::string remarks = getInput("Initial Remarks (optional): ");
                 
-                customerManager.createCustomer(name, email, phone, remarks);
+                if (customerManager.createCustomer(name, email, phone, remarks)) {
+                    std::cout << "✅ Customer created successfully!" << std::endl;
+                } else {
+                    std::cerr << "❌ Failed to create customer!" << std::endl;
+                }
                 std::cout << "\n💡 Note: Customer starts as 'New' and will auto-update" << std::endl;
                 std::cout << "         to VIP/Premium/Regular based on spending!" << std::endl;
                 Utils::pause();
@@ -382,7 +386,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 
                 std::string remark = getInput("\nEnter new remark/note: ");
                 if (!remark.empty()) {
-                    customerManager.createCustomerRemark(customerId, remark);
+                    customerManager.addCustomerRemark(customerId, remark);
                     std::cout << "✅ Remark added! This will be saved with timestamp." << std::endl;
                 }
                 Utils::pause();
