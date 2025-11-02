@@ -1,0 +1,188 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║              🔍 WHY .exe WORKS BUT VS2019 DOESN'T?                            ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+THE PROBLEM:
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ Running .exe directly:         WORKS! ✅
+❌ Running from VS2019 (F5):      FAILS! ❌
+
+Why the difference? DLL LOCATION!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📂 UNDERSTANDING THE FOLDER STRUCTURE:
+═══════════════════════════════════════════════════════════════════════════════
+
+Your project structure:
+
+C:\Users\User\Downloads\Workshop1_Danil\
+├── Workshop1_Danil.sln              ← VS2019 solution file
+├── config.ini                        ← Config file (project root)
+├── src\                              ← Source code
+├── include\                          ← Header files
+└── x64\
+    └── Release\
+        └── Workshop1_Danil.exe       ← Your compiled program
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔍 WHAT HAPPENS WHEN YOU RUN .exe DIRECTLY:
+═══════════════════════════════════════════════════════════════════════════════
+
+Scenario 1: You double-click x64\Release\Workshop1_Danil.exe
+
+Windows looks for DLLs in this order:
+   1. x64\Release\ folder (same folder as .exe)  ← CHECKS HERE FIRST!
+   2. System folders (C:\Windows\System32\)
+   3. PATH environment variable
+
+If you copied DLLs to x64\Release\:
+   ✅ WORKS! - DLLs are right next to .exe!
+
+x64\Release\
+├── Workshop1_Danil.exe              ← Your program
+├── mysqlcppconn-9-vs14.dll          ← MySQL DLL ✅
+├── libssl-3-x64.dll                 ← OpenSSL DLL ✅
+├── libcrypto-3-x64.dll              ← OpenSSL DLL ✅
+├── vcruntime140.dll                 ← VC++ Runtime ✅
+├── msvcp140.dll                     ← VC++ Runtime ✅
+└── config.ini                        ← Config ✅
+
+Result: RUNS PERFECTLY! ✅
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔍 WHAT HAPPENS WHEN YOU RUN FROM VS2019 (F5 / Ctrl+F5):
+═══════════════════════════════════════════════════════════════════════════════
+
+Scenario 2: You press Ctrl+F5 in VS2019
+
+VS2019 does this:
+   1. Compiles your code → Creates .exe in x64\Release\
+   2. BUT runs it from PROJECT ROOT directory!
+   
+Working Directory = C:\Users\User\Downloads\Workshop1_Danil\  (PROJECT ROOT!)
+                   NOT x64\Release\!
+
+Windows looks for DLLs in:
+   1. C:\Users\User\Downloads\Workshop1_Danil\  ← PROJECT ROOT (current directory)
+   2. System folders
+   3. PATH
+
+If DLLs are ONLY in x64\Release\:
+   ❌ FAILS! - Windows can't find DLLs in project root!
+
+C:\Users\User\Downloads\Workshop1_Danil\  (Project Root)
+├── Workshop1_Danil.sln
+├── config.ini                        ← Config found ✅
+├── mysqlcppconn-9-vs14.dll          ← WHERE ARE THEY? ❌
+├── libssl-3-x64.dll                 ← MISSING! ❌
+├── libcrypto-3-x64.dll              ← MISSING! ❌
+├── vcruntime140.dll                 ← MISSING! ❌
+└── msvcp140.dll                     ← MISSING! ❌
+
+Result: FAILS WITH DLL ERROR! ❌
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ SOLUTION 1: COPY DLLs TO PROJECT ROOT (EASIEST!)
+═══════════════════════════════════════════════════════════════════════════════
+
+Run this script:
+
+   COPY_DLLS_TO_ROOT.bat
+
+This copies ALL required DLLs to PROJECT ROOT!
+
+After running:
+
+C:\Users\User\Downloads\Workshop1_Danil\  (Project Root)
+├── Workshop1_Danil.sln
+├── config.ini                        ✅
+├── mysqlcppconn-9-vs14.dll          ✅ COPIED HERE!
+├── libssl-3-x64.dll                 ✅ COPIED HERE!
+├── libcrypto-3-x64.dll              ✅ COPIED HERE!
+├── vcruntime140.dll                 ✅ COPIED HERE!
+├── msvcp140.dll                     ✅ COPIED HERE!
+└── x64\
+    └── Release\
+        └── Workshop1_Danil.exe
+
+Now VS2019 can find DLLs when running with F5/Ctrl+F5! ✅
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ SOLUTION 2: CHANGE VS2019 WORKING DIRECTORY (ADVANCED)
+═══════════════════════════════════════════════════════════════════════════════
+
+Tell VS2019 to run from x64\Release\ instead of project root:
+
+1. Right-click project in VS2019 → Properties
+2. Configuration Properties → Debugging
+3. Change "Working Directory" from:
+   
+   $(ProjectDir)  ← Default (project root)
+   
+   To:
+   
+   $(TargetDir)   ← Output folder (x64\Release\)
+
+4. Click OK
+5. Press Ctrl+F5
+
+Now VS2019 runs from x64\Release\ where your DLLs are! ✅
+
+BUT: config.ini must ALSO be in x64\Release\!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📊 COMPARISON:
+═══════════════════════════════════════════════════════════════════════════════
+
+┌────────────────────────────┬─────────────────┬─────────────────┐
+│ Scenario                   │ Working Dir     │ Looks for DLLs  │
+├────────────────────────────┼─────────────────┼─────────────────┤
+│ Double-click .exe          │ x64\Release\    │ x64\Release\    │
+│ VS2019 F5 (Default)        │ Project Root    │ Project Root    │
+│ VS2019 F5 ($(TargetDir))   │ x64\Release\    │ x64\Release\    │
+└────────────────────────────┴─────────────────┴─────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 RECOMMENDED SOLUTION:
+═══════════════════════════════════════════════════════════════════════════════
+
+Option 1: Copy DLLs to BOTH locations (safest!)
+   ✅ Run: COPY_DLLS_TO_ROOT.bat        (for VS2019)
+   ✅ Run: FIX_ERROR_2059.bat           (for .exe)
+   
+   Now works from BOTH VS2019 AND direct .exe! ✅
+
+Option 2: Copy to project root only (simple!)
+   ✅ Run: COPY_DLLS_TO_ROOT.bat
+   
+   Works from VS2019, but .exe needs config.ini copied to x64\Release\
+
+═══════════════════════════════════════════════════════════════════════════════
+
+💡 SUMMARY:
+═══════════════════════════════════════════════════════════════════════════════
+
+.exe works:        DLLs are in x64\Release\           ✅
+VS2019 fails:      DLLs are NOT in project root       ❌
+
+Fix:               Copy DLLs to project root          ✅
+
+Command:           COPY_DLLS_TO_ROOT.bat              🚀
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ DO THIS NOW:
+
+   1. Run: COPY_DLLS_TO_ROOT.bat
+   2. Press Ctrl+F5 in VS2019
+   3. It works! 🎉
+
+═══════════════════════════════════════════════════════════════════════════════
