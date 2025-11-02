@@ -98,16 +98,16 @@ std::string CustomerManager::generateAutoRemark(const Customer& customer) {
     return remark.str();
 }
 
-void CustomerManager::logActivity(const std::string& action, const std::string& details) {
+void CustomerManager::logActivity(const std::string& activityType, const std::string& description) {
     try {
         std::string query = 
-            "INSERT INTO activity_logs (user_id, action, details) "
+            "INSERT INTO activity_logs (user_id, activity_type, description) "
             "VALUES (?, ?, ?)";
         
         auto stmt = db->prepareStatement(query);
         stmt->setInt(1, currentUser->getUserId());
-        stmt->setString(2, action);
-        stmt->setString(3, details);
+        stmt->setString(2, activityType);
+        stmt->setString(3, description);
         stmt->executeUpdate();
         
     } catch (sql::SQLException& e) {

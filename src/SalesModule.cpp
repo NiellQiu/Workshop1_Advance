@@ -6,6 +6,10 @@
 #include <iomanip>
 #include <sstream>
 #include <fstream>
+#include <sys/stat.h>
+#ifdef _WIN32
+    #include <direct.h>
+#endif
 
 // CartItem implementation
 CartItem::CartItem(std::unique_ptr<Product> prod, int qty)
@@ -729,11 +733,75 @@ void SalesModule::printReceipt(int saleId) {
         std::cout << "========================================\n" << std::endl;
         
         // Save receipt to file
+        // Create receipts directory if it doesn't exist
+        #ifdef _WIN32
+            _mkdir("receipts");
+        #else
+            mkdir("receipts", 0755);
+        #endif
+        
         std::string filename = "receipts/receipt_" + currentSale.getSaleNumber() + ".txt";
         std::ofstream receiptFile(filename);
         if (receiptFile.is_open()) {
-            // Save same content to file
+            // Write receipt content to file
+            receiptFile << "========================================\n";
+            receiptFile << "      " << config->COMPANY_NAME << "\n";
+            receiptFile << "           SALES RECEIPT\n";
+            receiptFile << "========================================\n";
+            receiptFile << "Sale Number: " << currentSale.getSaleNumber() << "\n";
+            receiptFile << "Date: " << Utils::getCurrentDateTime() << "\n";
+            receiptFile << "Cashier: " << currentUser->getFullName() << "\n";
+            receiptFile << "========================================\n";
+            
+            for (const auto& item : cart) {
+                if (!item || !item->product) continue;
+                receiptFile << item->product->getProductName() << "\n";
+                receiptFile << "  " << item->quantity << " x " 
+                           << Utils::formatCurrency(item->product->getPrice())
+                           << " = " << Utils::formatCurrency(item->total) << "\n";
+            }
+            
+            receiptFile << "========================================\n";
+            receiptFile << "Subtotal:     " << Utils::formatCurrency(currentSale.getSubtotal()) << "\n";
+            
+            if (currentSale.getDiscountAmount() > 0) {
+                receiptFile << "Discount:     -" << Utils::formatCurrency(currentSale.getDiscountAmount()) << "\n";
+            }
+            
+            receiptFile << "Tax:          " << Utils::formatCurrency(currentSale.getTaxAmount()) << "\n";
+            receiptFile << "========================================\n";
+            receiptFile << "TOTAL:        " << Utils::formatCurrency(currentSale.getTotalAmount()) << "\n";
+            receiptFile << "Payment:      " << Utils::formatCurrency(currentSale.getPaymentAmount()) << "\n";
+            receiptFile << "Change:       " << Utils::formatCurrency(currentSale.getChangeAmount()) << "\n";
+            receiptFile << "========================================\n";
+            receiptFile << "Loyalty Points Earned: " << currentSale.getLoyaltyPoints() << "\n";
+            
+            // Show total loyalty points if customer is registered
+            if (currentSale.getCustomerId() > 0) {
+                try {
+                    Database* db = Database::getInstance();
+                    std::string query = "SELECT loyalty_points FROM customers WHERE customer_id = ?";
+                    auto stmt = db->prepareStatement(query);
+                    stmt->setInt(1, currentSale.getCustomerId());
+                    auto result = stmt->executeQuery();
+                    
+                    if (result && result->next()) {
+                        int totalPoints = result->getInt("loyalty_points");
+                        receiptFile << "Total Loyalty Points:  " << totalPoints << " pts\n";
+                    }
+                } catch (...) {
+                    // Ignore if can't fetch
+                }
+            }
+            
+            receiptFile << "========================================\n";
+            receiptFile << "     Thank you for shopping with us!\n";
+            receiptFile << "========================================\n";
             receiptFile.close();
+            
+            std::cout << "✓ Receipt saved to: " << filename << std::endl;
+        } else {
+            std::cerr << "⚠️  Warning: Could not save receipt file" << std::endl;
         }
         
     } catch (...) {

@@ -80,7 +80,7 @@ private:
     /**
      * Log activity
      */
-    void logActivity(const std::string& action, const std::string& details);
+    void logActivity(const std::string& activityType, const std::string& description);
     
 public:
     CustomerManager(User* user);

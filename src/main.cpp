@@ -333,43 +333,6 @@ int main() {
                         }
                         break;
                         
-                    case 4: // Change My Password (Sales Associate)
-                        if (role == UserRole::SALES_ASSOCIATE) {
-                            Utils::clearScreen();
-                            std::cout << "\n════════════════════════════════════════" << std::endl;
-                            std::cout << "    🔑 CHANGE MY PASSWORD" << std::endl;
-                            std::cout << "════════════════════════════════════════" << std::endl;
-                            std::cout << "\n📋 PASSWORD REQUIREMENTS:" << std::endl;
-                            std::cout << "   • Minimum 8 characters" << std::endl;
-                            std::cout << "   • At least 1 uppercase letter (A-Z)" << std::endl;
-                            std::cout << "   • At least 1 lowercase letter (a-z)" << std::endl;
-                            std::cout << "   • At least 1 number (0-9)" << std::endl;
-                            std::cout << "   • At least 1 special character (!@#$%^&*)" << std::endl;
-                            std::cout << "   • Example: MyPass123!" << std::endl;
-                            std::cout << "════════════════════════════════════════\n" << std::endl;
-                            
-                            std::cout << "💡 Enter your current password for verification\n";
-                            std::cout << "Current Password: ";
-                            std::string oldPassword = Utils::getPasswordInput();
-                            
-                            std::cout << "\n💡 Enter your new password (must meet requirements above)\n";
-                            std::cout << "New Password: ";
-                            std::string newPassword = Utils::getPasswordInput();
-                            
-                            std::cout << "\n💡 Re-enter your new password to confirm\n";
-                            std::cout << "Confirm Password: ";
-                            std::string confirmPassword = Utils::getPasswordInput();
-                            
-                            if (newPassword != confirmPassword) {
-                                std::cerr << "\n❌ ERROR: Passwords don't match!" << std::endl;
-                                std::cerr << "💡 TIP: Make sure you type the exact same password twice." << std::endl;
-                            } else {
-                                userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword);
-                            }
-                            Utils::pause();
-                        }
-                        break;
-                        
                     default:
                         std::cout << "Invalid choice. Please try again." << std::endl;
                         Utils::pause();
