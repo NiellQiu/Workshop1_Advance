@@ -512,8 +512,8 @@ bool UserManager::changePassword(int userId, const std::string& oldPassword,
 
 bool UserManager::resetPassword(int userId, const std::string& newPassword) {
     try {
-        if (!currentUser || (currentUser->getRole() != UserRole::SUPERADMIN && 
-                            currentUser->getRole() != UserRole::ADMIN)) {
+        if (!currentUser || (currentUser->getRoleEnum() != UserRole::SUPERADMIN && 
+                            currentUser->getRoleEnum() != UserRole::ADMIN)) {
             std::cerr << "Error: Permission denied" << std::endl;
             return false;
         }
@@ -594,8 +594,8 @@ bool UserManager::toggle2FA(int userId, bool enable) {
 
 bool UserManager::toggleUserStatus(int userId, bool active) {
     try {
-        if (!currentUser || (currentUser->getRole() != UserRole::SUPERADMIN && 
-                            currentUser->getRole() != UserRole::ADMIN)) {
+        if (!currentUser || (currentUser->getRoleEnum() != UserRole::SUPERADMIN && 
+                            currentUser->getRoleEnum() != UserRole::ADMIN)) {
             std::cerr << "Error: Permission denied" << std::endl;
             return false;
         }
@@ -648,7 +648,7 @@ bool UserManager::hasManagementPermission(UserRole targetRole) {
             return false;
         }
         
-        UserRole currentRole = currentUser->getRole();
+        UserRole currentRole = currentUser->getRoleEnum();
         
         // Superadmin can manage all roles
         if (currentRole == UserRole::SUPERADMIN) {
