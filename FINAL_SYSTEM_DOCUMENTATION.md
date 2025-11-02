@@ -241,19 +241,28 @@ DB_PORT=3306              # MySQL default
 **Header Files (16):**
 - All corresponding .h files for above .cpp files
 
-### **SQL Files (5 main + helpers):**
+### **SQL Files (11 main + helpers):**
 
-**Main Setup (Import in order):**
-1. 01_database_schema.sql - 15 tables
-2. 02_products_and_categories.sql - Products data
-3. 03_employee_users.sql - 11 employees
-4. 04_loyalty_points_trigger.sql - Loyalty system
-5. 05_sales_transactions.sql - Sales data
+**Main Setup (Import in order 1-11):**
+1. 01_database_schema.sql - Creates 15 tables
+2. 02_products_and_categories.sql - 42 products, 6 categories
+3. 03_employee_users.sql - 11 employee accounts
+4. 04_loyalty_points_trigger.sql - Loyalty points automation
+5. 05_sales_transactions.sql - Sales data & stored procedures
+6. 07_suppliers_and_purchase_orders.sql - Suppliers & purchase orders
+7. 08_coupons.sql - Discount coupons data
+8. 09_login_attempts.sql - Login history data
+9. 10_activity_logs.sql - System activity logs (~600 records)
+10. 11_inventory_transactions.sql - Inventory transaction history
+
+**Note:** File 06 was removed (merged into other files for simplicity)
 
 **Helper Scripts:**
 - RESET_ALL_PASSWORDS.sql - Password reset
 - VERIFY_PASSWORD_HASH.sql - Hash checker
 - UNLOCK_ACCOUNT.sql - Account unlock
+- 12_VERIFICATION_QUERIES.sql - Database verification
+- FINAL_SYSTEM_TESTING.sql - System testing queries
 
 ### **Configuration:**
 - config.ini - System configuration
@@ -299,12 +308,19 @@ git checkout cursor/build-designer-retail-management-system-9c06
 **Import SQL Files in phpMyAdmin:**
 1. Open http://localhost/phpmyadmin
 2. Create database: `designer_retail_db`
-3. Import files in order:
-   - 01_database_schema.sql
-   - 02_products_and_categories.sql
-   - 03_employee_users.sql
-   - 04_loyalty_points_trigger.sql
-   - 05_sales_transactions.sql
+3. Import files **in this exact order:**
+   - 01_database_schema.sql (creates tables)
+   - 02_products_and_categories.sql (products data)
+   - 03_employee_users.sql (employee accounts)
+   - 04_loyalty_points_trigger.sql (loyalty automation)
+   - 05_sales_transactions.sql (sales data)
+   - 07_suppliers_and_purchase_orders.sql (suppliers)
+   - 08_coupons.sql (coupons)
+   - 09_login_attempts.sql (login history)
+   - 10_activity_logs.sql (activity logs)
+   - 11_inventory_transactions.sql (inventory history)
+
+**Total:** 10 files (no file 06 - it was removed)
 
 ### **Step 4: Copy DLLs**
 
@@ -439,13 +455,17 @@ SET failed_login_attempts = 0,
 
 - **Total Lines of Code:** ~15,000+
 - **C++ Files:** 33 (17 cpp + 16 h)
-- **SQL Files:** 15+
+- **SQL Files:** 10 main setup + 5 helpers = 15 total
 - **Functions:** 100+
 - **Database Tables:** 15
 - **User Roles:** 4
 - **Test Users:** 11
 - **Products:** 42
 - **Categories:** 6
+- **Suppliers:** 5
+- **Coupons:** 10
+- **Activity Logs:** ~600 records
+- **Sales Transactions:** Generated via stored procedures
 
 ---
 
