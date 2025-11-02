@@ -1,9 +1,9 @@
-#include "../include/MenuHandlers.h"
-#include "../include/AIRecommendations.h"
-#include "../include/AIForecasting.h"
-#include "../include/AIAnalytics.h"
-#include "../include/Utils.h"
-#include "../include/Database.h"
+#include "MenuHandlers.h"
+#include "AIRecommendations.h"
+#include "AIForecasting.h"
+#include "AIAnalytics.h"
+#include "Utils.h"
+#include "Database.h"
 #include <iostream>
 #include <iomanip>
 #include <limits>

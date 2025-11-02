@@ -1,6 +1,6 @@
-#include "../include/UserManager.h"
-#include "../include/AuthManager.h"
-#include "../include/Utils.h"
+#include "UserManager.h"
+#include "AuthManager.h"
+#include "Utils.h"
 #include <iostream>
 #include <iomanip>
 

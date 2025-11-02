@@ -1,5 +1,5 @@
-#include "../include/InventoryManager.h"
-#include "../include/Utils.h"
+#include "InventoryManager.h"
+#include "Utils.h"
 #include <iostream>
 #include <iomanip>
 

@@ -1,6 +1,6 @@
-#include "../include/AuthManager.h"
-#include "../include/Utils.h"
-#include "../include/Config.h"
+#include "AuthManager.h"
+#include "Utils.h"
+#include "Config.h"
 #include <openssl/sha.h>
 #include <iostream>
 #include <sstream>

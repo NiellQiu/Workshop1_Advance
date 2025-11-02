@@ -1,5 +1,5 @@
-#include "../include/ReportingModule.h"
-#include "../include/Utils.h"
+#include "ReportingModule.h"
+#include "Utils.h"
 #include <iostream>
 #include <fstream>
 #include <sstream>

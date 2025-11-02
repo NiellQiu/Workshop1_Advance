@@ -1,7 +1,7 @@
-#include "../include/SalesModule.h"
-#include "../include/InventoryManager.h"
-#include "../include/Utils.h"
-#include "../include/Config.h"
+#include "SalesModule.h"
+#include "InventoryManager.h"
+#include "Utils.h"
+#include "Config.h"
 #include <iostream>
 #include <iomanip>
 #include <sstream>
