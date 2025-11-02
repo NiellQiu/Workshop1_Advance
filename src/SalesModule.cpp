@@ -812,7 +812,15 @@ void SalesModule::printReceipt(int saleId) {
 std::string SalesModule::generateSaleNumber() {
     try {
         std::time_t now = std::time(nullptr);
-        std::tm* ltm = std::localtime(&now);
+        std::tm ltm_buf;
+        std::tm* ltm = nullptr;
+        
+        #ifdef _WIN32
+            localtime_s(&ltm_buf, &now);
+            ltm = &ltm_buf;
+        #else
+            ltm = std::localtime(&now);
+        #endif
         
         if (!ltm) return "SALE000000";
         

@@ -1,3 +1,4 @@
+#define NOMINMAX  // MUST be first to prevent Windows min/max macros!
 #include "../include/Utils.h"
 #include <iostream>
 #include <algorithm>
@@ -8,6 +9,7 @@
 #include <regex>
 #include <limits>
 #include <random>
+#include <chrono>
 
 #ifdef _WIN32
     #include <windows.h>
@@ -290,7 +292,15 @@ std::string toLowerCase(const std::string& str) {
 std::string getCurrentDate() {
     try {
         std::time_t now = std::time(nullptr);
-        std::tm* ltm = std::localtime(&now);
+        std::tm ltm_buf;
+        std::tm* ltm = nullptr;
+        
+        #ifdef _WIN32
+            localtime_s(&ltm_buf, &now);
+            ltm = &ltm_buf;
+        #else
+            ltm = std::localtime(&now);
+        #endif
         
         if (!ltm) return "";
         
@@ -308,7 +318,15 @@ std::string getCurrentDate() {
 std::string getCurrentDateTime() {
     try {
         std::time_t now = std::time(nullptr);
-        std::tm* ltm = std::localtime(&now);
+        std::tm ltm_buf;
+        std::tm* ltm = nullptr;
+        
+        #ifdef _WIN32
+            localtime_s(&ltm_buf, &now);
+            ltm = &ltm_buf;
+        #else
+            ltm = std::localtime(&now);
+        #endif
         
         if (!ltm) return "";
         
@@ -497,11 +515,26 @@ void printSeparator(const std::vector<int>& widths) {
 } // namespace Utils
 
 std::string formatDateTime(const std::chrono::system_clock::time_point& timePoint) {
-    auto time_t = std::chrono::system_clock::to_time_t(timePoint);
-    std::tm tm = *std::localtime(&time_t);
-    std::ostringstream oss;
-    oss << std::put_time(&tm, "%Y-%m-%d %H:%M:%S");
-    return oss.str();
+    try {
+        std::time_t time = std::chrono::system_clock::to_time_t(timePoint);
+        std::tm ltm_buf;
+        std::tm* ltm = nullptr;
+        
+        #ifdef _WIN32
+            localtime_s(&ltm_buf, &time);
+            ltm = &ltm_buf;
+        #else
+            ltm = std::localtime(&time);
+        #endif
+        
+        if (!ltm) return "0000-00-00 00:00:00";
+        
+        std::ostringstream oss;
+        oss << std::put_time(ltm, "%Y-%m-%d %H:%M:%S");
+        return oss.str();
+    } catch (...) {
+        return "0000-00-00 00:00:00";
+    }
 }
 
 } // namespace Utils
