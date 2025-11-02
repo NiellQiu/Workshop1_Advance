@@ -64,24 +64,31 @@ bool Database::connect(const std::string& h, const std::string& u,
             return false;
         }
         
-        // Create connection string
-        std::string connectionString = "tcp://" + host + ":" + std::to_string(port);
+        // Create connection properties for MySQL 8.0+ compatibility
+        sql::ConnectOptionsMap connection_properties;
+        connection_properties["hostName"] = host;
+        connection_properties["port"] = port;
+        connection_properties["userName"] = user;
+        connection_properties["password"] = password;
+        connection_properties["schema"] = database;
         
-        // Establish connection
-        connection.reset(driver->connect(connectionString, user, password));
+        // Support both mysql_native_password AND caching_sha2_password
+        connection_properties["OPT_RECONNECT"] = true;
+        connection_properties["OPT_CHARSET_NAME"] = sql::SQLString("utf8mb4");
+        connection_properties["CLIENT_MULTI_STATEMENTS"] = true;
+        
+        // For MySQL 8.0+ with caching_sha2_password, enable SSL
+        connection_properties["sslMode"] = sql::SSL_MODE_PREFERRED;
+        
+        // Establish connection with new method
+        connection.reset(driver->connect(connection_properties));
         if (!connection) {
             std::cerr << "Error: Failed to create database connection" << std::endl;
             return false;
         }
         
-        // Set schema/database
-        connection->setSchema(database);
-        
         // Set connection properties for better error handling
         connection->setAutoCommit(true);
-        // Enable auto-reconnect
-        bool reconnect = true;
-        connection->setClientOption("OPT_RECONNECT", &reconnect);
         
         std::cout << "Database connected successfully to " << database << std::endl;
         return true;
