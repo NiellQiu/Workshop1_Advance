@@ -1,0 +1,186 @@
+═══════════════════════════════════════════════════════════════
+🎯 VS2019 INCLUDE PATHS - STEP-BY-STEP WITH SCREENSHOTS
+═══════════════════════════════════════════════════════════════
+
+⚠️  YOUR MAIN PROBLEM: VS2019 CAN'T FIND YOUR HEADER FILES!
+
+Error: Cannot open include file: 'AIForecasting.h'
+       ↑
+       This means VS2019 doesn't know where 'include/' folder is!
+
+═══════════════════════════════════════════════════════════════
+📸 STEP-BY-STEP VISUAL GUIDE:
+═══════════════════════════════════════════════════════════════
+
+STEP 1: FIND YOUR PROJECT IN SOLUTION EXPLORER
+──────────────────────────────────────────────────────────────
+
+Look for "Solution Explorer" panel (usually on the right side)
+You should see:
+  Solution 'WorkShop1_B032410668' (1 of 1 project)
+  └─ Workshop1_Danil
+
+STEP 2: RIGHT-CLICK THE PROJECT NAME
+──────────────────────────────────────────────────────────────
+
+Right-click "Workshop1_Danil" (the project name)
+A menu appears
+Click "Properties" at the very bottom
+
+STEP 3: PROPERTIES WINDOW OPENS
+──────────────────────────────────────────────────────────────
+
+You'll see a tree on the LEFT side:
+  Configuration Properties
+  ├─ General
+  ├─ Debugging
+  ├─ VC++ Directories  ← YOU NEED THIS!
+  ├─ C/C++
+  │  └─ General  ← OR THIS!
+  └─ Linker
+     ├─ General  ← AND THIS!
+     └─ Input  ← AND THIS!
+
+═══════════════════════════════════════════════════════════════
+📋 METHOD 1: USING VC++ DIRECTORIES (EASIER!)
+═══════════════════════════════════════════════════════════════
+
+STEP 4A: Click "VC++ Directories" in the tree
+
+STEP 5A: Find "Include Directories" row
+
+STEP 6A: Click the dropdown → Click "Edit..."
+
+STEP 7A: Add these 3 paths:
+
+  $(ProjectDir)include
+  C:\Program Files\MySQL\MySQL Connector C++ 8.0\include
+  C:\Program Files\OpenSSL-Win64\include
+
+STEP 8A: Click OK
+
+STEP 9A: Find "Library Directories" row
+
+STEP 10A: Click the dropdown → Click "Edit..."
+
+STEP 11A: Add these 2 paths:
+
+  C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\vs14
+  C:\Program Files\OpenSSL-Win64\lib
+
+STEP 12A: Click OK, Apply, OK
+
+═══════════════════════════════════════════════════════════════
+📋 METHOD 2: USING C/C++ AND LINKER (ALTERNATIVE)
+═══════════════════════════════════════════════════════════════
+
+STEP 4B: Expand "C/C++" → Click "General"
+
+STEP 5B: Find "Additional Include Directories" row
+
+STEP 6B: Click dropdown → Edit → Add 3 paths (same as above)
+
+STEP 7B: Click OK
+
+---
+
+STEP 8B: Expand "Linker" → Click "General"
+
+STEP 9B: Find "Additional Library Directories" row
+
+STEP 10B: Click dropdown → Edit → Add 2 paths (same as above)
+
+STEP 11B: Click OK
+
+---
+
+STEP 12B: Click "Input" under Linker
+
+STEP 13B: Find "Additional Dependencies" row
+
+STEP 14B: Click dropdown → Edit
+
+STEP 15B: Add these 3 lines:
+
+  mysqlcppconn.lib
+  libssl.lib
+  libcrypto.lib
+
+STEP 16B: Click OK, Apply, OK
+
+═══════════════════════════════════════════════════════════════
+✅ VERIFY IT WORKED:
+═══════════════════════════════════════════════════════════════
+
+After setting paths, close Properties dialog.
+
+In VS2019:
+  Build → Clean Solution
+  Build → Rebuild Solution (Ctrl+Shift+B)
+
+Watch the Output window:
+  ✅ Good: "Build succeeded"
+  ❌ Still errors: Paths not set correctly - redo steps
+
+═══════════════════════════════════════════════════════════════
+⚠️  COMMON MISTAKES:
+═══════════════════════════════════════════════════════════════
+
+MISTAKE 1: Wrong Configuration
+  ✅ Set for "All Configurations" (not just Debug or Release)
+
+MISTAKE 2: Wrong Platform
+  ✅ Set Platform to "x64" (not Win32!)
+
+MISTAKE 3: Typo in Path
+  ✅ Copy-paste paths exactly as shown
+  ✅ Check for extra spaces
+
+MISTAKE 4: Wrong MySQL Path
+  ❌ C:\...\lib64\vs15  (WRONG!)
+  ✅ C:\...\lib64\vs14  (CORRECT!)
+
+MISTAKE 5: Didn't Pull Code
+  ❌ Old code still has errors
+  ✅ Run: git pull origin cursor/build-designer-retail-management-system-9c06
+
+═══════════════════════════════════════════════════════════════
+📋 FINAL CHECKLIST:
+═══════════════════════════════════════════════════════════════
+
+Before building:
+□ OpenSSL installed (248MB version)
+□ MySQL Connector C++ 8.0 vs14 installed
+□ Latest code pulled from GitHub (git pull)
+□ Configuration: All Configurations
+□ Platform: x64
+□ Include Directories set (3 paths)
+□ Library Directories set (2 paths)
+□ Additional Dependencies set (3 .lib files)
+□ Applied changes
+□ Closed Properties dialog
+□ Clean Solution
+□ Rebuild Solution
+
+═══════════════════════════════════════════════════════════════
+🎯 WHAT THE PATHS DO:
+═══════════════════════════════════════════════════════════════
+
+$(ProjectDir)include
+  → Tells VS2019 where YOUR header files are
+  → Fixes: Cannot open 'AIForecasting.h', 'CustomerManager.h'
+
+C:\Program Files\MySQL\MySQL Connector C++ 8.0\include
+  → Tells VS2019 where MySQL Connector headers are
+  → Fixes: Cannot open 'mysql_connection.h'
+
+C:\Program Files\OpenSSL-Win64\include
+  → Tells VS2019 where OpenSSL headers are
+  → Fixes: Cannot open 'openssl/sha.h'
+
+═══════════════════════════════════════════════════════════════
+
+WITHOUT THESE PATHS = ❌ Can't find ANY header files!
+WITH THESE PATHS = ✅ Compilation succeeds!
+
+SET THE PATHS AND YOUR CODE WILL COMPILE! 🚀
