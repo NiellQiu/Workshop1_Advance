@@ -8,7 +8,7 @@
 #include <numeric>
 
 AIAnalytics::AIAnalytics(User* user) : currentUser(user) {
-    db = &Database::getInstance();
+    db = Database::getInstance();
 }
 
 AIAnalytics::~AIAnalytics() {

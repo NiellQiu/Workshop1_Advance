@@ -7,7 +7,7 @@
 #include <sstream>
 
 AIForecasting::AIForecasting(User* user) : currentUser(user) {
-    db = &Database::getInstance();
+    db = Database::getInstance();
     trainModel();
 }
 

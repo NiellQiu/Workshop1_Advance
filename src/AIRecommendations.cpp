@@ -7,7 +7,7 @@
 #include <sstream>
 
 AIRecommendations::AIRecommendations(User* user) : currentUser(user) {
-    db = &Database::getInstance();
+    db = Database::getInstance();
     trainModel();
 }
 
