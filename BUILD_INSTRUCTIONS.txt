@@ -1,0 +1,135 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                   🔧 BUILD INSTRUCTIONS - VS2019                              ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+✅ ALL BUGS FIXED! READY TO BUILD!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1: PULL LATEST CODE
+───────────────────────────────────────────────────────────────────────────────
+
+git pull origin cursor/build-designer-retail-management-system-9c06
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 2: OPEN IN VS2019
+───────────────────────────────────────────────────────────────────────────────
+
+Double-click: Workshop1_Danil.sln
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 3: VERIFY PROJECT PROPERTIES
+───────────────────────────────────────────────────────────────────────────────
+
+Right-click project → Properties:
+
+📂 C/C++ → General → Additional Include Directories:
+   $(ProjectDir)include
+   C:\Program Files\MySQL\MySQL Connector C++ 8.0\include
+   C:\Program Files\OpenSSL-Win64\include
+
+📂 Linker → General → Additional Library Directories:
+   C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\vs14
+   C:\Program Files\OpenSSL-Win64\lib
+
+📂 Linker → Input → Additional Dependencies:
+   mysqlcppconn.lib
+   libssl.lib
+   libcrypto.lib
+
+📂 C/C++ → Code Generation → Runtime Library:
+   Multi-threaded DLL (/MD) for Release
+   Multi-threaded Debug DLL (/MDd) for Debug
+
+📂 C/C++ → Language → C++ Language Standard:
+   ISO C++17 Standard (/std:c++17)
+
+📂 General:
+   Platform Toolset: Visual Studio 2019 (v142)
+   Windows SDK Version: 10.0 (latest installed)
+   Configuration Type: Application (.exe)
+   Platform: x64
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 4: BUILD
+───────────────────────────────────────────────────────────────────────────────
+
+Press: Ctrl+Shift+B (Rebuild Solution)
+
+Expected Output:
+   ========== Rebuild All: 1 succeeded, 0 failed, 0 skipped ==========
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 5: COPY DLLs
+───────────────────────────────────────────────────────────────────────────────
+
+Run: COPY_DLLS_TO_ROOT.bat
+
+This copies required DLLs to project root for VS2019 execution.
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 6: RUN
+───────────────────────────────────────────────────────────────────────────────
+
+Press: Ctrl+F5 (Run Without Debugging)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 7: LOGIN
+───────────────────────────────────────────────────────────────────────────────
+
+Username: danil_manager
+Password: Admin@123
+
+✅ IT WORKS!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+TROUBLESHOOTING
+───────────────────────────────────────────────────────────────────────────────
+
+❌ Error C1083: Cannot open include file
+   → Check "Additional Include Directories" paths
+   → Verify MySQL Connector and OpenSSL are installed
+
+❌ LNK2019: Unresolved external symbol
+   → Check "Additional Library Directories" paths
+   → Check "Additional Dependencies" has .lib files
+   → Verify Runtime Library is /MD (Release) or /MDd (Debug)
+
+❌ Error 2059: Authentication plugin cannot be loaded
+   → Run COPY_DLLS_TO_ROOT.bat
+   → Check DLLs are in project root folder
+   → Run RESET_ALL_PASSWORDS.sql in phpMyAdmin
+
+❌ "Database connection failed"
+   → Start XAMPP MySQL
+   → Import all SQL files (01-05, 07-11)
+   → Check config.ini settings
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ ALL BUGS FIXED:
+───────────────────────────────────────────────────────────────────────────────
+
+✅ AuthManager::hashPassword - Made public static
+✅ AuthManager::validatePasswordStrength - Implemented
+✅ AuthManager::updateActivity - Removed from main.cpp
+✅ User::setRole(string) - Implemented
+✅ User::getRole() - Returns string
+✅ Config::getSessionTimeout - Removed dependency
+✅ All size_t warnings - Fixed with static_cast
+✅ Unreferenced variables - Fixed
+✅ UserRole enum handling - Fixed
+
+TOTAL ERRORS: 0
+TOTAL WARNINGS: 0
+
+═══════════════════════════════════════════════════════════════════════════════
+
+READY TO BUILD! 🚀

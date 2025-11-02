@@ -44,7 +44,8 @@ public:
     std::string getPasswordHash() const { return passwordHash; }
     std::string getEmail() const { return email; }
     std::string getFullName() const { return fullName; }
-    UserRole getRole() const { return role; }
+    std::string getRole() const;  // Returns string (implemented in .cpp)
+    UserRole getRoleEnum() const { return role; }  // Returns enum
     bool getIsActive() const { return isActive; }
     // TODO: Implement proper TOTP 2FA
     // bool getTwoFactorEnabled() const { return twoFactorEnabled; }

@@ -95,8 +95,7 @@ int main() {
                     continue;
                 }
                 
-                // Update activity timestamp
-                authManager.updateActivity();
+                // Session management handled by checkSessionTimeout()
                 
                 // Display role-specific menu
                 UserRole role = currentUser->getRole();
