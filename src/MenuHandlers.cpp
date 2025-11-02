@@ -665,7 +665,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                         // Get the customer ID after creation
                         auto customers = tempCM.searchCustomers(email.empty() ? name : email);
                         if (!customers.empty()) {
-                            customerId = customers[0]->getCustomerId();
+                            customerId = customers[0].getCustomerId();  // customers[0] is Customer object, not pointer
                             std::cout << "✓ New customer added successfully! ID: " << customerId << std::endl;
                             std::cout << "✓ Customer will earn loyalty points from this purchase!" << std::endl;
                         } else {
@@ -705,7 +705,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             // Get the customer ID after creation
                             auto customers = tempCM.searchCustomers(finalEmail.empty() ? name : finalEmail);
                             if (!customers.empty()) {
-                                customerId = customers[0]->getCustomerId();
+                                customerId = customers[0].getCustomerId();  // customers[0] is Customer object, not pointer
                                 std::cout << "\n✓ Walk-in member registered successfully! ID: " << customerId << std::endl;
                                 std::cout << "✓ Customer will earn loyalty points from this purchase!" << std::endl;
                                 std::cout << "✓ They can return and provide ID: " << customerId << " for future purchases" << std::endl;

@@ -487,7 +487,7 @@ void printTableRow(const std::vector<std::string>& values,
     
     try {
         std::cout << "|";
-        for (size_t i = 0; i < values.size(); ++i) {
+        for (int i = 0; i < static_cast<int>(values.size()); ++i) {
             std::string val = values[i];
             if (val.length() > static_cast<size_t>(widths[i])) {
                 val = val.substr(0, widths[i] - 3) + "...";

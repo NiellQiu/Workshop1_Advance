@@ -723,8 +723,8 @@ void SalesModule::printReceipt(int saleId) {
                     int totalPoints = result->getInt("loyalty_points");
                     std::cout << "Total Loyalty Points:  " << totalPoints << " ⭐" << std::endl;
                 }
-            } catch (const std::exception& e) {
-                // Silently fail if can't fetch points
+            } catch (const std::exception&) {
+                // Silently fail if can't fetch points (unused variable removed)
             }
         }
         
