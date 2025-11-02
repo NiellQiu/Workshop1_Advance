@@ -489,11 +489,16 @@ double AIAnalytics::getBusinessHealthScore() {
     
     try {
         // Factor 1: Sales trend (30 points)
-        auto trend = analyzeSalesTrend(
-            Utils::formatDate(std::chrono::system_clock::now() - std::chrono::hours(24*30)),
-            Utils::formatDate(std::chrono::system_clock::now())
-        );
-        if (trend.trend == "INCREASING") score += 30.0;
+        std::string startDate = Utils::getCurrentDate();  // Use current date functions
+        std::string endDate = Utils::getCurrentDate();
+        auto trendData = analyzeSalesTrend(startDate, endDate);
+        
+        std::string trend = "STABLE";  // Initialize
+        if (!trendData.trend.empty()) {
+            trend = trendData.trend;
+        }
+        
+        if (trend == "INCREASING") score += 30.0;
         else if (trend.trend == "STABLE") score += 15.0;
         
         // Factor 2: Customer segments (20 points)

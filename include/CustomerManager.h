@@ -170,6 +170,11 @@ public:
     void viewCustomerPurchaseHistory(int customerId);
     
     /**
+     * Display loyalty points history
+     */
+    void displayLoyaltyPointsHistory(int customerId);
+    
+    /**
      * Delete customer (mark as inactive)
      */
     bool deleteCustomer(int customerId);
