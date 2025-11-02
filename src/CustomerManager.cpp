@@ -37,7 +37,7 @@ void Customer::display() const {
 }
 
 CustomerManager::CustomerManager(User* user) : currentUser(user) {
-    db = &Database::getInstance();
+    db = Database::getInstance();
 }
 
 CustomerManager::~CustomerManager() {

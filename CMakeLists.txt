@@ -68,6 +68,8 @@ set(SOURCES
     src/SalesModule.cpp
     src/ReportingModule.cpp
     src/CustomerManager.cpp
+    src/MenuHandlers.cpp
+    src/Logger.cpp
     src/Utils.cpp
     src/AIRecommendations.cpp
     src/AIForecasting.cpp
@@ -86,6 +88,8 @@ set(HEADERS
     include/SalesModule.h
     include/ReportingModule.h
     include/CustomerManager.h
+    include/MenuHandlers.h
+    include/Logger.h
     include/Utils.h
     include/AIRecommendations.h
     include/AIForecasting.h
@@ -115,6 +119,7 @@ install(TARGETS ${PROJECT_NAME}
 # Create necessary directories
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/receipts)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/reports)
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/logs)
 
 # Copy database schema to build directory
 configure_file(

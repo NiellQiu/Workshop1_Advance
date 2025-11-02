@@ -27,8 +27,9 @@ private:
     std::string fullName;
     UserRole role;
     bool isActive;
-    bool twoFactorEnabled;
-    std::string twoFactorSecret;
+    // TODO: Implement proper TOTP 2FA in future
+    // bool twoFactorEnabled;
+    // std::string twoFactorSecret;
     std::time_t lastLogin;
     std::time_t lastActivity;
     
@@ -45,8 +46,9 @@ public:
     std::string getFullName() const { return fullName; }
     UserRole getRole() const { return role; }
     bool getIsActive() const { return isActive; }
-    bool getTwoFactorEnabled() const { return twoFactorEnabled; }
-    std::string getTwoFactorSecret() const { return twoFactorSecret; }
+    // TODO: Implement proper TOTP 2FA
+    // bool getTwoFactorEnabled() const { return twoFactorEnabled; }
+    // std::string getTwoFactorSecret() const { return twoFactorSecret; }
     std::time_t getLastLogin() const { return lastLogin; }
     std::time_t getLastActivity() const { return lastActivity; }
     
@@ -58,8 +60,9 @@ public:
     void setFullName(const std::string& fname) { fullName = fname; }
     void setRole(UserRole r) { role = r; }
     void setIsActive(bool active) { isActive = active; }
-    void setTwoFactorEnabled(bool enabled) { twoFactorEnabled = enabled; }
-    void setTwoFactorSecret(const std::string& secret) { twoFactorSecret = secret; }
+    // TODO: Implement proper TOTP 2FA
+    // void setTwoFactorEnabled(bool enabled) { twoFactorEnabled = enabled; }
+    // void setTwoFactorSecret(const std::string& secret) { twoFactorSecret = secret; }
     void setLastLogin(std::time_t time) { lastLogin = time; }
     void setLastActivity(std::time_t time) { lastActivity = time; }
     

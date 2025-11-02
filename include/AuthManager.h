@@ -79,15 +79,16 @@ public:
      */
     static bool validatePasswordStrength(const std::string& password);
     
-    /**
-     * Generate 2FA secret (simplified version)
-     */
-    static std::string generate2FASecret();
-    
-    /**
-     * Verify 2FA code
-     */
-    static bool verify2FACode(const std::string& secret, const std::string& code);
+    // TODO: Implement proper TOTP 2FA in future (current implementation is not secure)
+    // /**
+    //  * Generate 2FA secret (simplified version)
+    //  */
+    // static std::string generate2FASecret();
+    // 
+    // /**
+    //  * Verify 2FA code
+    //  */
+    // static bool verify2FACode(const std::string& secret, const std::string& code);
 };
 
 #endif // AUTH_MANAGER_H

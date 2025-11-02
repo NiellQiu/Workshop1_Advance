@@ -100,7 +100,8 @@ bool AuthManager::login(const std::string& username, const std::string& password
         currentUser->setFullName(res->getString("full_name"));
         currentUser->setRole(User::stringToRole(res->getString("role")));
         currentUser->setIsActive(true);
-        currentUser->setTwoFactorEnabled(res->getBoolean("two_factor_enabled"));
+        // TODO: Implement proper TOTP 2FA
+        // currentUser->setTwoFactorEnabled(res->getBoolean("two_factor_enabled"));
         
         // Update last login and activity
         std::time_t now = std::time(nullptr);
@@ -373,6 +374,9 @@ bool AuthManager::validatePasswordStrength(const std::string& password) {
     }
 }
 
+// TODO: Implement proper TOTP 2FA in future
+// Current implementation is not secure - commented out to prevent false security
+/*
 std::string AuthManager::generate2FASecret() {
     try {
         return Utils::generateRandomString(16);
@@ -397,3 +401,4 @@ bool AuthManager::verify2FACode(const std::string& secret, const std::string& co
         return false;
     }
 }
+*/

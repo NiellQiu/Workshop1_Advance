@@ -3,13 +3,13 @@
 #include <stdexcept>
 
 User::User() : userId(0), role(UserRole::SALES_ASSOCIATE), isActive(true),
-               twoFactorEnabled(false), lastLogin(0), lastActivity(0) {
+               lastLogin(0), lastActivity(0) {
 }
 
 User::User(int id, const std::string& uname, const std::string& email,
            const std::string& fname, UserRole r)
     : userId(id), username(uname), email(email), fullName(fname), role(r),
-      isActive(true), twoFactorEnabled(false), lastLogin(0), lastActivity(0) {
+      isActive(true), lastLogin(0), lastActivity(0) {
 }
 
 std::string User::getRoleString() const {
