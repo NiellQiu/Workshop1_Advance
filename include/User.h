@@ -59,6 +59,7 @@ public:
     void setEmail(const std::string& em) { email = em; }
     void setFullName(const std::string& fname) { fullName = fname; }
     void setRole(UserRole r) { role = r; }
+    void setRole(const std::string& roleStr);  // Overload for SQL string
     void setIsActive(bool active) { isActive = active; }
     // TODO: Implement proper TOTP 2FA
     // void setTwoFactorEnabled(bool enabled) { twoFactorEnabled = enabled; }
@@ -69,6 +70,7 @@ public:
     /**
      * Get role as string
      */
+    std::string getRole() const;  // Returns string for compatibility
     std::string getRoleString() const;
     
     /**
