@@ -13,50 +13,51 @@ USE designer_retail_db;
 -- ============================================
 
 -- Top Performer: Muhammad Danil Ikhwan Abdullah (Store Manager)
+-- Password: Admin@123 (SHA-256 hash)
 INSERT IGNORE INTO users (username, password_hash, email, full_name, role, is_active, created_at) VALUES
-('danil_manager', '6ca13d52ca70c883e0f0bb101e425a89e8624de51db2d2392593af6a84118090', 'mddaniel03@gmail.com', 'Muhammad Danil Ikhwan Abdullah', 'Store Manager', TRUE, '2024-01-15 09:00:00');
+('danil_manager', 'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7', 'mddaniel03@gmail.com', 'Muhammad Danil Ikhwan Abdullah', 'Store Manager', TRUE, '2024-01-15 09:00:00');
 
 -- 2nd Top Performer: Nur Bilqis binti Muhammad Faiz (Sales Associate)
 INSERT IGNORE INTO users (username, password_hash, email, full_name, role, is_active, created_at) VALUES
-('bilqis_sales', '6ca13d52ca70c883e0f0bb101e425a89e8624de51db2d2392593af6a84118090', 'bilqis@gmail.com', 'Nur Bilqis binti Muhammad Faiz', 'Sales Associate', TRUE, '2024-02-01 09:00:00');
+('bilqis_sales', 'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7', 'bilqis@gmail.com', 'Nur Bilqis binti Muhammad Faiz', 'Sales Associate', TRUE, '2024-02-01 09:00:00');
 
 -- Worst Performer #1: John Cloud (Store Manager)
 INSERT IGNORE INTO users (username, password_hash, email, full_name, role, is_active, created_at) VALUES
-('john_manager', '6ca13d52ca70c883e0f0bb101e425a89e8624de51db2d2392593af6a84118090', 'john@gmail.com', 'John Cloud', 'Store Manager', TRUE, '2024-03-01 09:00:00');
+('john_manager', 'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7', 'john@gmail.com', 'John Cloud', 'Store Manager', TRUE, '2024-03-01 09:00:00');
 
 -- Worst Performer #2: Jai Jayhoo (Sales Associate)
 INSERT IGNORE INTO users (username, password_hash, email, full_name, role, is_active, created_at) VALUES
-('jai_sales', '6ca13d52ca70c883e0f0bb101e425a89e8624de51db2d2392593af6a84118090', 'jai@gmail.com', 'Jai Jayhoo', 'Sales Associate', TRUE, '2024-03-15 09:00:00');
+('jai_sales', 'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7', 'jai@gmail.com', 'Jai Jayhoo', 'Sales Associate', TRUE, '2024-03-15 09:00:00');
 
 -- Additional Team Members (Various Performance Levels)
 
 -- Faris Naqiuddin - Admin (High Performer)
 INSERT IGNORE INTO users (username, password_hash, email, full_name, role, is_active, created_at) VALUES
-('faris_admin', '6ca13d52ca70c883e0f0bb101e425a89e8624de51db2d2392593af6a84118090', 'faris.naqiuddin@diorstore.com', 'Faris Naqiuddin', 'Admin', TRUE, '2024-01-10 09:00:00');
+('faris_admin', 'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7', 'faris.naqiuddin@diorstore.com', 'Faris Naqiuddin', 'Admin', TRUE, '2024-01-10 09:00:00');
 
 -- Zahin Zafran - Sales Associate (Good Performer)
 INSERT IGNORE INTO users (username, password_hash, email, full_name, role, is_active, created_at) VALUES
-('zahin_sales', '6ca13d52ca70c883e0f0bb101e425a89e8624de51db2d2392593af6a84118090', 'zahin.zafran@diorstore.com', 'Zahin Zafran', 'Sales Associate', TRUE, '2024-02-10 09:00:00');
+('zahin_sales', 'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7', 'zahin.zafran@diorstore.com', 'Zahin Zafran', 'Sales Associate', TRUE, '2024-02-10 09:00:00');
 
 -- Afif Irham - Store Manager (Good Performer)
 INSERT IGNORE INTO users (username, password_hash, email, full_name, role, is_active, created_at) VALUES
-('afif_manager', '6ca13d52ca70c883e0f0bb101e425a89e8624de51db2d2392593af6a84118090', 'afif.irham@diorstore.com', 'Afif Irham', 'Store Manager', TRUE, '2024-01-20 09:00:00');
+('afif_manager', 'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7', 'afif.irham@diorstore.com', 'Afif Irham', 'Store Manager', TRUE, '2024-01-20 09:00:00');
 
 -- Daing Amirul - Sales Associate (Average Performer)
 INSERT IGNORE INTO users (username, password_hash, email, full_name, role, is_active, created_at) VALUES
-('daing_sales', '6ca13d52ca70c883e0f0bb101e425a89e8624de51db2d2392593af6a84118090', 'daing.amirul@diorstore.com', 'Daing Amirul', 'Sales Associate', TRUE, '2024-02-15 09:00:00');
+('daing_sales', 'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7', 'daing.amirul@diorstore.com', 'Daing Amirul', 'Sales Associate', TRUE, '2024-02-15 09:00:00');
 
 -- Adam Qusyairi - Sales Associate (Good Performer)
 INSERT IGNORE INTO users (username, password_hash, email, full_name, role, is_active, created_at) VALUES
-('adam_q_sales', '6ca13d52ca70c883e0f0bb101e425a89e8624de51db2d2392593af6a84118090', 'adam.qusyairi@diorstore.com', 'Adam Qusyairi', 'Sales Associate', TRUE, '2024-02-20 09:00:00');
+('adam_q_sales', 'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7', 'adam.qusyairi@diorstore.com', 'Adam Qusyairi', 'Sales Associate', TRUE, '2024-02-20 09:00:00');
 
 -- Adam Zharif - Sales Associate (Average Performer)
 INSERT IGNORE INTO users (username, password_hash, email, full_name, role, is_active, created_at) VALUES
-('adam_z_sales', '6ca13d52ca70c883e0f0bb101e425a89e8624de51db2d2392593af6a84118090', 'adam.zharif@diorstore.com', 'Adam Zharif', 'Sales Associate', TRUE, '2024-03-01 09:00:00');
+('adam_z_sales', 'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7', 'adam.zharif@diorstore.com', 'Adam Zharif', 'Sales Associate', TRUE, '2024-03-01 09:00:00');
 
 -- Haiqal Hakimi - Admin (High Performer)
 INSERT IGNORE INTO users (username, password_hash, email, full_name, role, is_active, created_at) VALUES
-('haiqal_admin', '6ca13d52ca70c883e0f0bb101e425a89e8624de51db2d2392593af6a84118090', 'haiqal.hakimi@diorstore.com', 'Haiqal Hakimi', 'Admin', TRUE, '2024-01-25 09:00:00');
+('haiqal_admin', 'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7', 'haiqal.hakimi@diorstore.com', 'Haiqal Hakimi', 'Admin', TRUE, '2024-01-25 09:00:00');
 
 -- ============================================
 -- Get User IDs for Transaction Assignment
