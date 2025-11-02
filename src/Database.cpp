@@ -66,24 +66,48 @@ bool Database::connect(const std::string& h, const std::string& u,
         
         // Create connection properties for MySQL 8.0+ compatibility
         sql::ConnectOptionsMap connection_properties;
-        connection_properties["hostName"] = host;
-        connection_properties["port"] = port;
-        connection_properties["userName"] = user;
-        connection_properties["password"] = password;
-        connection_properties["schema"] = database;
         
-        // Support both mysql_native_password AND caching_sha2_password
-        connection_properties["OPT_RECONNECT"] = true;
+        // Basic connection settings
+        connection_properties["hostName"] = sql::SQLString(host);
+        connection_properties["port"] = port;  // Integer type is supported
+        connection_properties["userName"] = sql::SQLString(user);
+        connection_properties["password"] = sql::SQLString(password);
+        connection_properties["schema"] = sql::SQLString(database);
+        
+        // Character set for proper Unicode support
         connection_properties["OPT_CHARSET_NAME"] = sql::SQLString("utf8mb4");
+        
+        // Enable auto-reconnect
+        connection_properties["OPT_RECONNECT"] = true;
+        
+        // Support multiple statements in one query
         connection_properties["CLIENT_MULTI_STATEMENTS"] = true;
         
-        // For MySQL 8.0+ with caching_sha2_password, enable SSL
-        connection_properties["sslMode"] = sql::SSL_MODE_PREFERRED;
+        // SSL Configuration for caching_sha2_password support
+        // SSL_MODE values: 1=DISABLED, 2=PREFERRED, 3=REQUIRED, 4=VERIFY_CA, 5=VERIFY_IDENTITY
+        connection_properties["sslMode"] = 2;  // PREFERRED - works with both SSL and non-SSL
+        connection_properties["sslEnforce"] = false;  // Don't enforce SSL if not available
         
         // Establish connection with new method
         connection.reset(driver->connect(connection_properties));
         if (!connection) {
-            std::cerr << "Error: Failed to create database connection" << std::endl;
+            std::cerr << "\n╔═══════════════════════════════════════════════════════════╗" << std::endl;
+            std::cerr << "║  ❌ DATABASE CONNECTION FAILED!                          ║" << std::endl;
+            std::cerr << "╚═══════════════════════════════════════════════════════════╝" << std::endl;
+            std::cerr << "\n🔍 Possible causes:" << std::endl;
+            std::cerr << "   1. Missing DLLs (mysqlcppconn-9-vs14.dll, libssl-3-x64.dll, etc.)" << std::endl;
+            std::cerr << "   2. XAMPP MySQL not running" << std::endl;
+            std::cerr << "   3. Wrong config.ini settings" << std::endl;
+            std::cerr << "\n💡 Quick fix:" << std::endl;
+            std::cerr << "   1. Run CHECK_SETUP.bat to diagnose" << std::endl;
+            std::cerr << "   2. Run FIND_DLL.bat to locate DLLs" << std::endl;
+            std::cerr << "   3. Copy DLLs to .exe folder" << std::endl;
+            return false;
+        }
+        
+        // Verify connection is working
+        if (connection->isClosed()) {
+            std::cerr << "Error: Connection created but immediately closed" << std::endl;
             return false;
         }
         
@@ -94,9 +118,44 @@ bool Database::connect(const std::string& h, const std::string& u,
         return true;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "Database connection error: " << e.what() << std::endl;
-        std::cerr << "Error code: " << e.getErrorCode() << std::endl;
-        std::cerr << "SQLState: " << e.getSQLState() << std::endl;
+        std::cerr << "\n╔═══════════════════════════════════════════════════════════╗" << std::endl;
+        std::cerr << "║  ❌ DATABASE CONNECTION ERROR!                           ║" << std::endl;
+        std::cerr << "╚═══════════════════════════════════════════════════════════╝" << std::endl;
+        std::cerr << "\n📋 Error Details:" << std::endl;
+        std::cerr << "   Message: " << e.what() << std::endl;
+        std::cerr << "   Error Code: " << e.getErrorCode() << std::endl;
+        std::cerr << "   SQL State: " << e.getSQLState() << std::endl;
+        
+        // Specific error guidance
+        if (e.getErrorCode() == 2059) {
+            std::cerr << "\n🔍 Error 2059 - Authentication Plugin Issue:" << std::endl;
+            std::cerr << "   This error means missing DLL files OR auth plugin mismatch" << std::endl;
+            std::cerr << "\n✅ SOLUTION:" << std::endl;
+            std::cerr << "   1. Run FIND_DLL.bat - Find missing DLLs" << std::endl;
+            std::cerr << "   2. Copy DLLs next to your .exe file" << std::endl;
+            std::cerr << "   3. Rebuild and run again" << std::endl;
+            std::cerr << "\n📂 Required DLLs:" << std::endl;
+            std::cerr << "   • mysqlcppconn-9-vs14.dll" << std::endl;
+            std::cerr << "   • libssl-3-x64.dll" << std::endl;
+            std::cerr << "   • libcrypto-3-x64.dll" << std::endl;
+            std::cerr << "   • vcruntime140.dll" << std::endl;
+            std::cerr << "   • msvcp140.dll" << std::endl;
+        } else if (e.getErrorCode() == 2003) {
+            std::cerr << "\n🔍 Error 2003 - Cannot Connect to MySQL Server:" << std::endl;
+            std::cerr << "   ✅ Start XAMPP MySQL!" << std::endl;
+            std::cerr << "   ✅ Check config.ini host/port settings" << std::endl;
+        } else if (e.getErrorCode() == 1045) {
+            std::cerr << "\n🔍 Error 1045 - Access Denied:" << std::endl;
+            std::cerr << "   ✅ Check config.ini username/password" << std::endl;
+            std::cerr << "   ✅ Default XAMPP: user=root, password=(empty)" << std::endl;
+        } else if (e.getErrorCode() == 1049) {
+            std::cerr << "\n🔍 Error 1049 - Unknown Database:" << std::endl;
+            std::cerr << "   ✅ Import all 5 SQL files in phpMyAdmin" << std::endl;
+            std::cerr << "   ✅ Check config.ini database name" << std::endl;
+        }
+        
+        std::cerr << "\n💡 Run CHECK_SETUP.bat for full diagnosis!" << std::endl;
+        std::cerr << "═══════════════════════════════════════════════════════════\n" << std::endl;
         return false;
     } catch (const std::bad_alloc& e) {
         std::cerr << "Memory allocation error during connection: " << e.what() << std::endl;

@@ -14,6 +14,14 @@
 /**
  * Singleton Database Connection Manager
  * Handles MySQL connection pooling and thread-safe operations
+ * 
+ * Features:
+ * - Thread-safe singleton pattern
+ * - MySQL 8.0+ caching_sha2_password support
+ * - Automatic SSL configuration
+ * - Connection pooling and auto-reconnect
+ * - Transaction management
+ * - Prepared statements for SQL injection prevention
  */
 class Database {
 private:
