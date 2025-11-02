@@ -440,7 +440,7 @@ std::string generateRandomString(int length) {
         
         std::random_device rd;
         std::mt19937 generator(rd());
-        std::uniform_int_distribution<> distribution(0, chars.size() - 1);
+        std::uniform_int_distribution<> distribution(0, static_cast<int>(chars.size()) - 1);
         
         std::string result;
         result.reserve(length);

@@ -33,7 +33,7 @@ double AIForecasting::calculateEMA(const std::vector<int>& data, double alpha) {
     if (data.size() == 1) return data[0];
     
     double ema = data[0];
-    for (size_t i = 1; i < data.size(); i++) {
+    for (int i = 1; i < static_cast<int>(data.size()); i++) {
         ema = alpha * data[i] + (1 - alpha) * ema;
     }
     

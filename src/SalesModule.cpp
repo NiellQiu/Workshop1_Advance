@@ -241,7 +241,7 @@ void SalesModule::displayCart() {
         
         Utils::printTableHeader(headers, widths);
         
-        for (size_t i = 0; i < cart.size(); ++i) {
+        for (int i = 0; i < static_cast<int>(cart.size()); ++i) {
             const auto& item = cart[i];
             if (!item || !item->product) continue;
             

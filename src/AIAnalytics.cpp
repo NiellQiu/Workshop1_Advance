@@ -22,7 +22,7 @@ std::pair<double, double> AIAnalytics::calculateLinearRegression(
         return {0.0, 0.0};
     }
     
-    int n = x.size();
+    int n = static_cast<int>(x.size());
     double sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
     
     for (int i = 0; i < n; i++) {
@@ -529,7 +529,7 @@ void AIAnalytics::displayAnalyticsDashboard() {
     auto topProducts = getTopProducts(5);
     if (!topProducts.empty()) {
         std::cout << "Top 5 Products by Revenue:" << std::endl;
-        for (size_t i = 0; i < topProducts.size(); i++) {
+        for (int i = 0; i < static_cast<int>(topProducts.size()); i++) {
             std::cout << "  " << (i+1) << ". " << topProducts[i].productName 
                       << " - $" << std::fixed << std::setprecision(2) << topProducts[i].revenue << std::endl;
         }
