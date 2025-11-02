@@ -45,7 +45,7 @@ std::string AIForecasting::detectTrend(const std::vector<int>& data) {
     
     // Calculate linear trend
     double sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;        
-        int n = static_cast<int>(data.size());
+        size_t n = data.size();
     
     for (int i = 0; i < n; i++) {
         sumX += i;

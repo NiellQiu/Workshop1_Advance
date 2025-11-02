@@ -99,7 +99,7 @@ double AIRecommendations::calculateCustomerSimilarity(int customer1, int custome
     
     // Calculate correlation
     double sum1 = 0, sum2 = 0, sum1Sq = 0, sum2Sq = 0, pSum = 0;        
-        int n = static_cast<int>(commonProducts.size());
+        size_t n = commonProducts.size();
     
     for (int productId : commonProducts) {
         double rating1 = purchases1[productId];
