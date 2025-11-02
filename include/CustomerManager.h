@@ -34,6 +34,15 @@ struct Customer {
     
     Customer() : customerId(0), segment(CustomerSegment::NEW), totalPurchases(0.0), loyaltyPoints(0) {}
     
+    // Getters
+    int getCustomerId() const { return customerId; }
+    std::string getName() const { return name; }
+    std::string getEmail() const { return email; }
+    std::string getPhone() const { return phone; }
+    CustomerSegment getSegment() const { return segment; }
+    double getTotalPurchases() const { return totalPurchases; }
+    int getLoyaltyPoints() const { return loyaltyPoints; }
+    
     std::string getSegmentString() const {
         switch(segment) {
             case CustomerSegment::VIP: return "VIP";
