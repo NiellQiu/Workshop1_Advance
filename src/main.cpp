@@ -98,7 +98,7 @@ int main() {
                 // Session management handled by checkSessionTimeout()
                 
                 // Display role-specific menu
-                UserRole role = currentUser->getRole();
+                UserRole role = currentUser->getRoleEnum();
                 
                 switch (role) {
                     case UserRole::SUPERADMIN:
