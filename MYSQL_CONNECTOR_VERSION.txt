@@ -1,0 +1,97 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                                                                               ║
+║                   MySQL Connector C++ Version Info                           ║
+║                                                                               ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+SUPPORTED VERSIONS:
+───────────────────────────────────────────────────────────────────────────────
+
+This project supports BOTH versions:
+
+✅ MySQL Connector C++ 8.0 (mysqlcppconn-9-vs14.dll)
+✅ MySQL Connector C++ 8.1+ (mysqlcppconn-10-vs14.dll)
+
+The DLL version number changed from 9 to 10 in MySQL Connector C++ 8.1.0.
+Both are compatible with this project!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+VERSION DIFFERENCES:
+───────────────────────────────────────────────────────────────────────────────
+
+mysqlcppconn-9-vs14.dll:
+  - MySQL Connector C++ 8.0.x
+  - Released: 2018-2020
+  - Stable and widely used
+
+mysqlcppconn-10-vs14.dll:
+  - MySQL Connector C++ 8.1.x or 8.2.x
+  - Released: 2021+
+  - Newer features, same API
+
+Both use the SAME API, so no code changes needed!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+WHICH ONE DO YOU HAVE?
+───────────────────────────────────────────────────────────────────────────────
+
+Check your installation folder:
+  C:\mysql-connector-cpp\lib64\
+
+You should see ONE of these:
+  ✅ mysqlcppconn-10-vs14.dll  (newer - MySQL Connector 8.1+)
+  ✅ mysqlcppconn-9-vs14.dll   (older - MySQL Connector 8.0)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+UPDATED SCRIPTS:
+───────────────────────────────────────────────────────────────────────────────
+
+All batch files have been updated to support BOTH versions:
+
+✅ COPY_DLLS_TO_ROOT.bat      - Copies either version
+✅ FIX_ERROR_2059.bat          - Copies either version
+✅ CHECK_SETUP.bat             - Checks for either version
+
+The scripts will automatically detect and use whichever version you have!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+WHAT TO DO NOW:
+───────────────────────────────────────────────────────────────────────────────
+
+1. Run: COPY_DLLS_TO_ROOT.bat
+   - It will automatically find and copy your version (9 or 10)
+
+2. Run: CHECK_SETUP.bat
+   - Verify all DLLs are in place
+
+3. Build and run your project
+   - Press Ctrl+F5 in VS2019
+
+DONE! ✅
+
+═══════════════════════════════════════════════════════════════════════════════
+
+IF YOU SEE "NOT FOUND" ERROR:
+───────────────────────────────────────────────────────────────────────────────
+
+If the scripts can't find the DLL, check these locations:
+
+Common installation paths:
+  C:\mysql-connector-cpp\lib64\
+  C:\Program Files\MySQL\MySQL Connector C++ 8.0\lib64\
+  C:\Program Files\MySQL\MySQL Connector C++ 8.1\lib64\
+  C:\Program Files\MySQL\MySQL Connector C++ 8.2\lib64\
+
+Find your DLL and update the path in the batch files if needed.
+
+═══════════════════════════════════════════════════════════════════════════════
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                                                                               ║
+║              BOTH VERSIONS SUPPORTED - NO ISSUES! ✅                         ║
+║                                                                               ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
