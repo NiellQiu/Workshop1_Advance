@@ -136,8 +136,10 @@ bool AuthManager::login(const std::string& username, const std::string& password
         currentUser->setPasswordHash(storedHash);
         currentUser->setEmail(res->getString("email"));
         currentUser->setFullName(res->getString("full_name"));
-        currentUser->setRole(res->getString("role"));
-        currentUser->setActive(true);
+        
+        // Convert SQL string to UserRole string
+        std::string roleStr = res->getString("role");
+        currentUser->setRole(roleStr);
         
         // Update last activity
         updateLastActivity();
@@ -228,6 +230,28 @@ std::string AuthManager::hashPassword(const std::string& password) {
     }
 }
 
+bool AuthManager::validatePasswordStrength(const std::string& password) {
+    // Minimum 8 characters
+    if (password.length() < 8) {
+        return false;
+    }
+    
+    // Check for at least one uppercase, one lowercase, one digit, one special char
+    bool hasUpper = false;
+    bool hasLower = false;
+    bool hasDigit = false;
+    bool hasSpecial = false;
+    
+    for (char c : password) {
+        if (std::isupper(c)) hasUpper = true;
+        else if (std::islower(c)) hasLower = true;
+        else if (std::isdigit(c)) hasDigit = true;
+        else hasSpecial = true;
+    }
+    
+    return hasUpper && hasLower && hasDigit && hasSpecial;
+}
+
 bool AuthManager::verifyPassword(const std::string& password, const std::string& hash) {
     try {
         if (password.empty() || hash.empty()) {
@@ -246,12 +270,8 @@ bool AuthManager::checkSessionTimeout() {
             return true;
         }
         
-        Config* config = Config::getInstance();
-        if (!config) {
-            return false;
-        }
-        
-        int sessionTimeout = config->getSessionTimeout();
+        // Session timeout: 30 minutes (1800 seconds)
+        const int sessionTimeout = 1800;
         std::time_t currentTime = std::time(nullptr);
         
         if (currentTime - lastActivityTime > sessionTimeout) {
@@ -420,7 +440,8 @@ bool AuthManager::resetPassword(const std::string& username, const std::string& 
         }
         
         // Check if current user is admin
-        if (currentUser->getRole() != "Admin" && currentUser->getRole() != "Superadmin") {
+        std::string role = currentUser->getRole();
+        if (role != "Admin" && role != "Superadmin" && role != "Store Manager") {
             std::cerr << "Error: Only admins can reset passwords" << std::endl;
             return false;
         }

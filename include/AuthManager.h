@@ -24,13 +24,6 @@ private:
     std::time_t lastActivityTime;
     
     /**
-     * Hash password using SHA-256
-     * @param password Plain text password
-     * @return SHA-256 hash (64 character hex string)
-     */
-    std::string hashPassword(const std::string& password);
-    
-    /**
      * Check if account is locked
      */
     bool isAccountLocked(const std::string& username);
@@ -73,9 +66,26 @@ public:
     bool isLoggedIn() const;
     
     /**
+     * Hash password using SHA-256 (PUBLIC STATIC for UserManager)
+     * @param password Plain text password
+     * @return SHA-256 hash (64 character hex string)
+     */
+    static std::string hashPassword(const std::string& password);
+    
+    /**
      * Verify password against hash
      */
-    bool verifyPassword(const std::string& password, const std::string& hash);
+    static bool verifyPassword(const std::string& password, const std::string& hash);
+    
+    /**
+     * Validate password strength
+     */
+    static bool validatePasswordStrength(const std::string& password);
+    
+    /**
+     * Update last activity time
+     */
+    void updateActivity();
     
     /**
      * Check if session has timed out
