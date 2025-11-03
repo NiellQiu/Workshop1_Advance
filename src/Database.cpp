@@ -64,31 +64,19 @@ bool Database::connect(const std::string& h, const std::string& u,
             return false;
         }
         
-        // Create connection properties for MySQL 8.0+ compatibility
+        // SIMPLIFIED CONNECTION - Works with all MySQL Connector versions
+        std::string connectionString = "tcp://" + host + ":" + std::to_string(port);
+        
         sql::ConnectOptionsMap connection_properties;
-        
-        // Basic connection settings
-        connection_properties["hostName"] = sql::SQLString(host);
-        connection_properties["port"] = port;  // Integer type is supported
-        connection_properties["userName"] = sql::SQLString(user);
-        connection_properties["password"] = sql::SQLString(password);
-        connection_properties["schema"] = sql::SQLString(database);
-        
-        // Character set for proper Unicode support
-        connection_properties["OPT_CHARSET_NAME"] = sql::SQLString("utf8mb4");
-        
-        // Enable auto-reconnect
+        connection_properties["userName"] = user;
+        connection_properties["password"] = password;
+        connection_properties["schema"] = database;
         connection_properties["OPT_RECONNECT"] = true;
-        
-        // Support multiple statements in one query
+        connection_properties["OPT_CHARSET_NAME"] = sql::SQLString("utf8mb4");
         connection_properties["CLIENT_MULTI_STATEMENTS"] = true;
         
-        // XAMPP FIX: Disable SSL completely (0 = DISABLED for all MySQL Connector versions)
-        connection_properties["sslMode"] = 0;
-        connection_properties["sslEnforce"] = false;
-        
-        // Establish connection with new method
-        connection.reset(driver->connect(connection_properties));
+        // Try connection WITHOUT SSL settings (let it auto-detect)
+        connection.reset(driver->connect(connectionString, connection_properties));
         if (!connection) {
             std::cerr << "\nERROR: Database connection failed!" << std::endl;
             std::cerr << "Check: XAMPP MySQL running? Database created?" << std::endl;
