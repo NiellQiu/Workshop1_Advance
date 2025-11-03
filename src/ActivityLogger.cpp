@@ -1,0 +1,49 @@
+#include "ActivityLogger.h"
+#include <iostream>
+
+bool ActivityLogger::log(User* user, const std::string& activityType,
+                        const std::string& description,
+                        const std::string& ipAddress) {
+    if (!user) {
+        std::cerr << "Error: No user provided for activity logging" << std::endl;
+        return false;
+    }
+    
+    return logByUserId(user->getUserId(), activityType, description, ipAddress);
+}
+
+bool ActivityLogger::logByUserId(int userId, const std::string& activityType,
+                                 const std::string& description,
+                                 const std::string& ipAddress) {
+    try {
+        Database* db = Database::getInstance();
+        if (!db || !db->isConnected()) {
+            std::cerr << "Error: Database not connected for activity logging" << std::endl;
+            return false;
+        }
+        
+        std::string query = "INSERT INTO activity_logs (user_id, activity_type, description, ip_address) "
+                          "VALUES (?, ?, ?, ?)";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            std::cerr << "Error: Failed to prepare activity log statement" << std::endl;
+            return false;
+        }
+        
+        pstmt->setInt(1, userId);
+        pstmt->setString(2, activityType);
+        pstmt->setString(3, description);
+        pstmt->setString(4, ipAddress);
+        
+        pstmt->executeUpdate();
+        return true;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error logging activity to database: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Unknown error logging activity" << std::endl;
+        return false;
+    }
+}

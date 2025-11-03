@@ -1,4 +1,5 @@
 #include "AuthManager.h"
+#include "ActivityLogger.h"
 #include "Utils.h"
 #include "Config.h"
 #include <openssl/sha.h>
@@ -45,12 +46,12 @@ bool AuthManager::login(const std::string& username, const std::string& password
         
         // Check if account is locked
         if (isAccountLocked(username)) {
-            std::cerr << "\n╔═══════════════════════════════════════════════════════════╗" << std::endl;
-            std::cerr << "║  ⚠️  ACCOUNT LOCKED                                      ║" << std::endl;
-            std::cerr << "╚═══════════════════════════════════════════════════════════╝" << std::endl;
+            std::cerr << "\n+============================================================+" << std::endl;
+            std::cerr << "|  [!] ACCOUNT LOCKED                                        |" << std::endl;
+            std::cerr << "+============================================================+" << std::endl;
             std::cerr << "\nYour account is temporarily locked due to multiple failed" << std::endl;
             std::cerr << "login attempts. Please try again later or contact admin." << std::endl;
-            std::cerr << "\n💡 Admin can unlock by running UNLOCK_ACCOUNT.sql" << std::endl;
+            std::cerr << "\n[*] Admin can unlock by running UNLOCK_ACCOUNT.sql" << std::endl;
             return false;
         }
         
@@ -75,14 +76,14 @@ bool AuthManager::login(const std::string& username, const std::string& password
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
         if (!res || !res->next()) {
-            std::cerr << "\n╔═══════════════════════════════════════════════════════════╗" << std::endl;
-            std::cerr << "║  ❌ LOGIN FAILED                                         ║" << std::endl;
-            std::cerr << "╚═══════════════════════════════════════════════════════════╝" << std::endl;
+            std::cerr << "\n+============================================================+" << std::endl;
+            std::cerr << "|  [X] LOGIN FAILED                                          |" << std::endl;
+            std::cerr << "+============================================================+" << std::endl;
             std::cerr << "\nInvalid username or password" << std::endl;
-            std::cerr << "\n💡 Tips:" << std::endl;
-            std::cerr << "   • Default password: Admin@123 (case-sensitive!)" << std::endl;
-            std::cerr << "   • Try username: danil_manager" << std::endl;
-            std::cerr << "   • Check LOGIN_CREDENTIALS.txt for all accounts" << std::endl;
+            std::cerr << "\n[*] Tips:" << std::endl;
+            std::cerr << "   - Default password: Admin@123 (case-sensitive!)" << std::endl;
+            std::cerr << "   - Try username: danil_manager" << std::endl;
+            std::cerr << "   - Check LOGIN_CREDENTIALS.txt for all accounts" << std::endl;
             logLoginAttempt(username, false);
             return false;
         }
@@ -147,6 +148,10 @@ bool AuthManager::login(const std::string& username, const std::string& password
         // Log successful login
         logLoginAttempt(username, true);
         
+        // Log to activity_logs table
+        ActivityLogger::log(currentUser.get(), "LOGIN", 
+                           "User " + username + " logged in successfully");
+        
         // Reset failed login attempts
         std::string resetQuery = "UPDATE users SET failed_login_attempts = 0, "
                                "account_locked_until = NULL WHERE username = ?";
@@ -157,13 +162,13 @@ bool AuthManager::login(const std::string& username, const std::string& password
         }
         
         // Success message
-        std::cout << "\n╔═══════════════════════════════════════════════════════════╗" << std::endl;
-        std::cout << "║  ✅ LOGIN SUCCESSFUL                                     ║" << std::endl;
-        std::cout << "╚═══════════════════════════════════════════════════════════╝" << std::endl;
-        std::cout << "\n👤 Welcome, " << currentUser->getFullName() << "!" << std::endl;
-        std::cout << "📧 Email: " << currentUser->getEmail() << std::endl;
-        std::cout << "👔 Role: " << currentUser->getRole() << std::endl;
-        std::cout << "⏰ Login time: " << Utils::getCurrentDateTime() << std::endl;
+        std::cout << "\n+============================================================+" << std::endl;
+        std::cout << "|  [OK] LOGIN SUCCESSFUL                                     |" << std::endl;
+        std::cout << "+============================================================+" << std::endl;
+        std::cout << "\nWelcome, " << currentUser->getFullName() << "!" << std::endl;
+        std::cout << "Email: " << currentUser->getEmail() << std::endl;
+        std::cout << "Role: " << currentUser->getRole() << std::endl;
+        std::cout << "Login time: " << Utils::getCurrentDateTime() << std::endl;
         
         return true;
         
