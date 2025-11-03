@@ -1084,27 +1084,48 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
             input = Utils::trim(input);
             
             if (input.empty()) {
-                std::cout << "⚠️  Input cannot be empty. Please try again." << std::endl;
+                std::cout << "[!] Input cannot be empty. Please try again." << std::endl;
                 continue;
             }
             
             if (Utils::safeStringToInt(input, result)) {
+                // No validation if both are -1
                 if (min == -1 && max == -1) {
                     return result;
                 }
-                if (result >= min && result <= max) {
-                    return result;
+                
+                // Only min specified (max = -1 means no upper limit)
+                if (min != -1 && max == -1) {
+                    if (result >= min) {
+                        return result;
+                    }
+                    std::cout << "[!] Please enter a number >= " << min << std::endl;
+                    std::cout << "[*] Example: " << min << " or higher" << std::endl;
                 }
-                std::cout << "⚠️  Please enter a valid number between " << min << " and " << max << std::endl;
-                std::cout << "💡 Example: " << min << " or " << max << std::endl;
+                // Both min and max specified
+                else if (min != -1 && max != -1) {
+                    if (result >= min && result <= max) {
+                        return result;
+                    }
+                    std::cout << "[!] Please enter a number between " << min << " and " << max << std::endl;
+                    std::cout << "[*] Example: " << min << " or " << max << std::endl;
+                }
+                // Only max specified (min = -1)
+                else if (min == -1 && max != -1) {
+                    if (result <= max) {
+                        return result;
+                    }
+                    std::cout << "[!] Please enter a number <= " << max << std::endl;
+                    std::cout << "[*] Example: " << max << " or lower" << std::endl;
+                }
             } else {
-                std::cout << "⚠️  Invalid input! Please enter NUMBERS ONLY." << std::endl;
-                std::cout << "💡 Example: ";
+                std::cout << "[!] Invalid input! Please enter NUMBERS ONLY." << std::endl;
+                std::cout << "[*] Example: ";
                 if (min != -1) std::cout << min; else std::cout << "123";
                 std::cout << std::endl;
             }
         } catch (...) {
-            std::cerr << "⚠️  Unexpected error. Please try again." << std::endl;
+            std::cerr << "[!] Unexpected error. Please try again." << std::endl;
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         }
