@@ -1071,7 +1071,7 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
             }
             
             if (Utils::safeStringToInt(input, result)) {
-                // No validation if both are -1
+                // No validation if both are -1 (accept any integer)
                 if (min == -1 && max == -1) {
                     return result;
                 }
@@ -1083,22 +1083,27 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
                     }
                     std::cout << "[!] Please enter a number >= " << min << std::endl;
                     std::cout << "[*] Example: " << min << " or higher" << std::endl;
+                    continue;
                 }
+                
                 // Both min and max specified
-                else if (min != -1 && max != -1) {
+                if (min != -1 && max != -1) {
                     if (result >= min && result <= max) {
                         return result;
                     }
                     std::cout << "[!] Please enter a number between " << min << " and " << max << std::endl;
                     std::cout << "[*] Example: " << min << " or " << max << std::endl;
+                    continue;
                 }
+                
                 // Only max specified (min = -1)
-                else if (min == -1 && max != -1) {
+                if (min == -1 && max != -1) {
                     if (result <= max) {
                         return result;
                     }
                     std::cout << "[!] Please enter a number <= " << max << std::endl;
                     std::cout << "[*] Example: " << max << " or lower" << std::endl;
+                    continue;
                 }
             } else {
                 std::cout << "[!] Invalid input! Please enter NUMBERS ONLY." << std::endl;
