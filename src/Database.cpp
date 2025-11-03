@@ -84,9 +84,10 @@ bool Database::connect(const std::string& h, const std::string& u,
         connection_properties["CLIENT_MULTI_STATEMENTS"] = true;
         
         // SSL Configuration for caching_sha2_password support
-        // SSL_MODE values: 1=DISABLED, 2=PREFERRED, 3=REQUIRED, 4=VERIFY_CA, 5=VERIFY_IDENTITY
-        connection_properties["sslMode"] = 2;  // PREFERRED - works with both SSL and non-SSL
-        connection_properties["sslEnforce"] = false;  // Don't enforce SSL if not available
+        // SSL_MODE values: 0=DISABLED, 1=DISABLED, 2=PREFERRED, 3=REQUIRED, 4=VERIFY_CA, 5=VERIFY_IDENTITY
+        // XAMPP MySQL doesn't have SSL enabled by default - use DISABLED mode
+        connection_properties["sslMode"] = 0;  // DISABLED - No SSL (works with XAMPP)
+        connection_properties["sslEnforce"] = false;  // Don't enforce SSL
         
         // Establish connection with new method
         connection.reset(driver->connect(connection_properties));
@@ -152,6 +153,11 @@ bool Database::connect(const std::string& h, const std::string& u,
             std::cerr << "\n🔍 Error 1049 - Unknown Database:" << std::endl;
             std::cerr << "   ✅ Import all 5 SQL files in phpMyAdmin" << std::endl;
             std::cerr << "   ✅ Check config.ini database name" << std::endl;
+        } else if (e.getErrorCode() == 2026) {
+            std::cerr << "\n🔍 Error 2026 - SSL Connection Error:" << std::endl;
+            std::cerr << "   ✅ XAMPP MySQL doesn't support SSL by default" << std::endl;
+            std::cerr << "   ✅ Solution: Rebuild with sslMode = 0 in Database.cpp" << std::endl;
+            std::cerr << "   ✅ Or enable SSL in XAMPP (more complex)" << std::endl;
         }
         
         std::cerr << "\n💡 Run CHECK_SETUP.bat for full diagnosis!" << std::endl;
