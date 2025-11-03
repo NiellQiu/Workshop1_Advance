@@ -252,30 +252,30 @@ INSERT INTO categories (category_name, description, tax_rate) VALUES
 ('Accessories', 'Fashion accessories and jewelry', 6.00),
 ('Ready-to-Wear', 'Designer clothing and apparel', 6.00);
 
--- Insert products (15 products - all positive stock)
+-- Insert products (15 products - REALISTIC stock after 30 sales)
 INSERT INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
--- Handbags (5 items, stock: 12-25)
-('DIOR-BAG-001', 'Lady Dior Medium - Black', 'Iconic cannage leather handbag', 1, 5500.00, 2750.00, 20, 5, 'Dior Paris'),
-('DIOR-BAG-002', 'Dior Book Tote', 'Embroidered canvas tote bag', 1, 3200.00, 1600.00, 25, 5, 'Dior Paris'),
-('DIOR-BAG-003', 'Dior Saddle Bag', 'Curved saddle-shaped bag', 1, 3900.00, 1950.00, 15, 5, 'Dior Paris'),
-('DIOR-BAG-004', 'Dior Bobby Bag', 'Compact crossbody bag', 1, 2900.00, 1450.00, 18, 5, 'Dior Paris'),
-('DIOR-BAG-005', 'Dior Caro Bag', 'Quilted leather bag', 1, 4200.00, 2100.00, 12, 5, 'Dior Paris'),
+-- Handbags (best sellers - LOW STOCK after many sales)
+('DIOR-BAG-001', 'Lady Dior Medium - Black', 'Iconic cannage leather handbag', 1, 5500.00, 2750.00, 4, 5, 'Dior Paris'),  -- SOLD 10+ times! Only 4 left!
+('DIOR-BAG-002', 'Dior Book Tote', 'Embroidered canvas tote bag', 1, 3200.00, 1600.00, 8, 5, 'Dior Paris'),  -- SOLD 7 times, low stock
+('DIOR-BAG-003', 'Dior Saddle Bag', 'Curved saddle-shaped bag', 1, 3900.00, 1950.00, 6, 5, 'Dior Paris'),  -- SOLD 5 times, low stock
+('DIOR-BAG-004', 'Dior Bobby Bag', 'Compact crossbody bag', 1, 2900.00, 1450.00, 11, 5, 'Dior Paris'),  -- SOLD 4 times
+('DIOR-BAG-005', 'Dior Caro Bag', 'Quilted leather bag', 1, 4200.00, 2100.00, 3, 5, 'Dior Paris'),  -- SOLD 6 times! Only 3 left! CRITICAL!
 
--- Fragrances (5 items, stock: 45-60)
-('DIOR-PERF-001', 'Miss Dior Eau de Parfum 100ml', 'Floral fragrance for women', 2, 135.00, 65.00, 50, 10, 'Dior Beauty'),
-('DIOR-PERF-002', 'J\'adore Eau de Parfum 100ml', 'Iconic womens fragrance', 2, 145.00, 70.00, 55, 10, 'Dior Beauty'),
-('DIOR-PERF-003', 'Sauvage Eau de Toilette 100ml', 'Mens fragrance', 2, 120.00, 58.00, 60, 10, 'Dior Beauty'),
-('DIOR-PERF-004', 'Dior Homme Intense 100ml', 'Woody mens fragrance', 2, 125.00, 60.00, 45, 10, 'Dior Beauty'),
-('DIOR-PERF-005', 'Poison Girl Eau de Toilette 100ml', 'Fruity womens fragrance', 2, 110.00, 53.00, 48, 10, 'Dior Beauty'),
+-- Fragrances (popular items - MEDIUM STOCK)
+('DIOR-PERF-001', 'Miss Dior Eau de Parfum 100ml', 'Floral fragrance for women', 2, 135.00, 65.00, 38, 10, 'Dior Beauty'),  -- SOLD 12 bottles
+('DIOR-PERF-002', 'J\'adore Eau de Parfum 100ml', 'Iconic womens fragrance', 2, 145.00, 70.00, 53, 10, 'Dior Beauty'),  -- SOLD 2 bottles
+('DIOR-PERF-003', 'Sauvage Eau de Toilette 100ml', 'Mens fragrance', 2, 120.00, 58.00, 57, 10, 'Dior Beauty'),  -- SOLD 3 bottles
+('DIOR-PERF-004', 'Dior Homme Intense 100ml', 'Woody mens fragrance', 2, 125.00, 60.00, 44, 10, 'Dior Beauty'),  -- SOLD 1 bottle
+('DIOR-PERF-005', 'Poison Girl Eau de Toilette 100ml', 'Fruity womens fragrance', 2, 110.00, 53.00, 48, 10, 'Dior Beauty'),  -- Not sold
 
--- Accessories (3 items, stock: 25-35)
-('DIOR-ACC-001', 'Dior Oblique Silk Scarf', 'Signature silk scarf', 3, 420.00, 210.00, 30, 10, 'Dior Paris'),
-('DIOR-ACC-002', 'Dior Logo Belt', 'Leather belt with CD buckle', 3, 550.00, 275.00, 25, 8, 'Dior Paris'),
-('DIOR-ACC-003', 'DiorSignature Sunglasses', 'Designer sunglasses', 3, 485.00, 242.00, 35, 10, 'Dior Paris'),
+-- Accessories (moderate sales)
+('DIOR-ACC-001', 'Dior Oblique Silk Scarf', 'Signature silk scarf', 3, 420.00, 210.00, 25, 10, 'Dior Paris'),  -- SOLD 5 scarves
+('DIOR-ACC-002', 'Dior Logo Belt', 'Leather belt with CD buckle', 3, 550.00, 275.00, 24, 8, 'Dior Paris'),  -- SOLD 1 belt
+('DIOR-ACC-003', 'DiorSignature Sunglasses', 'Designer sunglasses', 3, 485.00, 242.00, 35, 10, 'Dior Paris'),  -- Not sold
 
--- Ready-to-Wear (2 items, stock: 10-18)
-('DIOR-RTW-001', 'Dior Silk Dress - Floral', 'Elegant silk dress', 4, 3800.00, 1900.00, 10, 3, 'Dior Paris'),
-('DIOR-RTW-002', 'Dior Cashmere Sweater', 'Luxury cashmere sweater', 4, 1500.00, 750.00, 18, 5, 'Dior Paris');
+-- Ready-to-Wear (HIGH VALUE - less frequent sales)
+('DIOR-RTW-001', 'Dior Silk Dress - Floral', 'Elegant silk dress', 4, 3800.00, 1900.00, 7, 3, 'Dior Paris'),  -- SOLD 3 dresses
+('DIOR-RTW-002', 'Dior Cashmere Sweater', 'Luxury cashmere sweater', 4, 1500.00, 750.00, 17, 5, 'Dior Paris');  -- SOLD 1 sweater
 
 -- Insert customers (10 customers - all 5 segments)
 INSERT INTO customers (name, email, phone, customer_segment, total_purchases, loyalty_points, last_purchase_date) VALUES
