@@ -579,41 +579,42 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     break;
                 }
                 
-                // CUSTOMER SELECTION
+                // CUSTOMER SELECTION - IMPROVED UX
                 std::cout << "\n========== SELECT CUSTOMER ==========" << std::endl;
-                std::cout << "💡 TIP: Link customers to track loyalty points!" << std::endl;
-                std::cout << "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
-                std::cout << "1. 🔍 Existing Customer (Search/Select)" << std::endl;
-                std::cout << "   → Earn loyalty points" << std::endl;
-                std::cout << "   → Track purchase history" << std::endl;
-                std::cout << "\n2. ➕ New Customer (Quick Add)" << std::endl;
-                std::cout << "   → Create customer account" << std::endl;
-                std::cout << "   → Start earning points immediately" << std::endl;
-                std::cout << "\n3. 👤 Walk-in Member (Quick Register)" << std::endl;
-                std::cout << "   → Customer wants loyalty points tracked" << std::endl;
-                std::cout << "   → Capture basic info (name, phone, email)" << std::endl;
-                std::cout << "   → Earn points from this purchase" << std::endl;
-                std::cout << "\n4. 👥 Walk-in Guest (Anonymous)" << std::endl;
-                std::cout << "   → No customer record needed" << std::endl;
-                std::cout << "   → No points earned" << std::endl;
-                std::cout << "   → Faster checkout" << std::endl;
-                std::cout << "=====================================" << std::endl;
+                std::cout << "[*] TIP: Link customers to track loyalty points!" << std::endl;
+                std::cout << "=========================================" << std::endl;
+                std::cout << "1. Existing Customer (Browse & Select)" << std::endl;
+                std::cout << "   - Earn loyalty points" << std::endl;
+                std::cout << "   - Track purchase history" << std::endl;
+                std::cout << "\n2. New Customer (Quick Add)" << std::endl;
+                std::cout << "   - Create customer account" << std::endl;
+                std::cout << "   - Start earning points immediately" << std::endl;
+                std::cout << "\n3. Walk-in Member (Quick Register)" << std::endl;
+                std::cout << "   - Customer wants loyalty points" << std::endl;
+                std::cout << "   - Capture basic info (name, phone, email)" << std::endl;
+                std::cout << "   - Earn points from this purchase" << std::endl;
+                std::cout << "\n4. Walk-in Guest (Anonymous)" << std::endl;
+                std::cout << "   - No customer record needed" << std::endl;
+                std::cout << "   - No points earned" << std::endl;
+                std::cout << "   - Faster checkout" << std::endl;
+                std::cout << "=========================================" << std::endl;
                 
                 int customerChoice = getIntInput("Select option: ", 1, 4);
                 int customerId = 0;  // 0 for walk-in guest
                 
                 if (customerChoice == 1) {
-                    // EXISTING CUSTOMER
-                    std::cout << "\nSearch Customer:" << std::endl;
-                    std::cout << "1. By Customer ID" << std::endl;
-                    std::cout << "2. By Name (Search)" << std::endl;
-                    std::cout << "3. View All Customers" << std::endl;
+                    // EXISTING CUSTOMER - ALWAYS SHOW LIST FIRST
+                    Utils::clearScreen();
+                    std::cout << "\n========== CUSTOMER LIST ==========" << std::endl;
+                    CustomerManager tempCM(currentUser);
+                    auto customers = tempCM.getAllCustomers();
+                    tempCM.displayCustomers(customers);
                     
-                    int searchChoice = getIntInput("Select option: ", 1, 3);
+                    std::cout << "\n[*] Select customer from list above" << std::endl;
+                    std::cout << "[*] Or enter 0 to cancel and use walk-in" << std::endl;
+                    customerId = getIntInput("Enter Customer ID: ", 0);
                     
-                    if (searchChoice == 1) {
-                        // By ID
-                        customerId = getIntInput("Enter Customer ID: ", 1);
+                    if (customerId > 0) {
                         // Verify customer exists
                         try {
                             Database* db = Database::getInstance();
@@ -621,49 +622,15 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             pstmt->setInt(1, customerId);
                             auto res = pstmt->executeQuery();
                             if (res && res->next()) {
-                                std::cout << "✓ Customer found: " << res->getString("name") << std::endl;
+                                std::cout << "[OK] Customer selected: " << res->getString("name") << std::endl;
                             } else {
-                                std::cerr << "✗ Customer ID not found. Using walk-in instead." << std::endl;
+                                std::cerr << "[X] Customer ID not found. Using walk-in instead." << std::endl;
                                 customerId = 0;
                             }
                         } catch (...) {
                             std::cerr << "Error verifying customer" << std::endl;
                             customerId = 0;
                         }
-                    } else if (searchChoice == 2) {
-                        // By Name
-                        std::string searchName = getInput("Enter customer name (partial match): ");
-                        try {
-                            Database* db = Database::getInstance();
-                            auto pstmt = db->prepareStatement("SELECT customer_id, name, phone FROM customers WHERE name LIKE ? AND is_active = TRUE LIMIT 10");
-                            pstmt->setString(1, "%" + searchName + "%");
-                            auto res = pstmt->executeQuery();
-                            
-                            std::cout << "\n--- Search Results ---" << std::endl;
-                            bool found = false;
-                            while (res && res->next()) {
-                                found = true;
-                                std::cout << "ID: " << res->getInt("customer_id") 
-                                         << " | Name: " << res->getString("name")
-                                         << " | Phone: " << res->getString("phone") << std::endl;
-                            }
-                            
-                            if (found) {
-                                customerId = getIntInput("Enter Customer ID to select: ", 1);
-                            } else {
-                                std::cout << "No customers found. Using walk-in." << std::endl;
-                                customerId = 0;
-                            }
-                        } catch (...) {
-                            std::cerr << "Error searching customers" << std::endl;
-                            customerId = 0;
-                        }
-                    } else {
-                        // View All
-                        CustomerManager tempCM(currentUser);
-                        auto customers = tempCM.getAllCustomers();
-                        tempCM.displayCustomers(customers);
-                        customerId = getIntInput("Enter Customer ID to select (or 0 for walk-in): ", 0);
                     }
                     
                 } else if (customerChoice == 2) {
