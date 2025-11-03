@@ -96,30 +96,17 @@ bool AuthManager::login(const std::string& username, const std::string& password
         
         // Password verification
         if (inputHash != storedHash) {
-            std::cerr << "\n╔═══════════════════════════════════════════════════════════╗" << std::endl;
-            std::cerr << "║  ❌ LOGIN FAILED - INCORRECT PASSWORD                   ║" << std::endl;
-            std::cerr << "╚═══════════════════════════════════════════════════════════╝" << std::endl;
+        std::cerr << "\n+============================================================+" << std::endl;
+        std::cerr << "|  [X] LOGIN FAILED - INCORRECT PASSWORD                    |" << std::endl;
+        std::cerr << "+============================================================+" << std::endl;
             std::cerr << "\nThe password you entered is incorrect." << std::endl;
-            std::cerr << "\n💡 Remember:" << std::endl;
-            std::cerr << "   • Default password: Admin@123" << std::endl;
-            std::cerr << "   • Password is case-sensitive (A is capital!)" << std::endl;
-            std::cerr << "   • @ symbol must be included" << std::endl;
-            std::cerr << "\n🔍 Troubleshooting:" << std::endl;
-            std::cerr << "   • If password still fails, run RESET_ALL_PASSWORDS.sql" << std::endl;
-            std::cerr << "   • This resets all accounts to: Admin@123" << std::endl;
-            
-            // DEBUG INFO (shown in both Debug and Release for troubleshooting)
-            std::cerr << "\n📋 Debug Information:" << std::endl;
-            std::cerr << "   Input hash:  " << inputHash << std::endl;
-            std::cerr << "   Stored hash: " << storedHash << std::endl;
-            std::cerr << "   Match: " << (inputHash == storedHash ? "YES" : "NO") << std::endl;
-            std::cerr << "\n   Correct hash for 'Admin@123':" << std::endl;
-            std::cerr << "   e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7" << std::endl;
-            
-            if (storedHash != "e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7") {
-                std::cerr << "\n⚠️  WARNING: Database has wrong password hash!" << std::endl;
-                std::cerr << "   → Run RESET_ALL_PASSWORDS.sql in phpMyAdmin to fix!" << std::endl;
-            }
+            std::cerr << "\n[*] Remember:" << std::endl;
+            std::cerr << "   - Default password: Admin@123" << std::endl;
+            std::cerr << "   - Password is case-sensitive (A is capital!)" << std::endl;
+            std::cerr << "   - @ symbol must be included" << std::endl;
+            std::cerr << "\n[*] Troubleshooting:" << std::endl;
+            std::cerr << "   - If password still fails, run RESET_ALL_PASSWORDS.sql" << std::endl;
+            std::cerr << "   - This resets all accounts to: Admin@123" << std::endl;
             
             logLoginAttempt(username, false);
             return false;
@@ -173,9 +160,9 @@ bool AuthManager::login(const std::string& username, const std::string& password
         return true;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "\n╔═══════════════════════════════════════════════════════════╗" << std::endl;
-        std::cerr << "║  ❌ DATABASE ERROR DURING LOGIN                          ║" << std::endl;
-        std::cerr << "╚═══════════════════════════════════════════════════════════╝" << std::endl;
+        std::cerr << "\n+============================================================+" << std::endl;
+        std::cerr << "|  [X] DATABASE ERROR DURING LOGIN                          |" << std::endl;
+        std::cerr << "+============================================================+" << std::endl;
         std::cerr << "\nDatabase error: " << e.what() << std::endl;
         std::cerr << "Error code: " << e.getErrorCode() << std::endl;
         return false;
@@ -191,7 +178,7 @@ bool AuthManager::login(const std::string& username, const std::string& password
 void AuthManager::logout() {
     try {
         if (currentUser) {
-            std::cout << "\n👋 Goodbye, " << currentUser->getFullName() << "!" << std::endl;
+            std::cout << "\nGoodbye, " << currentUser->getFullName() << "!" << std::endl;
             currentUser.reset();
         }
     } catch (...) {
@@ -280,7 +267,7 @@ bool AuthManager::checkSessionTimeout() {
         std::time_t currentTime = std::time(nullptr);
         
         if (currentTime - lastActivityTime > sessionTimeout) {
-            std::cout << "\n⏰ Session expired. Please login again." << std::endl;
+            std::cout << "\n[!] Session expired. Please login again." << std::endl;
             logout();
             return true;
         }
@@ -422,7 +409,7 @@ bool AuthManager::changePassword(const std::string& oldPassword, const std::stri
         int rowsAffected = pstmt->executeUpdate();
         if (rowsAffected > 0) {
             currentUser->setPasswordHash(newHash);
-            std::cout << "✅ Password changed successfully!" << std::endl;
+            std::cout << "? Password changed successfully!" << std::endl;
             return true;
         }
         
@@ -472,7 +459,7 @@ bool AuthManager::resetPassword(const std::string& username, const std::string& 
         
         int rowsAffected = pstmt->executeUpdate();
         if (rowsAffected > 0) {
-            std::cout << "✅ Password reset successfully for user: " << username << std::endl;
+            std::cout << "? Password reset successfully for user: " << username << std::endl;
             return true;
         }
         
