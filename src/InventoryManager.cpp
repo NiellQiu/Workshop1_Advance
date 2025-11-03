@@ -712,14 +712,26 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
         }
         
         std::vector<std::string> headers = {"ID", "Barcode", "Name", "Category", "Price", "Stock", "Status"};
-        std::vector<int> widths = {6, 15, 30, 15, 10, 8, 10};
+        std::vector<int> widths = {6, 15, 30, 15, 10, 10, 12};
         
         Utils::printTableHeader(headers, widths);
         
         for (const auto& product : products) {
             if (!product) continue;
             
-            std::string status = product->needsReorder() ? "LOW" : "OK";
+            int stock = product->getStockQuantity();
+            std::string status;
+            
+            // Enhanced stock status display
+            if (stock < 0) {
+                status = "[ERROR]";  // Should NEVER happen with validation
+            } else if (stock == 0) {
+                status = "[OUT]";
+            } else if (product->needsReorder()) {
+                status = "[LOW]";
+            } else {
+                status = "[OK]";
+            }
             
             std::vector<std::string> row = {
                 std::to_string(product->getProductId()),
@@ -727,7 +739,7 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
                 product->getProductName(),
                 product->getCategoryName(),
                 Utils::formatCurrency(product->getPrice()),
-                std::to_string(product->getStockQuantity()),
+                std::to_string(stock >= 0 ? stock : 0),  // Force display as 0 if somehow negative
                 status
             };
             
@@ -747,11 +759,11 @@ void InventoryManager::displayLowStockAlerts() {
         auto lowStockProducts = getLowStockProducts();
         
         if (lowStockProducts.empty()) {
-            std::cout << "\n✓ No low stock alerts." << std::endl;
+            std::cout << "\n? No low stock alerts." << std::endl;
             return;
         }
         
-        std::cout << "\n⚠ LOW STOCK ALERTS ⚠" << std::endl;
+        std::cout << "\n? LOW STOCK ALERTS ?" << std::endl;
         std::cout << "===================" << std::endl;
         
         displayProducts(lowStockProducts);
