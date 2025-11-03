@@ -512,17 +512,17 @@ double AIAnalytics::getBusinessHealthScore() {
 
 void AIAnalytics::displayAnalyticsDashboard() {
     std::cout << "\n========================================" << std::endl;
-    std::cout << "  ?? AI ANALYTICS DASHBOARD" << std::endl;
+    std::cout << "     AI ANALYTICS DASHBOARD" << std::endl;
     std::cout << "========================================\n" << std::endl;
     
     // Business Health Score
     double healthScore = getBusinessHealthScore();
     std::cout << "Business Health Score: " << std::fixed << std::setprecision(1) 
               << healthScore << "/100 ";
-    if (healthScore >= 80) std::cout << "?? EXCELLENT";
-    else if (healthScore >= 60) std::cout << "?? GOOD";
-    else if (healthScore >= 40) std::cout << "?? FAIR";
-    else std::cout << "?? NEEDS ATTENTION";
+    if (healthScore >= 80) std::cout << "[EXCELLENT]";
+    else if (healthScore >= 60) std::cout << "[GOOD]";
+    else if (healthScore >= 40) std::cout << "[FAIR]";
+    else std::cout << "[NEEDS ATTENTION]";
     std::cout << "\n" << std::endl;
     
     // Top Products
@@ -552,7 +552,7 @@ void AIAnalytics::displayAnalyticsDashboard() {
 
 void AIAnalytics::displayTrendAnalysis(const TrendAnalysis& analysis) {
     std::cout << "\n========================================" << std::endl;
-    std::cout << "  ?? SALES TREND ANALYSIS" << std::endl;
+    std::cout << "     SALES TREND ANALYSIS" << std::endl;
     std::cout << "========================================\n" << std::endl;
     
     std::cout << "Period: " << analysis.period << std::endl;
@@ -568,7 +568,7 @@ void AIAnalytics::displayTrendAnalysis(const TrendAnalysis& analysis) {
 
 void AIAnalytics::displaySegmentAnalysis(const std::vector<CustomerSegmentAnalysis>& segments) {
     std::cout << "\n========================================" << std::endl;
-    std::cout << "  ?? CUSTOMER SEGMENT ANALYSIS" << std::endl;
+    std::cout << "     CUSTOMER SEGMENT ANALYSIS" << std::endl;
     std::cout << "========================================\n" << std::endl;
     
     for (const auto& seg : segments) {
