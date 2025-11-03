@@ -83,8 +83,8 @@ bool Database::connect(const std::string& h, const std::string& u,
         // Support multiple statements in one query
         connection_properties["CLIENT_MULTI_STATEMENTS"] = true;
         
-        // XAMPP FIX: Disable SSL completely for XAMPP compatibility
-        connection_properties["sslMode"] = sql::mysql::SSL_MODE_DISABLED;
+        // XAMPP FIX: Disable SSL completely (0 = DISABLED for all MySQL Connector versions)
+        connection_properties["sslMode"] = 0;
         connection_properties["sslEnforce"] = false;
         
         // Establish connection with new method
