@@ -103,7 +103,13 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 5: {
-                int userId = getIntInput("Enter User ID: ", 1);
+                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                int userId = getIntInput("Enter User ID: ", 0);
+                if (userId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
                 std::cout << "New Password: ";
                 std::string newPassword = Utils::getPasswordInput();
                 
@@ -113,10 +119,16 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 6: {
-                int userId = getIntInput("Enter User ID: ", 1);
+                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                int userId = getIntInput("Enter User ID: ", 0);
+                if (userId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
                 std::cout << "\nSelect Action:" << std::endl;
-                std::cout << "1. ✅ Activate Account" << std::endl;
-                std::cout << "2. 🚫 Deactivate Account" << std::endl;
+                std::cout << "1. [OK] Activate Account" << std::endl;
+                std::cout << "2. [X] Deactivate Account" << std::endl;
                 
                 int action = getIntInput("Action: ", 1, 2);
                 bool activate = (action == 1);
@@ -207,7 +219,13 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 3: {
-                int productId = getIntInput("Enter Product ID to update: ", 1);
+                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                int productId = getIntInput("Enter Product ID to update: ", 0);
+                if (productId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
                 std::string name = getInput("Product Name: ");
                 std::string description = getInput("Description: ");
                 int categoryId = getIntInput("Category ID: ", 1);
@@ -231,7 +249,13 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 5: {
-                int productId = getIntInput("Enter Product ID: ", 1);
+                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                int productId = getIntInput("Enter Product ID: ", 0);
+                if (productId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
                 int quantity = getIntInput("Quantity to add: ", 1);
                 std::string notes = getInput("Notes: ");
                 
@@ -241,7 +265,13 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 6: {
-                int productId = getIntInput("Enter Product ID: ", 1);
+                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                int productId = getIntInput("Enter Product ID: ", 0);
+                if (productId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
                 int newQuantity = getIntInput("New Stock Quantity: ", 0);
                 std::string notes = getInput("Notes: ");
                 
@@ -367,17 +397,29 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 5: {
-                int customerId = getIntInput("Customer ID: ", 1);
+                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                int customerId = getIntInput("Customer ID: ", 0);
+                if (customerId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
                 customerManager.viewCustomerPurchaseHistory(customerId);
                 Utils::pause();
                 break;
             }
             
             case 6: {
-                int customerId = getIntInput("Customer ID: ", 1);
+                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                int customerId = getIntInput("Customer ID: ", 0);
+                if (customerId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
                 auto customer = customerManager.getCustomer(customerId);
                 if (!customer) {
-                    std::cerr << "❌ Customer not found!" << std::endl;
+                    std::cerr << "[X] Customer not found!" << std::endl;
                     Utils::pause();
                     break;
                 }
@@ -387,7 +429,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 std::string remark = getInput("\nEnter new remark/note: ");
                 if (!remark.empty()) {
                     customerManager.addCustomerRemark(customerId, remark);
-                    std::cout << "✅ Remark added! This will be saved with timestamp." << std::endl;
+                    std::cout << "[OK] Remark added! This will be saved with timestamp." << std::endl;
                 }
                 Utils::pause();
                 break;
@@ -869,14 +911,26 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                 
                 switch (recChoice) {
                     case 1: {
-                        int customerId = getIntInput("Customer ID: ", 1);
+                        std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                        int customerId = getIntInput("Customer ID: ", 0);
+                        if (customerId == 0) {
+                            std::cout << "Operation cancelled." << std::endl;
+                            Utils::pause();
+                            break;
+                        }
                         auto recs = aiRec.getPersonalizedRecommendations(customerId, 5);
                         aiRec.displayRecommendations(recs);
                         Utils::pause();
                         break;
                     }
                     case 2: {
-                        int productId = getIntInput("Product ID: ", 1);
+                        std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                        int productId = getIntInput("Product ID: ", 0);
+                        if (productId == 0) {
+                            std::cout << "Operation cancelled." << std::endl;
+                            Utils::pause();
+                            break;
+                        }
                         auto recs = aiRec.getFrequentlyBoughtTogether(productId, 5);
                         aiRec.displayRecommendations(recs);
                         Utils::pause();
@@ -890,7 +944,13 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         break;
                     }
                     case 4: {
-                        int productId = getIntInput("Product ID: ", 1);
+                        std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                        int productId = getIntInput("Product ID: ", 0);
+                        if (productId == 0) {
+                            std::cout << "Operation cancelled." << std::endl;
+                            Utils::pause();
+                            break;
+                        }
                         auto recs = aiRec.getSimilarProducts(productId, 5);
                         aiRec.displayRecommendations(recs);
                         Utils::pause();
@@ -916,7 +976,13 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                 
                 switch (forecChoice) {
                     case 1: {
-                        int productId = getIntInput("Product ID: ", 1);
+                        std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                        int productId = getIntInput("Product ID: ", 0);
+                        if (productId == 0) {
+                            std::cout << "Operation cancelled." << std::endl;
+                            Utils::pause();
+                            break;
+                        }
                         auto forecast = aiForec.forecastDemand(productId, 30);
                         std::vector<ForecastResult> forecasts = {forecast};
                         aiForec.displayForecast(forecasts);
@@ -936,7 +1002,13 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         break;
                     }
                     case 4: {
-                        int productId = getIntInput("Product ID: ", 1);
+                        std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                        int productId = getIntInput("Product ID: ", 0);
+                        if (productId == 0) {
+                            std::cout << "Operation cancelled." << std::endl;
+                            Utils::pause();
+                            break;
+                        }
                         std::string prediction = aiForec.predictStockoutDate(productId);
                         std::cout << "\nStockout Prediction: " << prediction << std::endl;
                         Utils::pause();
