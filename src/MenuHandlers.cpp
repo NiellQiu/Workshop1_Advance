@@ -502,7 +502,22 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             }
             
             case 2: {
-                int productId = getIntInput("Product ID: ", 1);
+                // IMPROVED UX: Show products first before asking for ID
+                Utils::clearScreen();
+                std::cout << "\n========== BROWSE PRODUCTS ==========" << std::endl;
+                InventoryManager invManager(currentUser);
+                auto products = invManager.getAllProducts();
+                invManager.displayProducts(products);
+                
+                std::cout << "\n[*] Enter Product ID from the list above" << std::endl;
+                int productId = getIntInput("Product ID (or 0 to cancel): ", 0);
+                
+                if (productId == 0) {
+                    std::cout << "Cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
                 int quantity = getIntInput("Quantity: ", 1, 10000);
                 salesModule.addToCartById(productId, quantity);
                 Utils::pause();
