@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS users (
     role ENUM('Superadmin', 'Admin', 'Sales Associate', 'Store Manager') NOT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     failed_login_attempts INT DEFAULT 0,
+    account_locked_until TIMESTAMP NULL,
     two_factor_enabled BOOLEAN DEFAULT FALSE,
     two_factor_secret VARCHAR(100),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -280,9 +281,10 @@ CREATE TABLE IF NOT EXISTS system_settings (
 -- ============================================
 
 -- Insert default superadmin (Password: Admin@123)
+-- SHA-256 Hash of "Admin@123": e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7
 INSERT INTO users (username, password_hash, email, full_name, role, is_active) 
 VALUES ('superadmin', 
-        '6ca13d52ca70c883e0f0bb101e425a89e8624de51db2d2392593af6a84118090',
+        'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7',
         'admin@designerretail.com',
         'System Administrator',
         'Superadmin',
@@ -342,8 +344,8 @@ DELIMITER ;
 -- Success Message
 -- ============================================
 
-SELECT '✅ Step 1/5: Database schema created successfully!' as status;
-SELECT '✅ All 15 tables created' as tables;
-SELECT '✅ Default superadmin created (username: superadmin, password: Admin@123)' as users;
-SELECT '✅ Stored procedures installed' as procedures;
+SELECT '? Step 1/5: Database schema created successfully!' as status;
+SELECT '? All 15 tables created' as tables;
+SELECT '? Default superadmin created (username: superadmin, password: Admin@123)' as users;
+SELECT '? Stored procedures installed' as procedures;
 SELECT 'Next: Import 02_products_and_categories.sql' as next_step;

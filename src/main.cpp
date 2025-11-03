@@ -14,6 +14,11 @@
 #include <limits>
 #include <memory>
 
+// Windows UTF-8 console support
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 // Function prototypes for menu displays and login (kept in main.cpp)
 void displayMainMenu();
 void displaySuperadminMenu();
@@ -23,6 +28,21 @@ void displaySalesAssociateMenu();
 bool handleLogin(AuthManager& authManager);
 
 int main() {
+    // ============================================
+    // FIX: Enable UTF-8 support for Windows Console
+    // This fixes garbled UI characters in Visual Studio
+    // ============================================
+    #ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+    // Enable ANSI escape sequences for colors
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD dwMode = 0;
+    GetConsoleMode(hOut, &dwMode);
+    dwMode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
+    SetConsoleMode(hOut, dwMode);
+    #endif
+    
     try {
         std::cout << "========================================" << std::endl;
         std::cout << " DESIGNER RETAIL MANAGEMENT SYSTEM" << std::endl;
