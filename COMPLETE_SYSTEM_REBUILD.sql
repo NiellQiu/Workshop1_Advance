@@ -110,18 +110,53 @@ CREATE TABLE products (
     INDEX idx_product_name (product_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Insert sample products with POSITIVE stock
+-- Insert sample products with POSITIVE stock (NO NEGATIVES!)
 INSERT INTO products (barcode, product_name, description, category_id, price, cost, stock_quantity, reorder_level, supplier) VALUES
-('DIOR001', 'Lady Dior Medium', 'Iconic cannage leather handbag', 1, 5500.00, 2750.00, 15, 5, 'Dior'),
-('DIOR002', 'Dior Book Tote', 'Embroidered canvas tote bag', 1, 3200.00, 1600.00, 20, 5, 'Dior'),
-('DIOR003', 'Dior Saddle Bag', 'Curved saddle-shaped bag', 1, 3800.00, 1900.00, 10, 5, 'Dior'),
-('DIOR004', 'Miss Dior Perfume', 'Floral fragrance 100ml', 3, 135.00, 67.50, 50, 10, 'Dior'),
-('DIOR005', 'Dior Homme Cologne', 'Mens fragrance 100ml', 3, 125.00, 62.50, 45, 10, 'Dior'),
-('DIOR006', 'Dior Sunglasses', 'Designer sunglasses', 2, 450.00, 225.00, 30, 10, 'Dior'),
-('DIOR007', 'Dior Scarf Silk', 'Pure silk scarf', 2, 380.00, 190.00, 25, 10, 'Dior'),
-('DIOR008', 'Dior Belt Logo', 'Leather belt with logo', 2, 520.00, 260.00, 18, 8, 'Dior'),
-('DIOR009', 'Dior Dress Silk', 'Elegant silk dress', 4, 2800.00, 1400.00, 12, 5, 'Dior'),
-('DIOR010', 'Dior Blazer Wool', 'Classic wool blazer', 4, 3200.00, 1600.00, 8, 3, 'Dior');
+-- Handbags (15-25 stock each)
+('DIOR-BAG-001', 'Lady Dior Medium Bag - Black', 'Iconic cannage leather handbag', 1, 5500.00, 2750.00, 20, 5, 'Dior'),
+('DIOR-BAG-002', 'Lady Dior Medium Bag - Red', 'Iconic cannage leather handbag', 1, 5500.00, 2750.00, 18, 5, 'Dior'),
+('DIOR-BAG-003', 'Dior Book Tote - Navy', 'Embroidered canvas tote bag', 1, 3200.00, 1600.00, 25, 5, 'Dior'),
+('DIOR-BAG-004', 'Dior Book Tote - Multi', 'Embroidered canvas tote bag', 1, 3400.00, 1700.00, 22, 5, 'Dior'),
+('DIOR-BAG-005', 'Dior Saddle Bag - Black', 'Curved saddle-shaped bag', 1, 3900.00, 1950.00, 15, 5, 'Dior'),
+('DIOR-BAG-006', 'Dior Saddle Bag - Beige', 'Curved saddle-shaped bag', 1, 3900.00, 1950.00, 17, 5, 'Dior'),
+('DIOR-BAG-007', 'Dior Montaigne Box Bag', 'Structured box bag', 1, 4200.00, 2100.00, 12, 5, 'Dior'),
+('DIOR-BAG-008', 'Dior Caro Medium Bag', 'Quilted leather bag', 1, 4800.00, 2400.00, 14, 5, 'Dior'),
+('DIOR-BAG-009', 'Dior 30 Montaigne Bag', '30 Montaigne collection', 1, 3800.00, 1900.00, 16, 5, 'Dior'),
+('DIOR-BAG-010', 'Dior Bobby Bag - Black', 'Compact crossbody bag', 1, 2900.00, 1450.00, 20, 5, 'Dior'),
+
+-- Fragrances (40-60 stock each)
+('DIOR-PERF-001', 'Miss Dior Eau de Parfum 100ml', 'Floral fragrance', 3, 135.00, 65.00, 50, 10, 'Dior'),
+('DIOR-PERF-002', 'Miss Dior Eau de Parfum 50ml', 'Floral fragrance', 3, 95.00, 45.00, 60, 10, 'Dior'),
+('DIOR-PERF-003', 'J\'adore Eau de Parfum 100ml', 'Iconic fragrance', 3, 145.00, 70.00, 55, 10, 'Dior'),
+('DIOR-PERF-004', 'J\'adore Eau de Parfum 50ml', 'Iconic fragrance', 3, 98.00, 47.00, 65, 10, 'Dior'),
+('DIOR-PERF-005', 'Sauvage Eau de Toilette 100ml', 'Mens fragrance', 3, 120.00, 58.00, 70, 10, 'Dior'),
+('DIOR-PERF-006', 'Sauvage Eau de Parfum 100ml', 'Mens fragrance', 3, 135.00, 65.00, 60, 10, 'Dior'),
+('DIOR-PERF-007', 'Dior Homme Intense 100ml', 'Woody mens fragrance', 3, 125.00, 60.00, 45, 10, 'Dior'),
+('DIOR-PERF-008', 'Dior Addict Eau de Parfum', 'Oriental fragrance', 3, 130.00, 62.00, 50, 10, 'Dior'),
+('DIOR-PERF-009', 'Poison Girl Eau de Toilette', 'Fruity fragrance', 3, 110.00, 53.00, 55, 10, 'Dior'),
+('DIOR-PERF-010', 'Fahrenheit Eau de Toilette', 'Mens classic fragrance', 3, 115.00, 55.00, 48, 10, 'Dior'),
+
+-- Ready-to-Wear (8-15 stock each)
+('DIOR-RTW-001', 'Dior Bar Jacket - Black', 'Iconic Bar jacket', 4, 4500.00, 2250.00, 12, 3, 'Dior'),
+('DIOR-RTW-002', 'Dior Pleated Midi Skirt', 'Elegant pleated skirt', 4, 2200.00, 1100.00, 15, 5, 'Dior'),
+('DIOR-RTW-003', 'Dior Oblique Silk Blouse', 'Signature Oblique print', 4, 1800.00, 900.00, 18, 5, 'Dior'),
+('DIOR-RTW-004', 'Dior Wool Coat - Navy', 'Classic wool coat', 4, 5200.00, 2600.00, 8, 3, 'Dior'),
+('DIOR-RTW-005', 'Dior Cashmere Sweater', 'Luxury cashmere', 4, 1500.00, 750.00, 20, 5, 'Dior'),
+('DIOR-RTW-006', 'Dior Silk Dress - Floral', 'Floral print dress', 4, 3800.00, 1900.00, 10, 3, 'Dior'),
+('DIOR-RTW-007', 'Dior Tailored Trousers', 'Classic fit trousers', 4, 1400.00, 700.00, 22, 8, 'Dior'),
+('DIOR-RTW-008', 'Dior Evening Gown - Black', 'Elegant evening gown', 4, 8500.00, 4250.00, 6, 2, 'Dior'),
+('DIOR-RTW-009', 'Dior Denim Jacket', 'Designer denim', 4, 2800.00, 1400.00, 14, 5, 'Dior'),
+('DIOR-RTW-010', 'Dior Logo T-Shirt White', 'Cotton logo t-shirt', 4, 650.00, 325.00, 35, 10, 'Dior'),
+
+-- Accessories (15-30 stock each)
+('DIOR-ACC-001', 'Dior Oblique Silk Scarf', 'Signature silk scarf', 2, 420.00, 210.00, 25, 10, 'Dior'),
+('DIOR-ACC-002', 'Dior Logo Belt - Black', 'Leather belt with CD buckle', 2, 550.00, 275.00, 20, 8, 'Dior'),
+('DIOR-ACC-003', 'Dior Card Holder - Navy', 'Compact card holder', 2, 380.00, 190.00, 30, 10, 'Dior'),
+('DIOR-ACC-004', 'Dior Wallet - Black', 'Long wallet', 2, 680.00, 340.00, 22, 8, 'Dior'),
+('DIOR-ACC-005', 'Dior Tribal Earrings - Gold', 'Statement earrings', 2, 520.00, 260.00, 18, 8, 'Dior'),
+('DIOR-ACC-006', 'Dior Hair Tie Set', 'Signature hair ties', 2, 190.00, 95.00, 40, 15, 'Dior'),
+('DIOR-ACC-007', 'Dior Phone Case - iPhone', 'Designer phone case', 2, 450.00, 225.00, 28, 10, 'Dior'),
+('DIOR-ACC-008', 'Dior Key Holder', 'Leather key holder', 2, 320.00, 160.00, 32, 12, 'Dior');
 
 -- ============================================
 -- INVENTORY TRANSACTIONS TABLE
