@@ -157,7 +157,7 @@ std::vector<RecommendationScore> AIRecommendations::getPersonalizedRecommendatio
         
         while (result->next()) {
             int productId = result->getInt("product_id");
-            std::string name = result->getString("name");
+            std::string name = result->getString("product_name");
             double price = result->getDouble("price");
             double score = result->isNull("frequency_score") ? 0.0 : result->getDouble("frequency_score");
             
@@ -243,7 +243,7 @@ std::vector<RecommendationScore> AIRecommendations::getTrendingProducts(int days
         
         while (result->next()) {
             int productId = result->getInt("product_id");
-            std::string name = result->getString("name");
+            std::string name = result->getString("product_name");
             double price = result->getDouble("price");
             int salesCount = result->getInt("sales_count");
             double revenue = result->getDouble("total_revenue");
@@ -369,12 +369,12 @@ bool AIRecommendations::trainModel() {
         bool affinityLoaded = loadAffinityData();
         
         if (purchaseLoaded && affinityLoaded) {
-            std::cout << "✅ AI model trained successfully!" << std::endl;
+            std::cout << "? AI model trained successfully!" << std::endl;
             std::cout << "   - Customer-Product patterns: " << customerProductMatrix.size() << " customers" << std::endl;
             std::cout << "   - Product affinities: " << productAffinityMatrix.size() << " products" << std::endl;
             return true;
         } else {
-            std::cout << "⚠️  AI model training incomplete (some data missing)" << std::endl;
+            std::cout << "??  AI model training incomplete (some data missing)" << std::endl;
             return false;
         }
         
@@ -386,12 +386,12 @@ bool AIRecommendations::trainModel() {
 
 void AIRecommendations::displayRecommendations(const std::vector<RecommendationScore>& recommendations) {
     if (recommendations.empty()) {
-        std::cout << "\n⚠️  No recommendations available at this time.\n" << std::endl;
+        std::cout << "\n??  No recommendations available at this time.\n" << std::endl;
         return;
     }
     
     std::cout << "\n========================================" << std::endl;
-    std::cout << "  🤖 AI PRODUCT RECOMMENDATIONS" << std::endl;
+    std::cout << "  ?? AI PRODUCT RECOMMENDATIONS" << std::endl;
     std::cout << "========================================\n" << std::endl;
     
     int rank = 1;
