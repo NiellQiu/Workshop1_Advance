@@ -184,11 +184,10 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
         std::cout << "5. Restock Product" << std::endl;
         std::cout << "6. Adjust Stock" << std::endl;
         std::cout << "7. View Low Stock Products" << std::endl;
-        std::cout << "8. Scan Barcode" << std::endl;
         std::cout << "0. Back to Main Menu" << std::endl;
         std::cout << "===========================================" << std::endl;
         
-        int choice = getIntInput("Enter your choice: ", 0, 8);
+        int choice = getIntInput("Enter your choice: ", 0, 7);
         
         switch (choice) {
             case 0:
@@ -283,17 +282,6 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             case 7: {
                 auto products = invManager.getLowStockProducts();
                 invManager.displayProducts(products);
-                Utils::pause();
-                break;
-            }
-            
-            case 8: {
-                std::string barcode = getInput("Scan Barcode: ");
-                auto product = invManager.scanBarcode(barcode);
-                
-                if (product) {
-                    product->display();
-                }
                 Utils::pause();
                 break;
             }
