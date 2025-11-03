@@ -231,9 +231,9 @@ bool ReportingModule::generateLowStockReport() {
         Utils::printSeparator(widths);
         
         if (count == 0) {
-            std::cout << "✓ No low stock items found." << std::endl;
+            std::cout << "? No low stock items found." << std::endl;
         } else {
-            std::cout << "⚠ Total Low Stock Items: " << count << std::endl;
+            std::cout << "? Total Low Stock Items: " << count << std::endl;
         }
         
         return true;
@@ -669,19 +669,42 @@ void ReportingModule::displayReport(const std::string& title,
         int columnCount = metaData->getColumnCount();
         
         // Print column headers
+        std::cout << "\n";
         for (int i = 1; i <= columnCount; ++i) {
             std::cout << std::left << std::setw(20) << metaData->getColumnName(i);
         }
         std::cout << std::endl;
         std::cout << std::string(columnCount * 20, '-') << std::endl;
         
-        // Print data
+        // Print data with proper formatting
+        std::cout << std::fixed << std::setprecision(2);
+        
         while (resultSet->next()) {
             for (int i = 1; i <= columnCount; ++i) {
-                std::cout << std::left << std::setw(20) << resultSet->getString(i);
+                int colType = metaData->getColumnType(i);
+                
+                // Check if column is numeric (DECIMAL, DOUBLE, FLOAT)
+                if (colType == sql::DataType::DECIMAL || 
+                    colType == sql::DataType::DOUBLE || 
+                    colType == sql::DataType::REAL) {
+                    // Format numbers to 2 decimal places
+                    double value = resultSet->getDouble(i);
+                    std::cout << std::left << std::setw(20) << value;
+                } else if (colType == sql::DataType::INTEGER || 
+                           colType == sql::DataType::BIGINT ||
+                           colType == sql::DataType::TINYINT ||
+                           colType == sql::DataType::SMALLINT) {
+                    // Integer types - no decimal
+                    std::cout << std::left << std::setw(20) << resultSet->getInt(i);
+                } else {
+                    // String types
+                    std::cout << std::left << std::setw(20) << resultSet->getString(i);
+                }
             }
             std::cout << std::endl;
         }
+        
+        std::cout << std::endl;
         
     } catch (sql::SQLException& e) {
         std::cerr << "Error displaying report: " << e.what() << std::endl;
