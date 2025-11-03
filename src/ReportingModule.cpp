@@ -88,7 +88,48 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
         std::cout << "Period: " << startDate << " to " << endDate << std::endl;
         std::cout << "===========================================" << std::endl;
         
-        displayReport("Sales Summary", std::move(res));
+        std::vector<std::string> headers = {"Date", "Sales Count", "Total Revenue", "Discounts", "Tax", "Avg Sale"};
+        std::vector<int> widths = {12, 12, 15, 12, 12, 12};
+        
+        Utils::printTableHeader(headers, widths);
+        
+        double grandTotal = 0.0;
+        double totalDiscounts = 0.0;
+        double totalTax = 0.0;
+        int totalSalesCount = 0;
+        
+        while (res && res->next()) {
+            double revenue = res->getDouble("total_revenue");
+            double discounts = res->getDouble("total_discounts");
+            double tax = res->getDouble("total_tax");
+            int salesCount = res->getInt("total_sales");
+            
+            totalSalesCount += salesCount;
+            grandTotal += revenue;
+            totalDiscounts += discounts;
+            totalTax += tax;
+            
+            std::vector<std::string> row = {
+                res->getString("sale_date"),
+                std::to_string(salesCount),
+                Utils::formatCurrency(revenue),
+                Utils::formatCurrency(discounts),
+                Utils::formatCurrency(tax),
+                Utils::formatCurrency(res->getDouble("avg_sale"))
+            };
+            
+            Utils::printTableRow(row, widths);
+        }
+        
+        Utils::printSeparator(widths);
+        std::cout << "\n=== SUMMARY ===" << std::endl;
+        std::cout << "Total Sales Count: " << totalSalesCount << std::endl;
+        std::cout << "Total Revenue: " << Utils::formatCurrency(grandTotal) << std::endl;
+        std::cout << "Total Discounts: " << Utils::formatCurrency(totalDiscounts) << std::endl;
+        std::cout << "Total Tax: " << Utils::formatCurrency(totalTax) << std::endl;
+        if (totalSalesCount > 0) {
+            std::cout << "Average Sale Value: " << Utils::formatCurrency(grandTotal / totalSalesCount) << std::endl;
+        }
         
         return true;
         
