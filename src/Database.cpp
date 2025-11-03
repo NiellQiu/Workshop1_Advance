@@ -39,17 +39,6 @@ bool Database::connect(const std::string& h, const std::string& u,
     std::lock_guard<std::mutex> lock(mutex_);
     
     try {
-        // Validate inputs
-        if (h.empty() || u.empty() || d.empty()) {
-            std::cerr << "Error: Database connection parameters cannot be empty" << std::endl;
-            return false;
-        }
-        
-        if (pt <= 0 || pt > 65535) {
-            std::cerr << "Error: Invalid port number" << std::endl;
-            return false;
-        }
-        
         // Store connection parameters
         host = h;
         user = u;
@@ -57,70 +46,46 @@ bool Database::connect(const std::string& h, const std::string& u,
         database = d;
         port = pt;
         
-        // Get MySQL driver
+        // Get MySQL driver instance
         driver = sql::mysql::get_mysql_driver_instance();
         if (!driver) {
             std::cerr << "Error: Failed to get MySQL driver instance" << std::endl;
             return false;
         }
         
-        // SIMPLIFIED CONNECTION - Works with all MySQL Connector versions
-        std::string connectionString = "tcp://" + host + ":" + std::to_string(port);
+        // ULTRA-SIMPLE CONNECTION - Just like your example!
+        // Works with default XAMPP (root, no password)
+        std::string url = "tcp://" + host + ":" + std::to_string(port);
+        connection.reset(driver->connect(url, user, password));
         
-        sql::ConnectOptionsMap connection_properties;
-        connection_properties["userName"] = user;
-        connection_properties["password"] = password;
-        connection_properties["schema"] = database;
-        connection_properties["OPT_RECONNECT"] = true;
-        connection_properties["OPT_CHARSET_NAME"] = sql::SQLString("utf8mb4");
-        connection_properties["CLIENT_MULTI_STATEMENTS"] = true;
-        
-        // Try connection WITHOUT SSL settings (let it auto-detect)
-        connection.reset(driver->connect(connectionString, connection_properties));
         if (!connection) {
-            std::cerr << "\nERROR: Database connection failed!" << std::endl;
-            std::cerr << "Check: XAMPP MySQL running? Database created?" << std::endl;
+            std::cerr << "Error: Connection failed" << std::endl;
             return false;
         }
         
-        // Verify connection is working
-        if (connection->isClosed()) {
-            std::cerr << "Error: Connection created but immediately closed" << std::endl;
-            return false;
-        }
+        // Set database schema
+        connection->setSchema(database);
         
-        // Set connection properties for better error handling
-        connection->setAutoCommit(true);
-        
-        std::cout << "Database connected successfully to " << database << std::endl;
+        std::cout << "Successfully connected to database: " << database << std::endl;
         return true;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "\nDATABASE CONNECTION ERROR!" << std::endl;
-        std::cerr << "Message: " << e.what() << std::endl;
+        std::cerr << "Database Connection Error: " << e.what() << std::endl;
         std::cerr << "Error Code: " << e.getErrorCode() << std::endl;
-        std::cerr << "SQL State: " << e.getSQLState() << std::endl;
         
-        if (e.getErrorCode() == 2026) {
-            std::cerr << "\nSSL Error - This should NOT happen with the fix!" << std::endl;
-            std::cerr << "Make sure you saved Database.cpp and rebuilt!" << std::endl;
+        if (e.getErrorCode() == 2059) {
+            std::cerr << "\n?? DLL MISSING! Copy XAMPP DLLs to your output folder!" << std::endl;
+            std::cerr << "From: C:\\xampp\\mysql\\bin\\*.dll" << std::endl;
+            std::cerr << "To: Your x64\\Release\\ folder" << std::endl;
         } else if (e.getErrorCode() == 2003) {
-            std::cerr << "Cannot connect - Is XAMPP MySQL running?" << std::endl;
-        } else if (e.getErrorCode() == 1045) {
-            std::cerr << "Access denied - Check username/password in config.ini" << std::endl;
+            std::cerr << "XAMPP MySQL not running!" << std::endl;
         } else if (e.getErrorCode() == 1049) {
-            std::cerr << "Database not found - Import SQL files in phpMyAdmin" << std::endl;
+            std::cerr << "Database not found - Import SQL files!" << std::endl;
         }
         
         return false;
-    } catch (const std::bad_alloc& e) {
-        std::cerr << "Memory allocation error during connection: " << e.what() << std::endl;
-        return false;
-    } catch (const std::exception& e) {
-        std::cerr << "Unexpected error during connection: " << e.what() << std::endl;
-        return false;
     } catch (...) {
-        std::cerr << "Unknown error during database connection" << std::endl;
+        std::cerr << "Unknown database error" << std::endl;
         return false;
     }
 }
