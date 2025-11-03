@@ -193,7 +193,7 @@ int main() {
                         if (role == UserRole::SALES_ASSOCIATE) {
                             // Quick customer lookup for Sales Associates
                             Utils::clearScreen();
-                            std::cout << "\n========== 👥 CHECK CUSTOMER INFO ==========" << std::endl;
+                            std::cout << "\n========== CHECK CUSTOMER INFO ==========" << std::endl;
                             std::string searchTerm = MenuHandlers::getInput("Enter customer name, phone, or email: ");
                             auto customers = customerManager.searchCustomers(searchTerm);
                             customerManager.displayCustomers(customers);
@@ -219,38 +219,38 @@ int main() {
                         if (role == UserRole::SALES_ASSOCIATE) {
                             // Change password for Sales Associate
                             Utils::clearScreen();
-                            std::cout << "\n════════════════════════════════════════" << std::endl;
-                            std::cout << "    🔑 CHANGE MY PASSWORD" << std::endl;
-                            std::cout << "════════════════════════════════════════\n" << std::endl;
+                            std::cout << "\n========================================" << std::endl;
+                            std::cout << "          CHANGE MY PASSWORD" << std::endl;
+                            std::cout << "========================================\n" << std::endl;
                             
-                            std::cout << "📋 PASSWORD REQUIREMENTS:" << std::endl;
-                            std::cout << "   • Minimum 8 characters" << std::endl;
-                            std::cout << "   • At least 1 uppercase letter (A-Z)" << std::endl;
-                            std::cout << "   • At least 1 lowercase letter (a-z)" << std::endl;
-                            std::cout << "   • At least 1 number (0-9)" << std::endl;
-                            std::cout << "   • At least 1 special character (!@#$%^&*)" << std::endl;
-                            std::cout << "   • Example: MyPass123!" << std::endl;
-                            std::cout << "════════════════════════════════════════\n" << std::endl;
+                            std::cout << "PASSWORD REQUIREMENTS:" << std::endl;
+                            std::cout << "  - Minimum 8 characters" << std::endl;
+                            std::cout << "  - At least 1 uppercase letter (A-Z)" << std::endl;
+                            std::cout << "  - At least 1 lowercase letter (a-z)" << std::endl;
+                            std::cout << "  - At least 1 number (0-9)" << std::endl;
+                            std::cout << "  - At least 1 special character (!@#$%^&*)" << std::endl;
+                            std::cout << "  - Example: MyPass123!" << std::endl;
+                            std::cout << "========================================\n" << std::endl;
                             
-                            std::cout << "💡 Enter your current password for verification\n";
+                            std::cout << "Enter your current password for verification\n";
                             std::cout << "Current Password: ";
                             std::string currentPassword = Utils::getPasswordInput();
                             
-                            std::cout << "\n💡 Enter your new password (must meet requirements above)\n";
+                            std::cout << "\nEnter your new password (must meet requirements above)\n";
                             std::cout << "New Password: ";
                             std::string newPassword = Utils::getPasswordInput();
                             
-                            std::cout << "\n💡 Re-enter your new password to confirm\n";
+                            std::cout << "\nRe-enter your new password to confirm\n";
                             std::cout << "Confirm Password: ";
                             std::string confirmPassword = Utils::getPasswordInput();
                             
                             if (newPassword != confirmPassword) {
-                                std::cerr << "\n❌ ERROR: Passwords don't match!" << std::endl;
-                                std::cout << "💡 TIP: Make sure you type the exact same password twice." << std::endl;
+                                std::cerr << "\n[ERROR] Passwords don't match!" << std::endl;
+                                std::cout << "[TIP] Make sure you type the exact same password twice." << std::endl;
                             } else if (userManager.changePassword(currentUser->getUserId(), currentPassword, newPassword)) {
-                                std::cout << "\n✅ Password changed successfully!" << std::endl;
+                                std::cout << "\n[OK] Password changed successfully!" << std::endl;
                             } else {
-                                std::cerr << "\n❌ Failed to change password. Please check your current password." << std::endl;
+                                std::cerr << "\n[ERROR] Failed to change password. Please check your current password." << std::endl;
                             }
                             Utils::pause();
                         } else if (role == UserRole::STORE_MANAGER) {

@@ -162,25 +162,25 @@ namespace Utils {
     std::string formatDateTime(const std::chrono::system_clock::time_point& timePoint);
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// UI DESIGN SYSTEM - Consistent Visual Elements
-// ═══════════════════════════════════════════════════════════════════
+// ========================================================================
+// UI DESIGN SYSTEM - Clean, Professional Design (ASCII Only)
+// ========================================================================
 
 namespace UI {
-    // Box Drawing Characters
-    const std::string BOX_TOP_LEFT = "╔";
-    const std::string BOX_TOP_RIGHT = "╗";
-    const std::string BOX_BOTTOM_LEFT = "╚";
-    const std::string BOX_BOTTOM_RIGHT = "╝";
-    const std::string BOX_HORIZONTAL = "═";
-    const std::string BOX_VERTICAL = "║";
-    const std::string BOX_VERTICAL_RIGHT = "╠";
-    const std::string BOX_VERTICAL_LEFT = "╣";
+    // Box Drawing Characters - Simple ASCII
+    const std::string BOX_TOP_LEFT = "+";
+    const std::string BOX_TOP_RIGHT = "+";
+    const std::string BOX_BOTTOM_LEFT = "+";
+    const std::string BOX_BOTTOM_RIGHT = "+";
+    const std::string BOX_HORIZONTAL = "=";
+    const std::string BOX_VERTICAL = "|";
+    const std::string BOX_VERTICAL_RIGHT = "+";
+    const std::string BOX_VERTICAL_LEFT = "+";
     
-    // Line Characters
-    const std::string LINE_DOUBLE = "═";
-    const std::string LINE_SINGLE = "─";
-    const std::string LINE_HEAVY = "━";
+    // Line Characters - Simple ASCII
+    const std::string LINE_DOUBLE = "=";
+    const std::string LINE_SINGLE = "-";
+    const std::string LINE_HEAVY = "=";
     
     // Icons & Symbols (VS Studio Compatible - NO EMOJIS)
     const std::string ICON_SUCCESS = "[OK]";
