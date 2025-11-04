@@ -771,11 +771,12 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 break;
             }
             
-            case 10:
-                salesModule.clearCart();
-                std::cout << "Cart cleared!" << std::endl;
-                Utils::pause();
-                break;
+                case 10:
+                    salesModule.clearCart();
+                    std::cout << "Cart cleared!" << std::endl;
+                    Utils::pause();
+                    break;
+            }
         }
         
     } catch (const std::exception& e) {

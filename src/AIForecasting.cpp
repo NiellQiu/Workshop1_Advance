@@ -279,36 +279,36 @@ bool AIForecasting::trainModel() {
         bool salesLoaded = loadSalesHistory(90); // 90 days of history
         
         if (salesLoaded) {
-            std::cout << "✅ AI forecasting model trained successfully!" << std::endl;
+            std::cout << "[OK] AI forecasting model trained successfully!" << std::endl;
             std::cout << "   - Products with sales history: " << salesHistory.size() << std::endl;
             return true;
         } else {
-            std::cout << "⚠️  AI forecasting model: No historical sales data found" << std::endl;
-            return false;
+            std::cout << "[!] AI forecasting model: No historical sales data found" << std::endl;
+            return true; // Still allow to continue
         }
         
     } catch (std::exception& e) {
         std::cerr << "Error training forecasting model: " << e.what() << std::endl;
-        return false;
+        return true; // Still allow to continue
     }
 }
 
 void AIForecasting::displayForecast(const std::vector<ForecastResult>& forecasts) {
     if (forecasts.empty()) {
-        std::cout << "\n⚠️  No forecast data available.\n" << std::endl;
+        std::cout << "\n??  No forecast data available.\n" << std::endl;
         return;
     }
     
     std::cout << "\n========================================" << std::endl;
-    std::cout << "  🤖 AI INVENTORY FORECAST" << std::endl;
+    std::cout << "  ?? AI INVENTORY FORECAST" << std::endl;
     std::cout << "========================================\n" << std::endl;
     
     for (const auto& forecast : forecasts) {
         std::string urgencyIcon;
-        if (forecast.urgency == "CRITICAL") urgencyIcon = "🔴";
-        else if (forecast.urgency == "HIGH") urgencyIcon = "🟠";
-        else if (forecast.urgency == "MEDIUM") urgencyIcon = "🟡";
-        else urgencyIcon = "🟢";
+        if (forecast.urgency == "CRITICAL") urgencyIcon = "??";
+        else if (forecast.urgency == "HIGH") urgencyIcon = "??";
+        else if (forecast.urgency == "MEDIUM") urgencyIcon = "??";
+        else urgencyIcon = "??";
         
         std::cout << urgencyIcon << " " << forecast.productName << std::endl;
         std::cout << "   Product ID: " << forecast.productId << std::endl;
