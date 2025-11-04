@@ -15,11 +15,11 @@ void Customer::display() const {
     
     // Visual indicator
     if (segment == CustomerSegment::VIP) {
-        std::cout << " ⭐ (TOP CUSTOMER!)";
+        std::cout << " [VIP] (TOP CUSTOMER!)";
     } else if (segment == CustomerSegment::PREMIUM) {
-        std::cout << " ✨ (HIGH VALUE)";
+        std::cout << " [PREMIUM] (HIGH VALUE)";
     } else if (segment == CustomerSegment::AT_RISK) {
-        std::cout << " ⚠️ (NEEDS ATTENTION)";
+        std::cout << " [!] (NEEDS ATTENTION)";
     }
     std::cout << std::endl;
     
@@ -85,7 +85,7 @@ std::string CustomerManager::generateAutoRemark(const Customer& customer) {
             break;
             
         case CustomerSegment::AT_RISK:
-            remark << "⚠️ At-Risk Customer - Was " 
+            remark << "[!] At-Risk Customer - Was " 
                    << (customer.totalPurchases >= VIP_THRESHOLD ? "VIP" : "Premium")
                    << " | No purchase in 90+ days | Send win-back offer";
             break;
@@ -850,12 +850,12 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
                 totalRedeemed += points;
             }
             
-            // Format type with emoji
+            // Format type display
             std::string typeDisplay;
-            if (type == "EARNED") typeDisplay = "✅ EARNED";
-            else if (type == "REDEEMED") typeDisplay = "🎁 REDEEMED";
-            else if (type == "EXPIRED") typeDisplay = "⏰ EXPIRED";
-            else if (type == "ADJUSTED") typeDisplay = "🔧 ADJUSTED";
+            if (type == "EARNED") typeDisplay = "[+] EARNED";
+            else if (type == "REDEEMED") typeDisplay = "[-] REDEEMED";
+            else if (type == "EXPIRED") typeDisplay = "[X] EXPIRED";
+            else if (type == "ADJUSTED") typeDisplay = "[*] ADJUSTED";
             else typeDisplay = type;
             
             std::cout << std::left << std::setw(12) << date
@@ -869,11 +869,11 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
             std::cout << "No transactions yet. Make a purchase to earn points!" << std::endl;
         } else {
             std::cout << std::string(80, '-') << std::endl;
-            std::cout << "\n📊 SUMMARY:" << std::endl;
+            std::cout << "\n=== SUMMARY ===" << std::endl;
             std::cout << "Total Transactions: " << count << std::endl;
-            std::cout << "Total Earned: " << totalEarned << " points ✅" << std::endl;
+            std::cout << "Total Earned: " << totalEarned << " points [+]" << std::endl;
             if (totalRedeemed > 0) {
-                std::cout << "Total Redeemed: " << totalRedeemed << " points 🎁" << std::endl;
+                std::cout << "Total Redeemed: " << totalRedeemed << " points [-]" << std::endl;
             }
             std::cout << "Current Balance: " << customer->loyaltyPoints << " pts" << std::endl;
             

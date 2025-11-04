@@ -537,9 +537,9 @@ std::string formatDateTime(const std::chrono::system_clock::time_point& timePoin
 
 } // namespace Utils
 
-// ═══════════════════════════════════════════════════════════════════
+// =======================================================================
 // UI DESIGN SYSTEM IMPLEMENTATION
-// ═══════════════════════════════════════════════════════════════════
+// =======================================================================
 
 namespace UI {
 
@@ -643,7 +643,7 @@ void printTable(const std::vector<std::string>& headers,
     // Print headers
     for (int i = 0; i < static_cast<int>(headers.size()); ++i) {
         std::cout << padRight(headers[i], widths[i]);
-        if (i < static_cast<int>(headers.size()) - 1) std::cout << " │ ";
+        if (i < static_cast<int>(headers.size()) - 1) std::cout << " ? ";
     }
     std::cout << std::endl;
     std::cout << std::string(totalWidth, LINE_DOUBLE[0]) << std::endl;
@@ -654,7 +654,7 @@ void printTable(const std::vector<std::string>& headers,
         
         for (int i = 0; i < static_cast<int>(row.size()); ++i) {
             std::cout << padRight(row[i], widths[i]);
-            if (i < static_cast<int>(row.size()) - 1) std::cout << " │ ";
+            if (i < static_cast<int>(row.size()) - 1) std::cout << " ? ";
         }
         std::cout << std::endl;
     }

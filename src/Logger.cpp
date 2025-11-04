@@ -91,11 +91,11 @@ void Logger::logError(const std::string& module, const std::string& details) {
         }
         
         // Show generic error to user (don't expose SQL details)
-        std::cerr << "❌ An error occurred in " << module << ". Check logs/system.log for details." << std::endl;
+        std::cerr << "[X] An error occurred in " << module << ". Check logs/system.log for details." << std::endl;
         
     } catch (...) {
         // Can't log the error, just print to stderr
-        std::cerr << "❌ Error in " << module << std::endl;
+        std::cerr << "[X] Error in " << module << std::endl;
     }
 }
 

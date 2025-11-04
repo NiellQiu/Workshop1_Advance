@@ -580,7 +580,7 @@ bool UserManager::toggle2FA(int userId, bool enable) {
         
         // TODO: Implement proper TOTP 2FA in future
         // Current 2FA implementation was insecure - disabled
-        std::cerr << "⚠️  2FA feature not available (security reasons)" << std::endl;
+        std::cerr << "[!] 2FA feature not available (security reasons)" << std::endl;
         return false;
         
     } catch (sql::SQLException& e) {

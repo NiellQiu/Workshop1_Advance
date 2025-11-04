@@ -637,7 +637,7 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             // Commit transaction
             db->commit();
             
-            std::cout << "\n✓ SALE COMPLETED SUCCESSFULLY!" << std::endl;
+            std::cout << "\n[OK] SALE COMPLETED SUCCESSFULLY!" << std::endl;
             std::cout << "Sale Number: " << saleNumber << std::endl;
             std::cout << "Change: " << Utils::formatCurrency(currentSale.getChangeAmount()) << std::endl;
             std::cout << "Loyalty Points Earned: " << loyaltyPoints << std::endl;
@@ -721,7 +721,7 @@ void SalesModule::printReceipt(int saleId) {
                 
                 if (result && result->next()) {
                     int totalPoints = result->getInt("loyalty_points");
-                    std::cout << "Total Loyalty Points:  " << totalPoints << " ⭐" << std::endl;
+                    std::cout << "Total Loyalty Points:  " << totalPoints << " pts" << std::endl;
                 }
             } catch (const std::exception&) {
                 // Silently fail if can't fetch points (unused variable removed)
@@ -799,9 +799,9 @@ void SalesModule::printReceipt(int saleId) {
             receiptFile << "========================================\n";
             receiptFile.close();
             
-            std::cout << "✓ Receipt saved to: " << filename << std::endl;
+            std::cout << "[OK] Receipt saved to: " << filename << std::endl;
         } else {
-            std::cerr << "⚠️  Warning: Could not save receipt file" << std::endl;
+            std::cerr << "[!] Warning: Could not save receipt file" << std::endl;
         }
         
     } catch (...) {
