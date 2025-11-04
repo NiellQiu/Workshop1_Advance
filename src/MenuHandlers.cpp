@@ -501,27 +501,32 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
 }
 
 void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser) {
-    try {
-        Utils::clearScreen();
-        std::cout << "\n========== SALES PROCESSING ==========" << std::endl;
-        std::cout << "1. Add Item to Cart (by Barcode)" << std::endl;
-        std::cout << "2. Add Item to Cart (by ID)" << std::endl;
-        std::cout << "3. View Cart" << std::endl;
-        std::cout << "4. Remove Item from Cart" << std::endl;
-        std::cout << "5. Update Item Quantity" << std::endl;
-        std::cout << "6. Apply Percentage Discount" << std::endl;
-        std::cout << "7. Apply Fixed Discount" << std::endl;
-        std::cout << "8. Apply Coupon" << std::endl;
-        std::cout << "9. Checkout" << std::endl;
-        std::cout << "10. Clear Cart" << std::endl;
-        std::cout << "0. Back to Main Menu" << std::endl;
-        std::cout << "=======================================" << std::endl;
-        
-        int choice = getIntInput("Enter your choice: ", 0, 10);
-        
-        switch (choice) {
-            case 0:
-                return;
+    // Loop to keep user in sales processing until they choose to exit
+    bool continueSales = true;
+    
+    while (continueSales) {
+        try {
+            Utils::clearScreen();
+            std::cout << "\n========== SALES PROCESSING ==========" << std::endl;
+            std::cout << "1. Add Item to Cart (by Barcode)" << std::endl;
+            std::cout << "2. Add Item to Cart (by ID)" << std::endl;
+            std::cout << "3. View Cart" << std::endl;
+            std::cout << "4. Remove Item from Cart" << std::endl;
+            std::cout << "5. Update Item Quantity" << std::endl;
+            std::cout << "6. Apply Percentage Discount" << std::endl;
+            std::cout << "7. Apply Fixed Discount" << std::endl;
+            std::cout << "8. Apply Coupon" << std::endl;
+            std::cout << "9. Checkout" << std::endl;
+            std::cout << "10. Clear Cart" << std::endl;
+            std::cout << "0. Back to Main Menu" << std::endl;
+            std::cout << "=======================================" << std::endl;
+            
+            int choice = getIntInput("Enter your choice: ", 0, 10);
+            
+            switch (choice) {
+                case 0:
+                    continueSales = false;
+                    break;
                 
             case 1: {
                 std::string barcode = getInput("Scan/Enter Barcode: ");
@@ -776,16 +781,21 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     std::cout << "Cart cleared!" << std::endl;
                     Utils::pause();
                     break;
+                    
+                default:
+                    std::cerr << "[X] Invalid choice" << std::endl;
+                    Utils::pause();
+                    break;
             }
+            
+        } catch (const std::exception& e) {
+            std::cerr << "Error in sales processing: " << e.what() << std::endl;
+            Utils::pause();
+        } catch (...) {
+            std::cerr << "Unknown error in sales processing" << std::endl;
+            Utils::pause();
         }
-        
-    } catch (const std::exception& e) {
-        std::cerr << "Error in sales processing: " << e.what() << std::endl;
-        Utils::pause();
-    } catch (...) {
-        std::cerr << "Unknown error in sales processing" << std::endl;
-        Utils::pause();
-    }
+    }  // End of while loop
 }
 
 void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
