@@ -528,7 +528,7 @@ ORDER BY co_purchase_count DESC;
 CREATE OR REPLACE VIEW ai_product_frequency AS
 SELECT 
     p.product_id,
-    p.name as product_name,
+    p.product_name,
     COUNT(si.item_id) as purchase_frequency,
     SUM(si.quantity) as total_units_sold,
     MAX(s.created_at) as last_sold_date
@@ -536,7 +536,7 @@ FROM products p
 LEFT JOIN sale_items si ON p.product_id = si.product_id
 LEFT JOIN sales s ON si.sale_id = s.sale_id AND s.sale_status = 'COMPLETED'
 WHERE p.is_active = TRUE
-GROUP BY p.product_id, p.name
+GROUP BY p.product_id, p.product_name
 ORDER BY purchase_frequency DESC;
 
 -- ═══════════════════════════════════════════════════════════════════
