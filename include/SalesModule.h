@@ -25,7 +25,7 @@ enum class PaymentMethod {
     CASH,
     CARD,
     MOBILE,
-    CHECK
+    BANK_TRANSFER
 };
 
 /**

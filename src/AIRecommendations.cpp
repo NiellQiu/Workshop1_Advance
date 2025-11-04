@@ -47,10 +47,10 @@ bool AIRecommendations::loadPurchaseData() {
 bool AIRecommendations::loadAffinityData() {
     try {
         // Load product affinity (frequently bought together) from AI view
-        std::string query = "SELECT product1_id, product2_id, affinity_score "
+        std::string query = "SELECT product1_id, product2_id, co_purchase_count "
                            "FROM ai_product_affinity "
-                           "WHERE affinity_score > 0 "
-                           "ORDER BY affinity_score DESC "
+                           "WHERE co_purchase_count > 0 "
+                           "ORDER BY co_purchase_count DESC "
                            "LIMIT 1000";
         
         auto result = db->executeQuery(query);
@@ -58,7 +58,7 @@ bool AIRecommendations::loadAffinityData() {
         while (result->next()) {
             int product1 = result->getInt("product1_id");
             int product2 = result->getInt("product2_id");
-            double score = result->getDouble("affinity_score");
+            double score = static_cast<double>(result->getInt("co_purchase_count"));
             
             productAffinityMatrix[product1][product2] = score;
             productAffinityMatrix[product2][product1] = score; // Symmetric

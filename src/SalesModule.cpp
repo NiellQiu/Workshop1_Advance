@@ -538,7 +538,7 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
                 case PaymentMethod::CASH: paymentMethodStr = "CASH"; break;
                 case PaymentMethod::CARD: paymentMethodStr = "CARD"; break;
                 case PaymentMethod::MOBILE: paymentMethodStr = "MOBILE"; break;
-                case PaymentMethod::CHECK: paymentMethodStr = "CHECK"; break;
+                case PaymentMethod::BANK_TRANSFER: paymentMethodStr = "BANK_TRANSFER"; break;
                 default: paymentMethodStr = "CASH"; break;
             }
             

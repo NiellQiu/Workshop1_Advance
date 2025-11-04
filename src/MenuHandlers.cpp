@@ -750,7 +750,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 std::cout << "1. Cash" << std::endl;
                 std::cout << "2. Card" << std::endl;
                 std::cout << "3. Mobile" << std::endl;
-                std::cout << "4. Check" << std::endl;
+                std::cout << "4. Bank Transfer" << std::endl;
                 
                 int methodChoice = getIntInput("Select: ", 1, 4);
                 PaymentMethod method;
@@ -759,7 +759,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     case 1: method = PaymentMethod::CASH; break;
                     case 2: method = PaymentMethod::CARD; break;
                     case 3: method = PaymentMethod::MOBILE; break;
-                    case 4: method = PaymentMethod::CHECK; break;
+                    case 4: method = PaymentMethod::BANK_TRANSFER; break;
                     default: method = PaymentMethod::CASH; break;
                 }
                 
