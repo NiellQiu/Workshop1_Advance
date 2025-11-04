@@ -386,12 +386,12 @@ bool AIRecommendations::trainModel() {
 
 void AIRecommendations::displayRecommendations(const std::vector<RecommendationScore>& recommendations) {
     if (recommendations.empty()) {
-        std::cout << "\n??  No recommendations available at this time.\n" << std::endl;
+        std::cout << "\n[!] No recommendations available at this time.\n" << std::endl;
         return;
     }
     
     std::cout << "\n========================================" << std::endl;
-    std::cout << "  ?? AI PRODUCT RECOMMENDATIONS" << std::endl;
+    std::cout << "  [AI] PRODUCT RECOMMENDATIONS" << std::endl;
     std::cout << "========================================\n" << std::endl;
     
     int rank = 1;

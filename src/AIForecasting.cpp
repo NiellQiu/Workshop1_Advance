@@ -118,13 +118,13 @@ ForecastResult AIForecasting::forecastDemand(int productId, int days) {
     
     try {
         // Get product info
-        std::string query = "SELECT name, stock_quantity FROM products WHERE product_id = ?";
+        std::string query = "SELECT product_name, stock_quantity FROM products WHERE product_id = ?";
         auto stmt = db->prepareStatement(query);
         stmt->setInt(1, productId);
         auto result = stmt->executeQuery();
         
         if (result->next()) {
-            forecast.productName = result->getString("name");
+            forecast.productName = result->getString("product_name");
             forecast.currentStock = result->getInt("stock_quantity");
         }
         
@@ -295,20 +295,20 @@ bool AIForecasting::trainModel() {
 
 void AIForecasting::displayForecast(const std::vector<ForecastResult>& forecasts) {
     if (forecasts.empty()) {
-        std::cout << "\n??  No forecast data available.\n" << std::endl;
+        std::cout << "\n[!] No forecast data available.\n" << std::endl;
         return;
     }
     
     std::cout << "\n========================================" << std::endl;
-    std::cout << "  ?? AI INVENTORY FORECAST" << std::endl;
+    std::cout << "  [AI] INVENTORY FORECAST" << std::endl;
     std::cout << "========================================\n" << std::endl;
     
     for (const auto& forecast : forecasts) {
         std::string urgencyIcon;
-        if (forecast.urgency == "CRITICAL") urgencyIcon = "??";
-        else if (forecast.urgency == "HIGH") urgencyIcon = "??";
-        else if (forecast.urgency == "MEDIUM") urgencyIcon = "??";
-        else urgencyIcon = "??";
+        if (forecast.urgency == "CRITICAL") urgencyIcon = "[!!!]";
+        else if (forecast.urgency == "HIGH") urgencyIcon = "[!!]";
+        else if (forecast.urgency == "MEDIUM") urgencyIcon = "[!]";
+        else urgencyIcon = "[OK]";
         
         std::cout << urgencyIcon << " " << forecast.productName << std::endl;
         std::cout << "   Product ID: " << forecast.productId << std::endl;
