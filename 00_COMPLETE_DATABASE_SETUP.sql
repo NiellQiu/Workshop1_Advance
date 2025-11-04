@@ -495,6 +495,50 @@ WHERE u.is_active = TRUE
 GROUP BY u.user_id, u.username, u.full_name, u.role
 ORDER BY total_revenue DESC;
 
+-- AI: Customer purchase patterns (for collaborative filtering & recommendations)
+CREATE OR REPLACE VIEW ai_customer_patterns AS
+SELECT 
+    s.customer_id,
+    si.product_id,
+    COUNT(si.item_id) as purchase_count,
+    SUM(si.quantity) as total_quantity,
+    MAX(s.created_at) as last_purchase
+FROM sales s
+JOIN sale_items si ON s.sale_id = si.sale_id
+WHERE s.sale_status = 'COMPLETED' 
+  AND s.customer_id IS NOT NULL
+GROUP BY s.customer_id, si.product_id;
+
+-- AI: Product affinity (frequently bought together)
+CREATE OR REPLACE VIEW ai_product_affinity AS
+SELECT 
+    si1.product_id as product1_id,
+    si2.product_id as product2_id,
+    COUNT(DISTINCT si1.sale_id) as co_purchase_count
+FROM sale_items si1
+JOIN sale_items si2 ON si1.sale_id = si2.sale_id 
+    AND si1.product_id < si2.product_id
+JOIN sales s ON si1.sale_id = s.sale_id
+WHERE s.sale_status = 'COMPLETED'
+GROUP BY si1.product_id, si2.product_id
+HAVING co_purchase_count >= 1
+ORDER BY co_purchase_count DESC;
+
+-- AI: Product frequency/popularity (for trending products)
+CREATE OR REPLACE VIEW ai_product_frequency AS
+SELECT 
+    p.product_id,
+    p.name as product_name,
+    COUNT(si.item_id) as purchase_frequency,
+    SUM(si.quantity) as total_units_sold,
+    MAX(s.created_at) as last_sold_date
+FROM products p
+LEFT JOIN sale_items si ON p.product_id = si.product_id
+LEFT JOIN sales s ON si.sale_id = s.sale_id AND s.sale_status = 'COMPLETED'
+WHERE p.is_active = TRUE
+GROUP BY p.product_id, p.name
+ORDER BY purchase_frequency DESC;
+
 -- ═══════════════════════════════════════════════════════════════════
 -- COMPLETE! VERIFICATION AND SUCCESS MESSAGE
 -- ═══════════════════════════════════════════════════════════════════
