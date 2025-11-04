@@ -184,7 +184,7 @@ std::vector<RecommendationScore> AIRecommendations::getFrequentlyBoughtTogether(
     try {
         // Use product affinity data
         std::string query = 
-            "SELECT p2.product_id, p2.name, p2.price, pa.co_purchase_count "
+            "SELECT p2.product_id, p2.product_name, p2.price, pa.co_purchase_count "
             "FROM ai_product_affinity pa "
             "JOIN products p2 ON pa.product2_id = p2.product_id "
             "WHERE pa.product1_id = ? "
@@ -200,7 +200,7 @@ std::vector<RecommendationScore> AIRecommendations::getFrequentlyBoughtTogether(
         
         while (result->next()) {
             int prodId = result->getInt("product_id");
-            std::string name = result->getString("name");
+            std::string name = result->getString("product_name");
             double price = result->getDouble("price");
             int count = result->getInt("co_purchase_count");
             double score = static_cast<double>(count);
@@ -323,7 +323,7 @@ std::vector<RecommendationScore> AIRecommendations::getSimilarProducts(int produ
     try {
         // Get similar products based on category and price range
         std::string query = 
-            "SELECT p2.product_id, p2.name, p2.price, "
+            "SELECT p2.product_id, p2.product_name, p2.price, "
             "       ABS(p1.price - p2.price) as price_diff "
             "FROM products p1, products p2 "
             "WHERE p1.product_id = ? "
@@ -341,7 +341,7 @@ std::vector<RecommendationScore> AIRecommendations::getSimilarProducts(int produ
         
         while (result->next()) {
             int prodId = result->getInt("product_id");
-            std::string name = result->getString("name");
+            std::string name = result->getString("product_name");
             double price = result->getDouble("price");
             double priceDiff = result->getDouble("price_diff");
             
