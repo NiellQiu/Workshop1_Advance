@@ -67,13 +67,13 @@ std::string CustomerManager::generateAutoRemark(const Customer& customer) {
     
     switch(customer.segment) {
         case CustomerSegment::VIP:
-            remark << "⭐ VIP Customer - Lifetime value: $" 
+            remark << "[VIP] VIP Customer - Lifetime value: $" 
                    << std::fixed << std::setprecision(2) << customer.totalPurchases
                    << " | Priority service | Personal shopping recommended";
             break;
             
         case CustomerSegment::PREMIUM:
-            remark << "✨ Premium Customer - Spent: $" 
+            remark << "[PREMIUM] Premium Customer - Spent: $" 
                    << std::fixed << std::setprecision(2) << customer.totalPurchases
                    << " | Exclusive previews | Consider VIP upgrade";
             break;
@@ -120,12 +120,12 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
     try {
         // Validate input
         if (name.empty() || email.empty()) {
-            std::cerr << "❌ Error: Name and email are required!" << std::endl;
+            std::cerr << "[X] Error: Name and email are required!" << std::endl;
             return false;
         }
         
         if (!Utils::isValidEmail(email)) {
-            std::cerr << "❌ Error: Invalid email format!" << std::endl;
+            std::cerr << "[X] Error: Invalid email format!" << std::endl;
             return false;
         }
         
@@ -136,7 +136,7 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
         auto result = checkStmt->executeQuery();
         
         if (result->next()) {
-            std::cerr << "❌ Error: Customer with this email already exists!" << std::endl;
+            std::cerr << "[X] Error: Customer with this email already exists!" << std::endl;
             return false;
         }
         
@@ -156,7 +156,7 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
         
         stmt->executeUpdate();
         
-        std::cout << "\n✅ Customer created successfully!" << std::endl;
+        std::cout << "\n[OK] Customer created successfully!" << std::endl;
         std::cout << "Segment: New Customer" << std::endl;
         std::cout << "Note: Segment will auto-update after purchases" << std::endl;
         
@@ -165,10 +165,10 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
         return true;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "❌ Database error: " << e.what() << std::endl;
+        std::cerr << "[X] Database error: " << e.what() << std::endl;
         return false;
     } catch (std::exception& e) {
-        std::cerr << "❌ Error: " << e.what() << std::endl;
+        std::cerr << "[X] Error: " << e.what() << std::endl;
         return false;
     }
 }
@@ -178,7 +178,7 @@ bool CustomerManager::updateCustomer(int customerId, const std::string& name,
                                      const std::string& remarks) {
     try {
         if (!Utils::isValidEmail(email)) {
-            std::cerr << "❌ Error: Invalid email format!" << std::endl;
+            std::cerr << "[X] Error: Invalid email format!" << std::endl;
             return false;
         }
         
@@ -196,16 +196,16 @@ bool CustomerManager::updateCustomer(int customerId, const std::string& name,
         int affected = stmt->executeUpdate();
         
         if (affected > 0) {
-            std::cout << "✅ Customer updated successfully!" << std::endl;
+            std::cout << "[OK] Customer updated successfully!" << std::endl;
             logActivity("UPDATE_CUSTOMER", "Updated customer ID: " + std::to_string(customerId));
             return true;
         } else {
-            std::cerr << "❌ Customer not found!" << std::endl;
+            std::cerr << "[X] Customer not found!" << std::endl;
             return false;
         }
         
     } catch (sql::SQLException& e) {
-        std::cerr << "❌ Database error: " << e.what() << std::endl;
+        std::cerr << "[X] Database error: " << e.what() << std::endl;
         return false;
     }
 }
@@ -216,7 +216,7 @@ bool CustomerManager::setCustomerSegment(int customerId, CustomerSegment segment
         // Get current customer data
         auto customer = getCustomer(customerId);
         if (!customer) {
-            std::cerr << "❌ Customer not found!" << std::endl;
+            std::cerr << "[X] Customer not found!" << std::endl;
             return false;
         }
         
@@ -246,7 +246,7 @@ bool CustomerManager::setCustomerSegment(int customerId, CustomerSegment segment
         
         stmt->executeUpdate();
         
-        std::cout << "\n✅ Customer segment updated to: " << segmentStr << std::endl;
+        std::cout << "\n[OK] Customer segment updated to: " << segmentStr << std::endl;
         std::cout << "Reason: " << reason << std::endl;
         
         logActivity("UPDATE_SEGMENT", 
@@ -256,7 +256,7 @@ bool CustomerManager::setCustomerSegment(int customerId, CustomerSegment segment
         return true;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "❌ Database error: " << e.what() << std::endl;
+        std::cerr << "[X] Database error: " << e.what() << std::endl;
         return false;
     }
 }
@@ -281,11 +281,11 @@ bool CustomerManager::addCustomerRemark(int customerId, const std::string& remar
         
         stmt->executeUpdate();
         
-        std::cout << "✅ Remark added successfully!" << std::endl;
+        std::cout << "[OK] Remark added successfully!" << std::endl;
         return true;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "❌ Error: " << e.what() << std::endl;
+        std::cerr << "[X] Error: " << e.what() << std::endl;
         return false;
     }
 }
@@ -458,7 +458,7 @@ int CustomerManager::autoUpdateAllSegments() {
     int updatedCount = 0;
     
     try {
-        std::cout << "\n🤖 Auto-updating all customer segments..." << std::endl;
+        std::cout << "\n[*] Auto-updating all customer segments..." << std::endl;
         
         // Get all customers with their purchase data
         std::string query = 
@@ -503,12 +503,12 @@ int CustomerManager::autoUpdateAllSegments() {
                 updateStmt->setInt(3, customerId);
                 updateStmt->executeUpdate();
                 
-                std::cout << "✓ Updated: " << name << " → " << newSegmentStr << std::endl;
+                std::cout << "[OK] Updated: " << name << " -> " << newSegmentStr << std::endl;
                 updatedCount++;
             }
         }
         
-        std::cout << "\n✅ Auto-update complete! " << updatedCount << " customers updated." << std::endl;
+        std::cout << "\n[OK] Auto-update complete! " << updatedCount << " customers updated." << std::endl;
         
         logActivity("AUTO_UPDATE_SEGMENTS", 
                    "Auto-updated " + std::to_string(updatedCount) + " customer segments");
@@ -552,7 +552,7 @@ bool CustomerManager::autoUpdateCustomerSegment(int customerId) {
             stmt->setInt(3, customerId);
             stmt->executeUpdate();
             
-            std::cout << "🤖 Auto-updated customer segment to: " << newSegmentStr << std::endl;
+            std::cout << "[*] Auto-updated customer segment to: " << newSegmentStr << std::endl;
             return true;
         }
         
@@ -608,7 +608,7 @@ std::vector<Customer> CustomerManager::getCustomersNeedingAttention() {
 
 void CustomerManager::displaySegmentStatistics() {
     try {
-        std::cout << "\n========== 📊 CUSTOMER SEGMENT STATISTICS ==========" << std::endl;
+        std::cout << "\n========== CUSTOMER SEGMENT STATISTICS ==========" << std::endl;
         
         std::string query = 
             "SELECT customer_segment, "
@@ -631,9 +631,9 @@ void CustomerManager::displaySegmentStatistics() {
             double avg = result->getDouble("avg_per_customer");
             
             std::string icon;
-            if (segment == "VIP") icon = "⭐";
-            else if (segment == "Premium") icon = "✨";
-            else if (segment == "At-Risk") icon = "⚠️";
+            if (segment == "VIP") icon = "[VIP]";
+            else if (segment == "Premium") icon = "[PREM]";
+            else if (segment == "At-Risk") icon = "[!]";
             else icon = "  ";
             
             std::cout << "\n" << icon << " " << segment << " Segment:" << std::endl;
@@ -674,9 +674,9 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
     
     for (const auto& customer : customers) {
         std::string icon;
-        if (customer.segment == CustomerSegment::VIP) icon = "⭐ ";
-        else if (customer.segment == CustomerSegment::PREMIUM) icon = "✨ ";
-        else if (customer.segment == CustomerSegment::AT_RISK) icon = "⚠️  ";
+        if (customer.segment == CustomerSegment::VIP) icon = "[VIP] ";
+        else if (customer.segment == CustomerSegment::PREMIUM) icon = "[PREM] ";
+        else if (customer.segment == CustomerSegment::AT_RISK) icon = "[!] ";
         else icon = "   ";
         
         std::cout << std::left
@@ -698,7 +698,7 @@ void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
     try {
         auto customer = getCustomer(customerId);
         if (!customer) {
-            std::cerr << "❌ Customer not found!" << std::endl;
+            std::cerr << "[X] Customer not found!" << std::endl;
             return;
         }
         
@@ -750,8 +750,8 @@ bool CustomerManager::deleteCustomer(int customerId) {
         auto result = checkStmt->executeQuery();
         
         if (result->next() && result->getInt("sale_count") > 0) {
-            std::cerr << "❌ Cannot delete customer with purchase history!" << std::endl;
-            std::cerr << "💡 Tip: You can mark them as inactive instead." << std::endl;
+            std::cerr << "[X] Cannot delete customer with purchase history!" << std::endl;
+            std::cerr << "[*] Tip: You can mark them as inactive instead." << std::endl;
             return false;
         }
         
@@ -762,16 +762,16 @@ bool CustomerManager::deleteCustomer(int customerId) {
         int affected = stmt->executeUpdate();
         
         if (affected > 0) {
-            std::cout << "✅ Customer deleted successfully!" << std::endl;
+            std::cout << "[OK] Customer deleted successfully!" << std::endl;
             logActivity("DELETE_CUSTOMER", "Deleted customer ID: " + std::to_string(customerId));
             return true;
         } else {
-            std::cerr << "❌ Customer not found!" << std::endl;
+            std::cerr << "[X] Customer not found!" << std::endl;
             return false;
         }
         
     } catch (sql::SQLException& e) {
-        std::cerr << "❌ Database error: " << e.what() << std::endl;
+        std::cerr << "[X] Database error: " << e.what() << std::endl;
         return false;
     }
 }
@@ -797,7 +797,7 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
         std::cout << "========================================" << std::endl;
         std::cout << "Customer: " << customer->name << std::endl;
         std::cout << "Email: " << customer->email << std::endl;
-        std::cout << "Current Total Points: " << customer->loyaltyPoints << " ⭐" << std::endl;
+        std::cout << "Current Total Points: " << customer->loyaltyPoints << " pts" << std::endl;
         std::cout << "========================================\n" << std::endl;
         
         // Query loyalty points history
@@ -875,7 +875,7 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
             if (totalRedeemed > 0) {
                 std::cout << "Total Redeemed: " << totalRedeemed << " points 🎁" << std::endl;
             }
-            std::cout << "Current Balance: " << customer->loyaltyPoints << " points ⭐" << std::endl;
+            std::cout << "Current Balance: " << customer->loyaltyPoints << " pts" << std::endl;
             
             if (count >= 50) {
                 std::cout << "\n(Showing last 50 transactions)" << std::endl;

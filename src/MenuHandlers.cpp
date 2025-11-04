@@ -153,10 +153,10 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                         pstmt->setString(1, username);
                         int deleted = pstmt->executeUpdate();
                         
-                        std::cout << "✅ Account unlocked! Cleared " << deleted << " failed login attempts." << std::endl;
-                        std::cout << "✅ User '" << username << "' can now login again." << std::endl;
+                        std::cout << "[OK] Account unlocked! Cleared " << deleted << " failed login attempts." << std::endl;
+                        std::cout << "[OK] User '" << username << "' can now login again." << std::endl;
                     } catch (sql::SQLException& e) {
-                        std::cerr << "❌ Error unlocking account: " << e.what() << std::endl;
+                        std::cerr << "[X] Error unlocking account: " << e.what() << std::endl;
                     }
                 }
                 Utils::pause();
@@ -299,7 +299,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
 void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
     try {
         Utils::clearScreen();
-        std::cout << "\n========== 👥 CUSTOMER MANAGEMENT ==========" << std::endl;
+        std::cout << "\n========== CUSTOMER MANAGEMENT ==========" << std::endl;
         std::cout << "1. View All Customers" << std::endl;
         std::cout << "2. Search Customer" << std::endl;
         std::cout << "3. Add New Customer" << std::endl;
@@ -307,9 +307,9 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
         std::cout << "5. View Customer Details & History" << std::endl;
         std::cout << "6. Add Customer Remark/Note" << std::endl;
         std::cout << "7. View by Segment (VIP, Premium, etc.)" << std::endl;
-        std::cout << "8. 🤖 Auto-Update All Segments" << std::endl;
-        std::cout << "9. 📊 View Segment Statistics" << std::endl;
-        std::cout << "10. ⚠️ Customers Needing Attention" << std::endl;
+        std::cout << "8. Auto-Update All Segments" << std::endl;
+        std::cout << "9. View Segment Statistics" << std::endl;
+        std::cout << "10. Customers Needing Attention" << std::endl;
         std::cout << "0. Back to Main Menu" << std::endl;
         std::cout << "============================================" << std::endl;
         
@@ -342,11 +342,11 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 std::string remarks = getInput("Initial Remarks (optional): ");
                 
                 if (customerManager.createCustomer(name, email, phone, remarks)) {
-                    std::cout << "✅ Customer created successfully!" << std::endl;
+                    std::cout << "[OK] Customer created successfully!" << std::endl;
                 } else {
-                    std::cerr << "❌ Failed to create customer!" << std::endl;
+                    std::cerr << "[X] Failed to create customer!" << std::endl;
                 }
-                std::cout << "\n💡 Note: Customer starts as 'New' and will auto-update" << std::endl;
+                std::cout << "\n[*] Note: Customer starts as 'New' and will auto-update" << std::endl;
                 std::cout << "         to VIP/Premium/Regular based on spending!" << std::endl;
                 Utils::pause();
                 break;
@@ -357,7 +357,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 
                 auto customer = customerManager.getCustomer(customerId);
                 if (!customer) {
-                    std::cerr << "❌ Customer not found!" << std::endl;
+                    std::cerr << "[X] Customer not found!" << std::endl;
                     Utils::pause();
                     break;
                 }
@@ -425,11 +425,11 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             
             case 7: {
                 std::cout << "\n=== Select Segment ===" << std::endl;
-                std::cout << "1. VIP (⭐ Top customers $20,000+)" << std::endl;
-                std::cout << "2. Premium (✨ Good customers $5,000+)" << std::endl;
+                std::cout << "1. VIP (Top customers $20,000+)" << std::endl;
+                std::cout << "2. Premium (Good customers $5,000+)" << std::endl;
                 std::cout << "3. Regular (Standard customers $500+)" << std::endl;
                 std::cout << "4. New (First-time buyers)" << std::endl;
-                std::cout << "5. At-Risk (⚠️ Inactive 90+ days)" << std::endl;
+                std::cout << "5. At-Risk (Inactive 90+ days)" << std::endl;
                 
                 int segChoice = getIntInput("Choice: ", 1, 5);
                 
@@ -450,7 +450,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 8: {
-                std::cout << "\n🤖 AUTO-UPDATING ALL CUSTOMER SEGMENTS..." << std::endl;
+                std::cout << "\n[*] AUTO-UPDATING ALL CUSTOMER SEGMENTS..." << std::endl;
                 std::cout << "This will automatically update customer segments based on:" << std::endl;
                 std::cout << "  - VIP: $20,000+ total spending" << std::endl;
                 std::cout << "  - Premium: $5,000-$19,999 spending" << std::endl;
@@ -476,13 +476,13 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 10: {
-                std::cout << "\n⚠️  CUSTOMERS NEEDING ATTENTION" << std::endl;
+                std::cout << "\n[!] CUSTOMERS NEEDING ATTENTION" << std::endl;
                 std::cout << "Showing At-Risk customers and New customers without 2nd purchase:\n" << std::endl;
                 auto customers = customerManager.getCustomersNeedingAttention();
                 customerManager.displayCustomers(customers);
                 
                 if (!customers.empty()) {
-                    std::cout << "\n💡 Recommended Actions:" << std::endl;
+                    std::cout << "\n[*] Recommended Actions:" << std::endl;
                     std::cout << "   - At-Risk customers: Send win-back offer" << std::endl;
                     std::cout << "   - New customers: Send 2nd purchase coupon" << std::endl;
                 }
@@ -670,9 +670,9 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     
                 } else if (customerChoice == 2) {
                     // NEW CUSTOMER (Quick Add)
-                    std::cout << "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
-                    std::cout << "   ➕ QUICK ADD NEW CUSTOMER" << std::endl;
-                    std::cout << "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
+                    std::cout << "\n---------------------------------------" << std::endl;
+                    std::cout << "   QUICK ADD NEW CUSTOMER" << std::endl;
+                    std::cout << "---------------------------------------" << std::endl;
                     std::string name = getInput("Customer Name: ");
                     std::string phone = getInput("Phone Number: ");
                     std::string email = getInput("Email (optional, press Enter to skip): ");
@@ -683,8 +683,8 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                         auto customers = tempCM.searchCustomers(email.empty() ? name : email);
                         if (!customers.empty()) {
                             customerId = customers[0].getCustomerId();  // customers[0] is Customer object, not pointer
-                            std::cout << "✓ New customer added successfully! ID: " << customerId << std::endl;
-                            std::cout << "✓ Customer will earn loyalty points from this purchase!" << std::endl;
+                            std::cout << "[OK] New customer added successfully! ID: " << customerId << std::endl;
+                            std::cout << "[OK] Customer will earn loyalty points from this purchase!" << std::endl;
                         } else {
                             customerId = 0;
                         }
@@ -695,10 +695,10 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     
                 } else if (customerChoice == 3) {
                     // WALK-IN MEMBER (Quick Register)
-                    std::cout << "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
-                    std::cout << "   👤 WALK-IN MEMBER REGISTRATION" << std::endl;
-                    std::cout << "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
-                    std::cout << "💡 Capture customer info to track loyalty points" << std::endl;
+                    std::cout << "\n---------------------------------------" << std::endl;
+                    std::cout << "   WALK-IN MEMBER REGISTRATION" << std::endl;
+                    std::cout << "---------------------------------------" << std::endl;
+                    std::cout << "[*] Capture customer info to track loyalty points" << std::endl;
                     std::cout << std::endl;
                     
                     std::string name = getInput("Customer Name: ");
@@ -723,9 +723,9 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             auto customers = tempCM.searchCustomers(finalEmail.empty() ? name : finalEmail);
                             if (!customers.empty()) {
                                 customerId = customers[0].getCustomerId();  // customers[0] is Customer object, not pointer
-                                std::cout << "\n✓ Walk-in member registered successfully! ID: " << customerId << std::endl;
-                                std::cout << "✓ Customer will earn loyalty points from this purchase!" << std::endl;
-                                std::cout << "✓ They can return and provide ID: " << customerId << " for future purchases" << std::endl;
+                                std::cout << "\n[OK] Walk-in member registered successfully! ID: " << customerId << std::endl;
+                                std::cout << "[OK] Customer will earn loyalty points from this purchase!" << std::endl;
+                                std::cout << "[OK] They can return and provide ID: " << customerId << " for future purchases" << std::endl;
                             } else {
                                 customerId = 0;
                             }
@@ -737,12 +737,12 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     
                 } else {
                     // WALK-IN GUEST (Anonymous)
-                    std::cout << "\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
-                    std::cout << "   👥 WALK-IN GUEST (ANONYMOUS)" << std::endl;
-                    std::cout << "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" << std::endl;
+                    std::cout << "\n---------------------------------------" << std::endl;
+                    std::cout << "   WALK-IN GUEST (ANONYMOUS)" << std::endl;
+                    std::cout << "---------------------------------------" << std::endl;
                     customerId = 0;
-                    std::cout << "✓ Proceeding without customer record" << std::endl;
-                    std::cout << "⚠️  Note: No loyalty points will be accumulated" << std::endl;
+                    std::cout << "[OK] Proceeding without customer record" << std::endl;
+                    std::cout << "[!] Note: No loyalty points will be accumulated" << std::endl;
                 }
                 
                 // PAYMENT
@@ -766,9 +766,9 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 double payment = getDoubleInput("Payment Amount: ");
                 
                 if (salesModule.checkout(customerId, method, payment)) {
-                    std::cout << "\n✓ Transaction completed successfully!" << std::endl;
+                    std::cout << "\n[OK] Transaction completed successfully!" << std::endl;
                     if (customerId > 0) {
-                        std::cout << "✓ Customer totals and segment updated automatically!" << std::endl;
+                        std::cout << "[OK] Customer totals and segment updated automatically!" << std::endl;
                     }
                 }
                 
@@ -880,7 +880,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
 void MenuHandlers::handleAIFeatures(User* currentUser) {
     try {
         Utils::clearScreen();
-        std::cout << "\n========== 🤖 AI FEATURES ==========" << std::endl;
+        std::cout << "\n========== AI FEATURES ==========" << std::endl;
         std::cout << "1. Product Recommendations" << std::endl;
         std::cout << "2. Inventory Forecasting" << std::endl;
         std::cout << "3. Sales Analytics & Trends" << std::endl;
@@ -1207,7 +1207,7 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
             input = Utils::trim(input);
             
             if (input.empty()) {
-                std::cout << "⚠️  Input cannot be empty. Please try again." << std::endl;
+                std::cout << "[!] Input cannot be empty. Please try again." << std::endl;
                 continue;
             }
             
@@ -1215,15 +1215,15 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
                 if (result >= min && result <= max) {
                     return result;
                 }
-                std::cout << "⚠️  Amount must be between $" << std::fixed << std::setprecision(2) 
+                std::cout << "[!] Amount must be between $" << std::fixed << std::setprecision(2) 
                          << min << " and $" << max << std::endl;
-                std::cout << "💡 Example: 100.50 or 1500.75" << std::endl;
+                std::cout << "[*] Example: 100.50 or 1500.75" << std::endl;
             } else {
-                std::cout << "⚠️  Invalid input! Please enter a DECIMAL NUMBER." << std::endl;
-                std::cout << "💡 Examples: 10.50, 100.00, 2500.99" << std::endl;
+                std::cout << "[!] Invalid input! Please enter a DECIMAL NUMBER." << std::endl;
+                std::cout << "[*] Examples: 10.50, 100.00, 2500.99" << std::endl;
             }
         } catch (...) {
-            std::cerr << "⚠️  Unexpected error. Please try again." << std::endl;
+            std::cerr << "[!] Unexpected error. Please try again." << std::endl;
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         }
