@@ -141,13 +141,13 @@ std::vector<RecommendationScore> AIRecommendations::getPersonalizedRecommendatio
             "SELECT DISTINCT p.product_id, p.product_name, p.price, "
             "       (SELECT COUNT(*) FROM ai_customer_patterns ap "
             "        WHERE ap.product_id = p.product_id AND ap.customer_id = ?) as already_bought, "
-            "       pf.frequency_score "
+            "       pf.purchase_frequency "
             "FROM products p "
             "LEFT JOIN ai_product_frequency pf ON p.product_id = pf.product_id "
             "WHERE p.stock_quantity > 0 "
             "  AND p.is_active = TRUE "
             "HAVING already_bought = 0 "
-            "ORDER BY pf.frequency_score DESC, p.price DESC "
+            "ORDER BY pf.purchase_frequency DESC, p.price DESC "
             "LIMIT ?";
         
         auto stmt = db->prepareStatement(query);
@@ -159,7 +159,7 @@ std::vector<RecommendationScore> AIRecommendations::getPersonalizedRecommendatio
             int productId = result->getInt("product_id");
             std::string name = result->getString("product_name");
             double price = result->getDouble("price");
-            double score = result->isNull("frequency_score") ? 0.0 : result->getDouble("frequency_score");
+            double score = result->isNull("purchase_frequency") ? 0.0 : static_cast<double>(result->getInt("purchase_frequency"));
             
             std::ostringstream reason;
             reason << "Popular item ($" << std::fixed << std::setprecision(2) << price << ")";
@@ -184,13 +184,13 @@ std::vector<RecommendationScore> AIRecommendations::getFrequentlyBoughtTogether(
     try {
         // Use product affinity data
         std::string query = 
-            "SELECT p2.product_id, p2.name, p2.price, pa.affinity_score "
+            "SELECT p2.product_id, p2.name, p2.price, pa.co_purchase_count "
             "FROM ai_product_affinity pa "
             "JOIN products p2 ON pa.product2_id = p2.product_id "
             "WHERE pa.product1_id = ? "
             "  AND p2.stock_quantity > 0 "
             "  AND p2.is_active = TRUE "
-            "ORDER BY pa.affinity_score DESC "
+            "ORDER BY pa.co_purchase_count DESC "
             "LIMIT ?";
         
         auto stmt = db->prepareStatement(query);
@@ -202,11 +202,11 @@ std::vector<RecommendationScore> AIRecommendations::getFrequentlyBoughtTogether(
             int prodId = result->getInt("product_id");
             std::string name = result->getString("name");
             double price = result->getDouble("price");
-            double score = result->getDouble("affinity_score");
+            int count = result->getInt("co_purchase_count");
+            double score = static_cast<double>(count);
             
             std::ostringstream reason;
-            reason << "Often bought together (" << std::fixed << std::setprecision(0) 
-                   << (score * 100) << "% affinity)";
+            reason << "Often bought together (" << count << " times)";
             
             recommendations.emplace_back(prodId, name, score, reason.str());
         }
