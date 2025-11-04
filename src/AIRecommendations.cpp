@@ -374,7 +374,7 @@ bool AIRecommendations::trainModel() {
             std::cout << "   - Product affinities: " << productAffinityMatrix.size() << " products" << std::endl;
             return true;
         } else {
-            std::cout << "??  AI model training incomplete (some data missing)" << std::endl;
+            std::cout << "[!] AI model training incomplete (some data missing)" << std::endl;
             return false;
         }
         
