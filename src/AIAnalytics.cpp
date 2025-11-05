@@ -288,6 +288,115 @@ std::vector<ProductPerformance> AIAnalytics::getTopProducts(int topN) {
     return products;
 }
 
+std::vector<ProductPerformance> AIAnalytics::getTopProductsByUnitsSold(int topN) {
+    std::vector<ProductPerformance> products;
+    
+    try {
+        std::string query = 
+            "SELECT p.product_id, p.product_name, c.category_name, "
+            "       COUNT(si.item_id) as units_sold, "
+            "       SUM(si.total) as revenue, "
+            "       AVG((si.unit_price - p.cost) / si.unit_price * 100) as profit_margin "
+            "FROM products p "
+            "JOIN sale_items si ON p.product_id = si.product_id "
+            "JOIN sales s ON si.sale_id = s.sale_id "
+            "LEFT JOIN categories c ON p.category_id = c.category_id "
+            "WHERE s.sale_status = 'COMPLETED' "
+            "GROUP BY p.product_id, p.product_name, c.category_name "
+            "ORDER BY units_sold DESC "
+            "LIMIT ?";
+        
+        auto stmt = db->prepareStatement(query);
+        stmt->setInt(1, topN);
+        auto result = stmt->executeQuery();
+        
+        while (result->next()) {
+            ProductPerformance prod;
+            prod.productId = result->getInt("product_id");
+            prod.productName = result->getString("product_name");
+            prod.category = result->isNull("category_name") ? "Uncategorized" : result->getString("category_name");
+            prod.unitsSold = result->getInt("units_sold");
+            prod.revenue = result->getDouble("revenue");
+            prod.profitMargin = result->isNull("profit_margin") ? 0.0 : result->getDouble("profit_margin");
+            
+            // Performance rating based on units sold
+            if (prod.unitsSold > 100) {
+                prod.performanceRating = "EXCELLENT";
+            } else if (prod.unitsSold > 50) {
+                prod.performanceRating = "GOOD";
+            } else if (prod.unitsSold > 20) {
+                prod.performanceRating = "AVERAGE";
+            } else {
+                prod.performanceRating = "POOR";
+            }
+            
+            prod.growthTrend = 0.0;
+            
+            products.push_back(prod);
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error getting top products by units: " << e.what() << std::endl;
+    }
+    
+    return products;
+}
+
+std::vector<ProductPerformance> AIAnalytics::getTopProductsByProfit(int topN) {
+    std::vector<ProductPerformance> products;
+    
+    try {
+        std::string query = 
+            "SELECT p.product_id, p.product_name, c.category_name, "
+            "       COUNT(si.item_id) as units_sold, "
+            "       SUM(si.total) as revenue, "
+            "       AVG((si.unit_price - p.cost) / si.unit_price * 100) as profit_margin, "
+            "       SUM(si.total - (si.quantity * p.cost)) as total_profit "
+            "FROM products p "
+            "JOIN sale_items si ON p.product_id = si.product_id "
+            "JOIN sales s ON si.sale_id = s.sale_id "
+            "LEFT JOIN categories c ON p.category_id = c.category_id "
+            "WHERE s.sale_status = 'COMPLETED' AND p.cost > 0 "
+            "GROUP BY p.product_id, p.product_name, c.category_name "
+            "ORDER BY profit_margin DESC "
+            "LIMIT ?";
+        
+        auto stmt = db->prepareStatement(query);
+        stmt->setInt(1, topN);
+        auto result = stmt->executeQuery();
+        
+        while (result->next()) {
+            ProductPerformance prod;
+            prod.productId = result->getInt("product_id");
+            prod.productName = result->getString("product_name");
+            prod.category = result->isNull("category_name") ? "Uncategorized" : result->getString("category_name");
+            prod.unitsSold = result->getInt("units_sold");
+            prod.revenue = result->getDouble("revenue");
+            prod.profitMargin = result->isNull("profit_margin") ? 0.0 : result->getDouble("profit_margin");
+            
+            // Performance rating based on profit margin
+            if (prod.profitMargin > 50) {
+                prod.performanceRating = "EXCELLENT";
+            } else if (prod.profitMargin > 30) {
+                prod.performanceRating = "GOOD";
+            } else if (prod.profitMargin > 15) {
+                prod.performanceRating = "AVERAGE";
+            } else {
+                prod.performanceRating = "POOR";
+            }
+            
+            prod.growthTrend = 0.0;
+            
+            products.push_back(prod);
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Error getting top products by profit: " << e.what() << std::endl;
+    }
+    
+    return products;
+}
+
 std::vector<ProductPerformance> AIAnalytics::getUnderperformingProducts(int topN) {
     std::vector<ProductPerformance> products;
     
@@ -525,14 +634,38 @@ void AIAnalytics::displayAnalyticsDashboard() {
     else std::cout << "[NEEDS ATTENTION]";
     std::cout << "\n" << std::endl;
     
-    // Top Products (Ranked by Revenue)
-    auto topProducts = getTopProducts(5);
-    if (!topProducts.empty()) {
-        std::cout << "Top 5 Products (RANKED BY REVENUE):" << std::endl;
-        for (int i = 0; i < static_cast<int>(topProducts.size()); i++) {
-            std::cout << "  " << (i+1) << ". " << topProducts[i].productName 
-                      << " - Revenue: $" << std::fixed << std::setprecision(2) << topProducts[i].revenue 
-                      << " (" << topProducts[i].unitsSold << " units)" << std::endl;
+    // Top 5 Products by Revenue
+    auto topProductsRevenue = getTopProducts(5);
+    if (!topProductsRevenue.empty()) {
+        std::cout << "Top 5 Products (BY REVENUE):" << std::endl;
+        for (int i = 0; i < static_cast<int>(topProductsRevenue.size()); i++) {
+            std::cout << "  " << (i+1) << ". " << topProductsRevenue[i].productName 
+                      << " - Revenue: $" << std::fixed << std::setprecision(2) << topProductsRevenue[i].revenue 
+                      << " (" << topProductsRevenue[i].unitsSold << " units)" << std::endl;
+        }
+        std::cout << std::endl;
+    }
+    
+    // Top 5 Products by Units Sold
+    auto topProductsUnits = getTopProductsByUnitsSold(5);
+    if (!topProductsUnits.empty()) {
+        std::cout << "Top 5 Best-Selling Products (BY UNITS SOLD):" << std::endl;
+        for (int i = 0; i < static_cast<int>(topProductsUnits.size()); i++) {
+            std::cout << "  " << (i+1) << ". " << topProductsUnits[i].productName 
+                      << " - " << topProductsUnits[i].unitsSold << " units sold"
+                      << " (Revenue: $" << std::fixed << std::setprecision(2) << topProductsUnits[i].revenue << ")" << std::endl;
+        }
+        std::cout << std::endl;
+    }
+    
+    // Top 5 Products by Profit Margin
+    auto topProductsProfit = getTopProductsByProfit(5);
+    if (!topProductsProfit.empty()) {
+        std::cout << "Top 5 Most Profitable Products (BY PROFIT MARGIN):" << std::endl;
+        for (int i = 0; i < static_cast<int>(topProductsProfit.size()); i++) {
+            std::cout << "  " << (i+1) << ". " << topProductsProfit[i].productName 
+                      << " - " << std::fixed << std::setprecision(1) << topProductsProfit[i].profitMargin << "% margin"
+                      << " (Revenue: $" << std::setprecision(2) << topProductsProfit[i].revenue << ")" << std::endl;
         }
         std::cout << std::endl;
     }

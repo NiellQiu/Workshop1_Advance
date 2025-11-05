@@ -112,9 +112,19 @@ public:
     std::vector<CustomerSegmentAnalysis> analyzeCustomerSegments();
     
     /**
-     * Get top performing products
+     * Get top performing products (by revenue)
      */
     std::vector<ProductPerformance> getTopProducts(int topN = 10);
+    
+    /**
+     * Get top selling products (by units sold)
+     */
+    std::vector<ProductPerformance> getTopProductsByUnitsSold(int topN = 10);
+    
+    /**
+     * Get most profitable products (by profit margin)
+     */
+    std::vector<ProductPerformance> getTopProductsByProfit(int topN = 10);
     
     /**
      * Get underperforming products (candidates for discount/removal)

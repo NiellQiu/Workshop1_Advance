@@ -1132,27 +1132,117 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         break;
                     }
                     case 4: {
-                        int topN = getIntInput("How many products (1-20): ", 1, 20);
-                        auto products = aiAnalytics.getTopProducts(topN);
+                        // Top Products Submenu
+                        Utils::clearScreen();
+                        std::cout << "\n=== TOP PRODUCTS ANALYSIS ===" << std::endl;
+                        std::cout << "Select Ranking Criteria:" << std::endl;
+                        std::cout << "1. Top 5 by Revenue (Highest earning products)" << std::endl;
+                        std::cout << "2. Top 5 by Units Sold (Most popular products)" << std::endl;
+                        std::cout << "3. Top 5 by Profit Margin (Most profitable products)" << std::endl;
+                        std::cout << "4. Custom Top N by Revenue" << std::endl;
+                        std::cout << "0. Back" << std::endl;
                         
-                        std::cout << "\n=== Top " << topN << " Products (RANKED BY REVENUE) ===" << std::endl;
-                        std::cout << "[*] Products are ranked by total revenue generated\n" << std::endl;
+                        int topChoice = getIntInput("Choice: ", 0, 4);
                         
-                        std::cout << std::left << std::setw(5) << "Rank" 
-                                  << std::setw(35) << "Product Name"
-                                  << std::setw(15) << "Revenue"
-                                  << std::setw(12) << "Units Sold"
-                                  << std::setw(15) << "Rating" << std::endl;
-                        std::cout << std::string(82, '-') << std::endl;
-                        
-                        for (int i = 0; i < static_cast<int>(products.size()); i++) {
-                            std::cout << std::left << std::setw(5) << (i+1) 
-                                      << std::setw(35) << products[i].productName 
-                                      << std::setw(15) << Utils::formatCurrency(products[i].revenue)
-                                      << std::setw(12) << products[i].unitsSold
-                                      << std::setw(15) << products[i].performanceRating << std::endl;
+                        switch (topChoice) {
+                            case 1: {
+                                // Top 5 by Revenue
+                                auto products = aiAnalytics.getTopProducts(5);
+                                
+                                std::cout << "\n=== TOP 5 PRODUCTS (RANKED BY REVENUE) ===" << std::endl;
+                                std::cout << "[*] These products generated the highest total revenue\n" << std::endl;
+                                
+                                std::cout << std::left << std::setw(5) << "Rank" 
+                                          << std::setw(35) << "Product Name"
+                                          << std::setw(15) << "Revenue"
+                                          << std::setw(12) << "Units Sold"
+                                          << std::setw(15) << "Rating" << std::endl;
+                                std::cout << std::string(82, '-') << std::endl;
+                                
+                                for (int i = 0; i < static_cast<int>(products.size()); i++) {
+                                    std::cout << std::left << std::setw(5) << (i+1) 
+                                              << std::setw(35) << products[i].productName 
+                                              << std::setw(15) << Utils::formatCurrency(products[i].revenue)
+                                              << std::setw(12) << products[i].unitsSold
+                                              << std::setw(15) << products[i].performanceRating << std::endl;
+                                }
+                                Utils::pause();
+                                break;
+                            }
+                            case 2: {
+                                // Top 5 by Units Sold
+                                auto products = aiAnalytics.getTopProductsByUnitsSold(5);
+                                
+                                std::cout << "\n=== TOP 5 PRODUCTS (RANKED BY UNITS SOLD) ===" << std::endl;
+                                std::cout << "[*] These are the best-selling products by quantity\n" << std::endl;
+                                
+                                std::cout << std::left << std::setw(5) << "Rank" 
+                                          << std::setw(35) << "Product Name"
+                                          << std::setw(12) << "Units Sold"
+                                          << std::setw(15) << "Revenue"
+                                          << std::setw(15) << "Rating" << std::endl;
+                                std::cout << std::string(82, '-') << std::endl;
+                                
+                                for (int i = 0; i < static_cast<int>(products.size()); i++) {
+                                    std::cout << std::left << std::setw(5) << (i+1) 
+                                              << std::setw(35) << products[i].productName 
+                                              << std::setw(12) << products[i].unitsSold
+                                              << std::setw(15) << Utils::formatCurrency(products[i].revenue)
+                                              << std::setw(15) << products[i].performanceRating << std::endl;
+                                }
+                                Utils::pause();
+                                break;
+                            }
+                            case 3: {
+                                // Top 5 by Profit Margin
+                                auto products = aiAnalytics.getTopProductsByProfit(5);
+                                
+                                std::cout << "\n=== TOP 5 PRODUCTS (RANKED BY PROFIT MARGIN) ===" << std::endl;
+                                std::cout << "[*] These products have the highest profit margins\n" << std::endl;
+                                
+                                std::cout << std::left << std::setw(5) << "Rank" 
+                                          << std::setw(35) << "Product Name"
+                                          << std::setw(15) << "Profit Margin"
+                                          << std::setw(15) << "Revenue"
+                                          << std::setw(15) << "Rating" << std::endl;
+                                std::cout << std::string(82, '-') << std::endl;
+                                
+                                for (int i = 0; i < static_cast<int>(products.size()); i++) {
+                                    std::cout << std::left << std::setw(5) << (i+1) 
+                                              << std::setw(35) << products[i].productName 
+                                              << std::setw(15) << (std::to_string((int)products[i].profitMargin) + "%")
+                                              << std::setw(15) << Utils::formatCurrency(products[i].revenue)
+                                              << std::setw(15) << products[i].performanceRating << std::endl;
+                                }
+                                Utils::pause();
+                                break;
+                            }
+                            case 4: {
+                                // Custom Top N by Revenue
+                                int topN = getIntInput("How many products (1-20): ", 1, 20);
+                                auto products = aiAnalytics.getTopProducts(topN);
+                                
+                                std::cout << "\n=== Top " << topN << " Products (RANKED BY REVENUE) ===" << std::endl;
+                                std::cout << "[*] Products are ranked by total revenue generated\n" << std::endl;
+                                
+                                std::cout << std::left << std::setw(5) << "Rank" 
+                                          << std::setw(35) << "Product Name"
+                                          << std::setw(15) << "Revenue"
+                                          << std::setw(12) << "Units Sold"
+                                          << std::setw(15) << "Rating" << std::endl;
+                                std::cout << std::string(82, '-') << std::endl;
+                                
+                                for (int i = 0; i < static_cast<int>(products.size()); i++) {
+                                    std::cout << std::left << std::setw(5) << (i+1) 
+                                              << std::setw(35) << products[i].productName 
+                                              << std::setw(15) << Utils::formatCurrency(products[i].revenue)
+                                              << std::setw(12) << products[i].unitsSold
+                                              << std::setw(15) << products[i].performanceRating << std::endl;
+                                }
+                                Utils::pause();
+                                break;
+                            }
                         }
-                        Utils::pause();
                         break;
                     }
                     case 5: {
