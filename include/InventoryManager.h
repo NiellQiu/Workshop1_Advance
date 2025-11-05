@@ -117,6 +117,11 @@ public:
      * Get inventory transaction history
      */
     void displayTransactionHistory(int productId, int limit = 20);
+    
+    /**
+     * Display available categories
+     */
+    void displayCategories();
 };
 
 #endif // INVENTORY_MANAGER_H

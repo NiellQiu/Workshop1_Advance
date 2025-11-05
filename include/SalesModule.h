@@ -181,6 +181,11 @@ public:
     bool applyCoupon(const std::string& couponCode);
     
     /**
+     * Display available coupons
+     */
+    void displayAvailableCoupons();
+    
+    /**
      * Checkout and process payment
      * @param customerId Customer ID (0 for walk-in/no customer)
      * @param method Payment method

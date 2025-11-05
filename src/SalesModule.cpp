@@ -492,6 +492,96 @@ bool SalesModule::validateCoupon(const std::string& couponCode, double& discount
     }
 }
 
+void SalesModule::displayAvailableCoupons() {
+    try {
+        if (!db || !db->isConnected()) {
+            std::cerr << "Error: Database not connected" << std::endl;
+            return;
+        }
+        
+        std::string currentDate = Utils::getCurrentDate();
+        
+        std::string query = "SELECT coupon_code, description, discount_type, discount_value, "
+                          "min_purchase_amount, max_discount_amount, valid_from, valid_until, "
+                          "usage_limit, times_used, is_active "
+                          "FROM coupons "
+                          "WHERE is_active = 1 AND valid_from <= ? AND valid_until >= ? "
+                          "ORDER BY discount_value DESC";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            std::cerr << "Error preparing statement" << std::endl;
+            return;
+        }
+        
+        pstmt->setString(1, currentDate);
+        pstmt->setString(2, currentDate);
+        
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        
+        if (!res) {
+            std::cerr << "Error fetching coupons" << std::endl;
+            return;
+        }
+        
+        std::cout << "\n========== AVAILABLE COUPONS/VOUCHERS ==========" << std::endl;
+        std::cout << std::left << std::setw(15) << "Code"
+                  << std::setw(30) << "Description"
+                  << std::setw(12) << "Discount"
+                  << std::setw(15) << "Min Purchase"
+                  << std::setw(12) << "Valid Until" << std::endl;
+        std::cout << std::string(84, '=') << std::endl;
+        
+        int count = 0;
+        while (res->next()) {
+            std::string couponCode = res->getString("coupon_code");
+            std::string description = res->getString("description");
+            std::string discountType = res->getString("discount_type");
+            double discountValue = res->getDouble("discount_value");
+            double minPurchase = res->getDouble("min_purchase_amount");
+            double maxDiscount = res->getDouble("max_discount_amount");
+            std::string validUntil = res->getString("valid_until");
+            int usageLimit = res->getInt("usage_limit");
+            int timesUsed = res->getInt("times_used");
+            
+            // Check if usage limit reached
+            if (usageLimit > 0 && timesUsed >= usageLimit) {
+                continue;  // Skip this coupon
+            }
+            
+            count++;
+            
+            std::string discountStr;
+            if (discountType == "PERCENTAGE") {
+                discountStr = std::to_string((int)discountValue) + "%";
+                if (maxDiscount > 0) {
+                    discountStr += " (max " + Utils::formatCurrency(maxDiscount) + ")";
+                }
+            } else {
+                discountStr = Utils::formatCurrency(discountValue);
+            }
+            
+            std::cout << std::left << std::setw(15) << couponCode
+                      << std::setw(30) << description.substr(0, 28)
+                      << std::setw(12) << discountStr
+                      << std::setw(15) << Utils::formatCurrency(minPurchase)
+                      << std::setw(12) << validUntil << std::endl;
+        }
+        
+        std::cout << std::string(84, '=') << std::endl;
+        std::cout << "Total: " << count << " active coupons" << std::endl;
+        
+        if (count == 0) {
+            std::cout << "\n[!] No active coupons available at this time." << std::endl;
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+    } catch (...) {
+        std::cerr << "Error displaying coupons" << std::endl;
+    }
+}
+
 bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentAmount) {
     try {
         if (!currentUser) {
@@ -631,6 +721,39 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
                 if (couponStmt) {
                     couponStmt->setString(1, currentSale.getDiscountValue());
                     couponStmt->executeUpdate();
+                }
+            }
+            
+            // UPDATE CUSTOMER: total_purchases, loyalty_points, last_purchase_date
+            if (customerId > 0) {
+                // Update customer totals
+                std::string updateCustomerQuery = 
+                    "UPDATE customers SET "
+                    "total_purchases = total_purchases + ?, "
+                    "loyalty_points = loyalty_points + ?, "
+                    "last_purchase_date = CURDATE() "
+                    "WHERE customer_id = ?";
+                
+                auto custStmt = db->prepareStatement(updateCustomerQuery);
+                if (custStmt) {
+                    custStmt->setDouble(1, currentSale.getTotalAmount());
+                    custStmt->setInt(2, loyaltyPoints);
+                    custStmt->setInt(3, customerId);
+                    custStmt->executeUpdate();
+                }
+                
+                // Insert loyalty points transaction record
+                std::string loyaltyQuery = 
+                    "INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) "
+                    "VALUES (?, ?, 'EARNED', ?, ?)";
+                
+                auto loyaltyStmt = db->prepareStatement(loyaltyQuery);
+                if (loyaltyStmt) {
+                    loyaltyStmt->setInt(1, customerId);
+                    loyaltyStmt->setInt(2, loyaltyPoints);
+                    loyaltyStmt->setInt(3, saleId);
+                    loyaltyStmt->setString(4, "Earned from sale #" + saleNumber);
+                    loyaltyStmt->executeUpdate();
                 }
             }
             

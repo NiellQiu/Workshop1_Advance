@@ -832,3 +832,50 @@ void InventoryManager::displayTransactionHistory(int productId, int limit) {
         std::cerr << "Error displaying transaction history" << std::endl;
     }
 }
+
+void InventoryManager::displayCategories() {
+    try {
+        if (!db || !db->isConnected()) {
+            std::cerr << "Error: Database not connected" << std::endl;
+            return;
+        }
+        
+        std::string query = "SELECT category_id, category_name, description, tax_rate "
+                          "FROM categories ORDER BY category_name";
+        
+        auto res = db->executeQuery(query);
+        
+        if (!res) {
+            std::cerr << "Error fetching categories" << std::endl;
+            return;
+        }
+        
+        std::cout << "\n========== AVAILABLE CATEGORIES ==========" << std::endl;
+        std::cout << std::left << std::setw(5) << "ID"
+                  << std::setw(25) << "Category Name"
+                  << std::setw(40) << "Description"
+                  << std::setw(10) << "Tax Rate" << std::endl;
+        std::cout << std::string(80, '=') << std::endl;
+        
+        int count = 0;
+        while (res->next()) {
+            count++;
+            std::cout << std::left << std::setw(5) << res->getInt("category_id")
+                      << std::setw(25) << res->getString("category_name")
+                      << std::setw(40) << res->getString("description")
+                      << std::setw(10) << (res->getDouble("tax_rate")) << "%" << std::endl;
+        }
+        
+        std::cout << std::string(80, '=') << std::endl;
+        std::cout << "Total: " << count << " categories" << std::endl;
+        
+        if (count == 0) {
+            std::cout << "\n[!] No categories found in database!" << std::endl;
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+    } catch (...) {
+        std::cerr << "Error displaying categories" << std::endl;
+    }
+}

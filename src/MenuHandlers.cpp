@@ -201,10 +201,35 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 2: {
-                std::string barcode = getInput("Barcode: ");
-                std::string name = getInput("Product Name: ");
+                std::cout << "\n=== Add New Product ===" << std::endl;
+                std::cout << "[*] Enter 0 at any prompt to cancel\n" << std::endl;
+                
+                // Show available categories first
+                invManager.displayCategories();
+                std::cout << std::endl;
+                
+                std::string barcode = getInput("Barcode (or 0 to cancel): ");
+                if (barcode == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
+                std::string name = getInput("Product Name (or 0 to cancel): ");
+                if (name == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
                 std::string description = getInput("Description: ");
-                int categoryId = getIntInput("Category ID: ", 1);
+                int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
+                if (categoryId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
                 double price = getDoubleInput("Price: ");
                 double cost = getDoubleInput("Cost: ");
                 int stock = getIntInput("Initial Stock: ", 0);
@@ -218,16 +243,34 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 3: {
-                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                std::cout << "\n=== Update Product ===" << std::endl;
+                std::cout << "[*] Enter 0 to cancel\n" << std::endl;
                 int productId = getIntInput("Enter Product ID to update: ", 0);
                 if (productId == 0) {
                     std::cout << "Operation cancelled." << std::endl;
                     Utils::pause();
                     break;
                 }
-                std::string name = getInput("Product Name: ");
+                
+                // Show available categories
+                invManager.displayCategories();
+                std::cout << std::endl;
+                
+                std::string name = getInput("Product Name (or 0 to cancel): ");
+                if (name == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
                 std::string description = getInput("Description: ");
-                int categoryId = getIntInput("Category ID: ", 1);
+                int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
+                if (categoryId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
                 double price = getDoubleInput("Price: ");
                 double cost = getDoubleInput("Cost: ");
                 int reorderLevel = getIntInput("Reorder Level: ", 0);
@@ -336,8 +379,22 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             
             case 3: {
                 std::cout << "\n=== Add New Customer ===" << std::endl;
-                std::string name = getInput("Full Name: ");
-                std::string email = getInput("Email: ");
+                std::cout << "[*] Enter 0 to cancel\n" << std::endl;
+                
+                std::string name = getInput("Full Name (or 0 to cancel): ");
+                if (name == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
+                std::string email = getInput("Email (or 0 to cancel): ");
+                if (email == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
                 std::string phone = getInput("Phone (optional): ");
                 std::string remarks = getInput("Initial Remarks (optional): ");
                 
@@ -353,7 +410,13 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 4: {
-                int customerId = getIntInput("Customer ID to update: ", 1);
+                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                int customerId = getIntInput("Customer ID to update (or 0 to cancel): ", 0);
+                if (customerId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
                 
                 auto customer = customerManager.getCustomer(customerId);
                 if (!customer) {
@@ -598,7 +661,20 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             }
             
             case 8: {
-                std::string couponCode = getInput("Coupon Code: ");
+                std::cout << "\n=== Apply Coupon/Voucher ===" << std::endl;
+                std::cout << "[*] Enter 0 to cancel\n" << std::endl;
+                
+                // Show available coupons first
+                salesModule.displayAvailableCoupons();
+                std::cout << std::endl;
+                
+                std::string couponCode = getInput("Coupon Code (or 0 to cancel): ");
+                if (couponCode == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
                 salesModule.applyCoupon(couponCode);
                 salesModule.displayCart();
                 Utils::pause();
@@ -1059,12 +1135,22 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         int topN = getIntInput("How many products (1-20): ", 1, 20);
                         auto products = aiAnalytics.getTopProducts(topN);
                         
-                        std::cout << "\n=== Top " << topN << " Products ===" << std::endl;
+                        std::cout << "\n=== Top " << topN << " Products (RANKED BY REVENUE) ===" << std::endl;
+                        std::cout << "[*] Products are ranked by total revenue generated\n" << std::endl;
+                        
+                        std::cout << std::left << std::setw(5) << "Rank" 
+                                  << std::setw(35) << "Product Name"
+                                  << std::setw(15) << "Revenue"
+                                  << std::setw(12) << "Units Sold"
+                                  << std::setw(15) << "Rating" << std::endl;
+                        std::cout << std::string(82, '-') << std::endl;
+                        
                         for (int i = 0; i < static_cast<int>(products.size()); i++) {
-                            std::cout << (i+1) << ". " << products[i].productName 
-                                      << " - $" << std::fixed << std::setprecision(2) 
-                                      << products[i].revenue << " (" << products[i].performanceRating 
-                                      << ")" << std::endl;
+                            std::cout << std::left << std::setw(5) << (i+1) 
+                                      << std::setw(35) << products[i].productName 
+                                      << std::setw(15) << Utils::formatCurrency(products[i].revenue)
+                                      << std::setw(12) << products[i].unitsSold
+                                      << std::setw(15) << products[i].performanceRating << std::endl;
                         }
                         Utils::pause();
                         break;
@@ -1072,9 +1158,12 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                     case 5: {
                         auto products = aiAnalytics.getUnderperformingProducts(10);
                         
-                        std::cout << "\n=== Underperforming Products ===" << std::endl;
+                        std::cout << "\n=== Underperforming Products (RANKED BY LOWEST REVENUE) ===" << std::endl;
+                        std::cout << "[*] Products with low sales volume or revenue\n" << std::endl;
+                        
                         for (int i = 0; i < static_cast<int>(products.size()); i++) {
                             std::cout << (i+1) << ". " << products[i].productName 
+                                      << " - Revenue: " << Utils::formatCurrency(products[i].revenue)
                                       << " - " << products[i].unitsSold << " units sold"
                                       << " ($" << std::fixed << std::setprecision(2) 
                                       << products[i].revenue << ")" << std::endl;

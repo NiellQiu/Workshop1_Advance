@@ -525,13 +525,14 @@ void AIAnalytics::displayAnalyticsDashboard() {
     else std::cout << "[NEEDS ATTENTION]";
     std::cout << "\n" << std::endl;
     
-    // Top Products
+    // Top Products (Ranked by Revenue)
     auto topProducts = getTopProducts(5);
     if (!topProducts.empty()) {
-        std::cout << "Top 5 Products by Revenue:" << std::endl;
+        std::cout << "Top 5 Products (RANKED BY REVENUE):" << std::endl;
         for (int i = 0; i < static_cast<int>(topProducts.size()); i++) {
             std::cout << "  " << (i+1) << ". " << topProducts[i].productName 
-                      << " - $" << std::fixed << std::setprecision(2) << topProducts[i].revenue << std::endl;
+                      << " - Revenue: $" << std::fixed << std::setprecision(2) << topProducts[i].revenue 
+                      << " (" << topProducts[i].unitsSold << " units)" << std::endl;
         }
         std::cout << std::endl;
     }
