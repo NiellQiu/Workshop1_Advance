@@ -885,10 +885,11 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
         std::cout << "5. Daily Sales Report" << std::endl;
         std::cout << "6. Monthly Sales Report" << std::endl;
         std::cout << "7. Product Performance Report" << std::endl;
+        std::cout << "8. Business Analytics Dashboard (AI)" << std::endl;
         std::cout << "0. Back to Main Menu" << std::endl;
         std::cout << "=======================================" << std::endl;
         
-        int choice = getIntInput("Enter your choice: ", 0, 7);
+        int choice = getIntInput("Enter your choice: ", 0, 8);
         
         switch (choice) {
             case 0:
@@ -939,6 +940,38 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 reportingModule.generateProductPerformanceReport(startDate, endDate);
+                Utils::pause();
+                break;
+            }
+            
+            case 8: {
+                // Business Analytics Dashboard - AI powered overview
+                AIAnalytics aiAnalytics(reportingModule.getCurrentUser());
+                
+                // Get current date for display
+                time_t now = time(0);
+                tm* ltm = localtime(&now);
+                char dateBuffer[20];
+                strftime(dateBuffer, sizeof(dateBuffer), "%Y-%m-%d", ltm);
+                std::string currentDate(dateBuffer);
+                
+                // Calculate 30 days ago for data range
+                time_t thirtyDaysAgo = now - (30 * 24 * 60 * 60);
+                tm* thirtyDaysAgoTm = localtime(&thirtyDaysAgo);
+                char startDateBuffer[20];
+                strftime(startDateBuffer, sizeof(startDateBuffer), "%Y-%m-%d", thirtyDaysAgoTm);
+                std::string startDate(startDateBuffer);
+                
+                Utils::clearScreen();
+                std::cout << "\n========================================" << std::endl;
+                std::cout << "  BUSINESS ANALYTICS DASHBOARD (AI)" << std::endl;
+                std::cout << "========================================" << std::endl;
+                std::cout << "[*] Data Period: Last 30 Days" << std::endl;
+                std::cout << "[*] Date Range: " << startDate << " to " << currentDate << std::endl;
+                std::cout << "[*] Generated: " << currentDate << std::endl;
+                std::cout << "========================================\n" << std::endl;
+                
+                aiAnalytics.displayAnalyticsDashboard();
                 Utils::pause();
                 break;
             }
@@ -1195,14 +1228,6 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         break;
                     }
                 }
-                break;
-            }
-            
-            case 4: {
-                // Analytics Dashboard
-                AIAnalytics aiAnalytics(currentUser);
-                aiAnalytics.displayAnalyticsDashboard();
-                Utils::pause();
                 break;
             }
         }

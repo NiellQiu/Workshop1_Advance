@@ -113,6 +113,11 @@ public:
      * Check if user has permission to view reports
      */
     bool hasReportPermission() const;
+    
+    /**
+     * Get current user (for AI Analytics integration)
+     */
+    User* getCurrentUser() const { return currentUser; }
 };
 
 #endif // REPORTING_MODULE_H

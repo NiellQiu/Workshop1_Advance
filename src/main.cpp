@@ -100,6 +100,46 @@ int main() {
                         User* currentUser = authManager.getCurrentUser();
                         if (currentUser) {
                             persistentSalesModule = std::make_unique<SalesModule>(currentUser);
+                            
+                            // AUTO LOW STOCK ALERT ON LOGIN (like a proper system!)
+                            InventoryManager invManager(currentUser);
+                            auto lowStockProducts = invManager.getLowStockProducts();
+                            
+                            if (!lowStockProducts.empty()) {
+                                Utils::clearScreen();
+                                std::cout << "\n" << std::string(60, '=') << std::endl;
+                                std::cout << "  [!] LOW STOCK ALERT - IMMEDIATE ATTENTION REQUIRED" << std::endl;
+                                std::cout << std::string(60, '=') << std::endl;
+                                std::cout << "[*] " << lowStockProducts.size() << " product(s) are running low on stock!" << std::endl;
+                                std::cout << "[*] Please review and reorder inventory as needed.\n" << std::endl;
+                                
+                                std::cout << std::left << std::setw(5) << "ID"
+                                          << std::setw(30) << "Product Name"
+                                          << std::setw(12) << "Stock"
+                                          << std::setw(15) << "Reorder Level" << std::endl;
+                                std::cout << std::string(60, '-') << std::endl;
+                                
+                                int displayCount = 0;
+                                for (const auto& product : lowStockProducts) {
+                                    if (displayCount >= 10) break;  // Show max 10 products
+                                    if (product) {
+                                        std::cout << std::left << std::setw(5) << product->getProductId()
+                                                  << std::setw(30) << product->getName().substr(0, 28)
+                                                  << std::setw(12) << product->getStockQuantity()
+                                                  << std::setw(15) << product->getReorderLevel() << std::endl;
+                                        displayCount++;
+                                    }
+                                }
+                                
+                                if (lowStockProducts.size() > 10) {
+                                    std::cout << "\n[*] ..." << (lowStockProducts.size() - 10) 
+                                              << " more products. Check Inventory Management for full list." << std::endl;
+                                }
+                                
+                                std::cout << std::string(60, '=') << std::endl;
+                                std::cout << "\nPress Enter to continue to main menu...";
+                                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                            }
                         }
                     } else if (choice == 2) {
                         std::cout << "\nThank you for using Designer Retail Management System!" << std::endl;
