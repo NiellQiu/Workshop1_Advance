@@ -957,85 +957,18 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
     try {
         Utils::clearScreen();
         std::cout << "\n========== AI FEATURES ==========" << std::endl;
-        std::cout << "1. Product Recommendations" << std::endl;
-        std::cout << "2. Inventory Forecasting" << std::endl;
-        std::cout << "3. Sales Analytics & Trends" << std::endl;
-        std::cout << "4. Analytics Dashboard" << std::endl;
+        std::cout << "1. Inventory Forecasting & Demand Prediction" << std::endl;
+        std::cout << "2. Sales Analytics & Trends" << std::endl;
         std::cout << "0. Back to Main Menu" << std::endl;
         std::cout << "=======================================" << std::endl;
         
-        int choice = getIntInput("Enter your choice: ", 0, 4);
+        int choice = getIntInput("Enter your choice: ", 0, 2);
         
         switch (choice) {
             case 0:
                 return;
                 
             case 1: {
-                // AI Product Recommendations
-                AIRecommendations aiRec(currentUser);
-                
-                Utils::clearScreen();
-                std::cout << "\n=== Product Recommendations ===" << std::endl;
-                std::cout << "1. Personalized for Customer" << std::endl;
-                std::cout << "2. Frequently Bought Together" << std::endl;
-                std::cout << "3. Trending Products" << std::endl;
-                std::cout << "4. Similar Products" << std::endl;
-                std::cout << "0. Back" << std::endl;
-                
-                int recChoice = getIntInput("Choice: ", 0, 4);
-                
-                switch (recChoice) {
-                    case 1: {
-                        std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
-                        int customerId = getIntInput("Customer ID: ", 0);
-                        if (customerId == 0) {
-                            std::cout << "Operation cancelled." << std::endl;
-                            Utils::pause();
-                            break;
-                        }
-                        auto recs = aiRec.getPersonalizedRecommendations(customerId, 5);
-                        aiRec.displayRecommendations(recs);
-                        Utils::pause();
-                        break;
-                    }
-                    case 2: {
-                        std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
-                        int productId = getIntInput("Product ID: ", 0);
-                        if (productId == 0) {
-                            std::cout << "Operation cancelled." << std::endl;
-                            Utils::pause();
-                            break;
-                        }
-                        auto recs = aiRec.getFrequentlyBoughtTogether(productId, 5);
-                        aiRec.displayRecommendations(recs);
-                        Utils::pause();
-                        break;
-                    }
-                    case 3: {
-                        int days = getIntInput("Days back (7-90): ", 7, 90);
-                        auto recs = aiRec.getTrendingProducts(days, 10);
-                        aiRec.displayRecommendations(recs);
-                        Utils::pause();
-                        break;
-                    }
-                    case 4: {
-                        std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
-                        int productId = getIntInput("Product ID: ", 0);
-                        if (productId == 0) {
-                            std::cout << "Operation cancelled." << std::endl;
-                            Utils::pause();
-                            break;
-                        }
-                        auto recs = aiRec.getSimilarProducts(productId, 5);
-                        aiRec.displayRecommendations(recs);
-                        Utils::pause();
-                        break;
-                    }
-                }
-                break;
-            }
-            
-            case 2: {
                 // AI Inventory Forecasting
                 AIForecasting aiForec(currentUser);
                 
@@ -1093,7 +1026,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                 break;
             }
             
-            case 3: {
+            case 2: {
                 // AI Sales Analytics
                 AIAnalytics aiAnalytics(currentUser);
                 
