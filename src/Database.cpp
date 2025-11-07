@@ -10,13 +10,15 @@ Database::Database() : driver(nullptr), connection(nullptr), port(3306) {
 
 Database::~Database() {
     try {
-        if (connection && !connection->isClosed()) {
-            connection->close();
+        // IMPORTANT: In Release mode, MySQL driver may be destroyed before this destructor
+        // So we use reset() instead of close() to avoid accessing potentially invalid driver
+        if (connection) {
+            // Just reset the connection pointer without calling close()
+            // This avoids accessing the MySQL driver which may already be destroyed
+            connection.reset();
         }
-    } catch (sql::SQLException& e) {
-        std::cerr << "Error closing database connection: " << e.what() << std::endl;
     } catch (...) {
-        std::cerr << "Unknown error closing database connection" << std::endl;
+        // Suppress all exceptions in destructor to prevent terminate()
     }
 }
 
@@ -113,34 +115,48 @@ bool Database::reconnect() {
 }
 
 bool Database::isConnected() {
-    std::lock_guard<std::mutex> lock(mutex_);
-    
     try {
+        std::lock_guard<std::mutex> lock(mutex_);
+        
         if (!connection) {
             return false;
         }
         
-        return !connection->isClosed();
+        // Protect against accessing connection during shutdown
+        try {
+            return !connection->isClosed();
+        } catch (...) {
+            // If isClosed() fails (e.g., driver destroyed), assume disconnected
+            return false;
+        }
         
-    } catch (sql::SQLException& e) {
-        std::cerr << "Error checking connection status: " << e.what() << std::endl;
-        return false;
     } catch (...) {
         return false;
     }
 }
 
 sql::Connection* Database::getConnection() {
-    std::lock_guard<std::mutex> lock(mutex_);
-    
     try {
-        if (!connection || connection->isClosed()) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        
+        if (!connection) {
             std::cerr << "Error: Database not connected" << std::endl;
             return nullptr;
         }
+        
+        // Protect against accessing connection during shutdown
+        try {
+            if (connection->isClosed()) {
+                std::cerr << "Error: Database connection closed" << std::endl;
+                return nullptr;
+            }
+        } catch (...) {
+            // If isClosed() fails (e.g., driver destroyed), return nullptr
+            return nullptr;
+        }
+        
         return connection.get();
     } catch (...) {
-        std::cerr << "Error: Cannot get connection" << std::endl;
         return nullptr;
     }
 }
