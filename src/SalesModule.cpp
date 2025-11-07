@@ -260,21 +260,26 @@ void SalesModule::displayCart() {
         
         Utils::printSeparator(widths);
         
-        std::cout << std::right << std::setw(75) << "Subtotal: " 
-                  << Utils::formatCurrency(currentSale.getSubtotal()) << std::endl;
+        std::cout << "\n";
+        std::cout << UI::COLOR_BRIGHT_YELLOW << std::right << std::setw(75) << "Subtotal: " 
+                  << Utils::formatCurrency(currentSale.getSubtotal()) << UI::COLOR_RESET << std::endl;
         
         if (currentSale.getDiscountAmount() > 0) {
-            std::cout << std::right << std::setw(75) << "Discount: -"
-                      << Utils::formatCurrency(currentSale.getDiscountAmount()) << std::endl;
+            std::cout << UI::COLOR_BRIGHT_GREEN << std::right << std::setw(75) << "Discount: -"
+                      << Utils::formatCurrency(currentSale.getDiscountAmount()) << UI::COLOR_RESET << std::endl;
         }
         
-        std::cout << std::right << std::setw(75) << "Tax: "
-                  << Utils::formatCurrency(currentSale.getTaxAmount()) << std::endl;
+        std::cout << UI::COLOR_BRIGHT_YELLOW << std::right << std::setw(75) << "Tax: "
+                  << Utils::formatCurrency(currentSale.getTaxAmount()) << UI::COLOR_RESET << std::endl;
         
-        std::cout << std::right << std::setw(75) << "TOTAL: "
-                  << Utils::formatCurrency(currentSale.getTotalAmount()) << std::endl;
+        std::cout << "\n";
+        std::cout << UI::COLOR_BRIGHT_GREEN << UI::COLOR_BOLD << std::right << std::setw(75) << "╔═══════════════════════════════════╗" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::COLOR_BRIGHT_GREEN << UI::COLOR_BOLD << std::right << std::setw(60) << "║  💰 TOTAL TO PAY: " 
+                  << Utils::formatCurrency(currentSale.getTotalAmount()) << "  ║" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::COLOR_BRIGHT_GREEN << UI::COLOR_BOLD << std::right << std::setw(75) << "╚═══════════════════════════════════╝" << UI::COLOR_RESET << std::endl;
         
-        std::cout << "====================================" << std::endl;
+        std::cout << "\n" << UI::COLOR_BRIGHT_CYAN << std::right << std::setw(75) << "👉 Enter this amount to proceed with checkout" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::COLOR_CYAN << std::right << std::setw(75) << "=====================================" << UI::COLOR_RESET << std::endl;
         
     } catch (...) {
         std::cerr << "Error displaying cart" << std::endl;

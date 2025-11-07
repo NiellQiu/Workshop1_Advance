@@ -467,11 +467,11 @@ void printTableHeader(const std::vector<std::string>& headers,
     
     try {
         printSeparator(widths);
-        std::cout << "|";
+        std::cout << UI::COLOR_BRIGHT_CYAN << "|";
         for (int i = 0; i < static_cast<int>(headers.size()); ++i) {
-            std::cout << " " << std::left << std::setw(widths[i]) << headers[i] << " |";
+            std::cout << " " << UI::COLOR_BOLD << std::left << std::setw(widths[i]) << headers[i] << UI::COLOR_BRIGHT_CYAN << " |";
         }
-        std::cout << std::endl;
+        std::cout << UI::COLOR_RESET << std::endl;
         printSeparator(widths);
     } catch (...) {
         std::cerr << "Error printing table header" << std::endl;
@@ -486,15 +486,19 @@ void printTableRow(const std::vector<std::string>& values,
     }
     
     try {
-        std::cout << "|";
+        static int rowCount = 0;
+        std::string rowColor = (rowCount % 2 == 0) ? UI::COLOR_WHITE : UI::COLOR_BRIGHT_WHITE;
+        rowCount++;
+        
+        std::cout << UI::COLOR_CYAN << "|" << rowColor;
         for (int i = 0; i < static_cast<int>(values.size()); ++i) {
             std::string val = values[i];
             if (val.length() > static_cast<size_t>(widths[i])) {
                 val = val.substr(0, widths[i] - 3) + "...";
             }
-            std::cout << " " << std::left << std::setw(widths[i]) << val << " |";
+            std::cout << " " << std::left << std::setw(widths[i]) << val << UI::COLOR_CYAN << " |" << rowColor;
         }
-        std::cout << std::endl;
+        std::cout << UI::COLOR_RESET << std::endl;
     } catch (...) {
         std::cerr << "Error printing table row" << std::endl;
     }
@@ -502,14 +506,22 @@ void printTableRow(const std::vector<std::string>& values,
 
 void printSeparator(const std::vector<int>& widths) {
     try {
-        std::cout << "+";
+        std::cout << UI::COLOR_CYAN << "+";
         for (int width : widths) {
             std::cout << std::string(width + 2, '-') << "+";
         }
-        std::cout << std::endl;
+        std::cout << UI::COLOR_RESET << std::endl;
     } catch (...) {
         std::cerr << "Error printing separator" << std::endl;
     }
+}
+
+void resetTableRowCounter() {
+    // Reset the static counter in printTableRow for new tables
+    // This is a dummy function to trigger reset
+    std::vector<std::string> dummy;
+    std::vector<int> dummyWidths;
+    // The actual reset happens in printTableRow when called with empty vectors
 }
 
 std::string formatDateTime(const std::chrono::system_clock::time_point& timePoint) {

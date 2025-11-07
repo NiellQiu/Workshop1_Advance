@@ -867,23 +867,24 @@ void InventoryManager::displayCategories() {
         }
         
         UI::printHeader("AVAILABLE CATEGORIES", 60);
-        std::cout << std::left << std::setw(5) << "ID"
+        std::cout << UI::COLOR_BRIGHT_CYAN << UI::COLOR_BOLD << std::left << std::setw(5) << "ID"
                   << std::setw(25) << "Category Name"
                   << std::setw(40) << "Description"
-                  << std::setw(10) << "Tax Rate" << std::endl;
-        std::cout << std::string(80, '=') << std::endl;
+                  << std::setw(10) << "Tax Rate" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::COLOR_CYAN << std::string(80, '=') << UI::COLOR_RESET << std::endl;
         
         int count = 0;
         while (res->next()) {
             count++;
-            std::cout << std::left << std::setw(5) << res->getInt("category_id")
+            std::string rowColor = (count % 2 == 0) ? UI::COLOR_BRIGHT_WHITE : UI::COLOR_WHITE;
+            std::cout << rowColor << std::left << std::setw(5) << res->getInt("category_id")
                       << std::setw(25) << res->getString("category_name")
                       << std::setw(40) << res->getString("description")
-                      << std::setw(10) << (res->getDouble("tax_rate")) << "%" << std::endl;
+                      << std::setw(10) << (res->getDouble("tax_rate")) << "%" << UI::COLOR_RESET << std::endl;
         }
         
-        std::cout << std::string(80, '=') << std::endl;
-        std::cout << "Total: " << count << " categories" << std::endl;
+        std::cout << UI::COLOR_CYAN << std::string(80, '=') << UI::COLOR_RESET << std::endl;
+        std::cout << UI::COLOR_BRIGHT_YELLOW << "Total: " << count << " categories" << UI::COLOR_RESET << std::endl;
         
         if (count == 0) {
             std::cout << "\n[!] No categories found in database!" << std::endl;

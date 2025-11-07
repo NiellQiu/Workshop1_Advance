@@ -833,7 +833,7 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
                   << std::setw(10) << "Points"
                   << std::setw(20) << "Sale Number"
                   << "Notes" << std::endl;
-        std::cout << std::string(80, '-') << std::endl;
+        std::cout << UI::COLOR_CYAN << std::string(80, '-') << UI::COLOR_RESET << std::endl;
         
         while (result->next()) {
             count++;
@@ -868,7 +868,7 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
         if (count == 0) {
             std::cout << "No transactions yet. Make a purchase to earn points!" << std::endl;
         } else {
-            std::cout << std::string(80, '-') << std::endl;
+            std::cout << UI::COLOR_CYAN << std::string(80, '-') << UI::COLOR_RESET << std::endl;
             UI::printSectionTitle("=== SUMMARY ===");
             std::cout << "Total Transactions: " << count << std::endl;
             std::cout << "Total Earned: " << totalEarned << " points [+]" << std::endl;

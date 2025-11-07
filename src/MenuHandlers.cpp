@@ -1151,7 +1151,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                                           << std::setw(15) << "Revenue"
                                           << std::setw(12) << "Units Sold"
                                           << std::setw(15) << "Rating" << std::endl;
-                                std::cout << std::string(82, '-') << std::endl;
+                                std::cout << UI::COLOR_CYAN << std::string(82, '-') << UI::COLOR_RESET << std::endl;
                                 
                                 for (int i = 0; i < static_cast<int>(products.size()); i++) {
                                     std::cout << std::left << std::setw(5) << (i+1) 
@@ -1175,7 +1175,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                                           << std::setw(12) << "Units Sold"
                                           << std::setw(15) << "Revenue"
                                           << std::setw(15) << "Rating" << std::endl;
-                                std::cout << std::string(82, '-') << std::endl;
+                                std::cout << UI::COLOR_CYAN << std::string(82, '-') << UI::COLOR_RESET << std::endl;
                                 
                                 for (int i = 0; i < static_cast<int>(products.size()); i++) {
                                     std::cout << std::left << std::setw(5) << (i+1) 
@@ -1199,7 +1199,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                                           << std::setw(15) << "Profit Margin"
                                           << std::setw(15) << "Revenue"
                                           << std::setw(15) << "Rating" << std::endl;
-                                std::cout << std::string(82, '-') << std::endl;
+                                std::cout << UI::COLOR_CYAN << std::string(82, '-') << UI::COLOR_RESET << std::endl;
                                 
                                 for (int i = 0; i < static_cast<int>(products.size()); i++) {
                                     std::cout << std::left << std::setw(5) << (i+1) 
@@ -1225,7 +1225,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                                           << std::setw(15) << "Revenue"
                                           << std::setw(12) << "Units Sold"
                                           << std::setw(15) << "Rating" << std::endl;
-                                std::cout << std::string(82, '-') << std::endl;
+                                std::cout << UI::COLOR_CYAN << std::string(82, '-') << UI::COLOR_RESET << std::endl;
                                 
                                 for (int i = 0; i < static_cast<int>(products.size()); i++) {
                                     std::cout << std::left << std::setw(5) << (i+1) 
