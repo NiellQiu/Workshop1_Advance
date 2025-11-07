@@ -35,27 +35,21 @@ CREATE TABLE users (
     INDEX idx_role (role)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Activity logs table
+-- Activity logs table (unified logging including login attempts)
 CREATE TABLE activity_logs (
     log_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    activity_type VARCHAR(50) NOT NULL,
+    user_id INT NULL,                      -- NULL for failed logins (user not found)
+    username VARCHAR(50),                  -- Store username for failed login tracking
+    activity_type VARCHAR(50) NOT NULL,    -- 'LOGIN_SUCCESS', 'LOGIN_FAILED', 'CREATE_SALE', etc.
     description TEXT,
     ip_address VARCHAR(45),
+    success BOOLEAN DEFAULT TRUE,          -- Track success/failure status
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
     INDEX idx_user_id (user_id),
+    INDEX idx_username (username),
+    INDEX idx_activity_type (activity_type),
     INDEX idx_created_at (created_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Login attempts table
-CREATE TABLE login_attempts (
-    attempt_id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) NOT NULL,
-    ip_address VARCHAR(45),
-    success BOOLEAN NOT NULL,
-    attempt_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Categories table

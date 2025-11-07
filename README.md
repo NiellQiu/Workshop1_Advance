@@ -102,6 +102,35 @@ A comprehensive retail management system built with C++ and MySQL, featuring AI-
 
 ---
 
+## ??? Database Optimization
+
+### Unified Activity Logging
+
+The system uses an **optimized database schema** with **10 tables** (reduced from 11):
+
+#### ✅ Merged Tables
+- **`login_attempts`** → **`activity_logs`** (Unified logging table)
+  - Single source of truth for all system events
+  - Tracks both successful and failed login attempts
+  - Maintains complete audit trail with username tracking
+  - Includes fields: `user_id`, `username`, `activity_type`, `description`, `ip_address`, `success`
+
+#### ? Benefits
+- ✅ **Simplified queries** - All activity in one place
+- ✅ **Better audit trail** - Complete user activity timeline
+- ✅ **Reduced complexity** - Fewer tables to maintain
+- ✅ **Easier reporting** - Single table for all logs
+
+#### ? Activity Types
+- `LOGIN_SUCCESS` - Successful login
+- `LOGIN_FAILED` - Failed login attempt
+- `CREATE_SALE` - Sale transaction
+- `UPDATE_INVENTORY` - Stock changes
+- `CREATE_USER` - User management
+- And more...
+
+---
+
 ## ?? System Requirements
 
 ### Software Requirements
@@ -242,11 +271,10 @@ Workshop1_B032410668\
 - ? sale_items
 - ? loyalty_points
 - ? inventory_transactions
-- ? activity_logs
+- ? activity_logs (now includes login tracking)
 - ? coupons
 - ? suppliers
 - ? purchase_orders
-- ? login_attempts
 - ? system_settings
 
 **Check that these views exist:**

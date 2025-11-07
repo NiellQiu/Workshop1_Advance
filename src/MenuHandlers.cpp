@@ -147,7 +147,8 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 if (Utils::toLowerCase(confirm) == "yes") {
                     Database* db = Database::getInstance();
                     try {
-                        std::string query = "DELETE FROM login_attempts WHERE username = ? AND success = FALSE";
+                        std::string query = "DELETE FROM activity_logs WHERE username = ? "
+                                          "AND activity_type = 'LOGIN_FAILED' AND success = FALSE";
                         auto pstmt = db->prepareStatement(query);
                         pstmt->setString(1, username);
                         int deleted = pstmt->executeUpdate();

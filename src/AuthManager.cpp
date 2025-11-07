@@ -354,13 +354,27 @@ void AuthManager::logLoginAttempt(const std::string& username, bool success) {
             }
         }
         
-        // Log to login_attempts table
-        std::string logQuery = "INSERT INTO login_attempts (username, success, ip_address, attempt_time) "
-                             "VALUES (?, ?, '127.0.0.1', NOW())";
+        // Log to activity_logs table (unified logging)
+        std::string activityType = success ? "LOGIN_SUCCESS" : "LOGIN_FAILED";
+        std::string description = success ? 
+            "User " + username + " logged in successfully" : 
+            "Failed login attempt for username: " + username;
+        
+        std::string logQuery = "INSERT INTO activity_logs "
+                             "(user_id, username, activity_type, description, ip_address, success) "
+                             "VALUES (?, ?, ?, ?, '127.0.0.1', ?)";
         auto logStmt = db->prepareStatement(logQuery);
         if (logStmt) {
-            logStmt->setString(1, username);
-            logStmt->setBoolean(2, success);
+            // user_id is NULL for failed logins (we don't have it yet)
+            if (currentUser && success) {
+                logStmt->setInt(1, currentUser->getUserId());
+            } else {
+                logStmt->setNull(1, sql::DataType::INTEGER);
+            }
+            logStmt->setString(2, username);
+            logStmt->setString(3, activityType);
+            logStmt->setString(4, description);
+            logStmt->setBoolean(5, success);
             logStmt->executeUpdate();
         }
         
