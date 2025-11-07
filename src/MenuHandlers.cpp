@@ -963,14 +963,28 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 
                 // Get current date for display
                 time_t now = time(0);
-                tm* ltm = localtime(&now);
+                tm ltm_struct;
+                tm* ltm;
+                #ifdef _WIN32
+                    localtime_s(&ltm_struct, &now);
+                    ltm = &ltm_struct;
+                #else
+                    ltm = localtime(&now);
+                #endif
                 char dateBuffer[20];
                 strftime(dateBuffer, sizeof(dateBuffer), "%Y-%m-%d", ltm);
                 std::string currentDate(dateBuffer);
                 
                 // Calculate 30 days ago for data range
                 time_t thirtyDaysAgo = now - (30 * 24 * 60 * 60);
-                tm* thirtyDaysAgoTm = localtime(&thirtyDaysAgo);
+                tm thirtyDaysAgoTm_struct;
+                tm* thirtyDaysAgoTm;
+                #ifdef _WIN32
+                    localtime_s(&thirtyDaysAgoTm_struct, &thirtyDaysAgo);
+                    thirtyDaysAgoTm = &thirtyDaysAgoTm_struct;
+                #else
+                    thirtyDaysAgoTm = localtime(&thirtyDaysAgo);
+                #endif
                 char startDateBuffer[20];
                 strftime(startDateBuffer, sizeof(startDateBuffer), "%Y-%m-%d", thirtyDaysAgoTm);
                 std::string startDate(startDateBuffer);
@@ -1335,7 +1349,7 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
         } catch (...) {
             std::cerr << "[!] Unexpected error. Please try again." << std::endl;
             std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
         }
     }
 }
@@ -1375,7 +1389,7 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
         } catch (...) {
             std::cerr << "[!] Unexpected error. Please try again." << std::endl;
             std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
         }
     }
 }

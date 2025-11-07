@@ -90,8 +90,8 @@ bool safeStringToInt(const std::string& str, int& result) {
         long long val = std::stoll(str, &pos);
         
         if (pos != str.length()) return false;
-        if (val < std::numeric_limits<int>::min() || 
-            val > std::numeric_limits<int>::max()) {
+        if (val < (std::numeric_limits<int>::min)() || 
+            val > (std::numeric_limits<int>::max)()) {
             return false;
         }
         
@@ -374,7 +374,7 @@ void clearScreen() {
 
 void pause() {
     std::cout << "\nPress Enter to continue...";
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
     std::cin.get();
 }
 

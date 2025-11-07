@@ -14,6 +14,12 @@
 #include <limits>
 #include <memory>
 
+// Fix Windows max/min macro conflicts
+#ifdef _WIN32
+#undef max
+#undef min
+#endif
+
 // Windows UTF-8 console support
 #ifdef _WIN32
 #include <windows.h>
@@ -124,7 +130,7 @@ int main() {
                                     if (displayCount >= 10) break;  // Show max 10 products
                                     if (product) {
                                         std::cout << std::left << std::setw(5) << product->getProductId()
-                                                  << std::setw(30) << product->getName().substr(0, 28)
+                                                  << std::setw(30) << product->getProductName().substr(0, 28)
                                                   << std::setw(12) << product->getStockQuantity()
                                                   << std::setw(15) << product->getReorderLevel() << std::endl;
                                         displayCount++;
@@ -138,7 +144,7 @@ int main() {
                                 
                                 std::cout << std::string(60, '=') << std::endl;
                                 std::cout << "\nPress Enter to continue to main menu...";
-                                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                                std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
                             }
                         }
                     } else if (choice == 2) {
