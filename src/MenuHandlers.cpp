@@ -233,7 +233,14 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 double cost = getDoubleInput("Cost: ");
                 int stock = getIntInput("Initial Stock: ", 0);
                 int reorderLevel = getIntInput("Reorder Level: ", 0);
-                std::string supplier = getInput("Supplier: ");
+                
+                // Supplier selection with common DIOR suppliers
+                std::string supplier = selectSupplier();
+                if (supplier == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
                 
                 invManager.addProduct(barcode, name, description, categoryId,
                                      price, cost, stock, reorderLevel, supplier);
@@ -273,7 +280,14 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 double price = getDoubleInput("Price: ");
                 double cost = getDoubleInput("Cost: ");
                 int reorderLevel = getIntInput("Reorder Level: ", 0);
-                std::string supplier = getInput("Supplier: ");
+                
+                // Supplier selection with common DIOR suppliers
+                std::string supplier = selectSupplier();
+                if (supplier == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
                 
                 invManager.updateProduct(productId, name, description, categoryId,
                                         price, cost, reorderLevel, supplier);
@@ -1363,5 +1377,61 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         }
+    }
+}
+
+std::string MenuHandlers::selectSupplier() {
+    try {
+        std::cout << "\n========== SELECT SUPPLIER ==========" << std::endl;
+        std::cout << "Common DIOR Suppliers:" << std::endl;
+        std::cout << "1. Dior Paris (Main Headquarters)" << std::endl;
+        std::cout << "2. Dior Beauty / Christian Dior Parfums" << std::endl;
+        std::cout << "3. LVMH Fashion Group" << std::endl;
+        std::cout << "4. Dior Singapore (Asia Pacific)" << std::endl;
+        std::cout << "5. Dior Hong Kong (Greater China)" << std::endl;
+        std::cout << "6. Dior New York (Americas)" << std::endl;
+        std::cout << "7. Dior London (Europe)" << std::endl;
+        std::cout << "8. [Custom] Enter your own supplier name" << std::endl;
+        std::cout << "0. Cancel" << std::endl;
+        std::cout << "=======================================" << std::endl;
+        
+        int choice = getIntInput("Select supplier (0-8): ", 0, 8);
+        
+        switch (choice) {
+            case 0:
+                return "0";  // Cancel indicator
+            case 1:
+                return "Dior Paris";
+            case 2:
+                return "Dior Beauty";
+            case 3:
+                return "LVMH Fashion Group";
+            case 4:
+                return "Dior Singapore";
+            case 5:
+                return "Dior Hong Kong";
+            case 6:
+                return "Dior New York";
+            case 7:
+                return "Dior London";
+            case 8: {
+                std::cout << "\n[*] Enter custom supplier name:" << std::endl;
+                std::string customSupplier = getInput("Supplier Name: ");
+                if (customSupplier.empty() || customSupplier == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    return "0";
+                }
+                return customSupplier;
+            }
+            default:
+                return "Dior Paris";  // Default fallback
+        }
+        
+    } catch (const std::exception& e) {
+        std::cerr << "Error selecting supplier: " << e.what() << std::endl;
+        return "Dior Paris";  // Safe default
+    } catch (...) {
+        std::cerr << "Unknown error selecting supplier" << std::endl;
+        return "Dior Paris";  // Safe default
     }
 }

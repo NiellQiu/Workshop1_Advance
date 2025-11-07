@@ -58,6 +58,11 @@ public:
      * Get double input with range validation
      */
     static double getDoubleInput(const std::string& prompt, double min = 0.0, double max = 999999.99);
+    
+    /**
+     * Select supplier from common list or enter custom
+     */
+    static std::string selectSupplier();
 };
 
 #endif // MENU_HANDLERS_H
