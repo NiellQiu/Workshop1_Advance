@@ -566,7 +566,7 @@ std::string getLeftPadding(int contentWidth) {
 void printCentered(const std::string& text, const std::string& color) {
     // Calculate visible text length (excluding ANSI codes)
     std::string visibleText = text;
-    size_t visibleLen = text.length();
+    int visibleLen = static_cast<int>(text.length());
     
     std::string padding = getLeftPadding(visibleLen);
     std::cout << padding << color << text << COLOR_RESET << std::endl;
@@ -591,7 +591,9 @@ void printHeader(const std::string& title, int width) {
 void printSectionHeader(const std::string& title, const std::string& icon) {
     std::cout << "\n";
     printDoubleLine();
-    std::string leftPad = getLeftPadding(title.length() + (icon.empty() ? 0 : icon.length() + 1));
+    int titleLen = static_cast<int>(title.length());
+    int iconLen = icon.empty() ? 0 : static_cast<int>(icon.length()) + 1;
+    std::string leftPad = getLeftPadding(titleLen + iconLen);
     if (!icon.empty()) {
         std::cout << leftPad << COLOR_BRIGHT_YELLOW << icon << " " 
                   << COLOR_BRIGHT_WHITE << COLOR_BOLD << title << COLOR_RESET << std::endl;
@@ -599,6 +601,25 @@ void printSectionHeader(const std::string& title, const std::string& icon) {
         std::cout << leftPad << COLOR_BRIGHT_WHITE << COLOR_BOLD << title << COLOR_RESET << std::endl;
     }
     printDoubleLine();
+}
+
+void printSectionTitle(const std::string& title) {
+    // Remove === markers if present and center the text
+    std::string cleanTitle = title;
+    size_t start = cleanTitle.find("===");
+    if (start != std::string::npos) {
+        cleanTitle = cleanTitle.substr(start + 3);
+        size_t end = cleanTitle.rfind("===");
+        if (end != std::string::npos) {
+            cleanTitle = cleanTitle.substr(0, end);
+        }
+    }
+    // Trim spaces
+    cleanTitle = trim(cleanTitle);
+    
+    std::string leftPad = getLeftPadding(static_cast<int>(cleanTitle.length()) + 10);
+    std::cout << "\n" << leftPad << COLOR_BRIGHT_YELLOW << COLOR_BOLD
+              << "=== " << cleanTitle << " ===" << std::endl;
 }
 
 void printLine(char character, int length) {

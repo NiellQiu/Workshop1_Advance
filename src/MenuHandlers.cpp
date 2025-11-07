@@ -1216,7 +1216,8 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                                 int topN = getIntInput("How many products (1-20): ", 1, 20);
                                 auto products = aiAnalytics.getTopProducts(topN);
                                 
-                                UI::printSectionTitle("=== Top " << topN << " Products (RANKED BY REVENUE) ===");
+                                std::string title = "=== Top " + std::to_string(topN) + " Products (RANKED BY REVENUE) ===";
+                                UI::printSectionTitle(title);
                                 std::cout << "[*] Products are ranked by total revenue generated\n" << std::endl;
                                 
                                 std::cout << std::left << std::setw(5) << "Rank" 
@@ -1456,7 +1457,7 @@ std::string MenuHandlers::selectSupplier() {
 // =========================================================================
 
 void MenuHandlers::printMenuHeader(const std::string& title) {
-    std::string leftPad = UI::getLeftPadding(title.length() + 4);
+    std::string leftPad = UI::getLeftPadding(static_cast<int>(title.length()) + 4);
     std::cout << "\n" << leftPad << UI::COLOR_BRIGHT_CYAN << UI::COLOR_BOLD
               << "========== " << title << " ==========" << UI::COLOR_RESET << std::endl;
 }
@@ -1470,7 +1471,7 @@ void MenuHandlers::printMenuOptions(const std::vector<std::string>& options) {
         if (opt.length() > maxLen) maxLen = opt.length();
     }
     
-    std::string leftPad = UI::getLeftPadding(maxLen + 2);
+    std::string leftPad = UI::getLeftPadding(static_cast<int>(maxLen) + 2);
     
     for (const auto& option : options) {
         std::cout << leftPad << UI::COLOR_BRIGHT_GREEN << option << UI::COLOR_RESET << std::endl;
@@ -1482,7 +1483,7 @@ void MenuHandlers::printMenuOptions(const std::vector<std::string>& options) {
 }
 
 void MenuHandlers::printSectionTitle(const std::string& title) {
-    std::string leftPad = UI::getLeftPadding(title.length());
+    std::string leftPad = UI::getLeftPadding(static_cast<int>(title.length()));
     std::cout << "\n" << leftPad << UI::COLOR_BRIGHT_YELLOW << UI::COLOR_BOLD
               << "=== " << title << " ===" << UI::COLOR_RESET << std::endl;
 }

@@ -271,6 +271,11 @@ namespace UI {
     void printSectionHeader(const std::string& title, const std::string& icon = "");
     
     /**
+     * Print section title (alias for compatibility)
+     */
+    void printSectionTitle(const std::string& title);
+    
+    /**
      * Print a simple separator line
      */
     void printLine(char character = '=', int length = STANDARD_WIDTH);
