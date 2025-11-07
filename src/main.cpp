@@ -50,9 +50,14 @@ int main() {
     #endif
     
     try {
-        std::cout << "========================================" << std::endl;
-        std::cout << " DESIGNER RETAIL MANAGEMENT SYSTEM" << std::endl;
-        std::cout << "========================================\n" << std::endl;
+        // Enable colors (cross-platform)
+        UI::enableColors();
+        
+        // Display beautiful startup header
+        std::cout << "\n\n";
+        UI::printHeader("DESIGNER RETAIL MANAGEMENT SYSTEM", 60);
+        UI::printCentered("Version 1.0.0 - Professional Edition", UI::COLOR_BRIGHT_CYAN);
+        std::cout << "\n";
         
         // Initialize configuration
         Config* config = Config::getInstance();
@@ -70,14 +75,15 @@ int main() {
             return 1;
         }
         
-        std::cout << "Connecting to database..." << std::endl;
+        UI::printInfo("Connecting to database...");
         if (!db->connect(config->DB_HOST, config->DB_USER, config->DB_PASSWORD, 
                         config->DB_NAME, config->DB_PORT)) {
-            std::cerr << "\nFatal Error: Database connection failed!" << std::endl;
-            std::cerr << "Please ensure XAMPP MySQL is running and database is created." << std::endl;
-            std::cerr << "Run the database_schema.sql file in phpMyAdmin first." << std::endl;
+            UI::printError("Database connection failed!");
+            UI::printWarning("Please ensure XAMPP MySQL is running and database is created.");
+            UI::printTip("Run 00_CLEAN_DATABASE_SETUP.sql in phpMyAdmin first.");
             return 1;
         }
+        UI::printSuccess("Database connected successfully!");
         
         // Initialize logging system
         Logger::init("logs/system.log");

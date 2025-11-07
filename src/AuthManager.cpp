@@ -46,12 +46,11 @@ bool AuthManager::login(const std::string& username, const std::string& password
         
         // Check if account is locked
         if (isAccountLocked(username)) {
-            std::cerr << "\n+============================================================+" << std::endl;
-            std::cerr << "|  [!] ACCOUNT LOCKED                                        |" << std::endl;
-            std::cerr << "+============================================================+" << std::endl;
-            std::cerr << "\nYour account is temporarily locked due to multiple failed" << std::endl;
-            std::cerr << "login attempts. Please try again later or contact admin." << std::endl;
-            std::cerr << "\n[*] Admin can unlock by running UNLOCK_ACCOUNT.sql" << std::endl;
+            std::cout << "\n";
+            UI::printError("ACCOUNT LOCKED");
+            UI::printWarning("Your account is temporarily locked due to multiple failed");
+            UI::printWarning("login attempts. Please try again later or contact admin.");
+            UI::printTip("Admin can unlock account from User Management menu");
             return false;
         }
         
@@ -76,14 +75,13 @@ bool AuthManager::login(const std::string& username, const std::string& password
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
         if (!res || !res->next()) {
-            std::cerr << "\n+============================================================+" << std::endl;
-            std::cerr << "|  [X] LOGIN FAILED                                          |" << std::endl;
-            std::cerr << "+============================================================+" << std::endl;
-            std::cerr << "\nInvalid username or password" << std::endl;
-            std::cerr << "\n[*] Tips:" << std::endl;
-            std::cerr << "   - Default password: Admin@123 (case-sensitive!)" << std::endl;
-            std::cerr << "   - Try username: danil_manager" << std::endl;
-            std::cerr << "   - Check LOGIN_CREDENTIALS.txt for all accounts" << std::endl;
+            std::cout << "\n";
+            UI::printError("LOGIN FAILED");
+            UI::printWarning("Invalid username or password");
+            std::cout << "\n";
+            UI::printTip("Default password: Admin@123 (case-sensitive!)");
+            UI::printTip("Try username: danil_manager");
+            UI::printTip("Check README.md for all accounts");
             logLoginAttempt(username, false);
             return false;
         }
@@ -96,17 +94,17 @@ bool AuthManager::login(const std::string& username, const std::string& password
         
         // Password verification
         if (inputHash != storedHash) {
-        std::cerr << "\n+============================================================+" << std::endl;
-        std::cerr << "|  [X] LOGIN FAILED - INCORRECT PASSWORD                    |" << std::endl;
-        std::cerr << "+============================================================+" << std::endl;
-            std::cerr << "\nThe password you entered is incorrect." << std::endl;
-            std::cerr << "\n[*] Remember:" << std::endl;
-            std::cerr << "   - Default password: Admin@123" << std::endl;
-            std::cerr << "   - Password is case-sensitive (A is capital!)" << std::endl;
-            std::cerr << "   - @ symbol must be included" << std::endl;
-            std::cerr << "\n[*] Troubleshooting:" << std::endl;
-            std::cerr << "   - If password still fails, run RESET_ALL_PASSWORDS.sql" << std::endl;
-            std::cerr << "   - This resets all accounts to: Admin@123" << std::endl;
+            std::cout << "\n";
+            UI::printError("LOGIN FAILED - INCORRECT PASSWORD");
+            UI::printWarning("The password you entered is incorrect.");
+            std::cout << "\n";
+            UI::printInfo("Remember:");
+            UI::printTip("Default password: Admin@123");
+            UI::printTip("Password is case-sensitive (A is capital!)");
+            UI::printTip("@ symbol must be included");
+            std::cout << "\n";
+            UI::printInfo("Troubleshooting:");
+            UI::printTip("Contact admin to reset your password");
             
             logLoginAttempt(username, false);
             return false;
@@ -149,28 +147,28 @@ bool AuthManager::login(const std::string& username, const std::string& password
         }
         
         // Success message
-        std::cout << "\n+============================================================+" << std::endl;
-        std::cout << "|  [OK] LOGIN SUCCESSFUL                                     |" << std::endl;
-        std::cout << "+============================================================+" << std::endl;
-        std::cout << "\nWelcome, " << currentUser->getFullName() << "!" << std::endl;
-        std::cout << "Email: " << currentUser->getEmail() << std::endl;
-        std::cout << "Role: " << currentUser->getRole() << std::endl;
-        std::cout << "Login time: " << Utils::getCurrentDateTime() << std::endl;
+        std::cout << "\n";
+        UI::printSuccess("LOGIN SUCCESSFUL");
+        std::cout << "\n";
+        UI::printCentered("Welcome, " + currentUser->getFullName() + "!", UI::COLOR_BRIGHT_GREEN + UI::COLOR_BOLD);
+        UI::printCentered("Email: " + currentUser->getEmail(), UI::COLOR_BRIGHT_CYAN);
+        UI::printCentered("Role: " + currentUser->getRole(), UI::COLOR_BRIGHT_YELLOW);
+        UI::printCentered("Login time: " + Utils::getCurrentDateTime(), UI::COLOR_BRIGHT_WHITE);
+        std::cout << "\n";
         
         return true;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "\n+============================================================+" << std::endl;
-        std::cerr << "|  [X] DATABASE ERROR DURING LOGIN                          |" << std::endl;
-        std::cerr << "+============================================================+" << std::endl;
-        std::cerr << "\nDatabase error: " << e.what() << std::endl;
-        std::cerr << "Error code: " << e.getErrorCode() << std::endl;
+        std::cout << "\n";
+        UI::printError("DATABASE ERROR DURING LOGIN");
+        UI::printWarning("Database error: " + std::string(e.what()));
+        UI::printWarning("Error code: " + std::to_string(e.getErrorCode()));
         return false;
     } catch (const std::exception& e) {
-        std::cerr << "\nLogin error: " << e.what() << std::endl;
+        UI::printError("Login error: " + std::string(e.what()));
         return false;
     } catch (...) {
-        std::cerr << "\nUnknown error during login" << std::endl;
+        UI::printError("Unknown error during login");
         return false;
     }
 }

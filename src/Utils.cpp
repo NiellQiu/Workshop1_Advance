@@ -543,66 +543,112 @@ std::string formatDateTime(const std::chrono::system_clock::time_point& timePoin
 
 namespace UI {
 
+void enableColors() {
+    #ifdef _WIN32
+        // Enable ANSI color support on Windows 10+
+        HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+        if (hOut != INVALID_HANDLE_VALUE) {
+            DWORD dwMode = 0;
+            if (GetConsoleMode(hOut, &dwMode)) {
+                dwMode |= 0x0004; // ENABLE_VIRTUAL_TERMINAL_PROCESSING
+                SetConsoleMode(hOut, dwMode);
+            }
+        }
+    #endif
+}
+
+std::string getLeftPadding(int contentWidth) {
+    int leftPad = (CONSOLE_WIDTH - contentWidth) / 2;
+    if (leftPad < 0) leftPad = 0;
+    return std::string(leftPad, ' ');
+}
+
+void printCentered(const std::string& text, const std::string& color) {
+    // Calculate visible text length (excluding ANSI codes)
+    std::string visibleText = text;
+    size_t visibleLen = text.length();
+    
+    std::string padding = getLeftPadding(visibleLen);
+    std::cout << padding << color << text << COLOR_RESET << std::endl;
+}
+
 void printHeader(const std::string& title, int width) {
     std::string line(width - 2, BOX_HORIZONTAL[0]);
-    std::cout << "\n" << BOX_TOP_LEFT << line << BOX_TOP_RIGHT << std::endl;
+    std::string leftPad = getLeftPadding(width);
+    
+    std::cout << "\n" << leftPad << COLOR_BRIGHT_CYAN << COLOR_BOLD 
+              << BOX_TOP_LEFT << line << BOX_TOP_RIGHT << COLOR_RESET << std::endl;
     
     std::string centeredTitle = centerText(title, width - 4);
-    std::cout << BOX_VERTICAL << " " << centeredTitle << " " << BOX_VERTICAL << std::endl;
+    std::cout << leftPad << COLOR_BRIGHT_CYAN << BOX_VERTICAL << COLOR_RESET 
+              << " " << COLOR_BRIGHT_WHITE << COLOR_BOLD << centeredTitle << COLOR_RESET 
+              << " " << COLOR_BRIGHT_CYAN << BOX_VERTICAL << COLOR_RESET << std::endl;
     
-    std::cout << BOX_BOTTOM_LEFT << line << BOX_BOTTOM_RIGHT << std::endl;
+    std::cout << leftPad << COLOR_BRIGHT_CYAN << COLOR_BOLD 
+              << BOX_BOTTOM_LEFT << line << BOX_BOTTOM_RIGHT << COLOR_RESET << std::endl;
 }
 
 void printSectionHeader(const std::string& title, const std::string& icon) {
     std::cout << "\n";
     printDoubleLine();
+    std::string leftPad = getLeftPadding(title.length() + (icon.empty() ? 0 : icon.length() + 1));
     if (!icon.empty()) {
-        std::cout << icon << " " << title << std::endl;
+        std::cout << leftPad << COLOR_BRIGHT_YELLOW << icon << " " 
+                  << COLOR_BRIGHT_WHITE << COLOR_BOLD << title << COLOR_RESET << std::endl;
     } else {
-        std::cout << title << std::endl;
+        std::cout << leftPad << COLOR_BRIGHT_WHITE << COLOR_BOLD << title << COLOR_RESET << std::endl;
     }
     printDoubleLine();
 }
 
 void printLine(char character, int length) {
-    std::cout << std::string(length, character) << std::endl;
+    std::string leftPad = getLeftPadding(length);
+    std::cout << leftPad << COLOR_BRIGHT_CYAN << std::string(length, character) << COLOR_RESET << std::endl;
 }
 
 void printDoubleLine(int length) {
-    std::cout << std::string(length, LINE_DOUBLE[0]) << std::endl;
+    std::string leftPad = getLeftPadding(length);
+    std::cout << leftPad << COLOR_BRIGHT_CYAN << std::string(length, LINE_DOUBLE[0]) << COLOR_RESET << std::endl;
 }
 
 void printMenuBox(const std::string& title, const std::vector<std::string>& options) {
     std::cout << "\n";
     printDoubleLine(MENU_WIDTH);
-    std::cout << centerText(title, MENU_WIDTH) << std::endl;
+    std::string leftPad = getLeftPadding(MENU_WIDTH);
+    std::cout << leftPad << COLOR_BRIGHT_WHITE << COLOR_BOLD 
+              << centerText(title, MENU_WIDTH) << COLOR_RESET << std::endl;
     printDoubleLine(MENU_WIDTH);
     
     for (const auto& option : options) {
-        std::cout << option << std::endl;
+        std::cout << leftPad << COLOR_BRIGHT_GREEN << option << COLOR_RESET << std::endl;
     }
     
     printDoubleLine(MENU_WIDTH);
 }
 
 void printSuccess(const std::string& message) {
-    std::cout << ICON_SUCCESS << " " << message << std::endl;
+    std::string leftPad = getLeftPadding(message.length() + ICON_SUCCESS.length() + 1);
+    std::cout << leftPad << COLOR_BRIGHT_GREEN << ICON_SUCCESS << " " << message << COLOR_RESET << std::endl;
 }
 
 void printError(const std::string& message) {
-    std::cerr << ICON_ERROR << " " << message << std::endl;
+    std::string leftPad = getLeftPadding(message.length() + ICON_ERROR.length() + 1);
+    std::cerr << leftPad << COLOR_BRIGHT_RED << ICON_ERROR << " " << message << COLOR_RESET << std::endl;
 }
 
 void printWarning(const std::string& message) {
-    std::cout << ICON_WARNING << " " << message << std::endl;
+    std::string leftPad = getLeftPadding(message.length() + ICON_WARNING.length() + 1);
+    std::cout << leftPad << COLOR_BRIGHT_YELLOW << ICON_WARNING << " " << message << COLOR_RESET << std::endl;
 }
 
 void printInfo(const std::string& message) {
-    std::cout << ICON_INFO << " " << message << std::endl;
+    std::string leftPad = getLeftPadding(message.length() + ICON_INFO.length() + 1);
+    std::cout << leftPad << COLOR_BRIGHT_BLUE << ICON_INFO << " " << message << COLOR_RESET << std::endl;
 }
 
 void printTip(const std::string& message) {
-    std::cout << ICON_TIP << " TIP: " << message << std::endl;
+    std::string leftPad = getLeftPadding(message.length() + ICON_TIP.length() + 6);
+    std::cout << leftPad << COLOR_BRIGHT_MAGENTA << ICON_TIP << " TIP: " << message << COLOR_RESET << std::endl;
 }
 
 void printBox(const std::string& title, const std::vector<std::string>& content, int width) {

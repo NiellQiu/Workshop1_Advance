@@ -163,10 +163,45 @@ namespace Utils {
 }
 
 // ========================================================================
-// UI DESIGN SYSTEM - Clean, Professional Design (ASCII Only)
+// UI DESIGN SYSTEM - Modern, Colorful, Centered Design
 // ========================================================================
 
 namespace UI {
+    // ANSI Color Codes for Windows Console
+    const std::string COLOR_RESET = "\033[0m";
+    const std::string COLOR_BOLD = "\033[1m";
+    const std::string COLOR_DIM = "\033[2m";
+    
+    // Foreground Colors
+    const std::string COLOR_BLACK = "\033[30m";
+    const std::string COLOR_RED = "\033[31m";
+    const std::string COLOR_GREEN = "\033[32m";
+    const std::string COLOR_YELLOW = "\033[33m";
+    const std::string COLOR_BLUE = "\033[34m";
+    const std::string COLOR_MAGENTA = "\033[35m";
+    const std::string COLOR_CYAN = "\033[36m";
+    const std::string COLOR_WHITE = "\033[37m";
+    
+    // Bright Colors
+    const std::string COLOR_BRIGHT_BLACK = "\033[90m";
+    const std::string COLOR_BRIGHT_RED = "\033[91m";
+    const std::string COLOR_BRIGHT_GREEN = "\033[92m";
+    const std::string COLOR_BRIGHT_YELLOW = "\033[93m";
+    const std::string COLOR_BRIGHT_BLUE = "\033[94m";
+    const std::string COLOR_BRIGHT_MAGENTA = "\033[95m";
+    const std::string COLOR_BRIGHT_CYAN = "\033[96m";
+    const std::string COLOR_BRIGHT_WHITE = "\033[97m";
+    
+    // Background Colors
+    const std::string BG_BLACK = "\033[40m";
+    const std::string BG_RED = "\033[41m";
+    const std::string BG_GREEN = "\033[42m";
+    const std::string BG_YELLOW = "\033[43m";
+    const std::string BG_BLUE = "\033[44m";
+    const std::string BG_MAGENTA = "\033[45m";
+    const std::string BG_CYAN = "\033[46m";
+    const std::string BG_WHITE = "\033[47m";
+    
     // Box Drawing Characters - Simple ASCII
     const std::string BOX_TOP_LEFT = "+";
     const std::string BOX_TOP_RIGHT = "+";
@@ -208,9 +243,25 @@ namespace UI {
     const int STANDARD_WIDTH = 80;
     const int WIDE_WIDTH = 120;
     const int MENU_WIDTH = 60;
+    const int CONSOLE_WIDTH = 120;  // For centering calculations
     
     /**
-     * Print a fancy header box
+     * Enable ANSI color support on Windows console
+     */
+    void enableColors();
+    
+    /**
+     * Print centered line
+     */
+    void printCentered(const std::string& text, const std::string& color = COLOR_RESET);
+    
+    /**
+     * Get left padding for centering
+     */
+    std::string getLeftPadding(int contentWidth);
+    
+    /**
+     * Print a fancy header box (centered and colored)
      */
     void printHeader(const std::string& title, int width = STANDARD_WIDTH);
     

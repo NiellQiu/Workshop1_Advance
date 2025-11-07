@@ -115,11 +115,19 @@ The system uses an **optimized database schema** with **10 tables** (reduced fro
   - Maintains complete audit trail with username tracking
   - Includes fields: `user_id`, `username`, `activity_type`, `description`, `ip_address`, `success`
 
+#### ? Tables Kept (Important)
+- **`loyalty_points`** - Transaction history table (KEPT for audit trail)
+  - Tracks all point earning and redemption history
+  - Required for showing customers their complete loyalty point history
+  - Essential for dispute resolution and customer transparency
+  - Works alongside `customers.loyalty_points` (current balance)
+
 #### ? Benefits
 - ✅ **Simplified queries** - All activity in one place
-- ✅ **Better audit trail** - Complete user activity timeline
-- ✅ **Reduced complexity** - Fewer tables to maintain
+- ✅ **Better audit trail** - Complete user activity timeline  
+- ✅ **Reduced complexity** - Fewer tables to maintain (11 → 10)
 - ✅ **Easier reporting** - Single table for all logs
+- ✅ **Complete loyalty history** - Maintained for customer satisfaction
 
 #### ? Activity Types
 - `LOGIN_SUCCESS` - Successful login
