@@ -383,7 +383,7 @@ std::vector<std::unique_ptr<Product>> InventoryManager::searchProducts(const std
                           "LEFT JOIN categories c ON p.category_id = c.category_id "
                           "WHERE (p.product_name LIKE ? OR p.barcode LIKE ?) "
                           "AND p.is_active = TRUE "
-                          "ORDER BY p.product_name LIMIT 100";
+                          "ORDER BY p.product_id ASC LIMIT 100";
         
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
@@ -439,7 +439,7 @@ std::vector<std::unique_ptr<Product>> InventoryManager::getAllProducts() {
                           "FROM products p "
                           "LEFT JOIN categories c ON p.category_id = c.category_id "
                           "WHERE p.is_active = TRUE "
-                          "ORDER BY p.product_name LIMIT 1000";
+                          "ORDER BY p.product_id ASC LIMIT 1000";
         
         auto res = db->executeQuery(query);
         
@@ -487,7 +487,7 @@ std::vector<std::unique_ptr<Product>> InventoryManager::getLowStockProducts() {
                           "LEFT JOIN categories c ON p.category_id = c.category_id "
                           "WHERE p.stock_quantity <= p.reorder_level "
                           "AND p.is_active = TRUE "
-                          "ORDER BY p.stock_quantity, p.product_name";
+                          "ORDER BY p.product_id ASC";
         
         auto res = db->executeQuery(query);
         
@@ -841,7 +841,7 @@ void InventoryManager::displayCategories() {
         }
         
         std::string query = "SELECT category_id, category_name, description, tax_rate "
-                          "FROM categories ORDER BY category_name";
+                          "FROM categories ORDER BY category_id ASC";
         
         auto res = db->executeQuery(query);
         

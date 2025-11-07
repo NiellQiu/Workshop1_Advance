@@ -340,7 +340,7 @@ std::vector<Customer> CustomerManager::searchCustomers(const std::string& search
             "       last_purchase_date, remarks "
             "FROM customers "
             "WHERE name LIKE ? OR email LIKE ? OR phone LIKE ? "
-            "ORDER BY total_purchases DESC";
+            "ORDER BY customer_id ASC";
         
         auto stmt = db->prepareStatement(query);
         std::string searchPattern = "%" + searchTerm + "%";
@@ -388,7 +388,7 @@ std::vector<Customer> CustomerManager::getCustomersBySegment(CustomerSegment seg
             "       last_purchase_date, remarks "
             "FROM customers "
             "WHERE customer_segment = ? "
-            "ORDER BY total_purchases DESC";
+            "ORDER BY customer_id ASC";
         
         auto stmt = db->prepareStatement(query);
         stmt->setString(1, segmentStr);
@@ -427,7 +427,7 @@ std::vector<Customer> CustomerManager::getAllCustomers() {
             "       COALESCE(loyalty_points, 0) as loyalty_points, "
             "       last_purchase_date, remarks "
             "FROM customers "
-            "ORDER BY total_purchases DESC";
+            "ORDER BY customer_id ASC";
         
         auto result = db->executeQuery(query);
         

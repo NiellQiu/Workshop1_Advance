@@ -351,7 +351,7 @@ std::vector<std::unique_ptr<User>> UserManager::getAllUsers() {
         }
         
         std::string query = "SELECT user_id, username, email, full_name, role, is_active "
-                          "FROM users ORDER BY role, username";
+                          "FROM users ORDER BY user_id ASC";
         
         auto res = db->executeQuery(query);
         
@@ -396,7 +396,7 @@ std::vector<std::unique_ptr<User>> UserManager::getUsersByRole(UserRole role) {
         tempUser.setRole(role);
         
         std::string query = "SELECT user_id, username, email, full_name, role, is_active "
-                          "FROM users WHERE role = ? ORDER BY username";
+                          "FROM users WHERE role = ? ORDER BY user_id ASC";
         
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
