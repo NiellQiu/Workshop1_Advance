@@ -119,37 +119,50 @@ int main() {
                             
                             if (!lowStockProducts.empty()) {
                                 Utils::clearScreen();
-                                std::cout << "\n" << std::string(60, '=') << std::endl;
-                                std::cout << "  [!] LOW STOCK ALERT - IMMEDIATE ATTENTION REQUIRED" << std::endl;
-                                std::cout << std::string(60, '=') << std::endl;
-                                std::cout << "[*] " << lowStockProducts.size() << " product(s) are running low on stock!" << std::endl;
-                                std::cout << "[*] Please review and reorder inventory as needed.\n" << std::endl;
+                                std::cout << "\n";
                                 
-                                std::cout << std::left << std::setw(5) << "ID"
+                                // Centered and colored low stock alert
+                                std::string leftPad = UI::getLeftPadding(60);
+                                std::cout << leftPad << UI::COLOR_BRIGHT_RED << UI::COLOR_BOLD 
+                                          << std::string(60, '=') << UI::COLOR_RESET << std::endl;
+                                std::cout << leftPad << UI::COLOR_BRIGHT_RED << UI::COLOR_BOLD 
+                                          << "  [!] LOW STOCK ALERT - IMMEDIATE ATTENTION REQUIRED" << UI::COLOR_RESET << std::endl;
+                                std::cout << leftPad << UI::COLOR_BRIGHT_RED << UI::COLOR_BOLD 
+                                          << std::string(60, '=') << UI::COLOR_RESET << std::endl;
+                                
+                                std::cout << leftPad << UI::COLOR_BRIGHT_YELLOW << "[*] " << lowStockProducts.size() 
+                                          << " product(s) are running low on stock!" << UI::COLOR_RESET << std::endl;
+                                std::cout << leftPad << UI::COLOR_BRIGHT_YELLOW << "[*] Please review and reorder inventory as needed." 
+                                          << UI::COLOR_RESET << "\n" << std::endl;
+                                
+                                // Centered table header
+                                std::cout << leftPad << UI::COLOR_BRIGHT_CYAN << std::left << std::setw(5) << "ID"
                                           << std::setw(30) << "Product Name"
                                           << std::setw(12) << "Stock"
-                                          << std::setw(15) << "Reorder Level" << std::endl;
-                                std::cout << std::string(60, '-') << std::endl;
+                                          << std::setw(15) << "Reorder Level" << UI::COLOR_RESET << std::endl;
+                                std::cout << leftPad << UI::COLOR_BRIGHT_CYAN << std::string(60, '-') << UI::COLOR_RESET << std::endl;
                                 
                                 int displayCount = 0;
                                 for (const auto& product : lowStockProducts) {
                                     if (displayCount >= 10) break;  // Show max 10 products
                                     if (product) {
-                                        std::cout << std::left << std::setw(5) << product->getProductId()
+                                        // Alternate row colors
+                                        std::string rowColor = (displayCount % 2 == 0) ? UI::COLOR_WHITE : UI::COLOR_BRIGHT_WHITE;
+                                        std::cout << leftPad << rowColor << std::left << std::setw(5) << product->getProductId()
                                                   << std::setw(30) << product->getProductName().substr(0, 28)
-                                                  << std::setw(12) << product->getStockQuantity()
-                                                  << std::setw(15) << product->getReorderLevel() << std::endl;
+                                                  << UI::COLOR_BRIGHT_RED << std::setw(12) << product->getStockQuantity() << UI::COLOR_RESET
+                                                  << rowColor << std::setw(15) << product->getReorderLevel() << UI::COLOR_RESET << std::endl;
                                         displayCount++;
                                     }
                                 }
                                 
                                 if (lowStockProducts.size() > 10) {
-                                    std::cout << "\n[*] ..." << (lowStockProducts.size() - 10) 
-                                              << " more products. Check Inventory Management for full list." << std::endl;
+                                    std::cout << "\n" << leftPad << UI::COLOR_BRIGHT_MAGENTA << "[*] ..." << (lowStockProducts.size() - 10) 
+                                              << " more products. Check Inventory Management for full list." << UI::COLOR_RESET << std::endl;
                                 }
                                 
-                                std::cout << std::string(60, '=') << std::endl;
-                                std::cout << "\nPress Enter to continue to main menu...";
+                                std::cout << leftPad << UI::COLOR_BRIGHT_RED << std::string(60, '=') << UI::COLOR_RESET << std::endl;
+                                UI::printCentered("\nPress Enter to continue to main menu...", UI::COLOR_BRIGHT_GREEN);
                                 std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
                             }
                         }
@@ -260,7 +273,7 @@ int main() {
                         if (role == UserRole::SALES_ASSOCIATE) {
                             // Quick customer lookup for Sales Associates
                             Utils::clearScreen();
-                            std::cout << "\n========== CHECK CUSTOMER INFO ==========" << std::endl;
+                            UI::printHeader("CHECK CUSTOMER INFO", 60);
                             std::string searchTerm = MenuHandlers::getInput("Enter customer name, phone, or email: ");
                             auto customers = customerManager.searchCustomers(searchTerm);
                             customerManager.displayCustomers(customers);

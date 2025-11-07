@@ -32,7 +32,7 @@ double Product::getProfitMargin() const {
 
 void Product::display() const {
     try {
-        std::cout << "\n========== Product Details ==========" << std::endl;
+        UI::printHeader("Product Details", 60);
         std::cout << "Product ID: " << productId << std::endl;
         std::cout << "Barcode: " << barcode << std::endl;
         std::cout << "Name: " << productName << std::endl;

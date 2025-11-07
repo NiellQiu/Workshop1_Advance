@@ -10,16 +10,16 @@
 void MenuHandlers::handleUserManagement(UserManager& userManager) {
     try {
         Utils::clearScreen();
-        std::cout << "\n========== USER MANAGEMENT ==========" << std::endl;
-        std::cout << "1. View All Users" << std::endl;
-        std::cout << "2. Create New User" << std::endl;
-        std::cout << "3. Update User" << std::endl;
-        std::cout << "4. Delete User" << std::endl;
-        std::cout << "5. Reset User Password" << std::endl;
-        std::cout << "6. 🔓 Activate/Deactivate User Account" << std::endl;
-        std::cout << "7. 🔑 Unlock User Account (Clear Failed Logins)" << std::endl;
-        std::cout << "0. Back to Main Menu" << std::endl;
-        std::cout << "=====================================" << std::endl;
+        UI::printHeader("USER MANAGEMENT", 60);
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. View All Users" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Create New User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Update User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Delete User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Reset User Password" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. 🔓 Activate/Deactivate User Account" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. 🔑 Unlock User Account (Clear Failed Logins)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_CYAN << "=====================================" << UI::COLOR_RESET << std::endl;
         
         int choice = getIntInput("Enter your choice: ", 0, 7);
         
@@ -42,10 +42,10 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 std::string fullName = getInput("Full Name: ");
                 
                 std::cout << "\nSelect Role:" << std::endl;
-                std::cout << "1. Superadmin" << std::endl;
-                std::cout << "2. Admin" << std::endl;
-                std::cout << "3. Sales Associate" << std::endl;
-                std::cout << "4. Store Manager" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Store Manager" << UI::COLOR_RESET << std::endl;
                 
                 int roleChoice = getIntInput("Role: ", 1, 4);
                 UserRole role;
@@ -69,10 +69,10 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 std::string fullName = getInput("New Full Name: ");
                 
                 std::cout << "\nSelect New Role:" << std::endl;
-                std::cout << "1. Superadmin" << std::endl;
-                std::cout << "2. Admin" << std::endl;
-                std::cout << "3. Sales Associate" << std::endl;
-                std::cout << "4. Store Manager" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Store Manager" << UI::COLOR_RESET << std::endl;
                 
                 int roleChoice = getIntInput("Role: ", 1, 4);
                 UserRole role;
@@ -126,8 +126,8 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                     break;
                 }
                 std::cout << "\nSelect Action:" << std::endl;
-                std::cout << "1. [OK] Activate Account" << std::endl;
-                std::cout << "2. [X] Deactivate Account" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. [OK] Activate Account" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. [X] Deactivate Account" << UI::COLOR_RESET << std::endl;
                 
                 int action = getIntInput("Action: ", 1, 2);
                 bool activate = (action == 1);
@@ -176,15 +176,15 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
 void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
     try {
         Utils::clearScreen();
-        std::cout << "\n========== INVENTORY MANAGEMENT ==========" << std::endl;
-        std::cout << "1. View All Products" << std::endl;
-        std::cout << "2. Add New Product" << std::endl;
-        std::cout << "3. Update Product" << std::endl;
-        std::cout << "4. Search Products" << std::endl;
-        std::cout << "5. Restock Product" << std::endl;
-        std::cout << "6. Adjust Stock" << std::endl;
-        std::cout << "7. View Low Stock Products" << std::endl;
-        std::cout << "0. Back to Main Menu" << std::endl;
+        UI::printHeader("INVENTORY MANAGEMENT", 60);
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. View All Products" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Add New Product" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Update Product" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Search Products" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Restock Product" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Adjust Stock" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. View Low Stock Products" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         std::cout << "===========================================" << std::endl;
         
         int choice = getIntInput("Enter your choice: ", 0, 7);
@@ -201,7 +201,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 2: {
-                std::cout << "\n=== Add New Product ===" << std::endl;
+                UI::printSectionTitle("=== Add New Product ===");
                 std::cout << "[*] Enter 0 at any prompt to cancel\n" << std::endl;
                 
                 // Show available categories first
@@ -250,7 +250,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 3: {
-                std::cout << "\n=== Update Product ===" << std::endl;
+                UI::printSectionTitle("=== Update Product ===");
                 std::cout << "[*] Enter 0 to cancel\n" << std::endl;
                 int productId = getIntInput("Enter Product ID to update: ", 0);
                 if (productId == 0) {
@@ -356,18 +356,18 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
 void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
     try {
         Utils::clearScreen();
-        std::cout << "\n========== CUSTOMER MANAGEMENT ==========" << std::endl;
-        std::cout << "1. View All Customers" << std::endl;
-        std::cout << "2. Search Customer" << std::endl;
-        std::cout << "3. Add New Customer" << std::endl;
-        std::cout << "4. Update Customer" << std::endl;
-        std::cout << "5. View Customer Details & History" << std::endl;
-        std::cout << "6. Add Customer Remark/Note" << std::endl;
-        std::cout << "7. View by Segment (VIP, Premium, etc.)" << std::endl;
-        std::cout << "8. Auto-Update All Segments" << std::endl;
-        std::cout << "9. View Segment Statistics" << std::endl;
-        std::cout << "10. Customers Needing Attention" << std::endl;
-        std::cout << "0. Back to Main Menu" << std::endl;
+        UI::printHeader("CUSTOMER MANAGEMENT", 60);
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. View All Customers" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Search Customer" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Add New Customer" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Update Customer" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. View Customer Details & History" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Add Customer Remark/Note" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. View by Segment (VIP, Premium, etc.)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Auto-Update All Segments" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. View Segment Statistics" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Customers Needing Attention" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         std::cout << "============================================" << std::endl;
         
         int choice = getIntInput("Enter your choice: ", 0, 10);
@@ -392,7 +392,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 3: {
-                std::cout << "\n=== Add New Customer ===" << std::endl;
+                UI::printSectionTitle("=== Add New Customer ===");
                 std::cout << "[*] Enter 0 to cancel\n" << std::endl;
                 
                 std::string name = getInput("Full Name (or 0 to cancel): ");
@@ -441,7 +441,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 
                 customer->display();
                 
-                std::cout << "\n=== Update Customer ===" << std::endl;
+                UI::printSectionTitle("=== Update Customer ===");
                 std::cout << "Press Enter to keep current value" << std::endl;
                 
                 std::string name = getInput("Full Name [" + customer->name + "]: ");
@@ -501,12 +501,12 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 7: {
-                std::cout << "\n=== Select Segment ===" << std::endl;
-                std::cout << "1. VIP (Top customers $20,000+)" << std::endl;
-                std::cout << "2. Premium (Good customers $5,000+)" << std::endl;
-                std::cout << "3. Regular (Standard customers $500+)" << std::endl;
-                std::cout << "4. New (First-time buyers)" << std::endl;
-                std::cout << "5. At-Risk (Inactive 90+ days)" << std::endl;
+                UI::printSectionTitle("=== Select Segment ===");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. VIP (Top customers $20,000+)" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Premium (Good customers $5,000+)" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Regular (Standard customers $500+)" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. New (First-time buyers)" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. At-Risk (Inactive 90+ days)" << UI::COLOR_RESET << std::endl;
                 
                 int segChoice = getIntInput("Choice: ", 1, 5);
                 
@@ -584,18 +584,18 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
     while (continueSales) {
         try {
             Utils::clearScreen();
-            std::cout << "\n========== SALES PROCESSING ==========" << std::endl;
-            std::cout << "1. Add Item to Cart (by Barcode)" << std::endl;
-            std::cout << "2. Add Item to Cart (by ID)" << std::endl;
-            std::cout << "3. View Cart" << std::endl;
-            std::cout << "4. Remove Item from Cart" << std::endl;
-            std::cout << "5. Update Item Quantity" << std::endl;
-            std::cout << "6. Apply Percentage Discount" << std::endl;
-            std::cout << "7. Apply Fixed Discount" << std::endl;
-            std::cout << "8. Apply Coupon" << std::endl;
-            std::cout << "9. Checkout" << std::endl;
-            std::cout << "10. Clear Cart" << std::endl;
-            std::cout << "0. Back to Main Menu" << std::endl;
+            UI::printHeader("SALES PROCESSING", 60);
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Add Item to Cart (by Barcode)" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Add Item to Cart (by ID)" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. View Cart" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Remove Item from Cart" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Update Item Quantity" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Apply Percentage Discount" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Apply Fixed Discount" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Apply Coupon" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. Checkout" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Clear Cart" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
             std::cout << "=======================================" << std::endl;
             
             int choice = getIntInput("Enter your choice: ", 0, 10);
@@ -616,7 +616,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             case 2: {
                 // IMPROVED UX: Show products first before asking for ID
                 Utils::clearScreen();
-                std::cout << "\n========== BROWSE PRODUCTS ==========" << std::endl;
+                UI::printHeader("BROWSE PRODUCTS", 60);
                 InventoryManager invManager(currentUser);
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
@@ -675,7 +675,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             }
             
             case 8: {
-                std::cout << "\n=== Apply Coupon/Voucher ===" << std::endl;
+                UI::printSectionTitle("=== Apply Coupon/Voucher ===");
                 std::cout << "[*] Enter 0 to cancel\n" << std::endl;
                 
                 // Show available coupons first
@@ -705,10 +705,10 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 }
                 
                 // CUSTOMER SELECTION - IMPROVED UX
-                std::cout << "\n========== SELECT CUSTOMER ==========" << std::endl;
+                UI::printHeader("SELECT CUSTOMER", 60);
                 std::cout << "[*] TIP: Link customers to track loyalty points!" << std::endl;
                 std::cout << "=========================================" << std::endl;
-                std::cout << "1. Existing Customer (Browse & Select)" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Existing Customer (Browse & Select)" << UI::COLOR_RESET << std::endl;
                 std::cout << "   - Earn loyalty points" << std::endl;
                 std::cout << "   - Track purchase history" << std::endl;
                 std::cout << "\n2. New Customer (Quick Add)" << std::endl;
@@ -730,7 +730,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 if (customerChoice == 1) {
                     // EXISTING CUSTOMER - ALWAYS SHOW LIST FIRST
                     Utils::clearScreen();
-                    std::cout << "\n========== CUSTOMER LIST ==========" << std::endl;
+                    UI::printHeader("CUSTOMER LIST", 60);
                     CustomerManager tempCM(currentUser);
                     auto customers = tempCM.getAllCustomers();
                     tempCM.displayCustomers(customers);
@@ -837,10 +837,10 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 
                 // PAYMENT
                 std::cout << "\nPayment Method:" << std::endl;
-                std::cout << "1. Cash" << std::endl;
-                std::cout << "2. Card" << std::endl;
-                std::cout << "3. Mobile" << std::endl;
-                std::cout << "4. Bank Transfer" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Cash" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Card" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Mobile" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Bank Transfer" << UI::COLOR_RESET << std::endl;
                 
                 int methodChoice = getIntInput("Select: ", 1, 4);
                 PaymentMethod method;
@@ -891,16 +891,16 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
 void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
     try {
         Utils::clearScreen();
-        std::cout << "\n========== REPORTING MODULE ==========" << std::endl;
-        std::cout << "1. Sales Summary Report" << std::endl;
-        std::cout << "2. Inventory Report" << std::endl;
-        std::cout << "3. Low Stock Report" << std::endl;
-        std::cout << "4. Employee Performance Report" << std::endl;
-        std::cout << "5. Daily Sales Report" << std::endl;
-        std::cout << "6. Monthly Sales Report" << std::endl;
-        std::cout << "7. Product Performance Report" << std::endl;
-        std::cout << "8. Business Analytics Dashboard (AI)" << std::endl;
-        std::cout << "0. Back to Main Menu" << std::endl;
+        UI::printHeader("REPORTING MODULE", 60);
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Sales Summary Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Inventory Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Low Stock Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Employee Performance Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Daily Sales Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Monthly Sales Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Product Performance Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Business Analytics Dashboard (AI)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         std::cout << "=======================================" << std::endl;
         
         int choice = getIntInput("Enter your choice: ", 0, 8);
@@ -1017,10 +1017,10 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
 void MenuHandlers::handleAIFeatures(User* currentUser) {
     try {
         Utils::clearScreen();
-        std::cout << "\n========== AI FEATURES ==========" << std::endl;
-        std::cout << "1. Inventory Forecasting & Demand Prediction" << std::endl;
-        std::cout << "2. Sales Analytics & Trends" << std::endl;
-        std::cout << "0. Back to Main Menu" << std::endl;
+        UI::printHeader("AI FEATURES", 60);
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Inventory Forecasting & Demand Prediction" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Sales Analytics & Trends" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         std::cout << "=======================================" << std::endl;
         
         int choice = getIntInput("Enter your choice: ", 0, 2);
@@ -1034,12 +1034,12 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                 AIForecasting aiForec(currentUser);
                 
                 Utils::clearScreen();
-                std::cout << "\n=== Inventory Forecasting ===" << std::endl;
-                std::cout << "1. Forecast Single Product" << std::endl;
-                std::cout << "2. Reorder Recommendations" << std::endl;
-                std::cout << "3. Critical Stock Alerts" << std::endl;
-                std::cout << "4. Predict Stockout Date" << std::endl;
-                std::cout << "0. Back" << std::endl;
+                UI::printSectionTitle("=== Inventory Forecasting ===");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Forecast Single Product" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Reorder Recommendations" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Critical Stock Alerts" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Predict Stockout Date" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
                 
                 int forecChoice = getIntInput("Choice: ", 0, 4);
                 
@@ -1092,13 +1092,13 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                 AIAnalytics aiAnalytics(currentUser);
                 
                 Utils::clearScreen();
-                std::cout << "\n=== Sales Analytics ===" << std::endl;
-                std::cout << "1. Sales Trend Analysis" << std::endl;
-                std::cout << "2. Predict Next Period Sales" << std::endl;
-                std::cout << "3. Customer Segment Analysis" << std::endl;
-                std::cout << "4. Top Products" << std::endl;
-                std::cout << "5. Underperforming Products" << std::endl;
-                std::cout << "0. Back" << std::endl;
+                UI::printSectionTitle("=== Sales Analytics ===");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Sales Trend Analysis" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Predict Next Period Sales" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Customer Segment Analysis" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Top Products" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Underperforming Products" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
                 
                 int analyticsChoice = getIntInput("Choice: ", 0, 5);
                 
@@ -1128,13 +1128,13 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                     case 4: {
                         // Top Products Submenu
                         Utils::clearScreen();
-                        std::cout << "\n=== TOP PRODUCTS ANALYSIS ===" << std::endl;
+                        UI::printSectionTitle("=== TOP PRODUCTS ANALYSIS ===");
                         std::cout << "Select Ranking Criteria:" << std::endl;
-                        std::cout << "1. Top 5 by Revenue (Highest earning products)" << std::endl;
-                        std::cout << "2. Top 5 by Units Sold (Most popular products)" << std::endl;
-                        std::cout << "3. Top 5 by Profit Margin (Most profitable products)" << std::endl;
-                        std::cout << "4. Custom Top N by Revenue" << std::endl;
-                        std::cout << "0. Back" << std::endl;
+                        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Top 5 by Revenue (Highest earning products)" << UI::COLOR_RESET << std::endl;
+                        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Top 5 by Units Sold (Most popular products)" << UI::COLOR_RESET << std::endl;
+                        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Top 5 by Profit Margin (Most profitable products)" << UI::COLOR_RESET << std::endl;
+                        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Custom Top N by Revenue" << UI::COLOR_RESET << std::endl;
+                        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
                         
                         int topChoice = getIntInput("Choice: ", 0, 4);
                         
@@ -1143,7 +1143,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                                 // Top 5 by Revenue
                                 auto products = aiAnalytics.getTopProducts(5);
                                 
-                                std::cout << "\n=== TOP 5 PRODUCTS (RANKED BY REVENUE) ===" << std::endl;
+                                UI::printSectionTitle("=== TOP 5 PRODUCTS (RANKED BY REVENUE) ===");
                                 std::cout << "[*] These products generated the highest total revenue\n" << std::endl;
                                 
                                 std::cout << std::left << std::setw(5) << "Rank" 
@@ -1167,7 +1167,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                                 // Top 5 by Units Sold
                                 auto products = aiAnalytics.getTopProductsByUnitsSold(5);
                                 
-                                std::cout << "\n=== TOP 5 PRODUCTS (RANKED BY UNITS SOLD) ===" << std::endl;
+                                UI::printSectionTitle("=== TOP 5 PRODUCTS (RANKED BY UNITS SOLD) ===");
                                 std::cout << "[*] These are the best-selling products by quantity\n" << std::endl;
                                 
                                 std::cout << std::left << std::setw(5) << "Rank" 
@@ -1191,7 +1191,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                                 // Top 5 by Profit Margin
                                 auto products = aiAnalytics.getTopProductsByProfit(5);
                                 
-                                std::cout << "\n=== TOP 5 PRODUCTS (RANKED BY PROFIT MARGIN) ===" << std::endl;
+                                UI::printSectionTitle("=== TOP 5 PRODUCTS (RANKED BY PROFIT MARGIN) ===");
                                 std::cout << "[*] These products have the highest profit margins\n" << std::endl;
                                 
                                 std::cout << std::left << std::setw(5) << "Rank" 
@@ -1216,7 +1216,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                                 int topN = getIntInput("How many products (1-20): ", 1, 20);
                                 auto products = aiAnalytics.getTopProducts(topN);
                                 
-                                std::cout << "\n=== Top " << topN << " Products (RANKED BY REVENUE) ===" << std::endl;
+                                UI::printSectionTitle("=== Top " << topN << " Products (RANKED BY REVENUE) ===");
                                 std::cout << "[*] Products are ranked by total revenue generated\n" << std::endl;
                                 
                                 std::cout << std::left << std::setw(5) << "Rank" 
@@ -1242,7 +1242,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                     case 5: {
                         auto products = aiAnalytics.getUnderperformingProducts(10);
                         
-                        std::cout << "\n=== Underperforming Products (RANKED BY LOWEST REVENUE) ===" << std::endl;
+                        UI::printSectionTitle("=== Underperforming Products (RANKED BY LOWEST REVENUE) ===");
                         std::cout << "[*] Products with low sales volume or revenue\n" << std::endl;
                         
                         for (int i = 0; i < static_cast<int>(products.size()); i++) {
@@ -1397,17 +1397,17 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
 
 std::string MenuHandlers::selectSupplier() {
     try {
-        std::cout << "\n========== SELECT SUPPLIER ==========" << std::endl;
+        UI::printHeader("SELECT SUPPLIER", 60);
         std::cout << "Common DIOR Suppliers:" << std::endl;
-        std::cout << "1. Dior Paris (Main Headquarters)" << std::endl;
-        std::cout << "2. Dior Beauty / Christian Dior Parfums" << std::endl;
-        std::cout << "3. LVMH Fashion Group" << std::endl;
-        std::cout << "4. Dior Singapore (Asia Pacific)" << std::endl;
-        std::cout << "5. Dior Hong Kong (Greater China)" << std::endl;
-        std::cout << "6. Dior New York (Americas)" << std::endl;
-        std::cout << "7. Dior London (Europe)" << std::endl;
-        std::cout << "8. [Custom] Enter your own supplier name" << std::endl;
-        std::cout << "0. Cancel" << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Dior Paris (Main Headquarters)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Dior Beauty / Christian Dior Parfums" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. LVMH Fashion Group" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Dior Singapore (Asia Pacific)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Dior Hong Kong (Greater China)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Dior New York (Americas)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Dior London (Europe)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. [Custom] Enter your own supplier name" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Cancel" << UI::COLOR_RESET << std::endl;
         std::cout << "=======================================" << std::endl;
         
         int choice = getIntInput("Select supplier (0-8): ", 0, 8);

@@ -234,7 +234,7 @@ void SalesModule::displayCart() {
             return;
         }
         
-        std::cout << "\n========== SHOPPING CART ==========" << std::endl;
+        UI::printHeader("SHOPPING CART", 60);
         
         std::vector<std::string> headers = {"#", "Product", "Price", "Qty", "Subtotal", "Tax", "Total"};
         std::vector<int> widths = {3, 30, 10, 5, 12, 10, 12};
@@ -524,7 +524,7 @@ void SalesModule::displayAvailableCoupons() {
             return;
         }
         
-        std::cout << "\n========== AVAILABLE COUPONS/VOUCHERS ==========" << std::endl;
+        UI::printHeader("AVAILABLE COUPONS/VOUCHERS", 60);
         std::cout << std::left << std::setw(15) << "Code"
                   << std::setw(30) << "Description"
                   << std::setw(12) << "Discount"
@@ -865,6 +865,11 @@ void SalesModule::printReceipt(int saleId) {
         
         std::string filename = "receipts/receipt_" + currentSale.getSaleNumber() + ".txt";
         std::ofstream receiptFile(filename);
+        
+        // Show receipt save notification
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN 
+                  << "[✓] Receipt automatically saved: " << filename << UI::COLOR_RESET << std::endl;
+        
         if (receiptFile.is_open()) {
             // Write receipt content to file
             receiptFile << "========================================\n";

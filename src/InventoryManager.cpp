@@ -850,7 +850,7 @@ void InventoryManager::displayCategories() {
             return;
         }
         
-        std::cout << "\n========== AVAILABLE CATEGORIES ==========" << std::endl;
+        UI::printHeader("AVAILABLE CATEGORIES", 60);
         std::cout << std::left << std::setw(5) << "ID"
                   << std::setw(25) << "Category Name"
                   << std::setw(40) << "Description"

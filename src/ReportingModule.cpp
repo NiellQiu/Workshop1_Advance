@@ -84,7 +84,7 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        std::cout << "\n========== SALES SUMMARY REPORT ==========" << std::endl;
+        UI::printHeader("SALES SUMMARY REPORT", 60);
         std::cout << "Period: " << startDate << " to " << endDate << std::endl;
         std::cout << "===========================================" << std::endl;
         
@@ -122,7 +122,7 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
         }
         
         Utils::printSeparator(widths);
-        std::cout << "\n=== SUMMARY ===" << std::endl;
+        UI::printSectionTitle("=== SUMMARY ===");
         std::cout << "Total Sales Count: " << totalSalesCount << std::endl;
         std::cout << "Total Revenue: " << Utils::formatCurrency(grandTotal) << std::endl;
         std::cout << "Total Discounts: " << Utils::formatCurrency(totalDiscounts) << std::endl;
@@ -176,7 +176,7 @@ bool ReportingModule::generateInventoryReport() {
             return false;
         }
         
-        std::cout << "\n========== INVENTORY STATUS REPORT ==========" << std::endl;
+        UI::printHeader("INVENTORY STATUS REPORT", 60);
         std::cout << "Generated: " << Utils::getCurrentDateTime() << std::endl;
         std::cout << "=============================================" << std::endl;
         
@@ -243,7 +243,7 @@ bool ReportingModule::generateLowStockReport() {
             return false;
         }
         
-        std::cout << "\n========== LOW STOCK ALERT REPORT ==========" << std::endl;
+        UI::printHeader("LOW STOCK ALERT REPORT", 60);
         std::cout << "Generated: " << Utils::getCurrentDateTime() << std::endl;
         std::cout << "============================================" << std::endl;
         
@@ -331,7 +331,7 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        std::cout << "\n========== EMPLOYEE PERFORMANCE REPORT ==========" << std::endl;
+        UI::printHeader("EMPLOYEE PERFORMANCE REPORT", 60);
         std::cout << "Period: " << startDate << " to " << endDate << std::endl;
         std::cout << "=================================================" << std::endl;
         
@@ -406,7 +406,7 @@ bool ReportingModule::generateDailySalesReport(const std::string& date) {
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        std::cout << "\n========== DAILY SALES REPORT ==========" << std::endl;
+        UI::printHeader("DAILY SALES REPORT", 60);
         std::cout << "Date: " << date << std::endl;
         std::cout << "=========================================" << std::endl;
         
@@ -493,7 +493,7 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year) {
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        std::cout << "\n========== MONTHLY SALES REPORT ==========" << std::endl;
+        UI::printHeader("MONTHLY SALES REPORT", 60);
         std::cout << "Month: " << month << "/" << year << std::endl;
         std::cout << "==========================================" << std::endl;
         
@@ -579,7 +579,7 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        std::cout << "\n========== PRODUCT PERFORMANCE REPORT ==========" << std::endl;
+        UI::printHeader("PRODUCT PERFORMANCE REPORT", 60);
         std::cout << "Period: " << startDate << " to " << endDate << std::endl;
         std::cout << "================================================" << std::endl;
         

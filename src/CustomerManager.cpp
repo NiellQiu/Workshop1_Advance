@@ -6,7 +6,7 @@
 #include <algorithm>
 
 void Customer::display() const {
-    std::cout << "\n========== Customer Details ==========" << std::endl;
+    UI::printHeader("Customer Details", 60);
     std::cout << "Customer ID: " << customerId << std::endl;
     std::cout << "Name: " << name << std::endl;
     std::cout << "Email: " << email << std::endl;
@@ -608,7 +608,7 @@ std::vector<Customer> CustomerManager::getCustomersNeedingAttention() {
 
 void CustomerManager::displaySegmentStatistics() {
     try {
-        std::cout << "\n========== CUSTOMER SEGMENT STATISTICS ==========" << std::endl;
+        UI::printHeader("CUSTOMER SEGMENT STATISTICS", 60);
         
         std::string query = 
             "SELECT customer_segment, "
@@ -869,7 +869,7 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
             std::cout << "No transactions yet. Make a purchase to earn points!" << std::endl;
         } else {
             std::cout << std::string(80, '-') << std::endl;
-            std::cout << "\n=== SUMMARY ===" << std::endl;
+            UI::printSectionTitle("=== SUMMARY ===");
             std::cout << "Total Transactions: " << count << std::endl;
             std::cout << "Total Earned: " << totalEarned << " points [+]" << std::endl;
             if (totalRedeemed > 0) {
