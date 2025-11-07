@@ -760,7 +760,7 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             // Commit transaction
             db->commit();
             
-            std::cout << "\n[OK] SALE COMPLETED SUCCESSFULLY!" << std::endl;
+            std::cout << "\n"; UI::printSuccess("SALE COMPLETED SUCCESSFULLY!");
             std::cout << "Sale Number: " << saleNumber << std::endl;
             std::cout << "Change: " << Utils::formatCurrency(currentSale.getChangeAmount()) << std::endl;
             std::cout << "Loyalty Points Earned: " << loyaltyPoints << std::endl;

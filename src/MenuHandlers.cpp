@@ -21,7 +21,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_CYAN << "=====================================" << UI::COLOR_RESET << std::endl;
         
-        int choice = getIntInput("Enter your choice: ", 0, 7);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
         
         switch (choice) {
             case 0:
@@ -153,8 +153,8 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                         pstmt->setString(1, username);
                         int deleted = pstmt->executeUpdate();
                         
-                        std::cout << "[OK] Account unlocked! Cleared " << deleted << " failed login attempts." << std::endl;
-                        std::cout << "[OK] User '" << username << "' can now login again." << std::endl;
+                        UI::printSuccess("Account unlocked! Cleared " << deleted << " failed login attempts.");
+                        UI::printSuccess("User '" << username << "' can now login again.");
                     } catch (sql::SQLException& e) {
                         std::cerr << "[X] Error unlocking account: " << e.what() << std::endl;
                     }
@@ -187,7 +187,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         std::cout << "===========================================" << std::endl;
         
-        int choice = getIntInput("Enter your choice: ", 0, 7);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
         
         switch (choice) {
             case 0:
@@ -370,7 +370,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         std::cout << "============================================" << std::endl;
         
-        int choice = getIntInput("Enter your choice: ", 0, 10);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
         
         switch (choice) {
             case 0:
@@ -413,9 +413,9 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 std::string remarks = getInput("Initial Remarks (optional): ");
                 
                 if (customerManager.createCustomer(name, email, phone, remarks)) {
-                    std::cout << "[OK] Customer created successfully!" << std::endl;
+                    UI::printSuccess("Customer created successfully!");
                 } else {
-                    std::cerr << "[X] Failed to create customer!" << std::endl;
+                    UI::printError("Failed to create customer!");
                 }
                 std::cout << "\n[*] Note: Customer starts as 'New' and will auto-update" << std::endl;
                 std::cout << "         to VIP/Premium/Regular based on spending!" << std::endl;
@@ -434,7 +434,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 
                 auto customer = customerManager.getCustomer(customerId);
                 if (!customer) {
-                    std::cerr << "[X] Customer not found!" << std::endl;
+                    UI::printError("Customer not found!");
                     Utils::pause();
                     break;
                 }
@@ -484,7 +484,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 }
                 auto customer = customerManager.getCustomer(customerId);
                 if (!customer) {
-                    std::cerr << "[X] Customer not found!" << std::endl;
+                    UI::printError("Customer not found!");
                     Utils::pause();
                     break;
                 }
@@ -494,7 +494,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 std::string remark = getInput("\nEnter new remark/note: ");
                 if (!remark.empty()) {
                     customerManager.addCustomerRemark(customerId, remark);
-                    std::cout << "[OK] Remark added! This will be saved with timestamp." << std::endl;
+                    UI::printSuccess("Remark added! This will be saved with timestamp.");
                 }
                 Utils::pause();
                 break;
@@ -598,7 +598,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
             std::cout << "=======================================" << std::endl;
             
-            int choice = getIntInput("Enter your choice: ", 0, 10);
+            int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
             
             switch (choice) {
                 case 0:
@@ -749,7 +749,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             if (res && res->next()) {
                                 std::cout << "[OK] Customer selected: " << res->getString("name") << std::endl;
                             } else {
-                                std::cerr << "[X] Customer ID not found. Using walk-in instead." << std::endl;
+                                UI::printError("Customer ID not found. Using walk-in instead.");
                                 customerId = 0;
                             }
                         } catch (...) {
@@ -774,7 +774,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                         if (!customers.empty()) {
                             customerId = customers[0].getCustomerId();  // customers[0] is Customer object, not pointer
                             std::cout << "[OK] New customer added successfully! ID: " << customerId << std::endl;
-                            std::cout << "[OK] Customer will earn loyalty points from this purchase!" << std::endl;
+                            UI::printSuccess("Customer will earn loyalty points from this purchase!");
                         } else {
                             customerId = 0;
                         }
@@ -814,8 +814,8 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             if (!customers.empty()) {
                                 customerId = customers[0].getCustomerId();  // customers[0] is Customer object, not pointer
                                 std::cout << "\n[OK] Walk-in member registered successfully! ID: " << customerId << std::endl;
-                                std::cout << "[OK] Customer will earn loyalty points from this purchase!" << std::endl;
-                                std::cout << "[OK] They can return and provide ID: " << customerId << " for future purchases" << std::endl;
+                                UI::printSuccess("Customer will earn loyalty points from this purchase!");
+                                UI::printSuccess("They can return and provide ID: " << customerId << " for future purchases");
                             } else {
                                 customerId = 0;
                             }
@@ -831,8 +831,8 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     std::cout << "   WALK-IN GUEST (ANONYMOUS)" << std::endl;
                     std::cout << "---------------------------------------" << std::endl;
                     customerId = 0;
-                    std::cout << "[OK] Proceeding without customer record" << std::endl;
-                    std::cout << "[!] Note: No loyalty points will be accumulated" << std::endl;
+                    UI::printSuccess("Proceeding without customer record");
+                    UI::printWarning("Note: No loyalty points will be accumulated");
                 }
                 
                 // PAYMENT
@@ -856,9 +856,9 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 double payment = getDoubleInput("Payment Amount: ");
                 
                 if (salesModule.checkout(customerId, method, payment)) {
-                    std::cout << "\n[OK] Transaction completed successfully!" << std::endl;
+                    std::cout << "\n"; UI::printSuccess("Transaction completed successfully!");
                     if (customerId > 0) {
-                        std::cout << "[OK] Customer totals and segment updated automatically!" << std::endl;
+                        UI::printSuccess("Customer totals and segment updated automatically!");
                     }
                 }
                 
@@ -873,7 +873,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     break;
                     
                 default:
-                    std::cerr << "[X] Invalid choice" << std::endl;
+                    UI::printError("Invalid choice");
                     Utils::pause();
                     break;
             }
@@ -903,7 +903,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         std::cout << "=======================================" << std::endl;
         
-        int choice = getIntInput("Enter your choice: ", 0, 8);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 8);
         
         switch (choice) {
             case 0:
@@ -1023,7 +1023,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         std::cout << "=======================================" << std::endl;
         
-        int choice = getIntInput("Enter your choice: ", 0, 2);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 2);
         
         switch (choice) {
             case 0:
@@ -1303,7 +1303,7 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
             input = Utils::trim(input);
             
             if (input.empty()) {
-                std::cout << "[!] Input cannot be empty. Please try again." << std::endl;
+                UI::printWarning("Input cannot be empty. Please try again.");
                 continue;
             }
             
@@ -1343,7 +1343,7 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
                     continue;
                 }
             } else {
-                std::cout << "[!] Invalid input! Please enter NUMBERS ONLY." << std::endl;
+                UI::printWarning("Invalid input! Please enter NUMBERS ONLY.");
                 std::cout << "[*] Example: ";
                 if (min != -1) std::cout << min; else std::cout << "123";
                 std::cout << std::endl;
@@ -1373,7 +1373,7 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
             input = Utils::trim(input);
             
             if (input.empty()) {
-                std::cout << "[!] Input cannot be empty. Please try again." << std::endl;
+                UI::printWarning("Input cannot be empty. Please try again.");
                 continue;
             }
             
@@ -1385,7 +1385,7 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
                          << min << " and $" << max << std::endl;
                 std::cout << "[*] Example: 100.50 or 1500.75" << std::endl;
             } else {
-                std::cout << "[!] Invalid input! Please enter a DECIMAL NUMBER." << std::endl;
+                UI::printWarning("Invalid input! Please enter a DECIMAL NUMBER.");
                 std::cout << "[*] Examples: 10.50, 100.00, 2500.99" << std::endl;
             }
         } catch (...) {

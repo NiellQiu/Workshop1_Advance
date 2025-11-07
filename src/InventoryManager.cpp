@@ -759,17 +759,33 @@ void InventoryManager::displayLowStockAlerts() {
         auto lowStockProducts = getLowStockProducts();
         
         if (lowStockProducts.empty()) {
-            std::cout << "\n? No low stock alerts." << std::endl;
+            UI::printSuccess("All products are well-stocked! No low stock alerts.");
             return;
         }
         
-        std::cout << "\n? LOW STOCK ALERTS ?" << std::endl;
-        std::cout << "===================" << std::endl;
+        Utils::clearScreen();
+        std::cout << "\n";
+        
+        // Centered and colored low stock alert
+        std::string leftPad = UI::getLeftPadding(60);
+        std::cout << leftPad << UI::COLOR_BRIGHT_RED << UI::COLOR_BOLD 
+                  << std::string(60, '=') << UI::COLOR_RESET << std::endl;
+        std::cout << leftPad << UI::COLOR_BRIGHT_RED << UI::COLOR_BOLD 
+                  << "  [!] LOW STOCK ALERT - IMMEDIATE ATTENTION REQUIRED" << UI::COLOR_RESET << std::endl;
+        std::cout << leftPad << UI::COLOR_BRIGHT_RED << UI::COLOR_BOLD 
+                  << std::string(60, '=') << UI::COLOR_RESET << std::endl;
+        
+        std::cout << leftPad << UI::COLOR_BRIGHT_YELLOW << "[*] " << lowStockProducts.size() 
+                  << " product(s) are running low on stock!" << UI::COLOR_RESET << std::endl;
+        std::cout << leftPad << UI::COLOR_BRIGHT_YELLOW << "[*] Please review and reorder inventory as needed." 
+                  << UI::COLOR_RESET << "\n" << std::endl;
         
         displayProducts(lowStockProducts);
         
+        std::cout << leftPad << UI::COLOR_BRIGHT_RED << std::string(60, '=') << UI::COLOR_RESET << std::endl;
+        
     } catch (...) {
-        std::cerr << "Error displaying low stock alerts" << std::endl;
+        UI::printError("Error displaying low stock alerts");
     }
 }
 

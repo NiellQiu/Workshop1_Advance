@@ -279,11 +279,11 @@ bool AIForecasting::trainModel() {
         bool salesLoaded = loadSalesHistory(90); // 90 days of history
         
         if (salesLoaded) {
-            std::cout << "[OK] AI forecasting model trained successfully!" << std::endl;
+            UI::printSuccess("AI forecasting model trained successfully!");
             std::cout << "   - Products with sales history: " << salesHistory.size() << std::endl;
             return true;
         } else {
-            std::cout << "[!] AI forecasting model: No historical sales data found" << std::endl;
+            UI::printWarning("AI forecasting model: No historical sales data found");
             return true; // Still allow to continue
         }
         

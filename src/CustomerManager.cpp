@@ -120,12 +120,12 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
     try {
         // Validate input
         if (name.empty() || email.empty()) {
-            std::cerr << "[X] Error: Name and email are required!" << std::endl;
+            UI::printError("Error: Name and email are required!");
             return false;
         }
         
         if (!Utils::isValidEmail(email)) {
-            std::cerr << "[X] Error: Invalid email format!" << std::endl;
+            UI::printError("Error: Invalid email format!");
             return false;
         }
         
@@ -136,7 +136,7 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
         auto result = checkStmt->executeQuery();
         
         if (result->next()) {
-            std::cerr << "[X] Error: Customer with this email already exists!" << std::endl;
+            UI::printError("Error: Customer with this email already exists!");
             return false;
         }
         
@@ -156,7 +156,7 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
         
         stmt->executeUpdate();
         
-        std::cout << "\n[OK] Customer created successfully!" << std::endl;
+        std::cout << "\n"; UI::printSuccess("Customer created successfully!");
         std::cout << "Segment: New Customer" << std::endl;
         std::cout << "Note: Segment will auto-update after purchases" << std::endl;
         
@@ -178,7 +178,7 @@ bool CustomerManager::updateCustomer(int customerId, const std::string& name,
                                      const std::string& remarks) {
     try {
         if (!Utils::isValidEmail(email)) {
-            std::cerr << "[X] Error: Invalid email format!" << std::endl;
+            UI::printError("Error: Invalid email format!");
             return false;
         }
         
@@ -196,11 +196,11 @@ bool CustomerManager::updateCustomer(int customerId, const std::string& name,
         int affected = stmt->executeUpdate();
         
         if (affected > 0) {
-            std::cout << "[OK] Customer updated successfully!" << std::endl;
+            UI::printSuccess("Customer updated successfully!");
             logActivity("UPDATE_CUSTOMER", "Updated customer ID: " + std::to_string(customerId));
             return true;
         } else {
-            std::cerr << "[X] Customer not found!" << std::endl;
+            UI::printError("Customer not found!");
             return false;
         }
         
@@ -216,7 +216,7 @@ bool CustomerManager::setCustomerSegment(int customerId, CustomerSegment segment
         // Get current customer data
         auto customer = getCustomer(customerId);
         if (!customer) {
-            std::cerr << "[X] Customer not found!" << std::endl;
+            UI::printError("Customer not found!");
             return false;
         }
         
@@ -281,7 +281,7 @@ bool CustomerManager::addCustomerRemark(int customerId, const std::string& remar
         
         stmt->executeUpdate();
         
-        std::cout << "[OK] Remark added successfully!" << std::endl;
+        UI::printSuccess("Remark added successfully!");
         return true;
         
     } catch (sql::SQLException& e) {
@@ -508,7 +508,7 @@ int CustomerManager::autoUpdateAllSegments() {
             }
         }
         
-        std::cout << "\n[OK] Auto-update complete! " << updatedCount << " customers updated." << std::endl;
+        std::cout << "\n"; UI::printSuccess("Auto-update complete! " << updatedCount << " customers updated.");
         
         logActivity("AUTO_UPDATE_SEGMENTS", 
                    "Auto-updated " + std::to_string(updatedCount) + " customer segments");
@@ -698,7 +698,7 @@ void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
     try {
         auto customer = getCustomer(customerId);
         if (!customer) {
-            std::cerr << "[X] Customer not found!" << std::endl;
+            UI::printError("Customer not found!");
             return;
         }
         
@@ -750,7 +750,7 @@ bool CustomerManager::deleteCustomer(int customerId) {
         auto result = checkStmt->executeQuery();
         
         if (result->next() && result->getInt("sale_count") > 0) {
-            std::cerr << "[X] Cannot delete customer with purchase history!" << std::endl;
+            UI::printError("Cannot delete customer with purchase history!");
             std::cerr << "[*] Tip: You can mark them as inactive instead." << std::endl;
             return false;
         }
@@ -762,11 +762,11 @@ bool CustomerManager::deleteCustomer(int customerId) {
         int affected = stmt->executeUpdate();
         
         if (affected > 0) {
-            std::cout << "[OK] Customer deleted successfully!" << std::endl;
+            UI::printSuccess("Customer deleted successfully!");
             logActivity("DELETE_CUSTOMER", "Deleted customer ID: " + std::to_string(customerId));
             return true;
         } else {
-            std::cerr << "[X] Customer not found!" << std::endl;
+            UI::printError("Customer not found!");
             return false;
         }
         

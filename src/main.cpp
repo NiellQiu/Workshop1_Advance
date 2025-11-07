@@ -102,7 +102,7 @@ int main() {
                 if (!authManager.isLoggedIn()) {
                     displayMainMenu();
                     
-                    int choice = MenuHandlers::getIntInput("Enter your choice: ", 1, 2);
+                    int choice = MenuHandlers::getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 2);
                     
                     if (choice == 1) {
                         if (!handleLogin(authManager)) {
@@ -328,7 +328,7 @@ int main() {
                                 std::cerr << "\n[ERROR] Passwords don't match!" << std::endl;
                                 std::cout << "[TIP] Make sure you type the exact same password twice." << std::endl;
                             } else if (userManager.changePassword(currentUser->getUserId(), currentPassword, newPassword)) {
-                                std::cout << "\n[OK] Password changed successfully!" << std::endl;
+                                std::cout << "\n"; UI::printSuccess("Password changed successfully!");
                             } else {
                                 std::cerr << "\n[ERROR] Failed to change password. Please check your current password." << std::endl;
                             }
