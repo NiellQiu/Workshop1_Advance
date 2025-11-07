@@ -615,11 +615,11 @@ void printSectionTitle(const std::string& title) {
         }
     }
     // Trim spaces
-    cleanTitle = trim(cleanTitle);
+    cleanTitle = Utils::trim(cleanTitle);
     
     std::string leftPad = getLeftPadding(static_cast<int>(cleanTitle.length()) + 10);
     std::cout << "\n" << leftPad << COLOR_BRIGHT_YELLOW << COLOR_BOLD
-              << "=== " << cleanTitle << " ===" << std::endl;
+              << "=== " << cleanTitle << " ===" << COLOR_RESET << std::endl;
 }
 
 void printLine(char character, int length) {
@@ -648,27 +648,27 @@ void printMenuBox(const std::string& title, const std::vector<std::string>& opti
 }
 
 void printSuccess(const std::string& message) {
-    std::string leftPad = getLeftPadding(message.length() + ICON_SUCCESS.length() + 1);
+    std::string leftPad = getLeftPadding(static_cast<int>(message.length() + ICON_SUCCESS.length()) + 1);
     std::cout << leftPad << COLOR_BRIGHT_GREEN << ICON_SUCCESS << " " << message << COLOR_RESET << std::endl;
 }
 
 void printError(const std::string& message) {
-    std::string leftPad = getLeftPadding(message.length() + ICON_ERROR.length() + 1);
+    std::string leftPad = getLeftPadding(static_cast<int>(message.length() + ICON_ERROR.length()) + 1);
     std::cerr << leftPad << COLOR_BRIGHT_RED << ICON_ERROR << " " << message << COLOR_RESET << std::endl;
 }
 
 void printWarning(const std::string& message) {
-    std::string leftPad = getLeftPadding(message.length() + ICON_WARNING.length() + 1);
+    std::string leftPad = getLeftPadding(static_cast<int>(message.length() + ICON_WARNING.length()) + 1);
     std::cout << leftPad << COLOR_BRIGHT_YELLOW << ICON_WARNING << " " << message << COLOR_RESET << std::endl;
 }
 
 void printInfo(const std::string& message) {
-    std::string leftPad = getLeftPadding(message.length() + ICON_INFO.length() + 1);
+    std::string leftPad = getLeftPadding(static_cast<int>(message.length() + ICON_INFO.length()) + 1);
     std::cout << leftPad << COLOR_BRIGHT_BLUE << ICON_INFO << " " << message << COLOR_RESET << std::endl;
 }
 
 void printTip(const std::string& message) {
-    std::string leftPad = getLeftPadding(message.length() + ICON_TIP.length() + 6);
+    std::string leftPad = getLeftPadding(static_cast<int>(message.length() + ICON_TIP.length()) + 6);
     std::cout << leftPad << COLOR_BRIGHT_MAGENTA << ICON_TIP << " TIP: " << message << COLOR_RESET << std::endl;
 }
 
