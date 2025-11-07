@@ -1450,3 +1450,39 @@ std::string MenuHandlers::selectSupplier() {
         return "Dior Paris";  // Safe default
     }
 }
+
+// =========================================================================
+// CENTERED MENU HELPER FUNCTIONS
+// =========================================================================
+
+void MenuHandlers::printMenuHeader(const std::string& title) {
+    std::string leftPad = UI::getLeftPadding(title.length() + 4);
+    std::cout << "\n" << leftPad << UI::COLOR_BRIGHT_CYAN << UI::COLOR_BOLD
+              << "========== " << title << " ==========" << UI::COLOR_RESET << std::endl;
+}
+
+void MenuHandlers::printMenuOptions(const std::vector<std::string>& options) {
+    if (options.empty()) return;
+    
+    // Find the longest option for consistent width
+    size_t maxLen = 0;
+    for (const auto& opt : options) {
+        if (opt.length() > maxLen) maxLen = opt.length();
+    }
+    
+    std::string leftPad = UI::getLeftPadding(maxLen + 2);
+    
+    for (const auto& option : options) {
+        std::cout << leftPad << UI::COLOR_BRIGHT_GREEN << option << UI::COLOR_RESET << std::endl;
+    }
+    
+    // Print separator
+    std::cout << leftPad << UI::COLOR_BRIGHT_CYAN 
+              << std::string(maxLen + 20, '=') << UI::COLOR_RESET << std::endl;
+}
+
+void MenuHandlers::printSectionTitle(const std::string& title) {
+    std::string leftPad = UI::getLeftPadding(title.length());
+    std::cout << "\n" << leftPad << UI::COLOR_BRIGHT_YELLOW << UI::COLOR_BOLD
+              << "=== " << title << " ===" << UI::COLOR_RESET << std::endl;
+}

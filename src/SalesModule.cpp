@@ -417,8 +417,8 @@ bool SalesModule::validateCoupon(const std::string& couponCode, double& discount
             return false;
         }
         
-        std::string query = "SELECT discount_type, discount_value, min_purchase_amount, "
-                          "max_discount_amount, usage_limit, times_used, valid_from, valid_until "
+        std::string query = "SELECT discount_type, discount_value, min_purchase, "
+                          "max_discount, usage_limit, times_used, valid_from, valid_until "
                           "FROM coupons WHERE coupon_code = ? AND is_active = TRUE";
         
         auto pstmt = db->prepareStatement(query);
@@ -445,7 +445,7 @@ bool SalesModule::validateCoupon(const std::string& couponCode, double& discount
         }
         
         // Check minimum purchase amount
-        double minPurchase = res->getDouble("min_purchase_amount");
+        double minPurchase = res->getDouble("min_purchase");
         if (currentSale.getSubtotal() < minPurchase) {
             std::cerr << "Error: Minimum purchase amount not met. Required: "
                       << Utils::formatCurrency(minPurchase) << std::endl;
@@ -467,7 +467,7 @@ bool SalesModule::validateCoupon(const std::string& couponCode, double& discount
         
         if (discType == "PERCENTAGE") {
             type = DiscountType::PERCENTAGE;
-            double maxDiscount = res->getDouble("max_discount_amount");
+            double maxDiscount = res->getDouble("max_discount");
             if (maxDiscount > 0) {
                 double calculated = (currentSale.getSubtotal() * discountValue) / 100.0;
                 if (calculated > maxDiscount) {
@@ -502,7 +502,7 @@ void SalesModule::displayAvailableCoupons() {
         std::string currentDate = Utils::getCurrentDate();
         
         std::string query = "SELECT coupon_code, description, discount_type, discount_value, "
-                          "min_purchase_amount, max_discount_amount, valid_from, valid_until, "
+                          "min_purchase, max_discount, valid_from, valid_until, "
                           "usage_limit, times_used, is_active "
                           "FROM coupons "
                           "WHERE is_active = 1 AND valid_from <= ? AND valid_until >= ? "
@@ -538,8 +538,8 @@ void SalesModule::displayAvailableCoupons() {
             std::string description = res->getString("description");
             std::string discountType = res->getString("discount_type");
             double discountValue = res->getDouble("discount_value");
-            double minPurchase = res->getDouble("min_purchase_amount");
-            double maxDiscount = res->getDouble("max_discount_amount");
+            double minPurchase = res->getDouble("min_purchase");
+            double maxDiscount = res->getDouble("max_discount");
             std::string validUntil = res->getString("valid_until");
             int usageLimit = res->getInt("usage_limit");
             int timesUsed = res->getInt("times_used");

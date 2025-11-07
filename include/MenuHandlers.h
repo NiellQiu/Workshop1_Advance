@@ -63,6 +63,21 @@ public:
      * Select supplier from common list or enter custom
      */
     static std::string selectSupplier();
+    
+    /**
+     * Print centered menu header with color
+     */
+    static void printMenuHeader(const std::string& title);
+    
+    /**
+     * Print centered menu options with colors
+     */
+    static void printMenuOptions(const std::vector<std::string>& options);
+    
+    /**
+     * Print section header centered and colored
+     */
+    static void printSectionTitle(const std::string& title);
 };
 
 #endif // MENU_HANDLERS_H
