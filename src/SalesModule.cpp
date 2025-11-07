@@ -618,8 +618,8 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             currentSale.setPaymentAmount(paymentAmount);
             currentSale.setChangeAmount(paymentAmount - currentSale.getTotalAmount());
             
-            // Calculate loyalty points (1 point per dollar)
-            int loyaltyPoints = static_cast<int>(currentSale.getTotalAmount());
+            // Calculate loyalty points (1 point per $10 spent - luxury brand standard)
+            int loyaltyPoints = static_cast<int>(currentSale.getTotalAmount() / 10.0);
             currentSale.setLoyaltyPoints(loyaltyPoints);
             
             // Insert sale record
