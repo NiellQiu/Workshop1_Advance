@@ -1,469 +1,434 @@
 # 📊 System Flow Charts - Designer Retail Management System
+## Simple & Complete Visual Guide
 
 ## Table of Contents
-- [1. System Overview Flow](#1-system-overview-flow)
-- [2. Authentication Flow](#2-authentication-flow)
-- [3. Sales Processing Flow](#3-sales-processing-flow)
-- [4. Customer Management Flow](#4-customer-management-flow)
-- [5. Inventory Management Flow](#5-inventory-management-flow)
-- [6. AI Analytics Flow](#6-ai-analytics-flow)
+- [1. System Overview](#1-system-overview)
+- [2. User Login](#2-user-login)
+- [3. Sales Process (POS)](#3-sales-process-pos)
+- [4. Customer Management](#4-customer-management)
+- [5. Inventory Management](#5-inventory-management)
+- [6. AI Features](#6-ai-features)
 
 ---
 
-## 1. System Overview Flow
+## 1. System Overview
+
+**Main Application Flow**
 
 ```mermaid
 flowchart TD
-    A[System Start] --> B[Load Configuration]
-    B --> C[Connect to MySQL Database]
-    C --> D{Connection Success?}
-    D -->|No| E[Show Error & Exit]
-    D -->|Yes| F[Initialize Logger]
-    F --> G[Show Login Screen]
-    G --> H[User Login]
-    H --> I{Authentication Valid?}
-    I -->|No| J{Attempts < 3?}
-    J -->|Yes| G
-    J -->|No| K[Account Locked]
-    I -->|Yes| L[Determine User Role]
-    L --> M{User Role?}
-    M -->|Superadmin| N[Superadmin Menu]
-    M -->|Admin| O[Admin Menu]
-    M -->|Store Manager| P[Store Manager Menu]
-    M -->|Sales Associate| Q[Sales Associate Menu]
-    N --> R[Process User Selection]
-    O --> R
-    P --> R
-    Q --> R
-    R --> S{Logout?}
-    S -->|No| R
-    S -->|Yes| T[Log Activity & Exit]
+    A[Start System] --> B[Load Config & Connect Database]
+    B --> C{Connection OK?}
+    C -->|No| D[Show Error & Exit]
+    C -->|Yes| E[Login Screen]
+    E --> F[User Authentication]
+    F --> G{Login Success?}
+    G -->|No| E
+    G -->|Yes| H[Show Main Menu by Role]
+    H --> I[User Performs Tasks]
+    I --> J{Logout?}
+    J -->|No| I
+    J -->|Yes| K[End]
+    
+    style A fill:#e1f5ff
+    style K fill:#ffe1e1
+    style H fill:#e1ffe1
 ```
 
+**User Roles & Access:**
+- 🔴 **Superadmin** → Full System Access
+- 🟠 **Admin** → User + Customer + Inventory + Sales + Reports
+- 🟡 **Store Manager** → Customer + Inventory + Sales + Reports  
+- 🟢 **Sales Associate** → Sales + View Products
+
 ---
 
-## 2. Authentication Flow
+## 2. User Login
+
+**Authentication Process**
 
 ```mermaid
 flowchart TD
-    A[Login Screen] --> B[Enter Username]
-    B --> C[Enter Password]
-    C --> D[Hash Password SHA-256]
-    D --> E{Check Account Locked?}
-    E -->|Yes| F[Show Error: Account Locked]
-    F --> G[Display Unlock Time]
-    E -->|No| H[Query Database]
-    H --> I{User Exists?}
-    I -->|No| J[Log Failed Attempt]
-    J --> K[Increment Failed Count]
-    K --> L{Failed >= 3?}
-    L -->|Yes| M[Lock Account for 15 min]
-    L -->|No| N[Show Error: Invalid Credentials]
-    I -->|Yes| O{Password Match?}
-    O -->|No| J
-    O -->|Yes| P[Reset Failed Attempts]
-    P --> Q[Update Last Login]
-    Q --> R[Create Session]
-    R --> S[Log Login Success]
-    S --> T[Load User Profile]
-    T --> U[Show Main Menu]
+    A[Login Screen] --> B[Enter Username & Password]
+    B --> C[Hash Password SHA-256]
+    C --> D{Account Locked?}
+    D -->|Yes| E[Show Locked Message]
+    D -->|No| F{Valid Credentials?}
+    F -->|No| G[Increment Failed Count]
+    G --> H{Failed >= 5?}
+    H -->|Yes| I[Lock Account 15min]
+    H -->|No| J[Show Error]
+    J --> A
+    F -->|Yes| K[Reset Failed Count]
+    K --> L[Update Last Login]
+    L --> M[Create Session]
+    M --> N[Load Main Menu]
+    
+    style A fill:#e1f5ff
+    style N fill:#e1ffe1
+    style E fill:#ffe1e1
+    style I fill:#ffe1e1
 ```
 
+**Security Features:**
+- 🔐 SHA-256 password hashing
+- 🚫 Account locks after 5 failed attempts
+- ⏱️ Session timeout: 120 seconds
+- 📝 All attempts logged
+
 ---
 
-## 3. Sales Processing Flow
+## 3. Sales Process (POS)
+
+**Complete Sales Transaction Flow**
 
 ```mermaid
 flowchart TD
-    A[Sales Menu] --> B{Select Action}
-    B -->|1| C[Add Item to Cart]
-    B -->|2| D[View Cart]
-    B -->|3| E[Apply Discount]
-    B -->|9| F[Checkout]
+    A[Sales Menu] --> B[Add Items to Cart]
+    B --> C[Scan/Enter Product ID]
+    C --> D{Product Found & Stock OK?}
+    D -->|No| E[Show Error]
+    E --> B
+    D -->|Yes| F[Add to Cart with Quantity]
+    F --> G{Add More Items?}
+    G -->|Yes| B
+    G -->|No| H{Apply Discount?}
+    H -->|Yes| I[Enter Discount/Coupon]
+    I --> J[Recalculate Total]
+    H -->|No| J
+    J --> K[Review Cart & Total]
+    K --> L[Select Customer Type]
+    L --> M{Which Type?}
+    M -->|Existing| N[Select from Database]
+    M -->|New| O[Quick Register]
+    M -->|Guest| P[No Customer Info]
+    N --> Q[Select Payment Method]
+    O --> Q
+    P --> Q
+    Q --> R[Enter Payment Amount]
+    R --> S{Payment Sufficient?}
+    S -->|No| T[Show Error]
+    T --> R
+    S -->|Yes| U[Process Transaction]
+    U --> V[Update Stock]
+    V --> W[Calculate Loyalty Points]
+    W --> X[Generate Receipt]
+    X --> Y[Clear Cart]
+    Y --> Z[Sale Complete]
     
-    C --> C1[Enter Product ID/Barcode]
-    C1 --> C2{Product Exists?}
-    C2 -->|No| C3[Show Error]
-    C2 -->|Yes| C4{Stock Available?}
-    C4 -->|No| C5[Show Out of Stock]
-    C4 -->|Yes| C6[Enter Quantity]
-    C6 --> C7{Quantity <= Stock?}
-    C7 -->|No| C8[Show Insufficient Stock]
-    C7 -->|Yes| C9[Add to Cart]
-    C9 --> C10[Calculate Totals]
-    C10 --> B
-    
-    E --> E1{Discount Type?}
-    E1 -->|Percentage| E2[Enter Percentage]
-    E1 -->|Fixed| E3[Enter Amount]
-    E1 -->|Coupon| E4[Enter Coupon Code]
-    E2 --> E5[Validate Discount]
-    E3 --> E5
-    E4 --> E6{Coupon Valid?}
-    E6 -->|No| E7[Show Error]
-    E6 -->|Yes| E5
-    E5 --> E8[Apply Discount]
-    E8 --> E9[Recalculate Totals]
-    E9 --> B
-    
-    F --> F1{Cart Empty?}
-    F1 -->|Yes| F2[Show Error]
-    F1 -->|No| F3[Select Customer Type]
-    F3 --> F4{Customer Type?}
-    F4 -->|Existing| F5[Select Customer ID]
-    F4 -->|New| F6[Quick Registration]
-    F4 -->|Walk-in Member| F7[Enter Basic Info]
-    F4 -->|Guest| F8[No Customer Data]
-    F5 --> F9[Select Payment Method]
-    F6 --> F9
-    F7 --> F9
-    F8 --> F9
-    F9 --> F10[Enter Payment Amount]
-    F10 --> F11{Amount >= Total?}
-    F11 -->|No| F12[Show Insufficient Payment]
-    F11 -->|Yes| F13[Begin Transaction]
-    F13 --> F14[Create Sale Record]
-    F14 --> F15[Insert Sale Items]
-    F15 --> F16[Update Stock Quantities]
-    F16 --> F17[Calculate Loyalty Points]
-    F17 --> F18{Customer Registered?}
-    F18 -->|Yes| F19[Update Customer Total]
-    F18 -->|No| F20[Skip Customer Update]
-    F19 --> F21[Update Customer Segment]
-    F20 --> F22[Commit Transaction]
-    F21 --> F22
-    F22 --> F23[Generate Receipt]
-    F23 --> F24[Clear Cart]
-    F24 --> F25[Show Success Message]
+    style A fill:#e1f5ff
+    style Z fill:#e1ffe1
+    style U fill:#fff4e1
 ```
 
+**Key Steps:**
+1. **Add Items** → Scan/enter products, validate stock
+2. **Apply Discounts** → % off, fixed amount, or coupon (optional)
+3. **Calculate Total** → Subtotal - Discount + Tax (6%)
+4. **Select Customer** → Existing/New/Walk-in/Guest
+5. **Payment** → Cash, Card, Mobile, Bank Transfer
+6. **Complete** → Update stock, points, print receipt
+
+**Loyalty Points:** 1 point per $10 spent (registered customers only)
+
 ---
 
-## 4. Customer Management Flow
+## 4. Customer Management
+
+**Customer Operations Flow**
 
 ```mermaid
 flowchart TD
-    A[Customer Menu] --> B{Select Action}
-    B -->|1| C[View All Customers]
-    B -->|2| D[Add New Customer]
-    B -->|3| E[Update Customer]
-    B -->|4| F[Search Customer]
-    B -->|5| G[View Purchase History]
-    B -->|6| H[Update Segments]
+    A[Customer Menu] --> B{Choose Action}
+    B -->|View All| C[Display Customers with Segments]
+    B -->|Add New| D[Enter Customer Details]
+    B -->|Update| E[Select Customer & Edit]
+    B -->|Search| F[Search by Name/Email/Phone]
+    B -->|View History| G[Show Purchase History]
+    B -->|Update Segments| H[Auto-Recalculate All Segments]
     
-    C --> C1[Query All Customers]
-    C1 --> C2[Display with Segments]
-    C2 --> C3{Show Colors?}
-    C3 -->|VIP| C4[Bright Magenta]
-    C3 -->|Premium| C5[Bright Cyan]
-    C3 -->|Regular| C6[Bright Green]
-    C3 -->|New| C7[Bright Yellow]
-    C3 -->|At-Risk| C8[Bright Red]
+    D --> D1[Validate Email & Phone]
+    D1 --> D2{Valid & Unique?}
+    D2 -->|No| D3[Show Error]
+    D3 --> D
+    D2 -->|Yes| D4[Save as 'New' Customer]
+    D4 --> I[Success]
     
-    D --> D1[Enter Customer Name]
-    D1 --> D2[Enter Email]
-    D2 --> D3{Email Valid?}
-    D3 -->|No| D4[Show Error]
-    D3 -->|Yes| D5{Email Exists?}
-    D5 -->|Yes| D6[Show Duplicate Error]
-    D5 -->|No| D7[Enter Phone]
-    D7 --> D8[Enter Address]
-    D8 --> D9[Insert to Database]
-    D9 --> D10[Set Segment = New]
-    D10 --> D11[Log Activity]
-    D11 --> D12[Show Success]
+    H --> H1[For Each Customer]
+    H1 --> H2[Calculate Total Purchases]
+    H2 --> H3{Assign Segment}
+    H3 -->|≥$20k| H4[VIP 💜]
+    H3 -->|≥$5k| H5[Premium 🔵]
+    H3 -->|≥$500| H6[Regular 🟢]
+    H3 -->|<$500| H7[New 🟡]
+    H3 -->|90+ days| H8[At-Risk 🔴]
+    H4 --> H9[Update Database]
+    H5 --> H9
+    H6 --> H9
+    H7 --> H9
+    H8 --> H9
+    H9 --> I
     
-    H --> H1[Query All Customers]
-    H1 --> H2[For Each Customer]
-    H2 --> H3{Calculate Total Purchases}
-    H3 --> H4{Total >= $20,000?}
-    H4 -->|Yes| H5[Set Segment = VIP]
-    H4 -->|No| H6{Total >= $5,000?}
-    H6 -->|Yes| H7[Set Segment = Premium]
-    H6 -->|No| H8{Total >= $500?}
-    H8 -->|Yes| H9[Set Segment = Regular]
-    H8 -->|No| H10{Days Since Purchase > 90?}
-    H10 -->|Yes| H11[Set Segment = At-Risk]
-    H10 -->|No| H12[Set Segment = New]
-    H5 --> H13[Update Database]
-    H7 --> H13
-    H9 --> H13
-    H11 --> H13
-    H12 --> H13
-    H13 --> H14[Next Customer]
-    H14 --> H2
+    C --> I[Return to Menu]
+    E --> I
+    F --> I
+    G --> I
+    
+    style A fill:#e1f5ff
+    style I fill:#e1ffe1
 ```
 
+**Customer Segments (Automatic):**
+- 💜 **VIP:** ≥ $20,000 total purchases
+- 🔵 **Premium:** ≥ $5,000 total purchases
+- 🟢 **Regular:** ≥ $500 total purchases
+- 🟡 **New:** < $500 total purchases
+- 🔴 **At-Risk:** No purchase in 90+ days
+
+**Auto-Updates:** Segment recalculated after every sale
+
 ---
 
-## 5. Inventory Management Flow
+## 5. Inventory Management
+
+**Inventory Operations Flow**
 
 ```mermaid
 flowchart TD
-    A[Inventory Menu] --> B{Select Action}
-    B -->|1| C[View All Products]
-    B -->|2| D[Add Product]
-    B -->|3| E[Update Product]
-    B -->|4| F[Restock Product]
-    B -->|5| G[Low Stock Alert]
-    B -->|6| H[Search Product]
+    A[Inventory Menu] --> B{Choose Action}
+    B -->|View All| C[Display All Products]
+    B -->|Add Product| D[Enter Product Details]
+    B -->|Update Product| E[Select & Edit Product]
+    B -->|Restock| F[Add Stock Quantity]
+    B -->|Low Stock Alert| G[Show Products ≤ Reorder Level]
+    B -->|Search| H[Search by Name/Barcode]
     
-    D --> D1[Enter Barcode]
-    D1 --> D2{Barcode Exists?}
-    D2 -->|Yes| D3[Show Duplicate Error]
-    D2 -->|No| D4[Enter Product Name]
-    D4 --> D5[Select Category]
-    D5 --> D6[Enter Price]
-    D6 --> D7{Price Valid?}
-    D7 -->|No| D8[Show Error]
-    D7 -->|Yes| D9[Enter Cost]
-    D9 --> D10{Cost <= Price?}
-    D10 -->|No| D11[Show Warning]
-    D10 -->|Yes| D12[Enter Initial Stock]
-    D12 --> D13{Stock >= 0?}
-    D13 -->|No| D14[Show Error]
-    D13 -->|Yes| D15[Enter Reorder Level]
-    D15 --> D16[Select Supplier]
-    D16 --> D17[Insert Product]
-    D17 --> D18[Log Transaction]
-    D18 --> D19[Show Success]
+    D --> D1[Enter Barcode, Name, Price, Cost, Stock]
+    D1 --> D2{Validate Data}
+    D2 -->|Invalid| D3[Show Error]
+    D3 --> D
+    D2 -->|Valid| D4{Barcode Unique?}
+    D4 -->|No| D5[Show Duplicate Error]
+    D5 --> D
+    D4 -->|Yes| D6[Save Product]
+    D6 --> D7[Log Transaction]
+    D7 --> I[Success]
     
     F --> F1[Select Product]
     F1 --> F2[Enter Quantity to Add]
-    F2 --> F3{Quantity > 0?}
-    F3 -->|No| F4[Show Error]
-    F3 -->|Yes| F5[Calculate New Stock]
-    F5 --> F6[Update Product Stock]
-    F6 --> F7[Insert Inventory Transaction]
-    F7 --> F8[Log Activity]
-    F8 --> F9[Show Success]
+    F2 --> F3[Calculate New Stock]
+    F3 --> F4[Update Product Stock]
+    F4 --> F5[Log Inventory Transaction]
+    F5 --> I
     
-    G --> G1[Query Low Stock View]
-    G1 --> G2{Stock <= Reorder Level?}
-    G2 -->|Yes| G3[Add to Alert List]
-    G2 -->|No| G4[Skip Product]
-    G3 --> G5{Stock = 0?}
-    G5 -->|Yes| G6[Show OUT in Red]
-    G5 -->|No| G7[Show LOW in Yellow]
-    G6 --> G8[Display Product Info]
-    G7 --> G8
-    G8 --> G9[Calculate Units Needed]
-    G9 --> G10[Show Reorder Recommendation]
+    G --> G1{Stock ≤ Reorder Level?}
+    G1 -->|Yes| G2[Show Alert with Colors]
+    G2 --> G3[Stock = 0: 🔴 OUT]
+    G3 --> G4[Stock ≤ Reorder: 🟡 LOW]
+    G4 --> I
+    
+    C --> I[Return to Menu]
+    E --> I
+    H --> I
+    
+    style A fill:#e1f5ff
+    style I fill:#e1ffe1
 ```
+
+**Key Constraints:**
+- ✅ Stock cannot be negative (CHECK constraint)
+- ✅ Unique barcode required
+- ✅ All stock changes logged
+- ✅ Low stock alerts automatic
+
+**Stock Status:**
+- 🔴 **[OUT]** → Stock = 0
+- 🟡 **[LOW]** → Stock ≤ Reorder Level  
+- 🟢 **[OK]** → Stock > Reorder Level
 
 ---
 
-## 6. AI Analytics Flow
+## 6. AI Features
+
+**AI Analytics & Forecasting Flow**
 
 ```mermaid
 flowchart TD
-    A[AI Features Menu] --> B{Select Feature}
-    B -->|1| C[Product Recommendations]
-    B -->|2| D[Inventory Forecasting]
-    B -->|3| E[Analytics Dashboard]
+    A[AI Features Menu] --> B{Choose Feature}
+    B -->|Recommendations| C[Product Recommendations]
+    B -->|Forecasting| D[Inventory Forecasting]
+    B -->|Analytics| E[Analytics Dashboard]
     
     C --> C1{Recommendation Type?}
-    C1 -->|Personalized| C2[Select Customer]
-    C1 -->|Trending| C3[Analyze Recent Sales]
-    C1 -->|Bought Together| C4[Select Product]
-    C1 -->|Similar| C5[Select Product]
-    
-    C2 --> C6[Query Customer Patterns View]
-    C6 --> C7[Get Purchase History]
-    C7 --> C8[Find Similar Customers]
-    C8 --> C9[Get Their Purchases]
-    C9 --> C10[Filter Already Bought]
-    C10 --> C11[Rank by Frequency]
-    C11 --> C12[Display Top 5]
-    
-    C3 --> C13[Set Time Window 7-90 days]
-    C13 --> C14[Calculate Sales Velocity]
-    C14 --> C15[Rank by Units Sold]
-    C15 --> C16[Display Trending Products]
+    C1 -->|For Customer| C2[Personalized Recommendations]
+    C1 -->|Trending| C3[Hot Products 7-90 days]
+    C1 -->|Bought Together| C4[Product Affinity Analysis]
+    C1 -->|Similar| C5[Same Category + Price Range]
+    C2 --> C6[Query Purchase Patterns]
+    C3 --> C6
+    C4 --> C6
+    C5 --> C6
+    C6 --> I[Display Top 5 Results]
     
     D --> D1{Forecast Type?}
     D1 -->|Single Product| D2[Select Product]
-    D1 -->|All Products| D3[Scan All Active Products]
-    D1 -->|Critical Alerts| D4[Filter Critical Only]
-    
+    D1 -->|All Products| D3[Scan Active Products]
+    D1 -->|Critical Only| D4[Filter Critical Stock]
     D2 --> D5[Load 90 Days Sales History]
-    D5 --> D6[Calculate Moving Average]
-    D6 --> D7[Calculate EMA]
-    D7 --> D8[Predict 7-Day Demand]
-    D8 --> D9[Predict 30-Day Demand]
-    D9 --> D10{Current Stock < 7-Day Demand?}
-    D10 -->|Yes| D11[Urgency = CRITICAL]
-    D10 -->|No| D12{Current Stock < 30-Day Demand?}
-    D12 -->|Yes| D13[Urgency = HIGH]
-    D12 -->|No| D14[Urgency = MEDIUM/LOW]
-    D11 --> D15[Calculate Order Quantity]
-    D13 --> D15
-    D14 --> D15
-    D15 --> D16[Display Forecast with Colors]
+    D3 --> D5
+    D4 --> D5
+    D5 --> D6[Calculate Moving Average & EMA]
+    D6 --> D7[Predict 7-Day & 30-Day Demand]
+    D7 --> D8[Calculate Urgency Level]
+    D8 --> D9{Urgency?}
+    D9 -->|Critical| D10[🔴 Stock < 7 days]
+    D9 -->|High| D11[🟠 Stock < 30 days]
+    D9 -->|Medium| D12[🟡 Stock OK for now]
+    D9 -->|Low| D13[🟢 Sufficient stock]
+    D10 --> I
+    D11 --> I
+    D12 --> I
+    D13 --> I
     
     E --> E1[Calculate Business Health Score]
-    E1 --> E2[Analyze Sales Growth Rate]
+    E1 --> E2[Analyze Sales Growth]
     E2 --> E3[Calculate Customer Retention]
-    E3 --> E4[Inventory Turnover Rate]
-    E4 --> E5[Profit Margin Analysis]
+    E3 --> E4[Analyze Inventory Turnover]
+    E4 --> E5[Calculate Profit Margin]
     E5 --> E6[Combine Metrics 0-100]
-    E6 --> E7{Score >= 80?}
-    E7 -->|Yes| E8[Rating = EXCELLENT Green]
-    E7 -->|No| E9{Score >= 60?}
-    E9 -->|Yes| E10[Rating = GOOD Cyan]
-    E9 -->|No| E11{Score >= 40?}
-    E11 -->|Yes| E12[Rating = AVERAGE Yellow]
-    E11 -->|No| E13[Rating = POOR/CRITICAL Red]
-    E8 --> E14[Get Top 5 Products]
-    E10 --> E14
-    E12 --> E14
-    E13 --> E14
-    E14 --> E15[Analyze Customer Segments]
-    E15 --> E16[Detect Sales Trends]
-    E16 --> E17[Display Dashboard Centered]
+    E6 --> E7{Score?}
+    E7 -->|80-100| E8[🟢 EXCELLENT]
+    E7 -->|60-79| E9[🔵 GOOD]
+    E7 -->|40-59| E10[🟡 AVERAGE]
+    E7 -->|0-39| E11[🔴 NEEDS ATTENTION]
+    E8 --> E12[Show Top Products & Segments]
+    E9 --> E12
+    E10 --> E12
+    E11 --> E12
+    E12 --> I
+    
+    style A fill:#e1f5ff
+    style I fill:#e1ffe1
 ```
 
----
+**AI Capabilities:**
 
-## 7. Reporting Flow
+**1. Product Recommendations:**
+- 🎯 Personalized (collaborative filtering)
+- 🔥 Trending (sales velocity)
+- 🛒 Bought together (affinity analysis)
+- 🔍 Similar products (category + price)
 
-```mermaid
-flowchart TD
-    A[Reporting Menu] --> B{Select Report Type}
-    B -->|1| C[Sales Summary]
-    B -->|2| D[Inventory Status]
-    B -->|3| E[Low Stock Report]
-    B -->|4| F[Employee Performance]
-    B -->|5| G[Daily Sales]
-    B -->|6| H[Monthly Sales]
-    
-    C --> C1[Enter Start Date]
-    C1 --> C2[Enter End Date]
-    C2 --> C3{Date Valid?}
-    C3 -->|No| C4[Show Error]
-    C3 -->|Yes| C5[Query Sales in Range]
-    C5 --> C6[Calculate Total Revenue]
-    C6 --> C7[Calculate Total Discounts]
-    C7 --> C8[Calculate Total Tax]
-    C8 --> C9[Count Transactions]
-    C9 --> C10[Group by Payment Method]
-    C10 --> C11[Format Currency]
-    C11 --> C12[Display Report]
-    C12 --> C13{Export to CSV?}
-    C13 -->|Yes| C14[Generate CSV File]
-    C13 -->|No| C15[Return to Menu]
-    
-    H --> H1[Select Month 1-12]
-    H1 --> H2[Select Year]
-    H2 --> H3{Valid Month/Year?}
-    H3 -->|No| H4[Show Error]
-    H3 -->|Yes| H5[Calculate Date Range]
-    H5 --> H6[Query Monthly Sales]
-    H6 --> H7[Group by Day]
-    H7 --> H8[Calculate Daily Totals]
-    H8 --> H9[Calculate Month Summary]
-    H9 --> H10[Calculate Growth vs Previous]
-    H10 --> H11[Display Monthly Report]
-```
+**2. Inventory Forecasting:**
+- 📊 Moving averages (7-day, 30-day)
+- 📈 Exponential smoothing (EMA)
+- ⚠️ Urgency levels (Critical to Low)
+- 📅 Stockout date prediction
 
----
-
-## 8. User Management Flow (Admin Only)
-
-```mermaid
-flowchart TD
-    A[User Management Menu] --> B{Check Permission}
-    B -->|Not Admin| C[Access Denied]
-    B -->|Admin/Superadmin| D{Select Action}
-    D -->|1| E[Create User]
-    D -->|2| F[Update User]
-    D -->|3| G[Delete User]
-    D -->|4| H[Reset Password]
-    
-    E --> E1[Enter Username]
-    E1 --> E2{Username Valid Format?}
-    E2 -->|No| E3[Show Error]
-    E2 -->|Yes| E4{Username Exists?}
-    E4 -->|Yes| E5[Show Duplicate Error]
-    E4 -->|No| E6[Enter Password]
-    E6 --> E7{Password Strong?}
-    E7 -->|No| E8[Show Requirements]
-    E7 -->|Yes| E9[Hash Password SHA-256]
-    E9 --> E10[Enter Email]
-    E10 --> E11[Enter Full Name]
-    E11 --> E12[Select Role]
-    E12 --> E13{Check Permission Level}
-    E13 -->|Cannot Create Higher Role| E14[Show Error]
-    E13 -->|Allowed| E15[Insert User]
-    E15 --> E16[Log Activity]
-    E16 --> E17[Show Success]
-    
-    H --> H1[Select User]
-    H1 --> H2[Generate New Password]
-    H2 --> H3[Hash Password]
-    H3 --> H4[Update Database]
-    H4 --> H5[Reset Failed Attempts]
-    H5 --> H6[Unlock Account]
-    H6 --> H7[Send New Password to Admin]
-    H7 --> H8[Log Password Reset]
-```
+**3. Analytics Dashboard:**
+- 💯 Business health score (0-100)
+- 📊 Sales trend analysis
+- 👥 Customer segment breakdown
+- 🏆 Top/underperforming products
 
 ---
 
 ## Data Flow Summary
 
-### Input Sources
-- 👤 **User Input** → Manual data entry via console
-- 🗄️ **Database Queries** → MySQL result sets
-- ⚙️ **Configuration Files** → config.ini
-- 📊 **AI Calculations** → Historical data analysis
-
-### Processing
-- 🔐 **Authentication Layer** → SHA-256 hashing, session management
-- 💼 **Business Logic Layer** → Validation, calculations, rules
-- 🧠 **AI Engine** → Forecasting, recommendations, analytics
-- 🗃️ **Data Access Layer** → Prepared statements, transactions
-
-### Output Destinations
-- 🖥️ **Console Display** → Colored, centered UI
-- 🗄️ **Database Storage** → Persistent data
-- 📄 **Log Files** → System logs, activity logs
-- 📊 **Reports** → CSV exports, console reports
-- 🧾 **Receipts** → Transaction receipts
-
----
-
-## Error Handling Flow
-
 ```mermaid
-flowchart TD
-    A[Operation Start] --> B{Try Operation}
-    B -->|Success| C[Commit Changes]
-    B -->|Exception| D{Exception Type?}
-    D -->|SQL Error| E[Rollback Transaction]
-    D -->|Validation Error| F[Show User-Friendly Error]
-    D -->|Permission Error| G[Show Access Denied]
-    D -->|System Error| H[Log to File]
-    E --> I[Log Detailed Error]
-    F --> J[Return to Previous Menu]
-    G --> J
-    H --> K[Show Generic Error Message]
-    K --> J
-    C --> L[Log Success]
-    L --> M[Show Success Message]
+flowchart LR
+    A[User Input] --> B[Validation Layer]
+    B --> C[Business Logic]
+    C --> D{Transaction?}
+    D -->|Yes| E[Begin Transaction]
+    D -->|No| F[Direct Execute]
+    E --> G[Database Operations]
+    F --> G
+    G --> H{Success?}
+    H -->|No| I[Rollback & Log Error]
+    H -->|Yes| J[Commit & Log Success]
+    I --> K[Show Error Message]
+    J --> L[Show Success Message]
+    K --> M[Return to Menu]
+    L --> M
+    
+    style A fill:#e1f5ff
+    style M fill:#e1ffe1
+    style I fill:#ffe1e1
+    style J fill:#e1ffe1
 ```
 
 ---
 
-**Legend:**
-- 🟢 Green paths = Success flow
-- 🔴 Red paths = Error flow
-- 🟡 Yellow paths = Validation checks
-- 🔵 Blue paths = Data flow
+## Error Handling
 
-**Note:** All flows include:
-- ✅ Input validation
-- ✅ Error handling
-- ✅ Activity logging
-- ✅ Transaction management (where applicable)
-- ✅ User feedback (colored messages)
+**All operations follow this pattern:**
+
+```mermaid
+flowchart TD
+    A[Operation Start] --> B{Try Execute}
+    B -->|Success| C[Commit Changes]
+    B -->|Error| D[Rollback Transaction]
+    C --> E[Log Success]
+    D --> F[Log Detailed Error]
+    E --> G[Show User-Friendly Success]
+    F --> H[Show User-Friendly Error]
+    G --> I[Return to Menu]
+    H --> I
+    
+    style A fill:#e1f5ff
+    style I fill:#e1ffe1
+    style C fill:#e1ffe1
+    style D fill:#ffe1e1
+```
+
+**Error Types:**
+- 🔴 **Validation Error** → Show what's wrong + how to fix
+- 🟠 **Database Error** → Rollback + log details + generic message
+- 🟡 **Permission Error** → Access denied message
+- 🔵 **System Error** → Log to file + support message
+
+---
+
+## Key System Rules
+
+### Transaction Safety
+✅ **ACID Compliance** - All multi-step operations use transactions  
+✅ **Rollback on Error** - Automatic rollback if any step fails  
+✅ **Activity Logging** - All operations logged for audit
+
+### Data Integrity  
+✅ **No Negative Stock** - Database constraint enforced  
+✅ **Unique Constraints** - Username, email, barcode must be unique  
+✅ **Foreign Keys** - Referential integrity maintained  
+✅ **Input Validation** - All inputs validated before processing
+
+### Security
+✅ **Password Hashing** - SHA-256 (never plain text)  
+✅ **Account Lockout** - 5 failed attempts = 15 min lock  
+✅ **Session Management** - 120 second timeout  
+✅ **Role-Based Access** - Strict permission checks
+
+---
+
+## Flowchart Legend
+
+**Colors:**
+- 🔵 **Blue** = Start/Input
+- 🟢 **Green** = Success/End
+- 🔴 **Red** = Error/Failure
+- 🟡 **Yellow** = Processing/Transaction
+
+**Symbols:**
+- `Rectangle` = Process/Action
+- `Diamond` = Decision/Condition
+- `Oval` = Start/End
+- `Arrow` = Flow Direction
+
+---
+
+**Document Version:** 2.0 (Simplified)  
+**Last Updated:** 2025-11-08  
+**Status:** ✅ Complete & Verified
+
+**Note:** These flowcharts show the essential flows without excessive detail. Each flow represents the actual system behavior verified against the codebase.
