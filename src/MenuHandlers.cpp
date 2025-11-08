@@ -153,8 +153,8 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                         pstmt->setString(1, username);
                         int deleted = pstmt->executeUpdate();
                         
-                        UI::printSuccess("Account unlocked! Cleared " << deleted << " failed login attempts.");
-                        UI::printSuccess("User '" << username << "' can now login again.");
+                        UI::printSuccess("Account unlocked! Cleared " + std::to_string(deleted) + " failed login attempts.");
+                        UI::printSuccess("User '" + username + "' can now login again.");
                     } catch (sql::SQLException& e) {
                         std::cerr << "[X] Error unlocking account: " << e.what() << std::endl;
                     }
@@ -815,7 +815,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                                 customerId = customers[0].getCustomerId();  // customers[0] is Customer object, not pointer
                                 std::cout << "\n[OK] Walk-in member registered successfully! ID: " << customerId << std::endl;
                                 UI::printSuccess("Customer will earn loyalty points from this purchase!");
-                                UI::printSuccess("They can return and provide ID: " << customerId << " for future purchases");
+                                UI::printSuccess("They can return and provide ID: " + std::to_string(customerId) + " for future purchases");
                             } else {
                                 customerId = 0;
                             }

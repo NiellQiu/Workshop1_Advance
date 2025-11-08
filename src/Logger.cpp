@@ -91,7 +91,7 @@ void Logger::logError(const std::string& module, const std::string& details) {
         }
         
         // Show generic error to user (don't expose SQL details)
-        UI::printError("An error occurred in " << module << ". Check logs/system.log for details.");
+        UI::printError("An error occurred in " + module + ". Check logs/system.log for details.");
         
     } catch (...) {
         // Can't log the error, just print to stderr

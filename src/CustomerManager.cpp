@@ -508,7 +508,7 @@ int CustomerManager::autoUpdateAllSegments() {
             }
         }
         
-        std::cout << "\n"; UI::printSuccess("Auto-update complete! " << updatedCount << " customers updated.");
+        std::cout << "\n"; UI::printSuccess("Auto-update complete! " + std::to_string(updatedCount) + " customers updated.");
         
         logActivity("AUTO_UPDATE_SEGMENTS", 
                    "Auto-updated " + std::to_string(updatedCount) + " customer segments");
