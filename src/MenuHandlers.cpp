@@ -5,6 +5,7 @@
 #include "Database.h"
 #include <iostream>
 #include <iomanip>
+#include <sstream>
 #include <limits>
 
 void MenuHandlers::handleUserManagement(UserManager& userManager) {
@@ -1332,8 +1333,8 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
                     if (result >= min) {
                         return result;
                     }
-                    std::cout << "[!] Please enter a number >= " << min << std::endl;
-                    std::cout << "[*] Example: " << min << " or higher" << std::endl;
+                    UI::printWarning("Please enter a number >= " + std::to_string(min));
+                    UI::printTip("Example: " + std::to_string(min) + " or higher");
                     continue;
                 }
                 
@@ -1342,8 +1343,8 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
                     if (result >= min && result <= max) {
                         return result;
                     }
-                    std::cout << "[!] Please enter a number between " << min << " and " << max << std::endl;
-                    std::cout << "[*] Example: " << min << " or " << max << std::endl;
+                    UI::printWarning("Please enter a number between " + std::to_string(min) + " and " + std::to_string(max));
+                    UI::printTip("Example: " + std::to_string(min) + " or " + std::to_string(max));
                     continue;
                 }
                 
@@ -1352,18 +1353,20 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
                     if (result <= max) {
                         return result;
                     }
-                    std::cout << "[!] Please enter a number <= " << max << std::endl;
-                    std::cout << "[*] Example: " << max << " or lower" << std::endl;
+                    UI::printWarning("Please enter a number <= " + std::to_string(max));
+                    UI::printTip("Example: " + std::to_string(max) + " or lower");
                     continue;
                 }
             } else {
                 UI::printWarning("Invalid input! Please enter NUMBERS ONLY.");
-                std::cout << "[*] Example: ";
-                if (min != -1) std::cout << min; else std::cout << "123";
-                std::cout << std::endl;
+                if (min != -1) {
+                    UI::printTip("Example: " + std::to_string(min));
+                } else {
+                    UI::printTip("Example: 123");
+                }
             }
         } catch (...) {
-            std::cerr << "[!] Unexpected error. Please try again." << std::endl;
+            UI::printError("Unexpected error. Please try again.");
             std::cin.clear();
             std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
         }
@@ -1402,15 +1405,16 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
                 if (result >= min && result <= max) {
                     return result;
                 }
-                std::cout << "[!] Amount must be between $" << std::fixed << std::setprecision(2) 
-                         << min << " and $" << max << std::endl;
-                std::cout << "[*] Example: 100.50 or 1500.75" << std::endl;
+                std::ostringstream oss;
+                oss << std::fixed << std::setprecision(2) << "Amount must be between $" << min << " and $" << max;
+                UI::printWarning(oss.str());
+                UI::printTip("Example: 100.50 or 1500.75");
             } else {
                 UI::printWarning("Invalid input! Please enter a DECIMAL NUMBER.");
-                std::cout << "[*] Examples: 10.50, 100.00, 2500.99" << std::endl;
+                UI::printTip("Examples: 10.50, 100.00, 2500.99");
             }
         } catch (...) {
-            std::cerr << "[!] Unexpected error. Please try again." << std::endl;
+            UI::printError("Unexpected error. Please try again.");
             std::cin.clear();
             std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
         }
