@@ -34,12 +34,12 @@ bool AuthManager::login(const std::string& username, const std::string& password
     try {
         // Input validation
         if (username.empty() || password.empty()) {
-            std::cerr << "\nError: Username and password cannot be empty" << std::endl;
+            UI::printError("Username and password cannot be empty");
             return false;
         }
         
         if (!Utils::isValidUsername(username)) {
-            std::cerr << "\nError: Invalid username format" << std::endl;
+            UI::printError("Invalid username format");
             logLoginAttempt(username, false);
             return false;
         }
@@ -55,7 +55,7 @@ bool AuthManager::login(const std::string& username, const std::string& password
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "\nError: Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
@@ -66,7 +66,7 @@ bool AuthManager::login(const std::string& username, const std::string& password
         
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
-            std::cerr << "\nError: Failed to prepare login statement" << std::endl;
+            UI::printError("Failed to prepare login statement");
             return false;
         }
         
@@ -113,7 +113,7 @@ bool AuthManager::login(const std::string& username, const std::string& password
         // Login successful - create user object
         currentUser.reset(new User());
         if (!currentUser) {
-            std::cerr << "\nError: Failed to allocate memory for user" << std::endl;
+            UI::printError("Failed to allocate memory for user");
             return false;
         }
         
@@ -176,11 +176,11 @@ bool AuthManager::login(const std::string& username, const std::string& password
 void AuthManager::logout() {
     try {
         if (currentUser) {
-            std::cout << "\nGoodbye, " << currentUser->getFullName() << "!" << std::endl;
+            UI::printCentered("Goodbye, " + currentUser->getFullName() + "!", UI::COLOR_BRIGHT_CYAN);
             currentUser.reset();
         }
     } catch (...) {
-        std::cerr << "Error during logout" << std::endl;
+        UI::printError("Error during logout");
     }
 }
 
@@ -265,7 +265,7 @@ bool AuthManager::checkSessionTimeout() {
         std::time_t currentTime = std::time(nullptr);
         
         if (currentTime - lastActivityTime > sessionTimeout) {
-            std::cout << "\n[!] Session expired. Please login again." << std::endl;
+            UI::printWarning("Session expired. Please login again.");
             logout();
             return true;
         }
@@ -390,20 +390,20 @@ bool AuthManager::changePassword(const std::string& oldPassword, const std::stri
         
         // Verify old password
         if (!verifyPassword(oldPassword, currentUser->getPasswordHash())) {
-            std::cerr << "Error: Current password is incorrect" << std::endl;
+            UI::printError("Current password is incorrect");
             return false;
         }
         
         // Validate new password
         if (newPassword.length() < 8) {
-            std::cerr << "Error: New password must be at least 8 characters" << std::endl;
+            UI::printError("New password must be at least 8 characters");
             return false;
         }
         
         // Hash new password
         std::string newHash = hashPassword(newPassword);
         if (newHash.empty()) {
-            std::cerr << "Error: Failed to hash new password" << std::endl;
+            UI::printError("Failed to hash new password");
             return false;
         }
         
@@ -411,7 +411,7 @@ bool AuthManager::changePassword(const std::string& oldPassword, const std::stri
         std::string query = "UPDATE users SET password_hash = ? WHERE user_id = ?";
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
-            std::cerr << "Error: Failed to prepare update statement" << std::endl;
+            UI::printError("Failed to prepare update statement");
             return false;
         }
         
@@ -421,17 +421,17 @@ bool AuthManager::changePassword(const std::string& oldPassword, const std::stri
         int rowsAffected = pstmt->executeUpdate();
         if (rowsAffected > 0) {
             currentUser->setPasswordHash(newHash);
-            std::cout << "? Password changed successfully!" << std::endl;
+            UI::printSuccess("Password changed successfully!");
             return true;
         }
         
         return false;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "Database error: " << e.what() << std::endl;
+        UI::printError("Database error: " + std::string(e.what()));
         return false;
     } catch (...) {
-        std::cerr << "Error changing password" << std::endl;
+        UI::printError("Error changing password");
         return false;
     }
 }
@@ -439,21 +439,21 @@ bool AuthManager::changePassword(const std::string& oldPassword, const std::stri
 bool AuthManager::resetPassword(const std::string& username, const std::string& newPassword) {
     try {
         if (!currentUser) {
-            std::cerr << "Error: No user logged in" << std::endl;
+            UI::printError("No user logged in");
             return false;
         }
         
         // Check if current user is admin
         std::string role = currentUser->getRole();
         if (role != "Admin" && role != "Superadmin" && role != "Store Manager") {
-            std::cerr << "Error: Only admins can reset passwords" << std::endl;
+            UI::printError("Only admins can reset passwords");
             return false;
         }
         
         // Hash new password
         std::string newHash = hashPassword(newPassword);
         if (newHash.empty()) {
-            std::cerr << "Error: Failed to hash new password" << std::endl;
+            UI::printError("Failed to hash new password");
             return false;
         }
         
@@ -462,7 +462,7 @@ bool AuthManager::resetPassword(const std::string& username, const std::string& 
                           "account_locked_until = NULL WHERE username = ?";
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
-            std::cerr << "Error: Failed to prepare update statement" << std::endl;
+            UI::printError("Failed to prepare update statement");
             return false;
         }
         
@@ -471,18 +471,18 @@ bool AuthManager::resetPassword(const std::string& username, const std::string& 
         
         int rowsAffected = pstmt->executeUpdate();
         if (rowsAffected > 0) {
-            std::cout << "? Password reset successfully for user: " << username << std::endl;
+            UI::printSuccess("Password reset successfully for user: " + username);
             return true;
         }
         
-        std::cerr << "Error: User not found" << std::endl;
+        UI::printError("User not found");
         return false;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "Database error: " << e.what() << std::endl;
+        UI::printError("Database error: " + std::string(e.what()));
         return false;
     } catch (...) {
-        std::cerr << "Error resetting password" << std::endl;
+        UI::printError("Error resetting password");
         return false;
     }
 }

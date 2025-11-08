@@ -26,18 +26,18 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
     try {
         // Permission check
         if (!currentUser) {
-            std::cerr << "Error: No user logged in" << std::endl;
+            UI::printError("No user logged in");
             return false;
         }
         
         if (!hasManagementPermission(role)) {
-            std::cerr << "Error: You don't have permission to create this user role" << std::endl;
+            UI::printError("You don't have permission to create this user role");
             return false;
         }
         
         // Input validation
         if (!Utils::isValidUsername(username)) {
-            std::cerr << "Error: Invalid username format (3-50 alphanumeric characters)" << std::endl;
+            UI::printError("Invalid username format (3-50 alphanumeric characters)");
             return false;
         }
         
@@ -46,17 +46,17 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
         }
         
         if (!Utils::isValidEmail(email)) {
-            std::cerr << "Error: Invalid email format" << std::endl;
+            UI::printError("Invalid email format");
             return false;
         }
         
         if (fullName.empty() || fullName.length() > 100) {
-            std::cerr << "Error: Full name must be 1-100 characters" << std::endl;
+            UI::printError("Full name must be 1-100 characters");
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
@@ -64,7 +64,7 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
         std::string checkQuery = "SELECT COUNT(*) as count FROM users WHERE username = ?";
         auto checkStmt = db->prepareStatement(checkQuery);
         if (!checkStmt) {
-            std::cerr << "Error: Failed to prepare statement" << std::endl;
+            UI::printError("Failed to prepare statement");
             return false;
         }
         
@@ -72,14 +72,14 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
         std::unique_ptr<sql::ResultSet> res(checkStmt->executeQuery());
         
         if (res && res->next() && res->getInt("count") > 0) {
-            std::cerr << "Error: Username already exists" << std::endl;
+            UI::printError("Username already exists");
             return false;
         }
         
         // Hash password
         std::string passwordHash = AuthManager::hashPassword(password);
         if (passwordHash.empty()) {
-            std::cerr << "Error: Failed to hash password" << std::endl;
+            UI::printError("Failed to hash password");
             return false;
         }
         
@@ -89,7 +89,7 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
         
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
-            std::cerr << "Error: Failed to prepare insert statement" << std::endl;
+            UI::printError("Failed to prepare insert statement");
             return false;
         }
         
@@ -105,15 +105,15 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
         int result = pstmt->executeUpdate();
         
         if (result > 0) {
-            std::cout << "User created successfully!" << std::endl;
+            UI::printSuccess("User created successfully!");
             return true;
         }
         
-        std::cerr << "Error: Failed to create user" << std::endl;
+        UI::printError("Failed to create user");
         return false;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "Database error creating user: " << e.what() << std::endl;
+        UI::printError("Database error creating user: " + std::string(e.what()));
         return false;
     } catch (const std::bad_alloc& e) {
         std::cerr << "Memory allocation error creating user: " << e.what() << std::endl;
@@ -131,27 +131,27 @@ bool UserManager::updateUser(int userId, const std::string& email,
                             const std::string& fullName, UserRole role) {
     try {
         if (!currentUser || !hasManagementPermission(role)) {
-            std::cerr << "Error: Permission denied" << std::endl;
+            UI::printError("Permission denied");
             return false;
         }
         
         if (userId <= 0) {
-            std::cerr << "Error: Invalid user ID" << std::endl;
+            UI::printError("Invalid user ID");
             return false;
         }
         
         if (!Utils::isValidEmail(email)) {
-            std::cerr << "Error: Invalid email format" << std::endl;
+            UI::printError("Invalid email format");
             return false;
         }
         
         if (fullName.empty() || fullName.length() > 100) {
-            std::cerr << "Error: Invalid full name" << std::endl;
+            UI::printError("Invalid full name");
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
@@ -163,7 +163,7 @@ bool UserManager::updateUser(int userId, const std::string& email,
         
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
-            std::cerr << "Error: Failed to prepare statement" << std::endl;
+            UI::printError("Failed to prepare statement");
             return false;
         }
         
@@ -175,11 +175,11 @@ bool UserManager::updateUser(int userId, const std::string& email,
         int result = pstmt->executeUpdate();
         
         if (result > 0) {
-            std::cout << "User updated successfully!" << std::endl;
+            UI::printSuccess("User updated successfully!");
             return true;
         }
         
-        std::cerr << "Error: User not found or not updated" << std::endl;
+        UI::printError("User not found or not updated");
         return false;
         
     } catch (sql::SQLException& e) {
@@ -194,22 +194,22 @@ bool UserManager::updateUser(int userId, const std::string& email,
 bool UserManager::deleteUser(int userId) {
     try {
         if (!currentUser) {
-            std::cerr << "Error: No user logged in" << std::endl;
+            UI::printError("No user logged in");
             return false;
         }
         
         if (userId <= 0) {
-            std::cerr << "Error: Invalid user ID" << std::endl;
+            UI::printError("Invalid user ID");
             return false;
         }
         
         if (userId == currentUser->getUserId()) {
-            std::cerr << "Error: Cannot delete your own account" << std::endl;
+            UI::printError("Cannot delete your own account");
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
@@ -218,7 +218,7 @@ bool UserManager::deleteUser(int userId) {
         
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
-            std::cerr << "Error: Failed to prepare statement" << std::endl;
+            UI::printError("Failed to prepare statement");
             return false;
         }
         
@@ -227,11 +227,11 @@ bool UserManager::deleteUser(int userId) {
         int result = pstmt->executeUpdate();
         
         if (result > 0) {
-            std::cout << "User deactivated successfully!" << std::endl;
+            UI::printSuccess("User deactivated successfully!");
             return true;
         }
         
-        std::cerr << "Error: User not found" << std::endl;
+        UI::printError("User not found");
         return false;
         
     } catch (sql::SQLException& e) {
@@ -439,7 +439,7 @@ bool UserManager::changePassword(int userId, const std::string& oldPassword,
                                 const std::string& newPassword) {
     try {
         if (userId <= 0) {
-            std::cerr << "Error: Invalid user ID" << std::endl;
+            UI::printError("Invalid user ID");
             return false;
         }
         
@@ -448,12 +448,12 @@ bool UserManager::changePassword(int userId, const std::string& oldPassword,
         }
         
         if (oldPassword == newPassword) {
-            std::cerr << "Error: New password must be different from old password" << std::endl;
+            UI::printError("New password must be different from old password");
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
@@ -468,7 +468,7 @@ bool UserManager::changePassword(int userId, const std::string& oldPassword,
         std::unique_ptr<sql::ResultSet> res(getStmt->executeQuery());
         
         if (!res || !res->next()) {
-            std::cerr << "Error: User not found" << std::endl;
+            UI::printError("User not found");
             return false;
         }
         
@@ -476,7 +476,7 @@ bool UserManager::changePassword(int userId, const std::string& oldPassword,
         std::string oldHash = AuthManager::hashPassword(oldPassword);
         
         if (currentHash != oldHash) {
-            std::cerr << "Error: Current password is incorrect" << std::endl;
+            UI::printError("Current password is incorrect");
             return false;
         }
         
@@ -495,14 +495,14 @@ bool UserManager::changePassword(int userId, const std::string& oldPassword,
         int result = updateStmt->executeUpdate();
         
         if (result > 0) {
-            std::cout << "Password changed successfully!" << std::endl;
+            UI::printSuccess("Password changed successfully!");
             return true;
         }
         
         return false;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "Database error changing password: " << e.what() << std::endl;
+        UI::printError("Database error changing password: " + std::string(e.what()));
         return false;
     } catch (...) {
         std::cerr << "Error changing password" << std::endl;
@@ -514,12 +514,12 @@ bool UserManager::resetPassword(int userId, const std::string& newPassword) {
     try {
         if (!currentUser || (currentUser->getRoleEnum() != UserRole::SUPERADMIN && 
                             currentUser->getRoleEnum() != UserRole::ADMIN)) {
-            std::cerr << "Error: Permission denied" << std::endl;
+            UI::printError("Permission denied");
             return false;
         }
         
         if (userId <= 0) {
-            std::cerr << "Error: Invalid user ID" << std::endl;
+            UI::printError("Invalid user ID");
             return false;
         }
         
@@ -528,7 +528,7 @@ bool UserManager::resetPassword(int userId, const std::string& newPassword) {
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
@@ -546,14 +546,14 @@ bool UserManager::resetPassword(int userId, const std::string& newPassword) {
         int result = pstmt->executeUpdate();
         
         if (result > 0) {
-            std::cout << "Password reset successfully!" << std::endl;
+            UI::printSuccess("Password reset successfully!");
             return true;
         }
         
         return false;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "Database error resetting password: " << e.what() << std::endl;
+        UI::printError("Database error resetting password: " + std::string(e.what()));
         return false;
     } catch (...) {
         std::cerr << "Error resetting password" << std::endl;
@@ -564,27 +564,27 @@ bool UserManager::resetPassword(int userId, const std::string& newPassword) {
 bool UserManager::toggle2FA(int userId, bool enable) {
     try {
         if (!currentUser) {
-            std::cerr << "Error: No user logged in" << std::endl;
+            UI::printError("No user logged in");
             return false;
         }
         
         if (userId <= 0) {
-            std::cerr << "Error: Invalid user ID" << std::endl;
+            UI::printError("Invalid user ID");
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
         // TODO: Implement proper TOTP 2FA in future
         // Current 2FA implementation was insecure - disabled
-        std::cerr << "[!] 2FA feature not available (security reasons)" << std::endl;
+        UI::printWarning("2FA feature not available (security reasons)");
         return false;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "Database error toggling 2FA: " << e.what() << std::endl;
+        UI::printError("Database error toggling 2FA: " + std::string(e.what()));
         return false;
     } catch (...) {
         std::cerr << "Error toggling 2FA" << std::endl;
@@ -596,22 +596,22 @@ bool UserManager::toggleUserStatus(int userId, bool active) {
     try {
         if (!currentUser || (currentUser->getRoleEnum() != UserRole::SUPERADMIN && 
                             currentUser->getRoleEnum() != UserRole::ADMIN)) {
-            std::cerr << "Error: Permission denied" << std::endl;
+            UI::printError("Permission denied");
             return false;
         }
         
         if (userId <= 0) {
-            std::cerr << "Error: Invalid user ID" << std::endl;
+            UI::printError("Invalid user ID");
             return false;
         }
         
         if (userId == currentUser->getUserId()) {
-            std::cerr << "Error: Cannot change your own status" << std::endl;
+            UI::printError("Cannot change your own status");
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
@@ -627,14 +627,14 @@ bool UserManager::toggleUserStatus(int userId, bool active) {
         int result = pstmt->executeUpdate();
         
         if (result > 0) {
-            std::cout << "User " << (active ? "activated" : "deactivated") << " successfully!" << std::endl;
+            UI::printSuccess("User " + std::string(active ? "activated" : "deactivated") + " successfully!");
             return true;
         }
         
         return false;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "Database error toggling user status: " << e.what() << std::endl;
+        UI::printError("Database error toggling user status: " + std::string(e.what()));
         return false;
     } catch (...) {
         std::cerr << "Error toggling user status" << std::endl;
@@ -672,7 +672,7 @@ bool UserManager::hasManagementPermission(UserRole targetRole) {
 void UserManager::displayUsers(const std::vector<std::unique_ptr<User>>& users) {
     try {
         if (users.empty()) {
-            std::cout << "\nNo users found." << std::endl;
+            UI::printWarning("No users found.");
             return;
         }
         

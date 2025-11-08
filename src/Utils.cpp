@@ -373,7 +373,8 @@ void clearScreen() {
 }
 
 void pause() {
-    std::cout << "\nPress Enter to continue...";
+    std::cout << "\n";
+    UI::printCentered("Press Enter to continue...", UI::COLOR_BRIGHT_GREEN);
     std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
     std::cin.get();
 }
