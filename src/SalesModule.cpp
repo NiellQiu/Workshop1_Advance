@@ -799,14 +799,14 @@ void SalesModule::printReceipt(int saleId) {
         if (!config) return;
         
         std::cout << "\n";
-        std::cout << "========================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
         std::cout << "      " << config->COMPANY_NAME << std::endl;
         std::cout << "           SALES RECEIPT" << std::endl;
-        std::cout << "========================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
         std::cout << "Sale Number: " << currentSale.getSaleNumber() << std::endl;
         std::cout << "Date: " << Utils::getCurrentDateTime() << std::endl;
         std::cout << "Cashier: " << currentUser->getFullName() << std::endl;
-        std::cout << "========================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
         
         for (const auto& item : cart) {
             if (!item || !item->product) continue;
@@ -817,7 +817,7 @@ void SalesModule::printReceipt(int saleId) {
                       << " = " << Utils::formatCurrency(item->total) << std::endl;
         }
         
-        std::cout << "========================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
         std::cout << "Subtotal:     " << std::right << std::setw(20) 
                   << Utils::formatCurrency(currentSale.getSubtotal()) << std::endl;
         
@@ -828,14 +828,14 @@ void SalesModule::printReceipt(int saleId) {
         
         std::cout << "Tax:          " << std::right << std::setw(20)
                   << Utils::formatCurrency(currentSale.getTaxAmount()) << std::endl;
-        std::cout << "========================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
         std::cout << "TOTAL:        " << std::right << std::setw(20)
                   << Utils::formatCurrency(currentSale.getTotalAmount()) << std::endl;
         std::cout << "Payment:      " << std::right << std::setw(20)
                   << Utils::formatCurrency(currentSale.getPaymentAmount()) << std::endl;
         std::cout << "Change:       " << std::right << std::setw(20)
                   << Utils::formatCurrency(currentSale.getChangeAmount()) << std::endl;
-        std::cout << "========================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
         std::cout << "Loyalty Points Earned: " << currentSale.getLoyaltyPoints() << std::endl;
         
         // Show total loyalty points if customer is registered
@@ -856,7 +856,7 @@ void SalesModule::printReceipt(int saleId) {
             }
         }
         
-        std::cout << "========================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
         std::cout << "     Thank you for shopping with us!" << std::endl;
         std::cout << "========================================\n" << std::endl;
         

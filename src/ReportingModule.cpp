@@ -86,7 +86,7 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
         
         UI::printHeader("SALES SUMMARY REPORT", 60);
         std::cout << "Period: " << startDate << " to " << endDate << std::endl;
-        std::cout << "===========================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(43, '=') << std::endl;
         
         std::vector<std::string> headers = {"Date", "Sales Count", "Total Revenue", "Discounts", "Tax", "Avg Sale"};
         std::vector<int> widths = {12, 12, 15, 12, 12, 12};
@@ -178,7 +178,7 @@ bool ReportingModule::generateInventoryReport() {
         
         UI::printHeader("INVENTORY STATUS REPORT", 60);
         std::cout << "Generated: " << Utils::getCurrentDateTime() << std::endl;
-        std::cout << "=============================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(45, '=') << std::endl;
         
         std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", 
                                            "Price", "Stock", "Value", "Margin%"};
@@ -245,7 +245,7 @@ bool ReportingModule::generateLowStockReport() {
         
         UI::printHeader("LOW STOCK ALERT REPORT", 60);
         std::cout << "Generated: " << Utils::getCurrentDateTime() << std::endl;
-        std::cout << "============================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(44, '=') << std::endl;
         
         std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", 
                                            "Stock", "Reorder", "Supplier"};
@@ -333,7 +333,7 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
         
         UI::printHeader("EMPLOYEE PERFORMANCE REPORT", 60);
         std::cout << "Period: " << startDate << " to " << endDate << std::endl;
-        std::cout << "=================================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(49, '=') << std::endl;
         
         std::vector<std::string> headers = {"ID", "Name", "Role", "Sales", "Revenue", "Avg Sale"};
         std::vector<int> widths = {6, 25, 18, 8, 12, 12};
@@ -408,7 +408,7 @@ bool ReportingModule::generateDailySalesReport(const std::string& date) {
         
         UI::printHeader("DAILY SALES REPORT", 60);
         std::cout << "Date: " << date << std::endl;
-        std::cout << "=========================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(41, '=') << std::endl;
         
         std::vector<std::string> headers = {"Sale#", "Time", "Cashier", "Subtotal", 
                                            "Discount", "Tax", "Total", "Payment"};
@@ -495,7 +495,7 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year) {
         
         UI::printHeader("MONTHLY SALES REPORT", 60);
         std::cout << "Month: " << month << "/" << year << std::endl;
-        std::cout << "==========================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(42, '=') << std::endl;
         
         std::vector<std::string> headers = {"Day", "Sales Count", "Revenue"};
         std::vector<int> widths = {10, 15, 15};
@@ -581,7 +581,7 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
         
         UI::printHeader("PRODUCT PERFORMANCE REPORT", 60);
         std::cout << "Period: " << startDate << " to " << endDate << std::endl;
-        std::cout << "================================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(48, '=') << std::endl;
         
         std::vector<std::string> headers = {"Rank", "Product", "Category", "Units Sold", "Revenue"};
         std::vector<int> widths = {6, 30, 15, 12, 15};

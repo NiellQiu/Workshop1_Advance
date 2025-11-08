@@ -33,7 +33,7 @@ void Customer::display() const {
         std::cout << "\nRemarks: " << remarks << std::endl;
     }
     
-    std::cout << "======================================\n" << std::endl;
+    std::cout << UI::COLOR_BRIGHT_CYAN << std::string(38, '=') << UI::COLOR_RESET << "\n" << std::endl;
 }
 
 CustomerManager::CustomerManager(User* user) : currentUser(user) {
@@ -717,7 +717,7 @@ void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
         
         customer->display();
         
-        std::cout << "\n===== Purchase History =====" << std::endl;
+        UI::printSectionHeader("Purchase History", UI::ICON_CLIPBOARD);
         
         std::string query = 
             "SELECT s.sale_number, s.total_amount, s.created_at, "

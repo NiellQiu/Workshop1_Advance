@@ -822,7 +822,7 @@ void InventoryManager::displayTransactionHistory(int productId, int limit) {
         }
         
         std::cout << "\nInventory Transaction History" << std::endl;
-        std::cout << "=============================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(29, '=') << UI::COLOR_RESET << std::endl;
         
         int count = 0;
         while (res->next()) {
