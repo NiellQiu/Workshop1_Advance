@@ -20,7 +20,7 @@
 - **Engine:** InnoDB (ACID compliant, supports transactions)
 - **Version:** MySQL 8.0+
 - **Total Tables:** 10 (optimized from 11)
-- **Total Views:** 6 (3 standard + 3 AI-specific)
+- **Total Views:** 3 (standard reporting views)
 
 ### Schema Optimization
 - ✅ **Unified Activity Logging** - Merged `login_attempts` into `activity_logs`
@@ -494,7 +494,9 @@ erDiagram
 
 ## 5. Views and Materialized Data
 
-### Standard Views (3)
+### Database Views (3)
+
+**Note:** AI features query directly from base tables, not from specialized views.
 
 #### View 1: `low_stock_products`
 **Purpose:** Identify products needing reorder
@@ -570,81 +572,51 @@ ORDER BY u.user_id ASC;
 
 ---
 
-### AI-Specific Views (3)
+### AI Features Implementation
 
-#### View 4: `ai_customer_patterns`
-**Purpose:** Customer purchase patterns for collaborative filtering
+**Note:** The AI features (collaborative filtering, product affinity, trending analysis) query directly from the base tables rather than using predefined views. This approach provides:
 
+- ✅ **Flexibility** - Dynamic queries based on user parameters
+- ✅ **Real-time Data** - No view refresh needed
+- ✅ **Performance** - Optimized queries with specific indexes
+- ✅ **Maintainability** - Fewer database objects to manage
+
+**AI Query Examples:**
+
+#### Collaborative Filtering (Personalized Recommendations)
 ```sql
-CREATE VIEW ai_customer_patterns AS
-SELECT 
-    c.customer_id,
-    c.name,
-    c.customer_segment,
-    p.product_id,
-    p.product_name,
-    p.category_id,
-    COUNT(*) as purchase_frequency,
-    SUM(si.quantity) as total_quantity,
-    SUM(si.total) as total_spent
-FROM customers c
-JOIN sales s ON c.customer_id = s.customer_id
-JOIN sale_items si ON s.sale_id = si.sale_id
-JOIN products p ON si.product_id = p.product_id
-WHERE s.sale_status = 'COMPLETED'
-GROUP BY c.customer_id, c.name, c.customer_segment, 
-         p.product_id, p.product_name, p.category_id;
+-- Queries directly from: customers, sales, sale_items, products
+SELECT p.product_id, p.product_name, COUNT(*) as frequency
+FROM customers c1
+JOIN sales s1 ON c1.customer_id = s1.customer_id
+JOIN sale_items si1 ON s1.sale_id = si1.sale_id
+-- ... similarity logic
+WHERE p.product_id NOT IN (customer's previous purchases)
+GROUP BY p.product_id
+ORDER BY frequency DESC LIMIT 5;
 ```
 
----
-
-#### View 5: `ai_product_affinity`
-**Purpose:** Products frequently bought together
-
+#### Product Affinity (Frequently Bought Together)
 ```sql
-CREATE VIEW ai_product_affinity AS
-SELECT 
-    si1.product_id as product_a_id,
-    p1.product_name as product_a_name,
-    si2.product_id as product_b_id,
-    p2.product_name as product_b_name,
-    COUNT(*) as co_purchase_count,
-    AVG(s.total_amount) as avg_transaction_value
+-- Queries directly from: sale_items, products, sales
+SELECT si2.product_id, p.product_name, COUNT(*) as co_purchase_count
 FROM sale_items si1
 JOIN sale_items si2 ON si1.sale_id = si2.sale_id 
-    AND si1.product_id < si2.product_id
-JOIN products p1 ON si1.product_id = p1.product_id
-JOIN products p2 ON si2.product_id = p2.product_id
-JOIN sales s ON si1.sale_id = s.sale_id
-WHERE s.sale_status = 'COMPLETED'
-GROUP BY si1.product_id, p1.product_name, si2.product_id, p2.product_name
-HAVING COUNT(*) >= 2
-ORDER BY co_purchase_count DESC;
+WHERE si1.product_id = ? AND si2.product_id != ?
+GROUP BY si2.product_id
+ORDER BY co_purchase_count DESC LIMIT 5;
 ```
 
----
-
-#### View 6: `ai_product_frequency`
-**Purpose:** Product sales frequency for trending analysis
-
+#### Trending Products (Sales Velocity)
 ```sql
-CREATE VIEW ai_product_frequency AS
-SELECT 
-    p.product_id,
-    p.product_name,
-    p.category_id,
-    c.category_name,
-    COUNT(DISTINCT s.sale_id) as sales_count,
-    SUM(si.quantity) as total_quantity_sold,
-    SUM(si.total) as total_revenue,
-    MAX(s.created_at) as last_sold_date,
-    DATEDIFF(NOW(), MAX(s.created_at)) as days_since_last_sale
+-- Queries directly from: products, sale_items, sales
+SELECT p.product_id, p.product_name, SUM(si.quantity) as units_sold
 FROM products p
-JOIN categories c ON p.category_id = c.category_id
-LEFT JOIN sale_items si ON p.product_id = si.product_id
-LEFT JOIN sales s ON si.sale_id = s.sale_id AND s.sale_status = 'COMPLETED'
-WHERE p.is_active = TRUE
-GROUP BY p.product_id, p.product_name, p.category_id, c.category_name;
+JOIN sale_items si ON p.product_id = si.product_id
+JOIN sales s ON si.sale_id = s.sale_id
+WHERE s.created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)
+GROUP BY p.product_id
+ORDER BY units_sold DESC LIMIT 10;
 ```
 
 ---

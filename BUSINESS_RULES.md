@@ -37,7 +37,7 @@
 
 ### BR-AUTH-003: Account Lockout Policy
 - **Rule:** Account locks after failed login attempts
-- **Threshold:** 3 consecutive failed attempts
+- **Threshold:** 5 consecutive failed attempts (configurable via `config.ini` → `MAX_LOGIN_ATTEMPTS=5`)
 - **Lockout Duration:** 15 minutes (900 seconds)
 - **Reset Condition:** Successful login or time expiry
 - **Admin Override:** Superadmin can unlock accounts manually
@@ -46,7 +46,7 @@
 ### BR-AUTH-004: Session Management
 - **Rule:** User sessions expire after inactivity
 - **Default Timeout:** 120 seconds (2 minutes)
-- **Configurable:** Via `config.ini` → `SESSION_TIMEOUT_SECONDS`
+- **Configurable:** Via `config.ini` → `SESSION_TIMEOUT_SECONDS=120`
 - **Activity Tracking:** Updated on every user action
 - **Auto-Logout:** System automatically logs out on timeout
 - **Warning:** User warned 30 seconds before timeout
