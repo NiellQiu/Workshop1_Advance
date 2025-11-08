@@ -255,37 +255,8 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[AI Features Menu] --> B{Select Feature}
-    B -->|1| C[Product Recommendations]
-    B -->|2| D[Inventory Forecasting]
-    B -->|3| E[Analytics Dashboard]
-    
-    C --> C1{Recommendation Type?}
-    C1 -->|Personalized| C2[Select Customer]
-    C1 -->|Trending| C3[Analyze Recent Sales]
-    C1 -->|Bought Together| C4[Select Product]
-    C1 -->|Similar| C5[Select Product]
-    
-    C2 --> C6[Query Customer Purchase History]
-    C6 --> C7[Find Similar Customers]
-    C7 --> C8[Get Their Purchases]
-    C8 --> C9[Filter Already Bought Items]
-    C9 --> C10[Rank by Frequency]
-    C10 --> C11[Display Top 5 Recommendations]
-    
-    C3 --> C12[Set Time Window 7-90 days]
-    C12 --> C13[Calculate Sales Velocity]
-    C13 --> C14[Rank by Units Sold]
-    C14 --> C15[Display Trending Products]
-    
-    C4 --> C16[Query Product Affinity Data]
-    C16 --> C17[Find Co-Purchased Items]
-    C17 --> C18[Rank by Frequency]
-    C18 --> C19[Display Bought Together Items]
-    
-    C5 --> C20[Get Product Category & Price]
-    C20 --> C21[Find Same Category Products]
-    C21 --> C22[Filter by Price Range ±20%]
-    C22 --> C23[Display Similar Products]
+    B -->|1| D[Inventory Forecasting]
+    B -->|2| E[Analytics Dashboard]
     
     D --> D1{Forecast Type?}
     D1 -->|Single Product| D2[Select Product]
@@ -303,7 +274,7 @@ flowchart TD
     D10 -->|Yes| D11[Urgency = CRITICAL Red]
     D10 -->|No| D12{Current Stock < 30-Day Demand?}
     D12 -->|Yes| D13[Urgency = HIGH Orange]
-    D12 -->|No| D14[Urgency = MEDIUM/LOW Yellow]
+    D12 -->|No| D14[Urgency = MEDIUM/LOW]
     D11 --> D15[Calculate Order Quantity]
     D13 --> D15
     D14 --> D15
@@ -331,33 +302,25 @@ flowchart TD
     E16 --> E17[Display Dashboard Centered]
     
     style A fill:#e1f5ff
-    style C11 fill:#e1ffe1
-    style C15 fill:#e1ffe1
-    style C19 fill:#e1ffe1
-    style C23 fill:#e1ffe1
     style D16 fill:#e1ffe1
     style E17 fill:#e1ffe1
 ```
 
 **AI Capabilities:**
 
-**1. Product Recommendations:**
-- 🎯 Personalized (collaborative filtering)
-- 🔥 Trending (sales velocity)
-- 🛒 Bought together (affinity analysis)
-- 🔍 Similar products (category + price)
-
-**2. Inventory Forecasting:**
+**1. Inventory Forecasting (AIForecasting.cpp):**
 - 📊 Moving averages (7-day, 30-day)
 - 📈 Exponential smoothing (EMA)
 - ⚠️ Urgency levels (Critical to Low)
 - 📅 Stockout date prediction
 
-**3. Analytics Dashboard:**
+**2. Analytics Dashboard (AIAnalytics.cpp):**
 - 💯 Business health score (0-100)
 - 📊 Sales trend analysis
 - 👥 Customer segment breakdown
 - 🏆 Top/underperforming products
+- 📈 Growth rate calculation
+- 📉 Pattern detection (growth/decline/stable)
 
 ---
 
