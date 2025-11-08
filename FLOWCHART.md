@@ -99,22 +99,35 @@ flowchart TD
     J --> K[Review Cart & Total]
     K --> L[Select Customer Type]
     L --> M{Which Type?}
-    M -->|Existing| N[Select from Database]
-    M -->|New| O[Quick Register]
-    M -->|Guest| P[No Customer Info]
-    N --> Q[Select Payment Method]
-    O --> Q
-    P --> Q
-    Q --> R[Enter Payment Amount]
-    R --> S{Payment Sufficient?}
-    S -->|No| T[Show Error]
-    T --> R
-    S -->|Yes| U[Process Transaction]
-    U --> V[Update Stock]
-    V --> W[Calculate Loyalty Points]
-    W --> X[Generate Receipt]
-    X --> Y[Clear Cart]
-    Y --> Z[Sale Complete]
+    M -->|1. Existing| N[Browse & Select from List]
+    M -->|2. New| O[Quick Add with Full Info]
+    M -->|3. Walk-in Member| P[Quick Register for Points]
+    M -->|4. Walk-in Guest| Q[Anonymous No Points]
+    N --> R[Verify Customer ID]
+    O --> S[Create Customer Record]
+    P --> T[Generate Temp Email & Create]
+    Q --> U[Set Customer ID = 0]
+    R --> V[Select Payment Method]
+    S --> V
+    T --> V
+    U --> V
+    V --> W[Enter Payment Amount]
+    W --> X{Payment Sufficient?}
+    X -->|No| Y[Show Error]
+    Y --> W
+    X -->|Yes| Z1[Begin Transaction]
+    Z1 --> Z2[Create Sale Record]
+    Z2 --> Z3[Insert Sale Items]
+    Z3 --> Z4[Update Stock]
+    Z4 --> Z5{Customer Registered?}
+    Z5 -->|Yes| Z6[Calculate Loyalty Points]
+    Z5 -->|No| Z7[Skip Points]
+    Z6 --> Z8[Update Customer Segment]
+    Z7 --> Z9[Commit Transaction]
+    Z8 --> Z9
+    Z9 --> Z10[Generate Receipt]
+    Z10 --> Z11[Clear Cart]
+    Z11 --> Z[Sale Complete]
     
     style A fill:#e1f5ff
     style Z fill:#e1ffe1
@@ -124,8 +137,8 @@ flowchart TD
 **Key Steps:**
 1. **Add Items** → Scan/enter products, validate stock
 2. **Apply Discounts** → % off, fixed amount, or coupon (optional)
-3. **Calculate Total** → Subtotal - Discount + Tax (6%)
-4. **Select Customer** → Existing/New/Walk-in/Guest
+3. **Calculate Total** → Subtotal - Discount + Tax (10%)
+4. **Select Customer** → Existing/New/Walk-in Member/Walk-in Guest
 5. **Payment** → Cash, Card, Mobile, Bank Transfer
 6. **Complete** → Update stock, points, print receipt
 
