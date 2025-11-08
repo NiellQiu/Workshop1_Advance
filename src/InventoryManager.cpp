@@ -111,7 +111,7 @@ bool InventoryManager::addProduct(const std::string& barcode, const std::string&
         int result = pstmt->executeUpdate();
         
         if (result > 0) {
-            std::cout << "Product added successfully!" << std::endl;
+            UI::printSuccess("Product added successfully!");
             
             // Log initial stock if any
             if (initialStock > 0) {
@@ -200,7 +200,7 @@ bool InventoryManager::updateProduct(int productId, const std::string& name,
         int result = pstmt->executeUpdate();
         
         if (result > 0) {
-            std::cout << "Product updated successfully!" << std::endl;
+            UI::printSuccess("Product updated successfully!");
             return true;
         }
         
@@ -244,7 +244,7 @@ bool InventoryManager::deleteProduct(int productId) {
         int result = pstmt->executeUpdate();
         
         if (result > 0) {
-            std::cout << "Product deactivated successfully!" << std::endl;
+            UI::printSuccess("Product deactivated successfully!");
             return true;
         }
         
@@ -671,7 +671,7 @@ bool InventoryManager::adjustStock(int productId, int newQuantity, const std::st
 
 std::unique_ptr<Product> InventoryManager::scanBarcode(const std::string& barcode) {
     try {
-        std::cout << "Scanning barcode: " << barcode << std::endl;
+        UI::printInfo("Scanning barcode: " + barcode);
         return getProductByBarcode(barcode);
     } catch (...) {
         std::cerr << "Error scanning barcode" << std::endl;
@@ -707,7 +707,7 @@ double InventoryManager::getInventoryValue() {
 void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product>>& products) {
     try {
         if (products.empty()) {
-            std::cout << "\nNo products found." << std::endl;
+            UI::printWarning("No products found.");
             return;
         }
         
@@ -747,7 +747,7 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
         }
         
         Utils::printSeparator(widths);
-        std::cout << "Total products: " << products.size() << std::endl;
+        UI::printSuccess("Total products: " + std::to_string(products.size()));
         
     } catch (...) {
         std::cerr << "Error displaying products" << std::endl;
@@ -839,7 +839,7 @@ void InventoryManager::displayTransactionHistory(int productId, int limit) {
         }
         
         if (count == 0) {
-            std::cout << "No transactions found." << std::endl;
+            UI::printWarning("No transactions found.");
         }
         
     } catch (sql::SQLException& e) {
