@@ -555,8 +555,8 @@ bool InventoryManager::updateStock(int productId, int quantityChange,
         
         // Prevent negative stock
         if (newStock < 0) {
-            UI::printError("Insufficient stock. Current: " << currentStock 
-                      << ", Requested: " << (-quantityChange) << std::endl;
+            UI::printError("Insufficient stock. Current: " + std::to_string(currentStock) + 
+                      ", Requested: " + std::to_string(-quantityChange));
             return false;
         }
         

@@ -635,7 +635,7 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::string& f
         
         std::ofstream file(filename);
         if (!file.is_open()) {
-            UI::printError("Cannot create file: " << filename << std::endl;
+            UI::printError("Cannot create file: " + filename);
             return false;
         }
         
@@ -679,7 +679,7 @@ bool ReportingModule::exportToText(const std::string& content, const std::string
     try {
         std::ofstream file(filename);
         if (!file.is_open()) {
-            UI::printError("Cannot create file: " << filename << std::endl;
+            UI::printError("Cannot create file: " + filename);
             return false;
         }
         

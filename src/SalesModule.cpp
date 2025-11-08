@@ -84,14 +84,14 @@ bool SalesModule::addToCart(const std::string& barcode, int quantity) {
         auto product = invManager.getProductByBarcode(barcode);
         
         if (!product) {
-            UI::printError("Product not found with barcode: " << barcode << std::endl;
+            UI::printError("Product not found with barcode: " + barcode);
             return false;
         }
         
         // Check stock availability
         if (product->getStockQuantity() < quantity) {
-            UI::printError("Insufficient stock. Available: " 
-                      << product->getStockQuantity() << std::endl;
+            UI::printError("Insufficient stock. Available: " + 
+                      std::to_string(product->getStockQuantity()));
             return false;
         }
         
@@ -452,8 +452,8 @@ bool SalesModule::validateCoupon(const std::string& couponCode, double& discount
         // Check minimum purchase amount
         double minPurchase = res->getDouble("min_purchase");
         if (currentSale.getSubtotal() < minPurchase) {
-            UI::printError("Minimum purchase amount not met. Required: "
-                      << Utils::formatCurrency(minPurchase) << std::endl;
+            UI::printError("Minimum purchase amount not met. Required: " +
+                      Utils::formatCurrency(minPurchase));
             return false;
         }
         
@@ -600,9 +600,9 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
         }
         
         if (paymentAmount < currentSale.getTotalAmount()) {
-            UI::printError("Insufficient payment. Required: "
-                      << Utils::formatCurrency(currentSale.getTotalAmount())
-                      << ", Provided: " << Utils::formatCurrency(paymentAmount) << std::endl;
+            UI::printError("Insufficient payment. Required: " +
+                      Utils::formatCurrency(currentSale.getTotalAmount()) +
+                      ", Provided: " + Utils::formatCurrency(paymentAmount));
             return false;
         }
         
