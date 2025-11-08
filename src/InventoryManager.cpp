@@ -821,21 +821,20 @@ void InventoryManager::displayTransactionHistory(int productId, int limit) {
             return;
         }
         
-        std::cout << "\nInventory Transaction History" << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(29, '=') << UI::COLOR_RESET << std::endl;
+        UI::printHeader("INVENTORY TRANSACTION HISTORY", 80);
         
         int count = 0;
         while (res->next()) {
             count++;
-            std::cout << "\nTransaction #" << count << std::endl;
-            std::cout << "Type: " << res->getString("transaction_type") << std::endl;
-            std::cout << "Quantity Change: " << res->getInt("quantity") << std::endl;
-            std::cout << "Previous Stock: " << res->getInt("previous_quantity") << std::endl;
-            std::cout << "New Stock: " << res->getInt("new_quantity") << std::endl;
-            std::cout << "User: " << res->getString("username") << std::endl;
-            std::cout << "Notes: " << res->getString("notes") << std::endl;
-            std::cout << "Date: " << res->getString("created_at") << std::endl;
-            std::cout << "-------------------------" << std::endl;
+            UI::printSectionHeader("Transaction #" + std::to_string(count), UI::ICON_CLIPBOARD);
+            UI::printCentered("Type: " + std::string(res->getString("transaction_type")), UI::COLOR_BRIGHT_YELLOW);
+            UI::printCentered("Quantity Change: " + std::to_string(res->getInt("quantity")), UI::COLOR_BRIGHT_CYAN);
+            UI::printCentered("Previous Stock: " + std::to_string(res->getInt("previous_quantity")), UI::COLOR_BRIGHT_WHITE);
+            UI::printCentered("New Stock: " + std::to_string(res->getInt("new_quantity")), UI::COLOR_BRIGHT_GREEN);
+            UI::printCentered("User: " + std::string(res->getString("username")), UI::COLOR_BRIGHT_WHITE);
+            UI::printCentered("Notes: " + std::string(res->getString("notes")), UI::COLOR_WHITE);
+            UI::printCentered("Date: " + std::string(res->getString("created_at")), UI::COLOR_BRIGHT_WHITE);
+            std::cout << "\n";
         }
         
         if (count == 0) {
