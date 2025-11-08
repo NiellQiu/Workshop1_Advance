@@ -6,34 +6,41 @@
 #include <algorithm>
 
 void Customer::display() const {
-    UI::printHeader("Customer Details", 60);
-    std::cout << "Customer ID: " << customerId << std::endl;
-    std::cout << "Name: " << name << std::endl;
-    std::cout << "Email: " << email << std::endl;
-    std::cout << "Phone: " << phone << std::endl;
-    std::cout << "Segment: " << getSegmentString();
+    UI::printHeader("CUSTOMER DETAILS", 60);
     
-    // Visual indicator
+    UI::printCentered("Customer ID: " + std::to_string(customerId), UI::COLOR_BRIGHT_CYAN);
+    UI::printCentered("Name: " + name, UI::COLOR_BRIGHT_WHITE);
+    UI::printCentered("Email: " + email, UI::COLOR_BRIGHT_WHITE);
+    UI::printCentered("Phone: " + phone, UI::COLOR_BRIGHT_WHITE);
+    
+    std::string segmentDisplay = "Segment: " + getSegmentString();
+    std::string segmentColor = UI::COLOR_WHITE;
+    
     if (segment == CustomerSegment::VIP) {
-        std::cout << " [VIP] (TOP CUSTOMER!)";
+        segmentDisplay += " [VIP] (TOP CUSTOMER!)";
+        segmentColor = UI::COLOR_BRIGHT_MAGENTA + UI::COLOR_BOLD;
     } else if (segment == CustomerSegment::PREMIUM) {
-        std::cout << " [PREMIUM] (HIGH VALUE)";
+        segmentDisplay += " [PREMIUM] (HIGH VALUE)";
+        segmentColor = UI::COLOR_BRIGHT_CYAN;
     } else if (segment == CustomerSegment::AT_RISK) {
-        std::cout << " [!] (NEEDS ATTENTION)";
+        segmentDisplay += " [!] (NEEDS ATTENTION)";
+        segmentColor = UI::COLOR_BRIGHT_RED;
     }
-    std::cout << std::endl;
+    UI::printCentered(segmentDisplay, segmentColor);
     
-    std::cout << "Total Purchases: $" << std::fixed << std::setprecision(2) 
-              << totalPurchases << std::endl;
-    std::cout << "Loyalty Points: " << loyaltyPoints << " points" << std::endl;
-    std::cout << "Last Purchase: " << (lastPurchaseDate.empty() ? "Never" : lastPurchaseDate) 
-              << std::endl;
+    std::ostringstream oss;
+    oss << "Total Purchases: $" << std::fixed << std::setprecision(2) << totalPurchases;
+    UI::printCentered(oss.str(), UI::COLOR_BRIGHT_GREEN);
+    
+    UI::printCentered("Loyalty Points: " + std::to_string(loyaltyPoints) + " points", UI::COLOR_BRIGHT_YELLOW);
+    UI::printCentered("Last Purchase: " + (lastPurchaseDate.empty() ? "Never" : lastPurchaseDate), UI::COLOR_BRIGHT_WHITE);
     
     if (!remarks.empty()) {
-        std::cout << "\nRemarks: " << remarks << std::endl;
+        std::cout << "\n";
+        UI::printInfo("Remarks: " + remarks);
     }
     
-    std::cout << UI::COLOR_BRIGHT_CYAN << std::string(38, '=') << UI::COLOR_RESET << "\n" << std::endl;
+    std::cout << "\n";
 }
 
 CustomerManager::CustomerManager(User* user) : currentUser(user) {
