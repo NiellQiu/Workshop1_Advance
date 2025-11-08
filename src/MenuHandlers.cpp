@@ -186,7 +186,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Adjust Stock" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. View Low Stock Products" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
-        std::cout << "===========================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(43, '=') << UI::COLOR_RESET << std::endl;
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
         
@@ -369,7 +369,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. View Segment Statistics" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Customers Needing Attention" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
-        std::cout << "============================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(44, '=') << UI::COLOR_RESET << std::endl;
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
         
@@ -597,7 +597,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. Checkout" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Clear Cart" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
-            std::cout << "=======================================" << std::endl;
+            std::cout << UI::COLOR_BRIGHT_CYAN << std::string(39, '=') << UI::COLOR_RESET << std::endl;
             
             int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
             
@@ -708,7 +708,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 // CUSTOMER SELECTION - IMPROVED UX
                 UI::printHeader("SELECT CUSTOMER", 60);
                 std::cout << "[*] TIP: Link customers to track loyalty points!" << std::endl;
-                std::cout << "=========================================" << std::endl;
+                std::cout << UI::COLOR_BRIGHT_CYAN << std::string(41, '=') << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Existing Customer (Browse & Select)" << UI::COLOR_RESET << std::endl;
                 std::cout << "   - Earn loyalty points" << std::endl;
                 std::cout << "   - Track purchase history" << std::endl;
@@ -723,7 +723,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 std::cout << "   - No customer record needed" << std::endl;
                 std::cout << "   - No points earned" << std::endl;
                 std::cout << "   - Faster checkout" << std::endl;
-                std::cout << "=========================================" << std::endl;
+                std::cout << UI::COLOR_BRIGHT_CYAN << std::string(41, '=') << UI::COLOR_RESET << std::endl;
                 
                 int customerChoice = getIntInput("Select option: ", 1, 4);
                 int customerId = 0;  // 0 for walk-in guest
@@ -998,7 +998,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 std::cout << "[*] Data Period: Last 30 Days" << std::endl;
                 std::cout << "[*] Date Range: " << startDate << " to " << currentDate << std::endl;
                 std::cout << "[*] Generated: " << currentDate << std::endl;
-                std::cout << "========================================\n" << std::endl;
+                std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << UI::COLOR_RESET << "\n" << std::endl;
                 
                 aiAnalytics.displayAnalyticsDashboard();
                 Utils::pause();
