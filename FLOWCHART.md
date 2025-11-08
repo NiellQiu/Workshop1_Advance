@@ -255,72 +255,102 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[AI Features Menu] --> B{Select Feature}
-    B -->|1| D[Inventory Forecasting]
-    B -->|2| E[Analytics Dashboard]
+    B -->|1| C[Inventory Forecasting & Demand Prediction]
+    B -->|2| D[Sales Analytics & Trends]
+    B -->|0| Z[Back to Main Menu]
     
-    D --> D1{Forecast Type?}
-    D1 -->|Single Product| D2[Select Product]
-    D1 -->|All Products| D3[Scan All Active Products]
-    D1 -->|Critical Alerts| D4[Filter Critical Only]
+    C --> C1{Choose Option}
+    C1 -->|1| C2[Forecast Single Product]
+    C1 -->|2| C3[Reorder Recommendations]
+    C1 -->|3| C4[Critical Stock Alerts]
+    C1 -->|4| C5[Predict Stockout Date]
+    C1 -->|0| A
     
-    D2 --> D5[Load 90 Days Sales History]
-    D3 --> D5
-    D4 --> D5
-    D5 --> D6[Calculate Moving Average]
-    D6 --> D7[Calculate EMA]
-    D7 --> D8[Predict 7-Day Demand]
-    D8 --> D9[Predict 30-Day Demand]
-    D9 --> D10{Current Stock < 7-Day Demand?}
-    D10 -->|Yes| D11[Urgency = CRITICAL Red]
-    D10 -->|No| D12{Current Stock < 30-Day Demand?}
-    D12 -->|Yes| D13[Urgency = HIGH Orange]
-    D12 -->|No| D14[Urgency = MEDIUM/LOW]
-    D11 --> D15[Calculate Order Quantity]
-    D13 --> D15
-    D14 --> D15
-    D15 --> D16[Display Forecast with Colors]
+    C2 --> C6[Enter Product ID]
+    C6 --> C7[Load 90 Days Sales History]
+    C7 --> C8[Calculate Moving Average & EMA]
+    C8 --> C9[Predict 7-Day & 30-Day Demand]
+    C9 --> C10[Calculate Urgency Level]
+    C10 --> C11[Calculate Order Quantity]
+    C11 --> C12[Display Forecast]
     
-    E --> E1[Calculate Business Health Score]
-    E1 --> E2[Analyze Sales Growth Rate]
-    E2 --> E3[Calculate Customer Retention]
-    E3 --> E4[Inventory Turnover Rate]
-    E4 --> E5[Profit Margin Analysis]
-    E5 --> E6[Combine Metrics 0-100]
-    E6 --> E7{Score >= 80?}
-    E7 -->|Yes| E8[Rating = EXCELLENT Green]
-    E7 -->|No| E9{Score >= 60?}
-    E9 -->|Yes| E10[Rating = GOOD Cyan]
-    E9 -->|No| E11{Score >= 40?}
-    E11 -->|Yes| E12[Rating = AVERAGE Yellow]
-    E11 -->|No| E13[Rating = POOR/CRITICAL Red]
-    E8 --> E14[Get Top 5 Products]
-    E10 --> E14
-    E12 --> E14
-    E13 --> E14
-    E14 --> E15[Analyze Customer Segments]
-    E15 --> E16[Detect Sales Trends]
-    E16 --> E17[Display Dashboard Centered]
+    C3 --> C13[Scan All Active Products]
+    C13 --> C14[Calculate Forecasts for Each]
+    C14 --> C15[Filter Products Needing Reorder]
+    C15 --> C16[Display Recommendations]
+    
+    C4 --> C17[Get Reorder Recommendations]
+    C17 --> C18[Filter CRITICAL & HIGH Only]
+    C18 --> C19[Display Critical Alerts]
+    
+    C5 --> C20[Enter Product ID]
+    C20 --> C21[Load Sales History]
+    C21 --> C22[Calculate Daily Sales Rate]
+    C22 --> C23[Divide Stock by Rate]
+    C23 --> C24[Display Stockout Date]
+    
+    D --> D1{Choose Option}
+    D1 -->|1| D2[Sales Trend Analysis]
+    D1 -->|2| D3[Predict Next Period Sales]
+    D1 -->|3| D4[Customer Segment Analysis]
+    D1 -->|4| D5[Top Products]
+    D1 -->|5| D6[Underperforming Products]
+    D1 -->|0| A
+    
+    D2 --> D7[Enter Start & End Date]
+    D7 --> D8[Query Sales Data]
+    D8 --> D9[Calculate Growth Rate]
+    D9 --> D10[Detect Pattern]
+    D10 --> D11[Display Trend Analysis]
+    
+    D3 --> D12[Enter Days Back 7-90]
+    D12 --> D13[Load Historical Data]
+    D13 --> D14[Apply Linear Regression]
+    D14 --> D15[Predict Next Period]
+    D15 --> D16[Display Prediction]
+    
+    D4 --> D17[Query All Customer Segments]
+    D17 --> D18[Calculate Metrics per Segment]
+    D18 --> D19[Calculate Revenue %]
+    D19 --> D20[Display Segment Analysis]
+    
+    D5 --> D21[Query Product Performance]
+    D21 --> D22[Rank by Revenue]
+    D22 --> D23[Get Top 10]
+    D23 --> D24[Display Top Products]
+    
+    D6 --> D25[Query Product Performance]
+    D25 --> D26[Find Low Sales or Declining]
+    D26 --> D27[Rank by Performance]
+    D27 --> D28[Display Underperforming]
     
     style A fill:#e1f5ff
+    style Z fill:#ffe1e1
+    style C12 fill:#e1ffe1
+    style C16 fill:#e1ffe1
+    style C19 fill:#e1ffe1
+    style C24 fill:#e1ffe1
+    style D11 fill:#e1ffe1
     style D16 fill:#e1ffe1
-    style E17 fill:#e1ffe1
+    style D20 fill:#e1ffe1
+    style D24 fill:#e1ffe1
+    style D28 fill:#e1ffe1
 ```
 
-**AI Capabilities:**
+**AI Features (From Your Actual Code):**
 
-**1. Inventory Forecasting (AIForecasting.cpp):**
-- 📊 Moving averages (7-day, 30-day)
-- 📈 Exponential smoothing (EMA)
-- ⚠️ Urgency levels (Critical to Low)
-- 📅 Stockout date prediction
+**1. Inventory Forecasting & Demand Prediction:**
+- 📊 Forecast Single Product (Moving Average + EMA)
+- 📦 Reorder Recommendations (All products needing restock)
+- 🔴 Critical Stock Alerts (CRITICAL & HIGH urgency only)
+- 📅 Predict Stockout Date (When product will run out)
 
-**2. Analytics Dashboard (AIAnalytics.cpp):**
-- 💯 Business health score (0-100)
-- 📊 Sales trend analysis
-- 👥 Customer segment breakdown
-- 🏆 Top/underperforming products
-- 📈 Growth rate calculation
-- 📉 Pattern detection (growth/decline/stable)
+**2. Sales Analytics & Trends:**
+- 📈 Sales Trend Analysis (Growth rate, pattern detection)
+- 🔮 Predict Next Period Sales (Linear regression)
+- 👥 Customer Segment Analysis (Revenue per segment)
+- 🏆 Top Products (Best performers by revenue)
+- 📉 Underperforming Products (Low sales/declining)
 
 ---
 
