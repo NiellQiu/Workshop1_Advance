@@ -202,7 +202,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             
             case 2: {
                 UI::printSectionTitle("=== Add New Product ===");
-                std::cout << "[*] Enter 0 at any prompt to cancel\n" << std::endl;
+                UI::printInfo("Enter 0 at any prompt to cancel");
                 
                 // Show available categories first
                 invManager.displayCategories();
@@ -251,7 +251,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             
             case 3: {
                 UI::printSectionTitle("=== Update Product ===");
-                std::cout << "[*] Enter 0 to cancel\n" << std::endl;
+                UI::printInfo("Enter 0 to cancel");
                 int productId = getIntInput("Enter Product ID to update: ", 0);
                 if (productId == 0) {
                     std::cout << "Operation cancelled." << std::endl;
@@ -393,7 +393,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             
             case 3: {
                 UI::printSectionTitle("=== Add New Customer ===");
-                std::cout << "[*] Enter 0 to cancel\n" << std::endl;
+                UI::printInfo("Enter 0 to cancel");
                 
                 std::string name = getInput("Full Name (or 0 to cancel): ");
                 if (name == "0") {
@@ -442,7 +442,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 customer->display();
                 
                 UI::printSectionTitle("=== Update Customer ===");
-                std::cout << "Press Enter to keep current value" << std::endl;
+                UI::printInfo("Press Enter to keep current value");
                 
                 std::string name = getInput("Full Name [" + customer->name + "]: ");
                 if (name.empty()) name = customer->name;
@@ -621,7 +621,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
                 
-                std::cout << "\n[*] Enter Product ID from the list above" << std::endl;
+                UI::printInfo("Enter Product ID from the list above");
                 int productId = getIntInput("Product ID (or 0 to cancel): ", 0);
                 
                 if (productId == 0) {
@@ -676,7 +676,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             
             case 8: {
                 UI::printSectionTitle("=== Apply Coupon/Voucher ===");
-                std::cout << "[*] Enter 0 to cancel\n" << std::endl;
+                UI::printInfo("Enter 0 to cancel");
                 
                 // Show available coupons first
                 salesModule.displayAvailableCoupons();
@@ -735,8 +735,8 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     auto customers = tempCM.getAllCustomers();
                     tempCM.displayCustomers(customers);
                     
-                    std::cout << "\n[*] Select customer from list above" << std::endl;
-                    std::cout << "[*] Or enter 0 to cancel and use walk-in" << std::endl;
+                UI::printInfo("Select customer from list above");
+                UI::printInfo("Or enter 0 to cancel and use walk-in");
                     customerId = getIntInput("Enter Customer ID: ", 0);
                     
                     if (customerId > 0) {
@@ -1273,7 +1273,14 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
 std::string MenuHandlers::getInput(const std::string& prompt) {
     std::string input;
     try {
-        std::cout << prompt;
+        // Check if prompt already has escape codes (pre-formatted)
+        if (prompt.find("\033[") == std::string::npos) {
+            // Add left padding and color for non-formatted prompts
+            std::cout << std::string(UI::getLeftPadding(25)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
+        } else {
+            // Use prompt as-is if already formatted
+            std::cout << prompt;
+        }
         // Clear any remaining input
         if (std::cin.peek() == '\n') {
             std::cin.ignore();
@@ -1292,7 +1299,14 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
     
     while (true) {
         try {
-            std::cout << prompt;
+            // Check if prompt already has escape codes (pre-formatted)
+            if (prompt.find("\033[") == std::string::npos) {
+                // Add left padding and color for non-formatted prompts
+                std::cout << std::string(UI::getLeftPadding(25)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
+            } else {
+                // Use prompt as-is if already formatted
+                std::cout << prompt;
+            }
             
             // Clear input buffer first
             if (std::cin.peek() == '\n') {
@@ -1362,7 +1376,14 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
     
     while (true) {
         try {
-            std::cout << prompt;
+            // Check if prompt already has escape codes (pre-formatted)
+            if (prompt.find("\033[") == std::string::npos) {
+                // Add left padding and color for non-formatted prompts
+                std::cout << std::string(UI::getLeftPadding(25)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
+            } else {
+                // Use prompt as-is if already formatted
+                std::cout << prompt;
+            }
             
             // Clear input buffer first
             if (std::cin.peek() == '\n') {

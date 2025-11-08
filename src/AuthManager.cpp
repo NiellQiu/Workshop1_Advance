@@ -149,12 +149,10 @@ bool AuthManager::login(const std::string& username, const std::string& password
         // Success message
         std::cout << "\n";
         UI::printSuccess("LOGIN SUCCESSFUL");
-        std::cout << "\n";
         UI::printCentered("Welcome, " + currentUser->getFullName() + "!", UI::COLOR_BRIGHT_GREEN + UI::COLOR_BOLD);
         UI::printCentered("Email: " + currentUser->getEmail(), UI::COLOR_BRIGHT_CYAN);
         UI::printCentered("Role: " + currentUser->getRole(), UI::COLOR_BRIGHT_YELLOW);
         UI::printCentered("Login time: " + Utils::getCurrentDateTime(), UI::COLOR_BRIGHT_WHITE);
-        std::cout << "\n";
         
         return true;
         

@@ -54,7 +54,7 @@ int main() {
         UI::enableColors();
         
         // Display beautiful startup header
-        std::cout << "\n\n";
+        std::cout << "\n";
         UI::printHeader("DESIGNER RETAIL MANAGEMENT SYSTEM", 60);
         UI::printCentered("Version 1.0.0 - Professional Edition", UI::COLOR_BRIGHT_CYAN);
         std::cout << "\n";
@@ -228,7 +228,7 @@ int main() {
                     maxChoice = 5;
                 }
                 
-                int choice = MenuHandlers::getIntInput("\nEnter your choice: ", 0, maxChoice);
+                int choice = MenuHandlers::getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, maxChoice);
                 
                 if (choice == 0) {
                     persistentSalesModule.reset();  // Clear cart on logout
@@ -283,7 +283,9 @@ int main() {
                             // Quick customer lookup for Sales Associates
                             Utils::clearScreen();
                             UI::printHeader("CHECK CUSTOMER INFO", 60);
-                            std::string searchTerm = MenuHandlers::getInput("Enter customer name, phone, or email: ");
+                            std::cout << std::string(UI::getLeftPadding(20)) << UI::COLOR_BRIGHT_YELLOW << "Enter customer name, phone, or email: " << UI::COLOR_RESET;
+                            std::string searchTerm;
+                            std::getline(std::cin, searchTerm);
                             auto customers = customerManager.searchCustomers(searchTerm);
                             customerManager.displayCustomers(customers);
                             Utils::pause();
@@ -565,8 +567,13 @@ void displaySalesAssociateMenu() {
 
 bool handleLogin(AuthManager& authManager) {
     try {
-        std::string username = MenuHandlers::getInput("\nUsername: ");
-        std::cout << "Password: ";
+        std::cout << "\n";
+        UI::printCentered("Please enter your credentials", UI::COLOR_BRIGHT_CYAN);
+        std::cout << "\n" << std::string(UI::getLeftPadding(25)) << UI::COLOR_BRIGHT_YELLOW << "Username: " << UI::COLOR_RESET;
+        std::string username;
+        std::getline(std::cin, username);
+        
+        std::cout << std::string(UI::getLeftPadding(25)) << UI::COLOR_BRIGHT_YELLOW << "Password: " << UI::COLOR_RESET;
         std::string password = Utils::getPasswordInput();
         
         if (authManager.login(username, password)) {
