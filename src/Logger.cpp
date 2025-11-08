@@ -1,4 +1,5 @@
 #include "Logger.h"
+#include "Utils.h"
 #include <iostream>
 #include <ctime>
 #include <iomanip>
