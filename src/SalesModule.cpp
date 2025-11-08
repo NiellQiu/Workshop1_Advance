@@ -49,7 +49,7 @@ SalesModule::SalesModule(User* user) : db(nullptr), currentUser(user) {
     try {
         db = Database::getInstance();
         if (!db) {
-            UI::printError("Failed to get database instance" << std::endl;
+            UI::printError("Failed to get database instance");
         }
     } catch (const std::exception& e) {
         std::cerr << "Error initializing SalesModule: " << e.what() << std::endl;
@@ -65,17 +65,17 @@ SalesModule::~SalesModule() {
 bool SalesModule::addToCart(const std::string& barcode, int quantity) {
     try {
         if (!currentUser) {
-            UI::printError("No user logged in" << std::endl;
+            UI::printError("No user logged in");
             return false;
         }
         
         if (!Utils::isValidBarcode(barcode)) {
-            UI::printError("Invalid barcode format" << std::endl;
+            UI::printError("Invalid barcode format");
             return false;
         }
         
         if (quantity <= 0 || quantity > 10000) {
-            UI::printError("Invalid quantity (must be 1-10000)" << std::endl;
+            UI::printError("Invalid quantity (must be 1-10000)");
             return false;
         }
         
@@ -102,7 +102,7 @@ bool SalesModule::addToCart(const std::string& barcode, int quantity) {
                 item->product->getProductId() == product->getProductId()) {
                 int newQty = item->quantity + quantity;
                 if (newQty > product->getStockQuantity()) {
-                    UI::printError("Total quantity exceeds available stock" << std::endl;
+                    UI::printError("Total quantity exceeds available stock");
                     return false;
                 }
                 item->quantity = newQty;
@@ -136,7 +136,7 @@ bool SalesModule::addToCart(const std::string& barcode, int quantity) {
 bool SalesModule::addToCartById(int productId, int quantity) {
     try {
         if (productId <= 0) {
-            UI::printError("Invalid product ID" << std::endl;
+            UI::printError("Invalid product ID");
             return false;
         }
         
@@ -144,7 +144,7 @@ bool SalesModule::addToCartById(int productId, int quantity) {
         auto product = invManager.getProductById(productId);
         
         if (!product) {
-            UI::printError("Product not found" << std::endl;
+            UI::printError("Product not found");
             return false;
         }
         
@@ -159,7 +159,7 @@ bool SalesModule::addToCartById(int productId, int quantity) {
 bool SalesModule::removeFromCart(int index) {
     try {
         if (index < 0 || index >= static_cast<int>(cart.size())) {
-            UI::printError("Invalid cart index" << std::endl;
+            UI::printError("Invalid cart index");
             return false;
         }
         
@@ -181,7 +181,7 @@ bool SalesModule::removeFromCart(int index) {
 bool SalesModule::updateCartItemQuantity(int index, int newQuantity) {
     try {
         if (index < 0 || index >= static_cast<int>(cart.size())) {
-            UI::printError("Invalid cart index" << std::endl;
+            UI::printError("Invalid cart index");
             return false;
         }
         
@@ -190,18 +190,18 @@ bool SalesModule::updateCartItemQuantity(int index, int newQuantity) {
         }
         
         if (newQuantity > 10000) {
-            UI::printError("Quantity too large" << std::endl;
+            UI::printError("Quantity too large");
             return false;
         }
         
         auto& item = cart[index];
         if (!item || !item->product) {
-            UI::printError("Invalid cart item" << std::endl;
+            UI::printError("Invalid cart item");
             return false;
         }
         
         if (newQuantity > item->product->getStockQuantity()) {
-            UI::printError("Insufficient stock" << std::endl;
+            UI::printError("Insufficient stock");
             return false;
         }
         
@@ -315,12 +315,12 @@ void SalesModule::calculateCartTotals() {
 bool SalesModule::applyPercentageDiscount(double percentage) {
     try {
         if (percentage < 0.0 || percentage > 100.0) {
-            UI::printError("Percentage must be between 0 and 100" << std::endl;
+            UI::printError("Percentage must be between 0 and 100");
             return false;
         }
         
         if (cart.empty()) {
-            UI::printError("Cart is empty" << std::endl;
+            UI::printError("Cart is empty");
             return false;
         }
         
@@ -345,12 +345,12 @@ bool SalesModule::applyPercentageDiscount(double percentage) {
 bool SalesModule::applyFixedDiscount(double amount) {
     try {
         if (amount < 0.0 || amount > currentSale.getSubtotal()) {
-            UI::printError("Invalid discount amount" << std::endl;
+            UI::printError("Invalid discount amount");
             return false;
         }
         
         if (cart.empty()) {
-            UI::printError("Cart is empty" << std::endl;
+            UI::printError("Cart is empty");
             return false;
         }
         
@@ -373,12 +373,12 @@ bool SalesModule::applyFixedDiscount(double amount) {
 bool SalesModule::applyCoupon(const std::string& couponCode) {
     try {
         if (couponCode.empty()) {
-            UI::printError("Coupon code cannot be empty" << std::endl;
+            UI::printError("Coupon code cannot be empty");
             return false;
         }
         
         if (cart.empty()) {
-            UI::printError("Cart is empty" << std::endl;
+            UI::printError("Cart is empty");
             return false;
         }
         
@@ -418,7 +418,7 @@ bool SalesModule::validateCoupon(const std::string& couponCode, double& discount
                                 DiscountType& type) {
     try {
         if (!db || !db->isConnected()) {
-            UI::printError("Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
@@ -435,7 +435,7 @@ bool SalesModule::validateCoupon(const std::string& couponCode, double& discount
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
         if (!res || !res->next()) {
-            UI::printError("Invalid or inactive coupon code" << std::endl;
+            UI::printError("Invalid or inactive coupon code");
             return false;
         }
         
@@ -445,7 +445,7 @@ bool SalesModule::validateCoupon(const std::string& couponCode, double& discount
         std::string currentDate = Utils::getCurrentDate();
         
         if (currentDate < validFrom || currentDate > validUntil) {
-            UI::printError("Coupon is not valid for current date" << std::endl;
+            UI::printError("Coupon is not valid for current date");
             return false;
         }
         
@@ -462,7 +462,7 @@ bool SalesModule::validateCoupon(const std::string& couponCode, double& discount
         int timesUsed = res->getInt("times_used");
         
         if (usageLimit > 0 && timesUsed >= usageLimit) {
-            UI::printError("Coupon usage limit exceeded" << std::endl;
+            UI::printError("Coupon usage limit exceeded");
             return false;
         }
         
@@ -482,7 +482,7 @@ bool SalesModule::validateCoupon(const std::string& couponCode, double& discount
         } else if (discType == "FIXED") {
             type = DiscountType::FIXED;
         } else {
-            UI::printError("Unknown discount type" << std::endl;
+            UI::printError("Unknown discount type");
             return false;
         }
         
@@ -500,7 +500,7 @@ bool SalesModule::validateCoupon(const std::string& couponCode, double& discount
 void SalesModule::displayAvailableCoupons() {
     try {
         if (!db || !db->isConnected()) {
-            UI::printError("Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return;
         }
         
@@ -590,12 +590,12 @@ void SalesModule::displayAvailableCoupons() {
 bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentAmount) {
     try {
         if (!currentUser) {
-            UI::printError("No user logged in" << std::endl;
+            UI::printError("No user logged in");
             return false;
         }
         
         if (cart.empty()) {
-            UI::printError("Cart is empty" << std::endl;
+            UI::printError("Cart is empty");
             return false;
         }
         
@@ -607,7 +607,7 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
         }
         
         if (!db || !db->isConnected()) {
-            UI::printError("Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         

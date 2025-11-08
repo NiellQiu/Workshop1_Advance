@@ -462,7 +462,7 @@ std::string generateRandomString(int length) {
 void printTableHeader(const std::vector<std::string>& headers, 
                      const std::vector<int>& widths) {
     if (headers.size() != widths.size()) {
-        UI::printError("Headers and widths size mismatch" << std::endl;
+        UI::printError("Headers and widths size mismatch");
         return;
     }
     
@@ -482,7 +482,7 @@ void printTableHeader(const std::vector<std::string>& headers,
 void printTableRow(const std::vector<std::string>& values, 
                   const std::vector<int>& widths) {
     if (values.size() != widths.size()) {
-        UI::printError("Values and widths size mismatch" << std::endl;
+        UI::printError("Values and widths size mismatch");
         return;
     }
     
@@ -707,7 +707,7 @@ void printTable(const std::vector<std::string>& headers,
                const std::vector<std::vector<std::string>>& rows,
                const std::vector<int>& widths) {
     if (headers.size() != widths.size()) {
-        UI::printError("Headers and widths size mismatch" << std::endl;
+        UI::printError("Headers and widths size mismatch");
         return;
     }
     

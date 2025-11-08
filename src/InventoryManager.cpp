@@ -7,7 +7,7 @@ InventoryManager::InventoryManager(User* user) : db(nullptr), currentUser(user) 
     try {
         db = Database::getInstance();
         if (!db) {
-            UI::printError("Failed to get database instance" << std::endl;
+            UI::printError("Failed to get database instance");
         }
     } catch (const std::exception& e) {
         std::cerr << "Error initializing InventoryManager: " << e.what() << std::endl;
@@ -26,48 +26,48 @@ bool InventoryManager::addProduct(const std::string& barcode, const std::string&
     try {
         // Permission check
         if (!currentUser || !currentUser->hasPermission("manage_inventory")) {
-            UI::printError("Permission denied" << std::endl;
+            UI::printError("Permission denied");
             return false;
         }
         
         // Input validation
         if (!Utils::isValidBarcode(barcode)) {
-            UI::printError("Invalid barcode format" << std::endl;
+            UI::printError("Invalid barcode format");
             return false;
         }
         
         if (name.empty() || name.length() > 200) {
-            UI::printError("Product name must be 1-200 characters" << std::endl;
+            UI::printError("Product name must be 1-200 characters");
             return false;
         }
         
         if (categoryId <= 0) {
-            UI::printError("Invalid category ID" << std::endl;
+            UI::printError("Invalid category ID");
             return false;
         }
         
         if (price <= 0.0 || price > 999999.99) {
-            UI::printError("Price must be between 0 and 999999.99" << std::endl;
+            UI::printError("Price must be between 0 and 999999.99");
             return false;
         }
         
         if (cost < 0.0 || cost > price) {
-            UI::printError("Cost cannot be negative or greater than price" << std::endl;
+            UI::printError("Cost cannot be negative or greater than price");
             return false;
         }
         
         if (initialStock < 0) {
-            UI::printError("Initial stock cannot be negative" << std::endl;
+            UI::printError("Initial stock cannot be negative");
             return false;
         }
         
         if (reorderLevel < 0) {
-            UI::printError("Reorder level cannot be negative" << std::endl;
+            UI::printError("Reorder level cannot be negative");
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            UI::printError("Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
@@ -75,7 +75,7 @@ bool InventoryManager::addProduct(const std::string& barcode, const std::string&
         std::string checkQuery = "SELECT COUNT(*) as count FROM products WHERE barcode = ?";
         auto checkStmt = db->prepareStatement(checkQuery);
         if (!checkStmt) {
-            UI::printError("Failed to prepare statement" << std::endl;
+            UI::printError("Failed to prepare statement");
             return false;
         }
         
@@ -83,7 +83,7 @@ bool InventoryManager::addProduct(const std::string& barcode, const std::string&
         std::unique_ptr<sql::ResultSet> res(checkStmt->executeQuery());
         
         if (res && res->next() && res->getInt("count") > 0) {
-            UI::printError("Barcode already exists" << std::endl;
+            UI::printError("Barcode already exists");
             return false;
         }
         
@@ -94,7 +94,7 @@ bool InventoryManager::addProduct(const std::string& barcode, const std::string&
         
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
-            UI::printError("Failed to prepare insert statement" << std::endl;
+            UI::printError("Failed to prepare insert statement");
             return false;
         }
         
@@ -126,7 +126,7 @@ bool InventoryManager::addProduct(const std::string& barcode, const std::string&
             return true;
         }
         
-        UI::printError("Failed to add product" << std::endl;
+        UI::printError("Failed to add product");
         return false;
         
     } catch (sql::SQLException& e) {
@@ -150,32 +150,32 @@ bool InventoryManager::updateProduct(int productId, const std::string& name,
                                     const std::string& supplier) {
     try {
         if (!currentUser || !currentUser->hasPermission("manage_inventory")) {
-            UI::printError("Permission denied" << std::endl;
+            UI::printError("Permission denied");
             return false;
         }
         
         if (productId <= 0) {
-            UI::printError("Invalid product ID" << std::endl;
+            UI::printError("Invalid product ID");
             return false;
         }
         
         if (name.empty() || name.length() > 200) {
-            UI::printError("Invalid product name" << std::endl;
+            UI::printError("Invalid product name");
             return false;
         }
         
         if (price <= 0.0 || price > 999999.99) {
-            UI::printError("Invalid price" << std::endl;
+            UI::printError("Invalid price");
             return false;
         }
         
         if (cost < 0.0 || cost > price) {
-            UI::printError("Invalid cost" << std::endl;
+            UI::printError("Invalid cost");
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            UI::printError("Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
@@ -204,7 +204,7 @@ bool InventoryManager::updateProduct(int productId, const std::string& name,
             return true;
         }
         
-        UI::printError("Product not found" << std::endl;
+        UI::printError("Product not found");
         return false;
         
     } catch (sql::SQLException& e) {
@@ -219,17 +219,17 @@ bool InventoryManager::updateProduct(int productId, const std::string& name,
 bool InventoryManager::deleteProduct(int productId) {
     try {
         if (!currentUser || !currentUser->hasPermission("manage_inventory")) {
-            UI::printError("Permission denied" << std::endl;
+            UI::printError("Permission denied");
             return false;
         }
         
         if (productId <= 0) {
-            UI::printError("Invalid product ID" << std::endl;
+            UI::printError("Invalid product ID");
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            UI::printError("Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
@@ -248,7 +248,7 @@ bool InventoryManager::deleteProduct(int productId) {
             return true;
         }
         
-        UI::printError("Product not found" << std::endl;
+        UI::printError("Product not found");
         return false;
         
     } catch (sql::SQLException& e) {
@@ -526,12 +526,12 @@ bool InventoryManager::updateStock(int productId, int quantityChange,
                                   TransactionType type, const std::string& notes) {
     try {
         if (productId <= 0) {
-            UI::printError("Invalid product ID" << std::endl;
+            UI::printError("Invalid product ID");
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            UI::printError("Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return false;
         }
         
@@ -546,7 +546,7 @@ bool InventoryManager::updateStock(int productId, int quantityChange,
         std::unique_ptr<sql::ResultSet> res(getStmt->executeQuery());
         
         if (!res || !res->next()) {
-            UI::printError("Product not found" << std::endl;
+            UI::printError("Product not found");
             return false;
         }
         
@@ -573,7 +573,7 @@ bool InventoryManager::updateStock(int productId, int quantityChange,
         int result = updateStmt->executeUpdate();
         
         if (result <= 0) {
-            UI::printError("Failed to update stock" << std::endl;
+            UI::printError("Failed to update stock");
             return false;
         }
         
@@ -619,7 +619,7 @@ bool InventoryManager::updateStock(int productId, int quantityChange,
 bool InventoryManager::restockProduct(int productId, int quantity, const std::string& notes) {
     try {
         if (quantity <= 0) {
-            UI::printError("Restock quantity must be positive" << std::endl;
+            UI::printError("Restock quantity must be positive");
             return false;
         }
         
@@ -633,7 +633,7 @@ bool InventoryManager::restockProduct(int productId, int quantity, const std::st
 bool InventoryManager::adjustStock(int productId, int newQuantity, const std::string& notes) {
     try {
         if (newQuantity < 0) {
-            UI::printError("Stock quantity cannot be negative" << std::endl;
+            UI::printError("Stock quantity cannot be negative");
             return false;
         }
         
@@ -652,7 +652,7 @@ bool InventoryManager::adjustStock(int productId, int newQuantity, const std::st
         std::unique_ptr<sql::ResultSet> res(getStmt->executeQuery());
         
         if (!res || !res->next()) {
-            UI::printError("Product not found" << std::endl;
+            UI::printError("Product not found");
             return false;
         }
         
@@ -792,12 +792,12 @@ void InventoryManager::displayLowStockAlerts() {
 void InventoryManager::displayTransactionHistory(int productId, int limit) {
     try {
         if (productId <= 0 || limit <= 0 || limit > 1000) {
-            UI::printError("Invalid parameters" << std::endl;
+            UI::printError("Invalid parameters");
             return;
         }
         
         if (!db || !db->isConnected()) {
-            UI::printError("Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return;
         }
         
@@ -852,7 +852,7 @@ void InventoryManager::displayTransactionHistory(int productId, int limit) {
 void InventoryManager::displayCategories() {
     try {
         if (!db || !db->isConnected()) {
-            UI::printError("Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return;
         }
         

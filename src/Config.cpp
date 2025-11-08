@@ -118,7 +118,7 @@ void Config::saveConfig() {
     try {
         std::ofstream configFile("config.ini");
         if (!configFile.is_open()) {
-            UI::printError("Cannot create config file" << std::endl;
+            UI::printError("Cannot create config file");
             return;
         }
         

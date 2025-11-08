@@ -52,7 +52,7 @@ bool Database::connect(const std::string& h, const std::string& u,
         // Get MySQL driver instance
         driver = sql::mysql::get_mysql_driver_instance();
         if (!driver) {
-            UI::printError("Failed to get MySQL driver instance" << std::endl;
+            UI::printError("Failed to get MySQL driver instance");
             return false;
         }
         
@@ -62,7 +62,7 @@ bool Database::connect(const std::string& h, const std::string& u,
         connection.reset(driver->connect(url, user, password));
         
         if (!connection) {
-            UI::printError("Connection failed" << std::endl;
+            UI::printError("Connection failed");
             return false;
         }
         
@@ -141,14 +141,14 @@ sql::Connection* Database::getConnection() {
         std::lock_guard<std::mutex> lock(mutex_);
         
         if (!connection) {
-            UI::printError("Database not connected" << std::endl;
+            UI::printError("Database not connected");
             return nullptr;
         }
         
         // Protect against accessing connection during shutdown
         try {
             if (connection->isClosed()) {
-                UI::printError("Database connection closed" << std::endl;
+                UI::printError("Database connection closed");
                 return nullptr;
             }
         } catch (...) {
@@ -168,18 +168,18 @@ std::unique_ptr<sql::ResultSet> Database::executeQuery(const std::string& query)
     try {
         // Check connection without calling isConnected() to avoid deadlock
         if (!connection || connection->isClosed()) {
-            UI::printError("Cannot execute query - not connected" << std::endl;
+            UI::printError("Cannot execute query - not connected");
             return nullptr;
         }
         
         if (query.empty()) {
-            UI::printError("Query cannot be empty" << std::endl;
+            UI::printError("Query cannot be empty");
             return nullptr;
         }
         
         std::unique_ptr<sql::Statement> stmt(connection->createStatement());
         if (!stmt) {
-            UI::printError("Failed to create statement" << std::endl;
+            UI::printError("Failed to create statement");
             return nullptr;
         }
         
@@ -205,18 +205,18 @@ int Database::executeUpdate(const std::string& query) {
     try {
         // Check connection without calling isConnected() to avoid deadlock
         if (!connection || connection->isClosed()) {
-            UI::printError("Cannot execute update - not connected" << std::endl;
+            UI::printError("Cannot execute update - not connected");
             return -1;
         }
         
         if (query.empty()) {
-            UI::printError("Query cannot be empty" << std::endl;
+            UI::printError("Query cannot be empty");
             return -1;
         }
         
         std::unique_ptr<sql::Statement> stmt(connection->createStatement());
         if (!stmt) {
-            UI::printError("Failed to create statement" << std::endl;
+            UI::printError("Failed to create statement");
             return -1;
         }
         
@@ -242,12 +242,12 @@ std::unique_ptr<sql::PreparedStatement> Database::prepareStatement(const std::st
     try {
         // Check connection without calling isConnected() to avoid deadlock
         if (!connection || connection->isClosed()) {
-            UI::printError("Cannot prepare statement - not connected" << std::endl;
+            UI::printError("Cannot prepare statement - not connected");
             return nullptr;
         }
         
         if (query.empty()) {
-            UI::printError("Query cannot be empty" << std::endl;
+            UI::printError("Query cannot be empty");
             return nullptr;
         }
         

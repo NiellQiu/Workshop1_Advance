@@ -700,7 +700,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 salesModule.displayCart();
                 
                 if (salesModule.getTotal() <= 0) {
-                    UI::printError("Cart is empty or invalid" << std::endl;
+                    UI::printError("Cart is empty or invalid");
                     Utils::pause();
                     break;
                 }
