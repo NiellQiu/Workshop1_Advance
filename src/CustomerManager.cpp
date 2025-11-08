@@ -744,7 +744,7 @@ void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
         }
         
         if (count == 0) {
-            std::cout << "No purchases yet." << std::endl;
+            UI::printWarning("No purchases yet." << std::endl;
         } else {
             std::cout << "\nShowing last " << count << " purchases." << std::endl;
         }
@@ -833,7 +833,7 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
         auto result = stmt->executeQuery();
         
         if (!result) {
-            std::cout << "No loyalty points history found." << std::endl;
+            UI::printWarning("No loyalty points history found." << std::endl;
             return;
         }
         
@@ -879,7 +879,7 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
         }
         
         if (count == 0) {
-            std::cout << "No transactions yet. Make a purchase to earn points!" << std::endl;
+            UI::printWarning("No transactions yet. Make a purchase to earn points!" << std::endl;
         } else {
             std::cout << UI::COLOR_CYAN << std::string(80, '-') << UI::COLOR_RESET << std::endl;
             UI::printSectionTitle("=== SUMMARY ===");

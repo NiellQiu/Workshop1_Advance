@@ -59,7 +59,7 @@ bool Logger::init(const std::string& filename) {
         
         logFile.open(filename, std::ios::app);
         if (!logFile.is_open()) {
-            std::cerr << "Warning: Could not open log file: " << filename << std::endl;
+            UI::printWarning("Could not open log file: " << filename << std::endl;
             return false;
         }
         

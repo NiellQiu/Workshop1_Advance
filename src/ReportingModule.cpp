@@ -10,7 +10,7 @@ ReportingModule::ReportingModule(User* user) : db(nullptr), currentUser(user) {
     try {
         db = Database::getInstance();
         if (!db) {
-            std::cerr << "Error: Failed to get database instance" << std::endl;
+            UI::printError("Failed to get database instance" << std::endl;
         }
     } catch (const std::exception& e) {
         std::cerr << "Error initializing ReportingModule: " << e.what() << std::endl;
@@ -29,12 +29,12 @@ bool ReportingModule::validateDateFormat(const std::string& date) {
 bool ReportingModule::validateDateRange(const std::string& startDate, const std::string& endDate) {
     try {
         if (!validateDateFormat(startDate) || !validateDateFormat(endDate)) {
-            std::cerr << "Error: Invalid date format. Use YYYY-MM-DD" << std::endl;
+            UI::printError("Invalid date format. Use YYYY-MM-DD" << std::endl;
             return false;
         }
         
         if (startDate > endDate) {
-            std::cerr << "Error: Start date must be before end date" << std::endl;
+            UI::printError("Start date must be before end date" << std::endl;
             return false;
         }
         
@@ -48,7 +48,7 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
                                           const std::string& endDate) {
     try {
         if (!hasReportPermission()) {
-            std::cerr << "Error: Permission denied" << std::endl;
+            UI::printError("Permission denied" << std::endl;
             return false;
         }
         
@@ -57,7 +57,7 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected" << std::endl;
             return false;
         }
         
@@ -145,12 +145,12 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
 bool ReportingModule::generateInventoryReport() {
     try {
         if (!hasReportPermission()) {
-            std::cerr << "Error: Permission denied" << std::endl;
+            UI::printError("Permission denied" << std::endl;
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected" << std::endl;
             return false;
         }
         
@@ -226,12 +226,12 @@ bool ReportingModule::generateInventoryReport() {
 bool ReportingModule::generateLowStockReport() {
     try {
         if (!hasReportPermission()) {
-            std::cerr << "Error: Permission denied" << std::endl;
+            UI::printError("Permission denied" << std::endl;
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected" << std::endl;
             return false;
         }
         
@@ -292,7 +292,7 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
                                                        const std::string& endDate) {
     try {
         if (!hasReportPermission()) {
-            std::cerr << "Error: Permission denied" << std::endl;
+            UI::printError("Permission denied" << std::endl;
             return false;
         }
         
@@ -301,7 +301,7 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected" << std::endl;
             return false;
         }
         
@@ -369,7 +369,7 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
 bool ReportingModule::generateDailySalesReport(const std::string& date) {
     try {
         if (!hasReportPermission()) {
-            std::cerr << "Error: Permission denied" << std::endl;
+            UI::printError("Permission denied" << std::endl;
             return false;
         }
         
@@ -378,7 +378,7 @@ bool ReportingModule::generateDailySalesReport(const std::string& date) {
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected" << std::endl;
             return false;
         }
         
@@ -459,17 +459,17 @@ bool ReportingModule::generateDailySalesReport(const std::string& date) {
 bool ReportingModule::generateMonthlySalesReport(int month, int year) {
     try {
         if (!hasReportPermission()) {
-            std::cerr << "Error: Permission denied" << std::endl;
+            UI::printError("Permission denied" << std::endl;
             return false;
         }
         
         if (month < 1 || month > 12 || year < 2000 || year > 2100) {
-            std::cerr << "Error: Invalid month or year" << std::endl;
+            UI::printError("Invalid month or year" << std::endl;
             return false;
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected" << std::endl;
             return false;
         }
         
@@ -540,7 +540,7 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
                                                       const std::string& endDate) {
     try {
         if (!hasReportPermission()) {
-            std::cerr << "Error: Permission denied" << std::endl;
+            UI::printError("Permission denied" << std::endl;
             return false;
         }
         
@@ -549,7 +549,7 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected" << std::endl;
             return false;
         }
         
@@ -605,7 +605,7 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
         Utils::printSeparator(widths);
         
         if (rank == 0) {
-            std::cout << "No sales found for this period." << std::endl;
+            UI::printWarning("No sales found for this period." << std::endl;
         }
         
         return true;
@@ -622,20 +622,20 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
 bool ReportingModule::exportToCSV(const std::string& query, const std::string& filename) {
     try {
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected" << std::endl;
             return false;
         }
         
         auto res = db->executeQuery(query);
         
         if (!res) {
-            std::cerr << "Error: Query execution failed" << std::endl;
+            UI::printError("Query execution failed" << std::endl;
             return false;
         }
         
         std::ofstream file(filename);
         if (!file.is_open()) {
-            std::cerr << "Error: Cannot create file: " << filename << std::endl;
+            UI::printError("Cannot create file: " << filename << std::endl;
             return false;
         }
         
@@ -679,7 +679,7 @@ bool ReportingModule::exportToText(const std::string& content, const std::string
     try {
         std::ofstream file(filename);
         if (!file.is_open()) {
-            std::cerr << "Error: Cannot create file: " << filename << std::endl;
+            UI::printError("Cannot create file: " << filename << std::endl;
             return false;
         }
         
@@ -702,7 +702,7 @@ void ReportingModule::displayReport(const std::string& title,
                                    std::unique_ptr<sql::ResultSet> resultSet) {
     try {
         if (!resultSet) {
-            std::cout << "No data to display." << std::endl;
+            UI::printWarning("No data to display." << std::endl;
             return;
         }
         

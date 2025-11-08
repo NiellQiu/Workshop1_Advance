@@ -12,7 +12,7 @@ AuthManager::AuthManager() : db(nullptr), currentUser(nullptr), lastActivityTime
     try {
         db = Database::getInstance();
         if (!db) {
-            std::cerr << "Error: Failed to get database instance" << std::endl;
+            UI::printError("Failed to get database instance" << std::endl;
         }
         updateLastActivity();
     } catch (const std::exception& e) {
@@ -382,7 +382,7 @@ void AuthManager::logLoginAttempt(const std::string& username, bool success) {
 bool AuthManager::changePassword(const std::string& oldPassword, const std::string& newPassword) {
     try {
         if (!currentUser) {
-            std::cerr << "Error: No user logged in" << std::endl;
+            UI::printError("No user logged in" << std::endl;
             return false;
         }
         

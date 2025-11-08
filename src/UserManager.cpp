@@ -8,7 +8,7 @@ UserManager::UserManager(User* user) : db(nullptr), currentUser(user) {
     try {
         db = Database::getInstance();
         if (!db) {
-            std::cerr << "Error: Failed to get database instance" << std::endl;
+            UI::printError("Failed to get database instance" << std::endl;
         }
     } catch (const std::exception& e) {
         std::cerr << "Error initializing UserManager: " << e.what() << std::endl;
@@ -246,12 +246,12 @@ bool UserManager::deleteUser(int userId) {
 std::unique_ptr<User> UserManager::getUserById(int userId) {
     try {
         if (userId <= 0) {
-            std::cerr << "Error: Invalid user ID" << std::endl;
+            UI::printError("Invalid user ID" << std::endl;
             return nullptr;
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected" << std::endl;
             return nullptr;
         }
         
@@ -300,7 +300,7 @@ std::unique_ptr<User> UserManager::getUserByUsername(const std::string& username
         }
         
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected" << std::endl;
             return nullptr;
         }
         
@@ -346,7 +346,7 @@ std::vector<std::unique_ptr<User>> UserManager::getAllUsers() {
     
     try {
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected" << std::endl;
             return users;
         }
         
@@ -388,7 +388,7 @@ std::vector<std::unique_ptr<User>> UserManager::getUsersByRole(UserRole role) {
     
     try {
         if (!db || !db->isConnected()) {
-            std::cerr << "Error: Database not connected" << std::endl;
+            UI::printError("Database not connected" << std::endl;
             return users;
         }
         
