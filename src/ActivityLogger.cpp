@@ -1,4 +1,5 @@
 #include "ActivityLogger.h"
+#include "Utils.h"
 #include <iostream>
 
 bool ActivityLogger::log(User* user, const std::string& activityType,

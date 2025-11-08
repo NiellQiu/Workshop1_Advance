@@ -1,4 +1,5 @@
 #include "Database.h"
+#include "Utils.h"
 #include <iostream>
 #include <stdexcept>
 
