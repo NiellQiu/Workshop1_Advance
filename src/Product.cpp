@@ -47,7 +47,7 @@ void Product::display() const {
         std::cout << "Tax Rate: " << std::fixed << std::setprecision(2) << taxRate << "%" << std::endl;
         std::cout << "Profit Margin: " << std::fixed << std::setprecision(2) << getProfitMargin() << "%" << std::endl;
         std::cout << "Status: " << (isActive ? "Active" : "Inactive") << std::endl;
-        std::cout << "=====================================" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(37, '=') << UI::COLOR_RESET << std::endl;
     } catch (...) {
         std::cerr << "Error displaying product details" << std::endl;
     }

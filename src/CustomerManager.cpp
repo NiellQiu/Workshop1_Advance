@@ -805,9 +805,7 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
             return;
         }
         
-        std::cout << "\n========================================" << std::endl;
-        std::cout << "   LOYALTY POINTS HISTORY" << std::endl;
-        std::cout << "========================================" << std::endl;
+        UI::printHeader("LOYALTY POINTS HISTORY", 60);
         std::cout << "Customer: " << customer->name << std::endl;
         std::cout << "Email: " << customer->email << std::endl;
         std::cout << "Current Total Points: " << customer->loyaltyPoints << " pts" << std::endl;
