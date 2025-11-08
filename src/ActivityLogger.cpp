@@ -6,7 +6,7 @@ bool ActivityLogger::log(User* user, const std::string& activityType,
                         const std::string& description,
                         const std::string& ipAddress) {
     if (!user) {
-        UI::printError("No user provided for activity logging" << std::endl;
+        UI::printError("No user provided for activity logging");
         return false;
     }
     
@@ -19,7 +19,7 @@ bool ActivityLogger::logByUserId(int userId, const std::string& activityType,
     try {
         Database* db = Database::getInstance();
         if (!db || !db->isConnected()) {
-            UI::printError("Database not connected for activity logging" << std::endl;
+            UI::printError("Database not connected for activity logging");
             return false;
         }
         
@@ -28,7 +28,7 @@ bool ActivityLogger::logByUserId(int userId, const std::string& activityType,
         
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
-            UI::printError("Failed to prepare activity log statement" << std::endl;
+            UI::printError("Failed to prepare activity log statement");
             return false;
         }
         
@@ -41,10 +41,10 @@ bool ActivityLogger::logByUserId(int userId, const std::string& activityType,
         return true;
         
     } catch (sql::SQLException& e) {
-        std::cerr << "Error logging activity to database: " << e.what() << std::endl;
+        UI::printError("Error logging activity to database: " + std::string(e.what()));
         return false;
     } catch (...) {
-        std::cerr << "Unknown error logging activity" << std::endl;
+        UI::printError("Unknown error logging activity");
         return false;
     }
 }
