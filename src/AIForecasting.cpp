@@ -280,7 +280,7 @@ bool AIForecasting::trainModel() {
         
         if (salesLoaded) {
             UI::printSuccess("AI forecasting model trained successfully!");
-            std::cout << "   - Products with sales history: " << salesHistory.size() << std::endl;
+            UI::printInfo("Products with sales history: " + std::to_string(salesHistory.size()));
             return true;
         } else {
             UI::printWarning("AI forecasting model: No historical sales data found");
@@ -295,32 +295,53 @@ bool AIForecasting::trainModel() {
 
 void AIForecasting::displayForecast(const std::vector<ForecastResult>& forecasts) {
     if (forecasts.empty()) {
-        std::cout << "\n[!] No forecast data available.\n" << std::endl;
+        UI::printWarning("No forecast data available.");
         return;
     }
     
-    std::cout << "\n========================================" << std::endl;
-    std::cout << "  [AI] INVENTORY FORECAST" << std::endl;
-    std::cout << "========================================\n" << std::endl;
+    UI::printHeader("[AI] INVENTORY FORECAST", 80);
+    std::cout << "\n";
     
     for (const auto& forecast : forecasts) {
+        std::string urgencyColor;
         std::string urgencyIcon;
-        if (forecast.urgency == "CRITICAL") urgencyIcon = "[!!!]";
-        else if (forecast.urgency == "HIGH") urgencyIcon = "[!!]";
-        else if (forecast.urgency == "MEDIUM") urgencyIcon = "[!]";
-        else urgencyIcon = "[OK]";
+        if (forecast.urgency == "CRITICAL") {
+            urgencyIcon = "[!!!]";
+            urgencyColor = UI::COLOR_BRIGHT_RED + UI::COLOR_BOLD;
+        } else if (forecast.urgency == "HIGH") {
+            urgencyIcon = "[!!]";
+            urgencyColor = UI::COLOR_BRIGHT_RED;
+        } else if (forecast.urgency == "MEDIUM") {
+            urgencyIcon = "[!]";
+            urgencyColor = UI::COLOR_BRIGHT_YELLOW;
+        } else {
+            urgencyIcon = "[OK]";
+            urgencyColor = UI::COLOR_BRIGHT_GREEN;
+        }
         
-        std::cout << urgencyIcon << " " << forecast.productName << std::endl;
-        std::cout << "   Product ID: " << forecast.productId << std::endl;
-        std::cout << "   Current Stock: " << forecast.currentStock << " units" << std::endl;
-        std::cout << "   Predicted Demand (7 days): " << forecast.predictedDemand7Days << " units" << std::endl;
-        std::cout << "   Predicted Demand (30 days): " << forecast.predictedDemand30Days << " units" << std::endl;
-        std::cout << "   Recommended Order: " << forecast.recommendedOrderQuantity << " units" << std::endl;
-        std::cout << "   Urgency: " << forecast.urgency << std::endl;
-        std::cout << "   Confidence: " << std::fixed << std::setprecision(1) 
-                  << (forecast.confidenceScore * 100.0) << "%" << std::endl;
-        std::cout << std::endl;
+        UI::printSectionHeader(urgencyIcon + " " + forecast.productName, "");
+        UI::printCentered("Product ID: " + std::to_string(forecast.productId), UI::COLOR_BRIGHT_CYAN);
+        UI::printCentered("Current Stock: " + std::to_string(forecast.currentStock) + " units", UI::COLOR_BRIGHT_WHITE);
+        UI::printCentered("Predicted Demand (7 days): " + std::to_string(forecast.predictedDemand7Days) + " units", UI::COLOR_BRIGHT_CYAN);
+        UI::printCentered("Predicted Demand (30 days): " + std::to_string(forecast.predictedDemand30Days) + " units", UI::COLOR_BRIGHT_CYAN);
+        
+        std::ostringstream oss;
+        oss << "Recommended Order: " << forecast.recommendedOrderQuantity << " units";
+        if (forecast.urgency == "CRITICAL" || forecast.urgency == "HIGH") {
+            UI::printError(oss.str());
+        } else if (forecast.urgency == "MEDIUM") {
+            UI::printWarning(oss.str());
+        } else {
+            UI::printSuccess(oss.str());
+        }
+        
+        UI::printCentered("Urgency: " + forecast.urgency, urgencyColor);
+        
+        oss.str("");
+        oss << "Confidence: " << std::fixed << std::setprecision(1) << (forecast.confidenceScore * 100.0) << "%";
+        UI::printCentered(oss.str(), UI::COLOR_BRIGHT_WHITE);
+        std::cout << "\n";
     }
     
-    std::cout << "========================================\n" << std::endl;
+    UI::printLine('=', 80);
 }
