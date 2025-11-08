@@ -62,7 +62,7 @@ int main() {
         // Initialize configuration
         Config* config = Config::getInstance();
         if (!config) {
-            std::cerr << "Fatal Error: Failed to initialize configuration" << std::endl;
+            UI::printError("Fatal Error: Failed to initialize configuration");
             return 1;
         }
         
@@ -71,7 +71,7 @@ int main() {
         // Initialize database connection
         Database* db = Database::getInstance();
         if (!db) {
-            std::cerr << "Fatal Error: Failed to get database instance" << std::endl;
+            UI::printError("Fatal Error: Failed to get database instance");
             return 1;
         }
         
@@ -167,7 +167,11 @@ int main() {
                             }
                         }
                     } else if (choice == 2) {
-                        std::cout << "\nThank you for using Designer Retail Management System!" << std::endl;
+                        Utils::clearScreen();
+                        UI::printHeader("THANK YOU!", 60);
+                        UI::printCentered("Thank you for using Designer Retail Management System!", UI::COLOR_BRIGHT_GREEN);
+                        UI::printCentered("Have a great day!", UI::COLOR_BRIGHT_CYAN);
+                        std::cout << "\n";
                         running = false;
                         continue;
                     }
@@ -209,7 +213,7 @@ int main() {
                         displaySalesAssociateMenu();
                         break;
                     default:
-                        std::cerr << "Error: Unknown user role" << std::endl;
+                        UI::printError("Error: Unknown user role");
                         authManager.logout();
                         continue;
                 }
@@ -229,7 +233,12 @@ int main() {
                 if (choice == 0) {
                     persistentSalesModule.reset();  // Clear cart on logout
                     authManager.logout();
-                    std::cout << "Logged out successfully!" << std::endl;
+                    Utils::clearScreen();
+                    UI::printHeader("LOGGED OUT", 60);
+                    UI::printSuccess("You have been logged out successfully!");
+                    UI::printCentered("Your session has been terminated. Come back soon!", UI::COLOR_BRIGHT_CYAN);
+                    std::cout << "\n";
+                    Utils::pause();
                     continue;
                 }
                 
@@ -299,38 +308,39 @@ int main() {
                         if (role == UserRole::SALES_ASSOCIATE) {
                             // Change password for Sales Associate
                             Utils::clearScreen();
-                            std::cout << "\n========================================" << std::endl;
-                            std::cout << "          CHANGE MY PASSWORD" << std::endl;
-                            std::cout << "========================================\n" << std::endl;
+                            UI::printHeader("CHANGE MY PASSWORD", 60);
+                            std::cout << "\n";
                             
-                            std::cout << "PASSWORD REQUIREMENTS:" << std::endl;
-                            std::cout << "  - Minimum 8 characters" << std::endl;
-                            std::cout << "  - At least 1 uppercase letter (A-Z)" << std::endl;
-                            std::cout << "  - At least 1 lowercase letter (a-z)" << std::endl;
-                            std::cout << "  - At least 1 number (0-9)" << std::endl;
-                            std::cout << "  - At least 1 special character (!@#$%^&*)" << std::endl;
-                            std::cout << "  - Example: MyPass123!" << std::endl;
-                            std::cout << "========================================\n" << std::endl;
+                            UI::printSectionHeader("PASSWORD REQUIREMENTS", UI::ICON_INFO);
+                            UI::printInfo("  - Minimum 8 characters");
+                            UI::printInfo("  - At least 1 uppercase letter (A-Z)");
+                            UI::printInfo("  - At least 1 lowercase letter (a-z)");
+                            UI::printInfo("  - At least 1 number (0-9)");
+                            UI::printInfo("  - At least 1 special character (!@#$%^&*)");
+                            UI::printTip("Example: MyPass123!");
+                            std::cout << "\n";
                             
-                            std::cout << "Enter your current password for verification\n";
-                            std::cout << "Current Password: ";
+                            UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(20)) << "Current Password: ";
                             std::string currentPassword = Utils::getPasswordInput();
                             
-                            std::cout << "\nEnter your new password (must meet requirements above)\n";
-                            std::cout << "New Password: ";
+                            std::cout << "\n";
+                            UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(20)) << "New Password: ";
                             std::string newPassword = Utils::getPasswordInput();
                             
-                            std::cout << "\nRe-enter your new password to confirm\n";
-                            std::cout << "Confirm Password: ";
+                            std::cout << "\n";
+                            UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(20)) << "Confirm Password: ";
                             std::string confirmPassword = Utils::getPasswordInput();
                             
                             if (newPassword != confirmPassword) {
-                                std::cerr << "\n[ERROR] Passwords don't match!" << std::endl;
-                                std::cout << "[TIP] Make sure you type the exact same password twice." << std::endl;
+                                UI::printError("Passwords don't match!");
+                                UI::printTip("Make sure you type the exact same password twice.");
                             } else if (userManager.changePassword(currentUser->getUserId(), currentPassword, newPassword)) {
-                                std::cout << "\n"; UI::printSuccess("Password changed successfully!");
+                                UI::printSuccess("Password changed successfully!");
                             } else {
-                                std::cerr << "\n[ERROR] Failed to change password. Please check your current password." << std::endl;
+                                UI::printError("Failed to change password. Please check your current password.");
                             }
                             Utils::pause();
                         } else if (role == UserRole::STORE_MANAGER) {
@@ -356,33 +366,35 @@ int main() {
                         } else if (role == UserRole::STORE_MANAGER) {
                             // Change password for Store Manager
                             Utils::clearScreen();
-                            std::cout << "\n????????????????????????????????????????" << std::endl;
-                            std::cout << "    ?? CHANGE MY PASSWORD" << std::endl;
-                            std::cout << "????????????????????????????????????????" << std::endl;
-                            std::cout << "\n?? PASSWORD REQUIREMENTS:" << std::endl;
-                            std::cout << "   ? Minimum 8 characters" << std::endl;
-                            std::cout << "   ? At least 1 uppercase letter (A-Z)" << std::endl;
-                            std::cout << "   ? At least 1 lowercase letter (a-z)" << std::endl;
-                            std::cout << "   ? At least 1 number (0-9)" << std::endl;
-                            std::cout << "   ? At least 1 special character (!@#$%^&*)" << std::endl;
-                            std::cout << "   ? Example: MyPass123!" << std::endl;
-                            std::cout << "????????????????????????????????????????\n" << std::endl;
+                            UI::printHeader("CHANGE MY PASSWORD", 60);
+                            std::cout << "\n";
                             
-                            std::cout << "?? Enter your current password for verification\n";
-                            std::cout << "Current Password: ";
+                            UI::printSectionHeader("PASSWORD REQUIREMENTS", UI::ICON_INFO);
+                            UI::printInfo("  - Minimum 8 characters");
+                            UI::printInfo("  - At least 1 uppercase letter (A-Z)");
+                            UI::printInfo("  - At least 1 lowercase letter (a-z)");
+                            UI::printInfo("  - At least 1 number (0-9)");
+                            UI::printInfo("  - At least 1 special character (!@#$%^&*)");
+                            UI::printTip("Example: MyPass123!");
+                            std::cout << "\n";
+                            
+                            UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(20)) << "Current Password: ";
                             std::string oldPassword = Utils::getPasswordInput();
                             
-                            std::cout << "\n?? Enter your new password (must meet requirements above)\n";
-                            std::cout << "New Password: ";
+                            std::cout << "\n";
+                            UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(20)) << "New Password: ";
                             std::string newPassword = Utils::getPasswordInput();
                             
-                            std::cout << "\n?? Re-enter your new password to confirm\n";
-                            std::cout << "Confirm Password: ";
+                            std::cout << "\n";
+                            UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(20)) << "Confirm Password: ";
                             std::string confirmPassword = Utils::getPasswordInput();
                             
                             if (newPassword != confirmPassword) {
-                                std::cerr << "\n? ERROR: Passwords don't match!" << std::endl;
-                                std::cerr << "?? TIP: Make sure you type the exact same password twice." << std::endl;
+                                UI::printError("Passwords don't match!");
+                                UI::printTip("Make sure you type the exact same password twice.");
                             } else {
                                 userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword);
                             }
@@ -393,33 +405,35 @@ int main() {
                     case 8: // Change My Password (Superadmin/Admin)
                         if (role == UserRole::SUPERADMIN || role == UserRole::ADMIN) {
                             Utils::clearScreen();
-                            std::cout << "\n????????????????????????????????????????" << std::endl;
-                            std::cout << "    ?? CHANGE MY PASSWORD" << std::endl;
-                            std::cout << "????????????????????????????????????????" << std::endl;
-                            std::cout << "\n?? PASSWORD REQUIREMENTS:" << std::endl;
-                            std::cout << "   ? Minimum 8 characters" << std::endl;
-                            std::cout << "   ? At least 1 uppercase letter (A-Z)" << std::endl;
-                            std::cout << "   ? At least 1 lowercase letter (a-z)" << std::endl;
-                            std::cout << "   ? At least 1 number (0-9)" << std::endl;
-                            std::cout << "   ? At least 1 special character (!@#$%^&*)" << std::endl;
-                            std::cout << "   ? Example: MyPass123!" << std::endl;
-                            std::cout << "????????????????????????????????????????\n" << std::endl;
+                            UI::printHeader("CHANGE MY PASSWORD", 60);
+                            std::cout << "\n";
                             
-                            std::cout << "?? Enter your current password for verification\n";
-                            std::cout << "Current Password: ";
+                            UI::printSectionHeader("PASSWORD REQUIREMENTS", UI::ICON_INFO);
+                            UI::printInfo("  - Minimum 8 characters");
+                            UI::printInfo("  - At least 1 uppercase letter (A-Z)");
+                            UI::printInfo("  - At least 1 lowercase letter (a-z)");
+                            UI::printInfo("  - At least 1 number (0-9)");
+                            UI::printInfo("  - At least 1 special character (!@#$%^&*)");
+                            UI::printTip("Example: MyPass123!");
+                            std::cout << "\n";
+                            
+                            UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(20)) << "Current Password: ";
                             std::string oldPassword = Utils::getPasswordInput();
                             
-                            std::cout << "\n?? Enter your new password (must meet requirements above)\n";
-                            std::cout << "New Password: ";
+                            std::cout << "\n";
+                            UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(20)) << "New Password: ";
                             std::string newPassword = Utils::getPasswordInput();
                             
-                            std::cout << "\n?? Re-enter your new password to confirm\n";
-                            std::cout << "Confirm Password: ";
+                            std::cout << "\n";
+                            UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(20)) << "Confirm Password: ";
                             std::string confirmPassword = Utils::getPasswordInput();
                             
                             if (newPassword != confirmPassword) {
-                                std::cerr << "\n? ERROR: Passwords don't match!" << std::endl;
-                                std::cerr << "?? TIP: Make sure you type the exact same password twice." << std::endl;
+                                UI::printError("Passwords don't match!");
+                                UI::printTip("Make sure you type the exact same password twice.");
                             } else {
                                 userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword);
                             }
@@ -428,20 +442,20 @@ int main() {
                         break;
                         
                     default:
-                        std::cout << "Invalid choice. Please try again." << std::endl;
+                        UI::printWarning("Invalid choice. Please try again.");
                         Utils::pause();
                         break;
                 }
                 
             } catch (const std::bad_alloc& e) {
-                std::cerr << "\nMemory allocation error: " << e.what() << std::endl;
-                std::cerr << "System may be low on memory. Please restart the application." << std::endl;
+                UI::printError(std::string("Memory allocation error: ") + e.what());
+                UI::printWarning("System may be low on memory. Please restart the application.");
                 Utils::pause();
             } catch (const std::exception& e) {
-                std::cerr << "\nError: " << e.what() << std::endl;
+                UI::printError(std::string("Error: ") + e.what());
                 Utils::pause();
             } catch (...) {
-                std::cerr << "\nUnknown error occurred" << std::endl;
+                UI::printError("Unknown error occurred");
                 Utils::pause();
             }
         }
@@ -451,15 +465,15 @@ int main() {
         return 0;
         
     } catch (const std::bad_alloc& e) {
-        std::cerr << "Fatal memory allocation error: " << e.what() << std::endl;
+        UI::printError(std::string("Fatal memory allocation error: ") + e.what());
         Logger::close();
         return 1;
     } catch (const std::exception& e) {
-        std::cerr << "Fatal error: " << e.what() << std::endl;
+        UI::printError(std::string("Fatal error: ") + e.what());
         Logger::close();
         return 1;
     } catch (...) {
-        std::cerr << "Fatal unknown error occurred" << std::endl;
+        UI::printError("Fatal unknown error occurred");
         Logger::close();
         return 1;
     }
@@ -564,11 +578,11 @@ bool handleLogin(AuthManager& authManager) {
         return false;
         
     } catch (const std::exception& e) {
-        std::cerr << "Login error: " << e.what() << std::endl;
+        UI::printError(std::string("Login error: ") + e.what());
         Utils::pause();
         return false;
     } catch (...) {
-        std::cerr << "Unknown login error" << std::endl;
+        UI::printError("Unknown login error");
         Utils::pause();
         return false;
     }
