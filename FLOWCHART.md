@@ -254,61 +254,89 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[AI Features Menu] --> B{Choose Feature}
-    B -->|Recommendations| C[Product Recommendations]
-    B -->|Forecasting| D[Inventory Forecasting]
-    B -->|Analytics| E[Analytics Dashboard]
+    A[AI Features Menu] --> B{Select Feature}
+    B -->|1| C[Product Recommendations]
+    B -->|2| D[Inventory Forecasting]
+    B -->|3| E[Analytics Dashboard]
     
     C --> C1{Recommendation Type?}
-    C1 -->|For Customer| C2[Personalized Recommendations]
-    C1 -->|Trending| C3[Hot Products 7-90 days]
-    C1 -->|Bought Together| C4[Product Affinity Analysis]
-    C1 -->|Similar| C5[Same Category + Price Range]
-    C2 --> C6[Query Purchase Patterns]
-    C3 --> C6
-    C4 --> C6
-    C5 --> C6
-    C6 --> I[Display Top 5 Results]
+    C1 -->|Personalized| C2[Select Customer]
+    C1 -->|Trending| C3[Analyze Recent Sales]
+    C1 -->|Bought Together| C4[Select Product]
+    C1 -->|Similar| C5[Select Product]
+    
+    C2 --> C6[Query Customer Purchase History]
+    C6 --> C7[Find Similar Customers]
+    C7 --> C8[Get Their Purchases]
+    C8 --> C9[Filter Already Bought Items]
+    C9 --> C10[Rank by Frequency]
+    C10 --> C11[Display Top 5 Recommendations]
+    
+    C3 --> C12[Set Time Window 7-90 days]
+    C12 --> C13[Calculate Sales Velocity]
+    C13 --> C14[Rank by Units Sold]
+    C14 --> C15[Display Trending Products]
+    
+    C4 --> C16[Query Product Affinity Data]
+    C16 --> C17[Find Co-Purchased Items]
+    C17 --> C18[Rank by Frequency]
+    C18 --> C19[Display Bought Together Items]
+    
+    C5 --> C20[Get Product Category & Price]
+    C20 --> C21[Find Same Category Products]
+    C21 --> C22[Filter by Price Range ±20%]
+    C22 --> C23[Display Similar Products]
     
     D --> D1{Forecast Type?}
     D1 -->|Single Product| D2[Select Product]
-    D1 -->|All Products| D3[Scan Active Products]
-    D1 -->|Critical Only| D4[Filter Critical Stock]
+    D1 -->|All Products| D3[Scan All Active Products]
+    D1 -->|Critical Alerts| D4[Filter Critical Only]
+    
     D2 --> D5[Load 90 Days Sales History]
     D3 --> D5
     D4 --> D5
-    D5 --> D6[Calculate Moving Average & EMA]
-    D6 --> D7[Predict 7-Day & 30-Day Demand]
-    D7 --> D8[Calculate Urgency Level]
-    D8 --> D9{Urgency?}
-    D9 -->|Critical| D10[🔴 Stock < 7 days]
-    D9 -->|High| D11[🟠 Stock < 30 days]
-    D9 -->|Medium| D12[🟡 Stock OK for now]
-    D9 -->|Low| D13[🟢 Sufficient stock]
-    D10 --> I
-    D11 --> I
-    D12 --> I
-    D13 --> I
+    D5 --> D6[Calculate Moving Average]
+    D6 --> D7[Calculate EMA]
+    D7 --> D8[Predict 7-Day Demand]
+    D8 --> D9[Predict 30-Day Demand]
+    D9 --> D10{Current Stock < 7-Day Demand?}
+    D10 -->|Yes| D11[Urgency = CRITICAL Red]
+    D10 -->|No| D12{Current Stock < 30-Day Demand?}
+    D12 -->|Yes| D13[Urgency = HIGH Orange]
+    D12 -->|No| D14[Urgency = MEDIUM/LOW Yellow]
+    D11 --> D15[Calculate Order Quantity]
+    D13 --> D15
+    D14 --> D15
+    D15 --> D16[Display Forecast with Colors]
     
     E --> E1[Calculate Business Health Score]
-    E1 --> E2[Analyze Sales Growth]
+    E1 --> E2[Analyze Sales Growth Rate]
     E2 --> E3[Calculate Customer Retention]
-    E3 --> E4[Analyze Inventory Turnover]
-    E4 --> E5[Calculate Profit Margin]
+    E3 --> E4[Inventory Turnover Rate]
+    E4 --> E5[Profit Margin Analysis]
     E5 --> E6[Combine Metrics 0-100]
-    E6 --> E7{Score?}
-    E7 -->|80-100| E8[🟢 EXCELLENT]
-    E7 -->|60-79| E9[🔵 GOOD]
-    E7 -->|40-59| E10[🟡 AVERAGE]
-    E7 -->|0-39| E11[🔴 NEEDS ATTENTION]
-    E8 --> E12[Show Top Products & Segments]
-    E9 --> E12
-    E10 --> E12
-    E11 --> E12
-    E12 --> I
+    E6 --> E7{Score >= 80?}
+    E7 -->|Yes| E8[Rating = EXCELLENT Green]
+    E7 -->|No| E9{Score >= 60?}
+    E9 -->|Yes| E10[Rating = GOOD Cyan]
+    E9 -->|No| E11{Score >= 40?}
+    E11 -->|Yes| E12[Rating = AVERAGE Yellow]
+    E11 -->|No| E13[Rating = POOR/CRITICAL Red]
+    E8 --> E14[Get Top 5 Products]
+    E10 --> E14
+    E12 --> E14
+    E13 --> E14
+    E14 --> E15[Analyze Customer Segments]
+    E15 --> E16[Detect Sales Trends]
+    E16 --> E17[Display Dashboard Centered]
     
     style A fill:#e1f5ff
-    style I fill:#e1ffe1
+    style C11 fill:#e1ffe1
+    style C15 fill:#e1ffe1
+    style C19 fill:#e1ffe1
+    style C23 fill:#e1ffe1
+    style D16 fill:#e1ffe1
+    style E17 fill:#e1ffe1
 ```
 
 **AI Capabilities:**
