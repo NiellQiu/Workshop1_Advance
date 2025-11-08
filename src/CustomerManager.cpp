@@ -816,7 +816,7 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
         std::cout << "Customer: " << customer->name << std::endl;
         std::cout << "Email: " << customer->email << std::endl;
         std::cout << "Current Total Points: " << customer->loyaltyPoints << " pts" << std::endl;
-        std::cout << "========================================\n" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << UI::COLOR_RESET << "\n" << std::endl;
         
         // Query loyalty points history
         std::string query = 
@@ -900,7 +900,7 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
             }
         }
         
-        std::cout << "========================================\n" << std::endl;
+        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << UI::COLOR_RESET << "\n" << std::endl;
         
     } catch (const std::exception& e) {
         std::cerr << "Error displaying loyalty points history: " << e.what() << std::endl;

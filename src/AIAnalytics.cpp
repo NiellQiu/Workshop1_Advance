@@ -727,13 +727,12 @@ void AIAnalytics::displayTrendAnalysis(const TrendAnalysis& analysis) {
     oss << "Predicted Next Period: $" << std::fixed << std::setprecision(2) << analysis.predictedNextPeriod;
     UI::printCentered(oss.str(), UI::COLOR_BRIGHT_GREEN);
     
-    std::cout << "\n========================================\n" << std::endl;
+    std::cout << "\n" << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << UI::COLOR_RESET << "\n" << std::endl;
 }
 
 void AIAnalytics::displaySegmentAnalysis(const std::vector<CustomerSegmentAnalysis>& segments) {
-    std::cout << "\n========================================" << std::endl;
-    std::cout << "     CUSTOMER SEGMENT ANALYSIS" << std::endl;
-    std::cout << "========================================\n" << std::endl;
+    UI::printHeader("CUSTOMER SEGMENT ANALYSIS", 60);
+    std::cout << "\n";
     
     for (const auto& seg : segments) {
         std::cout << seg.segment << " Segment:" << std::endl;
