@@ -1277,7 +1277,7 @@ std::string MenuHandlers::getInput(const std::string& prompt) {
         // Check if prompt already has escape codes (pre-formatted)
         if (prompt.find("\033[") == std::string::npos) {
             // Add left padding and color for non-formatted prompts
-            std::cout << std::string(UI::getLeftPadding(25)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
+            std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
         } else {
             // Use prompt as-is if already formatted
             std::cout << prompt;
@@ -1303,7 +1303,7 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
             // Check if prompt already has escape codes (pre-formatted)
             if (prompt.find("\033[") == std::string::npos) {
                 // Add left padding and color for non-formatted prompts
-                std::cout << std::string(UI::getLeftPadding(25)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
+                std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
             } else {
                 // Use prompt as-is if already formatted
                 std::cout << prompt;
@@ -1382,7 +1382,7 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
             // Check if prompt already has escape codes (pre-formatted)
             if (prompt.find("\033[") == std::string::npos) {
                 // Add left padding and color for non-formatted prompts
-                std::cout << std::string(UI::getLeftPadding(25)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
+                std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
             } else {
                 // Use prompt as-is if already formatted
                 std::cout << prompt;

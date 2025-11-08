@@ -283,7 +283,7 @@ int main() {
                             // Quick customer lookup for Sales Associates
                             Utils::clearScreen();
                             UI::printHeader("CHECK CUSTOMER INFO", 60);
-                            std::cout << std::string(UI::getLeftPadding(20)) << UI::COLOR_BRIGHT_YELLOW << "Enter customer name, phone, or email: " << UI::COLOR_RESET;
+                            std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Enter customer name, phone, or email: " << UI::COLOR_RESET;
                             std::string searchTerm;
                             std::getline(std::cin, searchTerm);
                             auto customers = customerManager.searchCustomers(searchTerm);
@@ -323,17 +323,17 @@ int main() {
                             std::cout << "\n";
                             
                             UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(20)) << "Current Password: ";
+                            std::cout << std::string(UI::getLeftPadding(30)) << "Current Password: ";
                             std::string currentPassword = Utils::getPasswordInput();
                             
                             std::cout << "\n";
                             UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(20)) << "New Password: ";
+                            std::cout << std::string(UI::getLeftPadding(30)) << "New Password: ";
                             std::string newPassword = Utils::getPasswordInput();
                             
                             std::cout << "\n";
                             UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(20)) << "Confirm Password: ";
+                            std::cout << std::string(UI::getLeftPadding(30)) << "Confirm Password: ";
                             std::string confirmPassword = Utils::getPasswordInput();
                             
                             if (newPassword != confirmPassword) {
@@ -381,17 +381,17 @@ int main() {
                             std::cout << "\n";
                             
                             UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(20)) << "Current Password: ";
+                            std::cout << std::string(UI::getLeftPadding(30)) << "Current Password: ";
                             std::string oldPassword = Utils::getPasswordInput();
                             
                             std::cout << "\n";
                             UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(20)) << "New Password: ";
+                            std::cout << std::string(UI::getLeftPadding(30)) << "New Password: ";
                             std::string newPassword = Utils::getPasswordInput();
                             
                             std::cout << "\n";
                             UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(20)) << "Confirm Password: ";
+                            std::cout << std::string(UI::getLeftPadding(30)) << "Confirm Password: ";
                             std::string confirmPassword = Utils::getPasswordInput();
                             
                             if (newPassword != confirmPassword) {
@@ -420,17 +420,17 @@ int main() {
                             std::cout << "\n";
                             
                             UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(20)) << "Current Password: ";
+                            std::cout << std::string(UI::getLeftPadding(30)) << "Current Password: ";
                             std::string oldPassword = Utils::getPasswordInput();
                             
                             std::cout << "\n";
                             UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(20)) << "New Password: ";
+                            std::cout << std::string(UI::getLeftPadding(30)) << "New Password: ";
                             std::string newPassword = Utils::getPasswordInput();
                             
                             std::cout << "\n";
                             UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(20)) << "Confirm Password: ";
+                            std::cout << std::string(UI::getLeftPadding(30)) << "Confirm Password: ";
                             std::string confirmPassword = Utils::getPasswordInput();
                             
                             if (newPassword != confirmPassword) {
@@ -569,11 +569,11 @@ bool handleLogin(AuthManager& authManager) {
     try {
         std::cout << "\n";
         UI::printCentered("Please enter your credentials", UI::COLOR_BRIGHT_CYAN);
-        std::cout << "\n" << std::string(UI::getLeftPadding(25)) << UI::COLOR_BRIGHT_YELLOW << "Username: " << UI::COLOR_RESET;
+        std::cout << "\n" << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Username: " << UI::COLOR_RESET;
         std::string username;
         std::getline(std::cin, username);
         
-        std::cout << std::string(UI::getLeftPadding(25)) << UI::COLOR_BRIGHT_YELLOW << "Password: " << UI::COLOR_RESET;
+        std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Password: " << UI::COLOR_RESET;
         std::string password = Utils::getPasswordInput();
         
         if (authManager.login(username, password)) {

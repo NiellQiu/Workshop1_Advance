@@ -657,29 +657,42 @@ void CustomerManager::displaySegmentStatistics() {
 
 void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
     if (customers.empty()) {
-        std::cout << "\nNo customers found." << std::endl;
+        UI::printWarning("No customers found.");
         return;
     }
     
-    std::cout << "\n" << std::string(140, '=') << std::endl;
-    std::cout << std::left 
+    // Center the table
+    std::string pad = "";  // Left-aligned for wide tables
+    
+    std::cout << "\n" << UI::COLOR_BRIGHT_CYAN << std::string(140, '=') << UI::COLOR_RESET << std::endl;
+    std::cout << UI::COLOR_BRIGHT_YELLOW << std::left 
               << std::setw(5) << "ID"
               << std::setw(25) << "Name"
               << std::setw(30) << "Email"
               << std::setw(15) << "Segment"
               << std::setw(15) << "Total Spent"
               << std::setw(15) << "Points"
-              << std::setw(15) << "Last Purchase" << std::endl;
-    std::cout << std::string(140, '=') << std::endl;
+              << std::setw(15) << "Last Purchase" << UI::COLOR_RESET << std::endl;
+    std::cout << UI::COLOR_BRIGHT_CYAN << std::string(140, '=') << UI::COLOR_RESET << std::endl;
     
     for (const auto& customer : customers) {
         std::string icon;
-        if (customer.segment == CustomerSegment::VIP) icon = "[VIP] ";
-        else if (customer.segment == CustomerSegment::PREMIUM) icon = "[PREM] ";
-        else if (customer.segment == CustomerSegment::AT_RISK) icon = "[!] ";
+        std::string color = UI::COLOR_WHITE;
+        if (customer.segment == CustomerSegment::VIP) {
+            icon = "[VIP] ";
+            color = UI::COLOR_BRIGHT_MAGENTA;
+        }
+        else if (customer.segment == CustomerSegment::PREMIUM) {
+            icon = "[PREM] ";
+            color = UI::COLOR_BRIGHT_CYAN;
+        }
+        else if (customer.segment == CustomerSegment::AT_RISK) {
+            icon = "[!] ";
+            color = UI::COLOR_BRIGHT_RED;
+        }
         else icon = "   ";
         
-        std::cout << std::left
+        std::cout << color << std::left
                   << std::setw(5) << customer.customerId
                   << std::setw(25) << customer.name.substr(0, 24)
                   << std::setw(30) << customer.email.substr(0, 29)
@@ -687,11 +700,11 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
                   << "$" << std::fixed << std::setprecision(2) << std::setw(14) << customer.totalPurchases
                   << std::setw(15) << (std::to_string(customer.loyaltyPoints) + " pts")
                   << std::setw(15) << (customer.lastPurchaseDate.empty() ? "Never" : customer.lastPurchaseDate.substr(0, 10))
-                  << std::endl;
+                  << UI::COLOR_RESET << std::endl;
     }
     
-    std::cout << std::string(140, '=') << std::endl;
-    std::cout << "Total: " << customers.size() << " customers" << std::endl;
+    std::cout << UI::COLOR_BRIGHT_CYAN << std::string(140, '=') << UI::COLOR_RESET << std::endl;
+    UI::printSuccess("Total: " + std::to_string(customers.size()) + " customers");
 }
 
 void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
