@@ -620,82 +620,112 @@ double AIAnalytics::getBusinessHealthScore() {
 }
 
 void AIAnalytics::displayAnalyticsDashboard() {
-    std::cout << "\n========================================" << std::endl;
-    std::cout << "     AI ANALYTICS DASHBOARD" << std::endl;
-    std::cout << "========================================\n" << std::endl;
+    UI::printHeader("AI ANALYTICS DASHBOARD", 80);
+    std::cout << "\n";
     
     // Business Health Score
     double healthScore = getBusinessHealthScore();
-    std::cout << "Business Health Score: " << std::fixed << std::setprecision(1) 
-              << healthScore << "/100 ";
-    if (healthScore >= 80) std::cout << "[EXCELLENT]";
-    else if (healthScore >= 60) std::cout << "[GOOD]";
-    else if (healthScore >= 40) std::cout << "[FAIR]";
-    else std::cout << "[NEEDS ATTENTION]";
-    std::cout << "\n" << std::endl;
+    std::ostringstream scoreMsg;
+    scoreMsg << "Business Health Score: " << std::fixed << std::setprecision(1) << healthScore << "/100";
+    
+    if (healthScore >= 80) {
+        UI::printSuccess(scoreMsg.str() + " [EXCELLENT]");
+    } else if (healthScore >= 60) {
+        UI::printInfo(scoreMsg.str() + " [GOOD]");
+    } else if (healthScore >= 40) {
+        UI::printWarning(scoreMsg.str() + " [FAIR]");
+    } else {
+        UI::printError(scoreMsg.str() + " [NEEDS ATTENTION]");
+    }
+    std::cout << "\n";
     
     // Top 5 Products by Revenue
     auto topProductsRevenue = getTopProducts(5);
     if (!topProductsRevenue.empty()) {
-        std::cout << "Top 5 Products (BY REVENUE):" << std::endl;
+        UI::printSectionHeader("Top 5 Products (BY REVENUE)", UI::ICON_STAR);
         for (int i = 0; i < static_cast<int>(topProductsRevenue.size()); i++) {
-            std::cout << "  " << (i+1) << ". " << topProductsRevenue[i].productName 
-                      << " - Revenue: $" << std::fixed << std::setprecision(2) << topProductsRevenue[i].revenue 
-                      << " (" << topProductsRevenue[i].unitsSold << " units)" << std::endl;
+            std::ostringstream oss;
+            oss << (i+1) << ". " << topProductsRevenue[i].productName 
+                << " - Revenue: $" << std::fixed << std::setprecision(2) << topProductsRevenue[i].revenue 
+                << " (" << topProductsRevenue[i].unitsSold << " units)";
+            UI::printCentered(oss.str(), UI::COLOR_BRIGHT_GREEN);
         }
-        std::cout << std::endl;
+        std::cout << "\n";
     }
     
     // Top 5 Products by Units Sold
     auto topProductsUnits = getTopProductsByUnitsSold(5);
     if (!topProductsUnits.empty()) {
-        std::cout << "Top 5 Best-Selling Products (BY UNITS SOLD):" << std::endl;
+        UI::printSectionHeader("Top 5 Best-Selling Products (BY UNITS SOLD)", UI::ICON_STAR);
         for (int i = 0; i < static_cast<int>(topProductsUnits.size()); i++) {
-            std::cout << "  " << (i+1) << ". " << topProductsUnits[i].productName 
-                      << " - " << topProductsUnits[i].unitsSold << " units sold"
-                      << " (Revenue: $" << std::fixed << std::setprecision(2) << topProductsUnits[i].revenue << ")" << std::endl;
+            std::ostringstream oss;
+            oss << (i+1) << ". " << topProductsUnits[i].productName 
+                << " - " << topProductsUnits[i].unitsSold << " units sold"
+                << " (Revenue: $" << std::fixed << std::setprecision(2) << topProductsUnits[i].revenue << ")";
+            UI::printCentered(oss.str(), UI::COLOR_BRIGHT_CYAN);
         }
-        std::cout << std::endl;
+        std::cout << "\n";
     }
     
     // Top 5 Products by Profit Margin
     auto topProductsProfit = getTopProductsByProfit(5);
     if (!topProductsProfit.empty()) {
-        std::cout << "Top 5 Most Profitable Products (BY PROFIT MARGIN):" << std::endl;
+        UI::printSectionHeader("Top 5 Most Profitable Products (BY PROFIT MARGIN)", UI::ICON_STAR);
         for (int i = 0; i < static_cast<int>(topProductsProfit.size()); i++) {
-            std::cout << "  " << (i+1) << ". " << topProductsProfit[i].productName 
-                      << " - " << std::fixed << std::setprecision(1) << topProductsProfit[i].profitMargin << "% margin"
-                      << " (Revenue: $" << std::setprecision(2) << topProductsProfit[i].revenue << ")" << std::endl;
+            std::ostringstream oss;
+            oss << (i+1) << ". " << topProductsProfit[i].productName 
+                << " - " << std::fixed << std::setprecision(1) << topProductsProfit[i].profitMargin << "% margin"
+                << " (Revenue: $" << std::setprecision(2) << topProductsProfit[i].revenue << ")";
+            UI::printCentered(oss.str(), UI::COLOR_BRIGHT_YELLOW);
         }
-        std::cout << std::endl;
+        std::cout << "\n";
     }
     
     // Customer Segments
     auto segments = analyzeCustomerSegments();
     if (!segments.empty()) {
-        std::cout << "Customer Segment Distribution:" << std::endl;
+        UI::printSectionHeader("Customer Segment Distribution", UI::ICON_USERS);
         for (const auto& seg : segments) {
-            std::cout << "  " << seg.segment << ": " << seg.customerCount << " customers ("
-                      << std::fixed << std::setprecision(1) << seg.revenuePercentage << "% of revenue)" << std::endl;
+            std::ostringstream oss;
+            oss << seg.segment << ": " << seg.customerCount << " customers ("
+                << std::fixed << std::setprecision(1) << seg.revenuePercentage << "% of revenue)";
+            UI::printCentered(oss.str(), UI::COLOR_BRIGHT_MAGENTA);
         }
-        std::cout << std::endl;
+        std::cout << "\n";
     }
     
-    std::cout << "========================================\n" << std::endl;
+    UI::printLine('=', 80);
 }
 
 void AIAnalytics::displayTrendAnalysis(const TrendAnalysis& analysis) {
-    std::cout << "\n========================================" << std::endl;
-    std::cout << "     SALES TREND ANALYSIS" << std::endl;
-    std::cout << "========================================\n" << std::endl;
+    UI::printHeader("SALES TREND ANALYSIS", 80);
+    std::cout << "\n";
     
-    std::cout << "Period: " << analysis.period << std::endl;
-    std::cout << "Average Sales: $" << std::fixed << std::setprecision(2) << analysis.averageSales << std::endl;
-    std::cout << "Trend: " << analysis.trend << std::endl;
-    std::cout << "Growth Rate: " << std::fixed << std::setprecision(1) << analysis.growthRate << "%" << std::endl;
-    std::cout << "Volatility: $" << std::fixed << std::setprecision(2) << analysis.volatility << std::endl;
-    std::cout << "Predicted Next Period: $" << std::fixed << std::setprecision(2) 
-              << analysis.predictedNextPeriod << std::endl;
+    UI::printCentered("Period: " + analysis.period, UI::COLOR_BRIGHT_CYAN);
+    
+    std::ostringstream oss;
+    oss << "Average Sales: $" << std::fixed << std::setprecision(2) << analysis.averageSales;
+    UI::printCentered(oss.str(), UI::COLOR_BRIGHT_WHITE);
+    
+    UI::printCentered("Trend: " + analysis.trend, UI::COLOR_BRIGHT_YELLOW);
+    
+    oss.str("");
+    oss << "Growth Rate: " << std::fixed << std::setprecision(1) << analysis.growthRate << "%";
+    if (analysis.growthRate > 0) {
+        UI::printSuccess(oss.str());
+    } else if (analysis.growthRate < 0) {
+        UI::printWarning(oss.str());
+    } else {
+        UI::printInfo(oss.str());
+    }
+    
+    oss.str("");
+    oss << "Volatility: $" << std::fixed << std::setprecision(2) << analysis.volatility;
+    UI::printCentered(oss.str(), UI::COLOR_BRIGHT_WHITE);
+    
+    oss.str("");
+    oss << "Predicted Next Period: $" << std::fixed << std::setprecision(2) << analysis.predictedNextPeriod;
+    UI::printCentered(oss.str(), UI::COLOR_BRIGHT_GREEN);
     
     std::cout << "\n========================================\n" << std::endl;
 }
