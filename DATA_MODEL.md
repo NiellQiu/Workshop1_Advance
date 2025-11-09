@@ -27,7 +27,7 @@
 - ✅ **Maintained Audit Trail** - Kept `loyalty_points` table for transaction history
 - ✅ **Reduced Complexity** - 11 tables → 10 tables
 - ✅ **Improved Performance** - Optimized indexes for common queries
-- ✅ **AI-Ready Schema** - Specialized views for machine learning
+- ✅ **Clean Schema** - 3 standard reporting views (no AI-specific views)
 
 ---
 
@@ -574,50 +574,24 @@ ORDER BY u.user_id ASC;
 
 ### AI Features Implementation
 
-**Note:** The AI features (collaborative filtering, product affinity, trending analysis) query directly from the base tables rather than using predefined views. This approach provides:
+**Current Status:** ⚠️ Product recommendations NOT implemented
 
-- ✅ **Flexibility** - Dynamic queries based on user parameters
-- ✅ **Real-time Data** - No view refresh needed
-- ✅ **Performance** - Optimized queries with specific indexes
-- ✅ **Maintainability** - Fewer database objects to manage
+**Implemented AI Features:**
+- ✅ **Inventory Forecasting** - Moving Average & Exponential Moving Average
+- ✅ **Demand Prediction** - 7-day and 30-day demand forecasts
+- ✅ **Sales Analytics** - Trend analysis, growth rates, customer segments
+- ✅ **Business Health Score** - Composite performance metrics (0-100)
 
-**AI Query Examples:**
+**NOT Implemented (Future Features):**
+- ❌ Collaborative Filtering (Personalized Recommendations)
+- ❌ Product Affinity (Frequently Bought Together)
+- ❌ Trending Products (Real-time velocity tracking)
 
-#### Collaborative Filtering (Personalized Recommendations)
-```sql
--- Queries directly from: customers, sales, sale_items, products
-SELECT p.product_id, p.product_name, COUNT(*) as frequency
-FROM customers c1
-JOIN sales s1 ON c1.customer_id = s1.customer_id
-JOIN sale_items si1 ON s1.sale_id = si1.sale_id
--- ... similarity logic
-WHERE p.product_id NOT IN (customer's previous purchases)
-GROUP BY p.product_id
-ORDER BY frequency DESC LIMIT 5;
-```
-
-#### Product Affinity (Frequently Bought Together)
-```sql
--- Queries directly from: sale_items, products, sales
-SELECT si2.product_id, p.product_name, COUNT(*) as co_purchase_count
-FROM sale_items si1
-JOIN sale_items si2 ON si1.sale_id = si2.sale_id 
-WHERE si1.product_id = ? AND si2.product_id != ?
-GROUP BY si2.product_id
-ORDER BY co_purchase_count DESC LIMIT 5;
-```
-
-#### Trending Products (Sales Velocity)
-```sql
--- Queries directly from: products, sale_items, sales
-SELECT p.product_id, p.product_name, SUM(si.quantity) as units_sold
-FROM products p
-JOIN sale_items si ON p.product_id = si.product_id
-JOIN sales s ON si.sale_id = s.sale_id
-WHERE s.created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)
-GROUP BY p.product_id
-ORDER BY units_sold DESC LIMIT 10;
-```
+**Implementation Approach:**
+- All AI features query directly from base tables (no specialized views)
+- Uses 90-day historical sales data for forecasting
+- Real-time calculations (no caching/materialized views)
+- Leverages existing indexes for performance
 
 ---
 
