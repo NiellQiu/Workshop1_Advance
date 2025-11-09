@@ -9,6 +9,8 @@
 - [5. Inventory Management](#5-inventory-management)
 - [6. AI Features](#6-ai-features)
 - [7. User Management](#7-user-management)
+- [8. Reports](#8-reports)
+- [9. Change Password](#9-change-password)
 
 ---
 
@@ -36,11 +38,47 @@ flowchart TD
     style H fill:#e1ffe1
 ```
 
-**User Roles & Access:**
-- 🔴 **Superadmin** → Full System Access
-- 🟠 **Admin** → User + Customer + Inventory + Sales + Reports
-- 🟡 **Store Manager** → Customer + Inventory + Sales + Reports  
-- 🟢 **Sales Associate** → Sales + View Products
+**User Roles & Menu Access:**
+
+**🔴 SUPERADMIN (Full System Access - 9 options):**
+1. 👥 User Management
+2. 👥 Customer Management
+3. 📦 Inventory Management
+4. 💵 Sales Processing
+5. 📊 Reports
+6. 🔴 Low Stock Alerts (Auto on Login)
+7. 🤖 AI Features
+8. 🔑 Change My Password
+0. 🚪 Logout
+
+**🟠 ADMIN (8 options):**
+1. 👥 User Management
+2. 👥 Customer Management
+3. 📦 Inventory Management
+4. 💵 Sales Processing
+5. 📊 Reports
+6. 🔴 Low Stock Alerts (Auto on Login)
+7. 🤖 AI Features
+8. 🔑 Change My Password
+0. 🚪 Logout
+
+**🟡 STORE MANAGER (7 options):**
+1. 👥 Customer Management
+2. 📦 Inventory Management
+3. 💵 Sales Processing
+4. 📊 Reports
+5. 🔴 Low Stock Alerts (Auto on Login)
+6. 🤖 AI Features
+7. 🔑 Change My Password
+0. 🚪 Logout
+
+**🟢 SALES ASSOCIATE (5 options):**
+1. 📦 View All Products
+2. 🔍 Search Products
+3. 💵 Sales Processing
+4. 🔴 Low Stock Alerts (Auto on Login)
+5. 🔑 Change My Password
+0. 🚪 Logout
 
 ---
 
@@ -541,6 +579,288 @@ flowchart TD
 
 ---
 
+## 8. Reports
+
+**Reporting Module Operations**
+
+```mermaid
+flowchart TD
+    A[Reports Menu] --> B{Select Report Type}
+    
+    B -->|1| C[Sales Summary Report]
+    B -->|2| D[Inventory Report]
+    B -->|3| E[Low Stock Report]
+    B -->|4| F[Employee Performance Report]
+    B -->|5| G[Daily Sales Report]
+    B -->|6| H[Monthly Sales Report]
+    B -->|7| I[Product Performance Report]
+    B -->|8| J[Business Analytics Dashboard AI]
+    B -->|0| K[Back to Main Menu]
+    
+    C --> C1[Enter Start Date YYYY-MM-DD]
+    C1 --> C2[Enter End Date YYYY-MM-DD]
+    C2 --> C3{Date Valid?}
+    C3 -->|No| C4[Show Error]
+    C4 --> C1
+    C3 -->|Yes| C5[Query Sales in Date Range]
+    C5 --> C6[Calculate Total Revenue]
+    C6 --> C7[Calculate Total Discounts]
+    C7 --> C8[Calculate Total Tax]
+    C8 --> C9[Count Transactions]
+    C9 --> C10[Group by Payment Method]
+    C10 --> C11[Calculate Daily Averages]
+    C11 --> C12[Format Currency Values]
+    C12 --> C13[Display Report Table]
+    C13 --> M[Return to Menu]
+    
+    D --> D1[Query All Active Products]
+    D1 --> D2[Get Current Stock Levels]
+    D2 --> D3[Calculate Total Inventory Value]
+    D3 --> D4[Group by Category]
+    D4 --> D5[Display Product List with Colors]
+    D5 --> D6{Stock Status?}
+    D6 -->|Stock = 0| D7[Show RED OUT]
+    D6 -->|Stock ≤ Reorder| D8[Show YELLOW LOW]
+    D6 -->|Stock > Reorder| D9[Show GREEN OK]
+    D7 --> M
+    D8 --> M
+    D9 --> M
+    
+    E --> E1[Query Low Stock Products View]
+    E1 --> E2[Filter Stock ≤ Reorder Level]
+    E2 --> E3[Calculate Units Needed]
+    E3 --> E4[Calculate Order Cost]
+    E4 --> E5[Display Alert Table]
+    E5 --> E6{Stock = 0?}
+    E6 -->|Yes| E7[Mark as CRITICAL Red]
+    E6 -->|No| E8[Mark as LOW Yellow]
+    E7 --> M
+    E8 --> M
+    
+    F --> F1[Query Employee Performance View]
+    F1 --> F2[Calculate Total Sales per User]
+    F2 --> F3[Count Transactions per User]
+    F3 --> F4[Calculate Average Sale Value]
+    F4 --> F5[Rank Employees by Performance]
+    F5 --> F6[Display Leaderboard]
+    F6 --> F7{Show Colors?}
+    F7 -->|Top Performer| F8[Bright Green]
+    F7 -->|Good| F9[Cyan]
+    F7 -->|Average| F10[Yellow]
+    F8 --> M
+    F9 --> M
+    F10 --> M
+    
+    G --> G1[Get Today's Date]
+    G1 --> G2[Query Sales for Today]
+    G2 --> G3[Calculate Total Revenue]
+    G3 --> G4[Count Transactions]
+    G4 --> G5[Calculate Average Transaction]
+    G5 --> G6[Group by Hour]
+    G6 --> G7[Display Hourly Breakdown]
+    G7 --> G8[Show Payment Method Split]
+    G8 --> M
+    
+    H --> H1[Select Month 1-12]
+    H1 --> H2[Select Year]
+    H2 --> H3{Valid Month/Year?}
+    H3 -->|No| H4[Show Error]
+    H4 --> H1
+    H3 -->|Yes| H5[Calculate Date Range]
+    H5 --> H6[Query Monthly Sales]
+    H6 --> H7[Group by Day of Month]
+    H7 --> H8[Calculate Daily Totals]
+    H8 --> H9[Calculate Month Summary]
+    H9 --> H10[Calculate Growth vs Previous Month]
+    H10 --> H11{Growth Rate?}
+    H11 -->|Positive| H12[Show Green Growing]
+    H11 -->|Negative| H13[Show Red Declining]
+    H11 -->|Stable| H14[Show Yellow Stable]
+    H12 --> H15[Display Monthly Report]
+    H13 --> H15
+    H14 --> H15
+    H15 --> M
+    
+    I --> I1[Query Product Performance View]
+    I1 --> I2[Calculate Revenue per Product]
+    I2 --> I3[Calculate Units Sold]
+    I3 --> I4[Calculate Profit Margin]
+    I4 --> I5[Rank Products by Revenue]
+    I5 --> I6[Display Top 20 Products]
+    I6 --> I7[Show Category Analysis]
+    I7 --> I8[Identify Trending Products]
+    I8 --> M
+    
+    J --> J1[Call AI Analytics Module]
+    J1 --> J2[Calculate Business Health Score]
+    J2 --> J3[Analyze Sales Growth Rate]
+    J3 --> J4[Calculate Customer Retention]
+    J4 --> J5[Calculate Inventory Turnover]
+    J5 --> J6[Calculate Profit Margins]
+    J6 --> J7[Combine Metrics 0-100]
+    J7 --> J8{Score Range?}
+    J8 -->|≥80| J9[EXCELLENT Green]
+    J8 -->|≥60| J10[GOOD Cyan]
+    J8 -->|≥40| J11[AVERAGE Yellow]
+    J8 -->|<40| J12[POOR/CRITICAL Red]
+    J9 --> J13[Display Dashboard]
+    J10 --> J13
+    J11 --> J13
+    J12 --> J13
+    J13 --> J14[Show Top 5 Products]
+    J14 --> J15[Show Customer Segments]
+    J15 --> J16[Show Sales Trends]
+    J16 --> M
+    
+    K --> M
+    
+    style A fill:#e1f5ff
+    style M fill:#e1ffe1
+    style K fill:#ffe1e1
+    style C13 fill:#e1ffe1
+    style J16 fill:#e1ffe1
+```
+
+**Reporting Features (8 Report Types):**
+
+**1. 📊 Sales Summary Report**
+- Date range selection (start/end date)
+- Total revenue, discounts, tax
+- Transaction count
+- Payment method breakdown
+- Daily averages
+
+**2. 📦 Inventory Report**
+- All active products with stock levels
+- Total inventory value
+- Stock status colors (OUT/LOW/OK)
+- Grouped by category
+
+**3. 🔴 Low Stock Report**
+- Products at or below reorder level
+- Critical alerts (stock = 0)
+- Units needed calculation
+- Reorder cost estimation
+
+**4. 👥 Employee Performance Report**
+- Total sales per employee
+- Transaction count per employee
+- Average sale value
+- Performance ranking/leaderboard
+
+**5. 📅 Daily Sales Report**
+- Today's total revenue
+- Transaction count
+- Hourly breakdown
+- Payment method split
+
+**6. 📅 Monthly Sales Report**
+- Month/year selection
+- Daily totals for the month
+- Month summary
+- Growth vs previous month (with trend colors)
+
+**7. 🏆 Product Performance Report**
+- Top 20 products by revenue
+- Units sold per product
+- Profit margin analysis
+- Category analysis
+- Trending products
+
+**8. 📊 Business Analytics Dashboard (AI)**
+- Business health score (0-100)
+- Sales growth rate
+- Customer retention rate
+- Inventory turnover rate
+- Profit margin analysis
+- Top 5 products
+- Customer segment breakdown
+- Sales trends
+
+**Report Output:**
+- 🖥️ **Console Display** - Formatted tables with colors
+- 💾 **Optional CSV Export** - Some reports support export
+
+---
+
+## 9. Change Password
+
+**Change My Password Flow (All Users)**
+
+```mermaid
+flowchart TD
+    A[Change Password Menu] --> B[Display Password Requirements]
+    B --> C[Show Current Requirements]
+    C --> D[Enter Current Password]
+    D --> E[Hash Current Password SHA-256]
+    E --> F{Current Password Correct?}
+    F -->|No| G[Show Error: Invalid Password]
+    G --> H{Retry?}
+    H -->|Yes| D
+    H -->|No| Z[Return to Menu]
+    F -->|Yes| I[Enter New Password]
+    I --> J[Enter Confirm New Password]
+    J --> K{Passwords Match?}
+    K -->|No| L[Show Error: Passwords Don't Match]
+    L --> I
+    K -->|Yes| M{Password Strong?}
+    M -->|No| N[Show Requirements Not Met]
+    N --> O[Show Specific Issues]
+    O --> I
+    M -->|Yes| P{Same as Current?}
+    P -->|Yes| Q[Show Error: Must Be Different]
+    Q --> I
+    P -->|No| R[Hash New Password SHA-256]
+    R --> S[Update Database]
+    S --> T[Log Activity: Password Changed]
+    T --> U[Show Success Message]
+    U --> V[Force Re-login Recommended]
+    V --> Z
+    
+    style A fill:#e1f5ff
+    style Z fill:#e1ffe1
+    style U fill:#e1ffe1
+    style G fill:#ffe1e1
+    style L fill:#ffe1e1
+    style N fill:#ffe1e1
+    style Q fill:#ffe1e1
+```
+
+**Change Password Requirements:**
+
+**Validation Rules:**
+- ✅ **Minimum 8 characters**
+- ✅ **At least 1 uppercase letter** (A-Z)
+- ✅ **At least 1 lowercase letter** (a-z)
+- ✅ **At least 1 number** (0-9)
+- ✅ **At least 1 special character** (!@#$%^&*)
+- ✅ **Must be different from current password**
+- ✅ **Passwords must match** (confirm password)
+
+**Menu Option Location:**
+- **Superadmin:** Option 8
+- **Admin:** Option 8
+- **Store Manager:** Option 7
+- **Sales Associate:** Option 5
+
+**Security Features:**
+- 🔐 **Current password verification** - Must enter correct current password
+- 🔐 **SHA-256 hashing** - New password hashed before storage
+- 📝 **Activity logging** - Password change logged to activity_logs
+- 🔒 **No password reuse** - Cannot use same password as current
+
+**Process Flow:**
+1. Display password requirements
+2. Verify current password
+3. Enter new password (twice)
+4. Validate password strength
+5. Hash new password
+6. Update database
+7. Log activity
+8. Show success
+
+---
+
 ## Data Flow Summary
 
 ```mermaid
@@ -635,8 +955,19 @@ flowchart TD
 
 ---
 
-**Document Version:** 2.0 (Simplified)  
+**Document Version:** 3.0 (Complete & Accurate)  
 **Last Updated:** 2025-11-08  
-**Status:** ✅ Complete & Verified
+**Status:** ✅ Complete & Verified Against Codebase
 
-**Note:** These flowcharts show the essential flows without excessive detail. Each flow represents the actual system behavior verified against the codebase.
+**Sections Included (9 Total):**
+1. ✅ System Overview (All role menu access)
+2. ✅ User Login (Authentication & security)
+3. ✅ Sales Process (4 customer types, 10% tax)
+4. ✅ Customer Management (10 options)
+5. ✅ Inventory Management (7 options)
+6. ✅ AI Features (2 main modules, 9 sub-options)
+7. ✅ User Management (7 options - Admin only)
+8. ✅ Reports (8 report types)
+9. ✅ Change Password (All users)
+
+**Note:** These flowcharts show the essential flows without excessive detail. Each flow represents the actual system behavior verified against the codebase. All menu options, permissions, and processes match your actual implementation.
