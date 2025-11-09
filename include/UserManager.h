@@ -80,6 +80,11 @@ public:
     bool toggleUserStatus(int userId, bool active);
     
     /**
+     * Unlock user account (clear failed login attempts and lock time)
+     */
+    bool unlockUserAccount(int userId);
+    
+    /**
      * Check if current user has permission to manage target user
      */
     bool hasManagementPermission(UserRole targetRole);

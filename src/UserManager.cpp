@@ -642,6 +642,53 @@ bool UserManager::toggleUserStatus(int userId, bool active) {
     }
 }
 
+bool UserManager::unlockUserAccount(int userId) {
+    try {
+        if (!currentUser || (currentUser->getRoleEnum() != UserRole::SUPERADMIN && 
+                            currentUser->getRoleEnum() != UserRole::ADMIN)) {
+            UI::printError("Permission denied");
+            return false;
+        }
+        
+        if (userId <= 0) {
+            UI::printError("Invalid user ID");
+            return false;
+        }
+        
+        if (!db || !db->isConnected()) {
+            UI::printError("Database not connected");
+            return false;
+        }
+        
+        // Clear failed login attempts and unlock time
+        std::string query = "UPDATE users SET failed_login_attempts = 0, "
+                          "account_locked_until = NULL WHERE user_id = ?";
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            return false;
+        }
+        
+        pstmt->setInt(1, userId);
+        
+        int result = pstmt->executeUpdate();
+        
+        if (result > 0) {
+            UI::printSuccess("User account unlocked successfully! Failed login attempts cleared.");
+            return true;
+        } else {
+            UI::printWarning("User not found or already unlocked");
+            return false;
+        }
+        
+    } catch (sql::SQLException& e) {
+        UI::printError("Database error unlocking user account: " + std::string(e.what()));
+        return false;
+    } catch (...) {
+        std::cerr << "Error unlocking user account" << std::endl;
+        return false;
+    }
+}
+
 bool UserManager::hasManagementPermission(UserRole targetRole) {
     try {
         if (!currentUser) {

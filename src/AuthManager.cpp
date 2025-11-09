@@ -60,9 +60,10 @@ bool AuthManager::login(const std::string& username, const std::string& password
         }
         
         // Prepare query with parameterized statement to prevent SQL injection
+        // Using BINARY for case-sensitive username comparison
         std::string query = "SELECT user_id, username, password_hash, email, full_name, "
                           "role, is_active, two_factor_enabled, two_factor_secret "
-                          "FROM users WHERE username = ? AND is_active = TRUE";
+                          "FROM users WHERE BINARY username = ? AND is_active = TRUE";
         
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
@@ -79,6 +80,7 @@ bool AuthManager::login(const std::string& username, const std::string& password
             UI::printError("LOGIN FAILED");
             UI::printWarning("Invalid username or password");
             std::cout << "\n";
+            UI::printTip("Username is case-sensitive! Check exact spelling.");
             UI::printTip("Default password: Admin@123 (case-sensitive!)");
             UI::printTip("Try username: danil_manager");
             UI::printTip("Check README.md for all accounts");
@@ -284,7 +286,10 @@ bool AuthManager::isAccountLocked(const std::string& username) {
             return false;
         }
         
-        std::string query = "SELECT account_locked_until FROM users WHERE username = ?";
+        // Check if account is locked AND lock time hasn't expired yet
+        std::string query = "SELECT account_locked_until, "
+                          "(account_locked_until IS NOT NULL AND account_locked_until > NOW()) as is_locked "
+                          "FROM users WHERE username = ?";
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
             return false;
@@ -297,14 +302,8 @@ bool AuthManager::isAccountLocked(const std::string& username) {
             return false;
         }
         
-        if (res->isNull("account_locked_until")) {
-            return false;
-        }
-        
-        std::string lockTime = res->getString("account_locked_until");
-        // Check if lock time is in the future
-        // For simplicity, we just check if field is not null
-        return !lockTime.empty();
+        // Return true only if currently locked (lock time > NOW)
+        return res->getBoolean("is_locked");
         
     } catch (...) {
         return false;
@@ -337,9 +336,9 @@ void AuthManager::logLoginAttempt(const std::string& username, bool success) {
                 if (res && res->next()) {
                     int attempts = res->getInt("failed_login_attempts");
                     if (attempts >= 5) {
-                        // Lock account for 30 minutes
+                        // Lock account for 15 minutes
                         std::string lockQuery = "UPDATE users SET account_locked_until = "
-                                              "DATE_ADD(NOW(), INTERVAL 30 MINUTE) WHERE username = ?";
+                                              "DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE username = ?";
                         auto lockStmt = db->prepareStatement(lockQuery);
                         if (lockStmt) {
                             lockStmt->setString(1, username);

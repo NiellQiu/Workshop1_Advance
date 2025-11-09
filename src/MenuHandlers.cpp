@@ -103,7 +103,12 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 5: {
-                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                // Display all users first
+                auto users = userManager.getAllUsers();
+                userManager.displayUsers(users);
+                std::cout << "\n";
+                
+                UI::printInfo("Enter 0 to cancel");
                 int userId = getIntInput("Enter User ID: ", 0);
                 if (userId == 0) {
                     std::cout << "Operation cancelled." << std::endl;
@@ -119,7 +124,12 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 6: {
-                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                // Display all users first
+                auto users = userManager.getAllUsers();
+                userManager.displayUsers(users);
+                std::cout << "\n";
+                
+                UI::printInfo("Enter 0 to cancel");
                 int userId = getIntInput("Enter User ID: ", 0);
                 if (userId == 0) {
                     std::cout << "Operation cancelled." << std::endl;
@@ -142,23 +152,22 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 7: {
-                std::string username = getInput("Enter Username to unlock: ");
-                std::string confirm = getInput("Clear all failed login attempts? (yes/no): ");
+                // Display all users first
+                auto users = userManager.getAllUsers();
+                userManager.displayUsers(users);
+                std::cout << "\n";
                 
+                UI::printInfo("Enter 0 to cancel");
+                int userId = getIntInput("Enter User ID: ", 0);
+                if (userId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
+                std::string confirm = getInput("Clear all failed login attempts and unlock? (yes/no): ");
                 if (Utils::toLowerCase(confirm) == "yes") {
-                    Database* db = Database::getInstance();
-                    try {
-                        std::string query = "DELETE FROM activity_logs WHERE username = ? "
-                                          "AND activity_type = 'LOGIN_FAILED' AND success = FALSE";
-                        auto pstmt = db->prepareStatement(query);
-                        pstmt->setString(1, username);
-                        int deleted = pstmt->executeUpdate();
-                        
-                        UI::printSuccess("Account unlocked! Cleared " + std::to_string(deleted) + " failed login attempts.");
-                        UI::printSuccess("User '" + username + "' can now login again.");
-                    } catch (sql::SQLException& e) {
-                        std::cerr << "[X] Error unlocking account: " << e.what() << std::endl;
-                    }
+                    userManager.unlockUserAccount(userId);
                 }
                 Utils::pause();
                 break;
