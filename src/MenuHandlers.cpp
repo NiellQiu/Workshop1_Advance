@@ -260,6 +260,11 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 3: {
+                // Display all products first
+                auto products = invManager.getAllProducts();
+                invManager.displayProducts(products);
+                std::cout << "\n";
+                
                 UI::printSectionTitle("=== Update Product ===");
                 UI::printInfo("Enter 0 to cancel");
                 int productId = getIntInput("Enter Product ID to update: ", 0);
@@ -315,7 +320,12 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 5: {
-                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                // Display all products first
+                auto products = invManager.getAllProducts();
+                invManager.displayProducts(products);
+                std::cout << "\n";
+                
+                UI::printInfo("Enter 0 to cancel");
                 int productId = getIntInput("Enter Product ID: ", 0);
                 if (productId == 0) {
                     std::cout << "Operation cancelled." << std::endl;
@@ -331,7 +341,12 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 6: {
-                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                // Display all products first
+                auto products = invManager.getAllProducts();
+                invManager.displayProducts(products);
+                std::cout << "\n";
+                
+                UI::printInfo("Enter 0 to cancel");
                 int productId = getIntInput("Enter Product ID: ", 0);
                 if (productId == 0) {
                     std::cout << "Operation cancelled." << std::endl;
@@ -1432,8 +1447,9 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
 
 std::string MenuHandlers::selectSupplier() {
     try {
+        Utils::clearScreen();
         UI::printHeader("SELECT SUPPLIER", 60);
-        std::cout << "Common DIOR Suppliers:" << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_WHITE << "Common DIOR Suppliers:" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Dior Paris (Main Headquarters)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Dior Beauty / Christian Dior Parfums" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. LVMH Fashion Group" << UI::COLOR_RESET << std::endl;
@@ -1443,7 +1459,7 @@ std::string MenuHandlers::selectSupplier() {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Dior London (Europe)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. [Custom] Enter your own supplier name" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Cancel" << UI::COLOR_RESET << std::endl;
-        std::cout << "=======================================" << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_CYAN << "=======================================" << UI::COLOR_RESET << std::endl;
         
         int choice = getIntInput("Select supplier (0-8): ", 0, 8);
         
@@ -1465,12 +1481,13 @@ std::string MenuHandlers::selectSupplier() {
             case 7:
                 return "Dior London";
             case 8: {
-                std::cout << "\n[*] Enter custom supplier name:" << std::endl;
+                UI::printInfo("Enter custom supplier name (or 0 to cancel)");
                 std::string customSupplier = getInput("Supplier Name: ");
                 if (customSupplier.empty() || customSupplier == "0") {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printWarning("Operation cancelled.");
                     return "0";
                 }
+                UI::printSuccess("Custom supplier: " + customSupplier);
                 return customSupplier;
             }
             default:
