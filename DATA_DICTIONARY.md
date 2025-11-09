@@ -74,7 +74,7 @@ Stores system user accounts with role-based access control. Handles authenticati
 - `email` must be unique and valid format
 - `role` must be one of 4 enum values
 - `failed_login_attempts` resets to 0 on successful login
-- Account locks after 3 failed attempts (15 minutes)
+- Account locks after 5 failed attempts (15 minutes)
 
 ### Business Rules
 - Default password for all test accounts: `Admin@123` (hash: `e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7`)
