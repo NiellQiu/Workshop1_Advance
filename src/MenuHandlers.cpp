@@ -449,7 +449,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 4: {
-                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                UI::printInfo("Enter 0 to cancel");
                 int customerId = getIntInput("Customer ID to update (or 0 to cancel): ", 0);
                 if (customerId == 0) {
                     std::cout << "Operation cancelled." << std::endl;
@@ -487,7 +487,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 5: {
-                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                UI::printInfo("Enter 0 to cancel");
                 int customerId = getIntInput("Customer ID: ", 0);
                 if (customerId == 0) {
                     std::cout << "Operation cancelled." << std::endl;
@@ -500,7 +500,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 6: {
-                std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                UI::printInfo("Enter 0 to cancel");
                 int customerId = getIntInput("Customer ID: ", 0);
                 if (customerId == 0) {
                     std::cout << "Operation cancelled." << std::endl;
