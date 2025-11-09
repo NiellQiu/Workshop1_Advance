@@ -8,6 +8,7 @@
 - [4. Customer Management](#4-customer-management)
 - [5. Inventory Management](#5-inventory-management)
 - [6. AI Features](#6-ai-features)
+- [7. User Management](#7-user-management)
 
 ---
 
@@ -364,6 +365,179 @@ flowchart TD
 - 👥 Customer Segment Analysis (Revenue per segment)
 - 🏆 Top Products (Best performers by revenue)
 - 📉 Underperforming Products (Low sales/declining)
+
+---
+
+## 7. User Management
+
+**User Management Operations (Admin/Superadmin Only)**
+
+```mermaid
+flowchart TD
+    A[User Management Menu] --> B{Check Permission}
+    B -->|Not Admin/Superadmin| C[Access Denied]
+    B -->|Admin/Superadmin| D{Select Action}
+    
+    D -->|1| E[View All Users]
+    D -->|2| F[Create New User]
+    D -->|3| G[Update User]
+    D -->|4| H[Delete User]
+    D -->|5| I[Reset Password]
+    D -->|6| J[Activate/Deactivate Account]
+    D -->|7| K[Unlock Account]
+    D -->|0| L[Back to Main Menu]
+    
+    F --> F1[Enter Username]
+    F1 --> F2{Username Valid Format?}
+    F2 -->|No| F3[Show Error: 3-20 chars alphanumeric]
+    F3 --> F1
+    F2 -->|Yes| F4{Username Exists?}
+    F4 -->|Yes| F5[Show Duplicate Error]
+    F5 --> F1
+    F4 -->|No| F6[Enter Password]
+    F6 --> F7{Password Strong?}
+    F7 -->|No| F8[Show Requirements: 8+ chars, uppercase, number, special]
+    F8 --> F6
+    F7 -->|Yes| F9[Hash Password SHA-256]
+    F9 --> F10[Enter Email]
+    F10 --> F11{Email Valid?}
+    F11 -->|No| F12[Show Error]
+    F12 --> F10
+    F11 -->|Yes| F13[Enter Full Name]
+    F13 --> F14[Select Role: 1-4]
+    F14 --> F15{Check Permission Level}
+    F15 -->|Cannot Create Higher/Equal Role| F16[Show Error]
+    F16 --> F14
+    F15 -->|Allowed| F17[Insert User to Database]
+    F17 --> F18[Set is_active = TRUE]
+    F18 --> F19[Log Activity]
+    F19 --> F20[Show Success]
+    F20 --> M[Return to Menu]
+    
+    I --> I1[View All Users List]
+    I1 --> I2[Select User ID]
+    I2 --> I3{User Exists?}
+    I3 -->|No| I4[Show Error]
+    I4 --> M
+    I3 -->|Yes| I5{Permission to Reset?}
+    I5 -->|No| I6[Show Permission Denied]
+    I6 --> M
+    I5 -->|Yes| I7[Generate New Random Password]
+    I7 --> I8[Hash Password SHA-256]
+    I8 --> I9[Update Database]
+    I9 --> I10[Reset failed_login_attempts = 0]
+    I10 --> I11[Unlock Account if Locked]
+    I11 --> I12[Display New Password to Admin]
+    I12 --> I13[Log Password Reset]
+    I13 --> I14[Show Success]
+    I14 --> M
+    
+    J --> J1[View All Users]
+    J1 --> J2[Select User ID]
+    J2 --> J3{User Exists?}
+    J3 -->|No| J4[Show Error]
+    J4 --> M
+    J3 -->|Yes| J5{Current Status?}
+    J5 -->|Active| J6[Confirm Deactivation]
+    J5 -->|Inactive| J7[Confirm Activation]
+    J6 --> J8{Confirmed?}
+    J7 --> J8
+    J8 -->|No| M
+    J8 -->|Yes| J9[Toggle is_active Field]
+    J9 --> J10[Update Database]
+    J10 --> J11[Log Activity]
+    J11 --> J12[Show Success]
+    J12 --> M
+    
+    K --> K1[View All Users]
+    K1 --> K2[Select User ID]
+    K2 --> K3{User Locked?}
+    K3 -->|No| K4[Show Not Locked]
+    K4 --> M
+    K3 -->|Yes| K5[Reset failed_login_attempts = 0]
+    K5 --> K6[Clear account_locked_until]
+    K6 --> K7[Update Database]
+    K7 --> K8[Log Activity]
+    K8 --> K9[Show Success: Account Unlocked]
+    K9 --> M
+    
+    H --> H1[View All Users]
+    H1 --> H2[Select User ID]
+    H2 --> H3{Cannot Delete Self?}
+    H3 -->|Yes| H4[Show Error]
+    H4 --> M
+    H3 -->|No| H5{Permission to Delete?}
+    H5 -->|No| H6[Show Permission Denied]
+    H6 --> M
+    H5 -->|Yes| H7[Confirm Deletion]
+    H7 --> H8{Confirmed?}
+    H8 -->|No| M
+    H8 -->|Yes| H9[Set is_active = FALSE]
+    H9 --> H10[Update Database Soft Delete]
+    H10 --> H11[Log Activity]
+    H11 --> H12[Show Success]
+    H12 --> M
+    
+    E --> E1[Query All Users]
+    E1 --> E2[Display Table with Colors]
+    E2 --> E3{Show Role Colors?}
+    E3 -->|Superadmin| E4[Bright Magenta]
+    E3 -->|Admin| E5[Bright Cyan]
+    E3 -->|Store Manager| E6[Bright Yellow]
+    E3 -->|Sales Associate| E7[Bright Green]
+    E4 --> M
+    E5 --> M
+    E6 --> M
+    E7 --> M
+    
+    C --> M
+    L --> M
+    
+    style A fill:#e1f5ff
+    style M fill:#e1ffe1
+    style C fill:#ffe1e1
+    style F20 fill:#e1ffe1
+    style I14 fill:#e1ffe1
+    style J12 fill:#e1ffe1
+    style K9 fill:#e1ffe1
+    style H12 fill:#e1ffe1
+```
+
+**User Management Features (From Your Actual Code):**
+
+**Menu Options (7 total):**
+1. 👥 **View All Users** - Display all users with role colors
+2. ➕ **Create New User** - Add new system user (permission checked)
+3. ✏️ **Update User** - Modify email, name, role (permission checked)
+4. 🗑️ **Delete User** - Soft delete (set is_active = FALSE)
+5. 🔑 **Reset Password** - Generate new password, clear failed attempts
+6. 🔓 **Activate/Deactivate Account** - Toggle is_active status
+7. 🔑 **Unlock Account** - Clear failed logins and unlock
+
+**Permission Checks:**
+- ✅ Only **Admin** and **Superadmin** can access User Management
+- ✅ Cannot create/manage users with higher or equal role
+- ✅ Cannot delete yourself
+- ✅ All actions logged to activity_logs
+
+**Password Requirements:**
+- ✅ Minimum 8 characters
+- ✅ At least 1 uppercase letter
+- ✅ At least 1 number
+- ✅ At least 1 special character (!@#$%^&*)
+- ✅ SHA-256 hashing (never plain text)
+
+**User Roles:**
+1. **Superadmin** (Highest) - Full system access
+2. **Admin** - User + Customer + Inventory + Sales + Reports
+3. **Store Manager** - Customer + Inventory + Sales + Reports
+4. **Sales Associate** (Lowest) - Sales + View Products
+
+**Account States:**
+- 🟢 **Active** (`is_active = TRUE`) - Can login
+- 🔴 **Inactive** (`is_active = FALSE`) - Cannot login
+- 🔒 **Locked** (`account_locked_until` set) - Temporarily locked after 5 failed attempts
+- 🔓 **Unlocked** - Manual unlock clears failed attempts
 
 ---
 
