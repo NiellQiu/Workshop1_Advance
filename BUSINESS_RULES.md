@@ -267,11 +267,13 @@
 
 ### BR-FIN-001: Tax Calculation
 - **Rule:** Tax applied to all sales
-- **Default Tax Rate:** 6% (0.06)
-- **Configurable:** Via `config.ini` → `DEFAULT_TAX_RATE`
-- **Calculation:** `tax = subtotal * tax_rate`
+- **Default Tax Rate:** 6% (0.06) from category table
+- **Source:** Product's category `tax_rate` field (database)
+- **Config Note:** `config.ini` → `DEFAULT_TAX_RATE` exists but is NOT currently used
+- **Calculation:** `tax = subtotal * category.tax_rate / 100`
 - **Applied To:** Subtotal (after discounts)
 - **Rounding:** Rounded to 2 decimal places
+- **Future:** May implement global tax rate override feature
 
 ### BR-FIN-002: Discount Types and Limits
 - **Rule:** Multiple discount types with specific rules
@@ -376,15 +378,15 @@
 ## 8. AI Features Rules
 
 ### BR-AI-001: Product Recommendation Algorithm
-- **Rule:** AI recommends products based on purchase patterns
-- **Algorithms:**
+- **Status:** ⚠️ NOT IMPLEMENTED (Future Feature)
+- **Planned Rule:** AI will recommend products based on purchase patterns
+- **Planned Algorithms:**
   1. **Collaborative Filtering** - Based on similar customers
   2. **Product Affinity** - Frequently bought together
   3. **Trending Analysis** - Recent sales velocity
   4. **Category Similarity** - Same category + price range
-- **Data Source:** Historical sales from last 90 days
-- **Minimum Data:** Requires 10+ transactions for accuracy
-- **Update Frequency:** Real-time calculation on request
+- **Planned Data Source:** Historical sales from last 90 days
+- **Note:** Current system focuses on inventory forecasting and sales analytics only
 
 ### BR-AI-002: Inventory Forecasting Model
 - **Rule:** AI predicts future demand using time series analysis
