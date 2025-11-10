@@ -1070,7 +1070,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                 
                 switch (forecChoice) {
                     case 1: {
-                        std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                        UI::printInfo("Enter 0 to cancel");
                         int productId = getIntInput("Product ID: ", 0);
                         if (productId == 0) {
                             std::cout << "Operation cancelled." << std::endl;
@@ -1096,7 +1096,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         break;
                     }
                     case 4: {
-                        std::cout << "\n[*] Enter 0 to cancel\n" << std::endl;
+                        UI::printInfo("Enter 0 to cancel");
                         int productId = getIntInput("Product ID: ", 0);
                         if (productId == 0) {
                             std::cout << "Operation cancelled." << std::endl;
