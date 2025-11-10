@@ -20,7 +20,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. 🔓 Activate/Deactivate User Account" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. 🔑 Unlock User Account (Clear Failed Logins)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_CYAN << "=====================================" << UI::COLOR_RESET << std::endl;
+        UI::printLine('=', 60);
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
         
@@ -36,13 +36,27 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 2: {
+                // Display all users first for reference
+                auto users = userManager.getAllUsers();
+                userManager.displayUsers(users);
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== Create New User ===");
+                UI::printInfo("Enter 0 at any prompt to cancel");
+                
                 std::string username = getInput("Username: ");
-                std::cout << "Password: ";
+                if (username == "0") {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_YELLOW << "Password: " << UI::COLOR_RESET;
                 std::string password = Utils::getPasswordInput();
+                std::cout << std::endl;  // Add newline after password input
                 std::string email = getInput("Email: ");
                 std::string fullName = getInput("Full Name: ");
                 
-                std::cout << "\nSelect Role:" << std::endl;
+                UI::printSectionTitle("=== Select Role ===");
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
@@ -65,11 +79,23 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 3: {
-                int userId = getIntInput("Enter User ID to update: ", 1);
+                // Display all users first
+                auto users = userManager.getAllUsers();
+                userManager.displayUsers(users);
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== Update User ===");
+                UI::printInfo("Enter 0 to cancel");
+                int userId = getIntInput("Enter User ID to update: ", 0);
+                if (userId == 0) {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
                 std::string email = getInput("New Email: ");
                 std::string fullName = getInput("New Full Name: ");
                 
-                std::cout << "\nSelect New Role:" << std::endl;
+                UI::printSectionTitle("=== Select New Role ===");
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
@@ -92,7 +118,19 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 4: {
-                int userId = getIntInput("Enter User ID to delete: ", 1);
+                // Display all users first
+                auto users = userManager.getAllUsers();
+                userManager.displayUsers(users);
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== Delete User ===");
+                UI::printInfo("Enter 0 to cancel");
+                int userId = getIntInput("Enter User ID to delete: ", 0);
+                if (userId == 0) {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
                 std::string confirm = getInput("Are you sure? (yes/no): ");
                 
                 if (Utils::toLowerCase(confirm) == "yes") {
@@ -111,12 +149,13 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 UI::printInfo("Enter 0 to cancel");
                 int userId = getIntInput("Enter User ID: ", 0);
                 if (userId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
-                std::cout << "New Password: ";
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_YELLOW << "New Password: " << UI::COLOR_RESET;
                 std::string newPassword = Utils::getPasswordInput();
+                std::cout << std::endl;  // Add newline after password input
                 
                 userManager.resetPassword(userId, newPassword);
                 Utils::pause();
@@ -132,11 +171,11 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 UI::printInfo("Enter 0 to cancel");
                 int userId = getIntInput("Enter User ID: ", 0);
                 if (userId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
-                std::cout << "\nSelect Action:" << std::endl;
+                UI::printSectionTitle("=== Select Action ===");
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. [OK] Activate Account" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. [X] Deactivate Account" << UI::COLOR_RESET << std::endl;
                 
@@ -160,7 +199,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 UI::printInfo("Enter 0 to cancel");
                 int userId = getIntInput("Enter User ID: ", 0);
                 if (userId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -195,7 +234,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Adjust Stock" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. View Low Stock Products" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(43, '=') << UI::COLOR_RESET << std::endl;
+        UI::printLine('=', 60);
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
         
@@ -393,7 +432,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. View Segment Statistics" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Customers Needing Attention" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(44, '=') << UI::COLOR_RESET << std::endl;
+        UI::printLine('=', 60);
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
         
@@ -422,14 +461,14 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 
                 std::string name = getInput("Full Name (or 0 to cancel): ");
                 if (name == "0") {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
                 
                 std::string email = getInput("Email (or 0 to cancel): ");
                 if (email == "0") {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -442,17 +481,22 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 } else {
                     UI::printError("Failed to create customer!");
                 }
-                std::cout << "\n[*] Note: Customer starts as 'New' and will auto-update" << std::endl;
-                std::cout << "         to VIP/Premium/Regular based on spending!" << std::endl;
+                UI::printInfo("Note: Customer starts as 'New' and will auto-update to VIP/Premium/Regular based on spending!");
                 Utils::pause();
                 break;
             }
             
             case 4: {
+                // Display all customers first
+                auto customers = customerManager.getAllCustomers();
+                customerManager.displayCustomers(customers);
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== Update Customer ===");
                 UI::printInfo("Enter 0 to cancel");
                 int customerId = getIntInput("Customer ID to update (or 0 to cancel): ", 0);
                 if (customerId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -464,9 +508,11 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                     break;
                 }
                 
+                std::cout << "\n";
                 customer->display();
+                std::cout << "\n";
                 
-                UI::printSectionTitle("=== Update Customer ===");
+                UI::printSectionTitle("=== Update Customer Information ===");
                 UI::printInfo("Press Enter to keep current value");
                 
                 std::string name = getInput("Full Name [" + customer->name + "]: ");
@@ -487,10 +533,16 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 5: {
+                // Display all customers first
+                auto customers = customerManager.getAllCustomers();
+                customerManager.displayCustomers(customers);
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== View Customer Details & History ===");
                 UI::printInfo("Enter 0 to cancel");
                 int customerId = getIntInput("Customer ID: ", 0);
                 if (customerId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -500,10 +552,16 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 6: {
+                // Display all customers first
+                auto customers = customerManager.getAllCustomers();
+                customerManager.displayCustomers(customers);
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== Add Customer Remark/Note ===");
                 UI::printInfo("Enter 0 to cancel");
                 int customerId = getIntInput("Customer ID: ", 0);
                 if (customerId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -514,9 +572,11 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                     break;
                 }
                 
+                std::cout << "\n";
                 customer->display();
+                std::cout << "\n";
                 
-                std::string remark = getInput("\nEnter new remark/note: ");
+                std::string remark = getInput("Enter new remark/note: ");
                 if (!remark.empty()) {
                     customerManager.addCustomerRemark(customerId, remark);
                     UI::printSuccess("Remark added! This will be saved with timestamp.");
@@ -552,20 +612,20 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 8: {
-                std::cout << "\n[*] AUTO-UPDATING ALL CUSTOMER SEGMENTS..." << std::endl;
-                std::cout << "This will automatically update customer segments based on:" << std::endl;
-                std::cout << "  - VIP: $20,000+ total spending" << std::endl;
-                std::cout << "  - Premium: $5,000-$19,999 spending" << std::endl;
-                std::cout << "  - Regular: $500-$4,999 spending" << std::endl;
-                std::cout << "  - At-Risk: No purchase in 90+ days" << std::endl;
-                std::cout << "\nRemarks will be auto-generated for each customer." << std::endl;
+                UI::printSectionTitle("=== Auto-Update All Customer Segments ===");
+                UI::printInfo("This will automatically update customer segments based on:");
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "  - VIP: $20,000+ total spending" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "  - Premium: $5,000-$19,999 spending" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "  - Regular: $500-$4,999 spending" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "  - At-Risk: No purchase in 90+ days" << UI::COLOR_RESET << std::endl;
+                UI::printInfo("Remarks will be auto-generated for each customer.");
                 
-                std::string confirm = getInput("\nProceed? (yes/no): ");
+                std::string confirm = getInput("Proceed? (yes/no): ");
                 if (confirm == "yes" || confirm == "y" || confirm == "YES") {
                     int updated = customerManager.autoUpdateAllSegments();
-                    std::cout << "\n🎉 Done! " << updated << " customers updated." << std::endl;
+                    UI::printSuccess("Done! " + std::to_string(updated) + " customers updated.");
                 } else {
-                    std::cout << "Cancelled." << std::endl;
+                    UI::printInfo("Cancelled.");
                 }
                 Utils::pause();
                 break;
@@ -578,15 +638,17 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 10: {
-                std::cout << "\n[!] CUSTOMERS NEEDING ATTENTION" << std::endl;
-                std::cout << "Showing At-Risk customers and New customers without 2nd purchase:\n" << std::endl;
+                UI::printSectionTitle("=== Customers Needing Attention ===");
+                UI::printInfo("Showing At-Risk customers and New customers without 2nd purchase:");
+                std::cout << "\n";
                 auto customers = customerManager.getCustomersNeedingAttention();
                 customerManager.displayCustomers(customers);
                 
                 if (!customers.empty()) {
-                    std::cout << "\n[*] Recommended Actions:" << std::endl;
-                    std::cout << "   - At-Risk customers: Send win-back offer" << std::endl;
-                    std::cout << "   - New customers: Send 2nd purchase coupon" << std::endl;
+                    std::cout << "\n";
+                    UI::printInfo("Recommended Actions:");
+                    std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_YELLOW << "  - At-Risk customers: Send win-back offer" << UI::COLOR_RESET << std::endl;
+                    std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_YELLOW << "  - New customers: Send 2nd purchase coupon" << UI::COLOR_RESET << std::endl;
                 }
                 Utils::pause();
                 break;
@@ -621,7 +683,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. Checkout" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Clear Cart" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::COLOR_BRIGHT_CYAN << std::string(39, '=') << UI::COLOR_RESET << std::endl;
+            UI::printLine('=', 60);
             
             int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
             
@@ -731,8 +793,8 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 
                 // CUSTOMER SELECTION - IMPROVED UX
                 UI::printHeader("SELECT CUSTOMER", 60);
-                std::cout << "[*] TIP: Link customers to track loyalty points!" << std::endl;
-                std::cout << UI::COLOR_BRIGHT_CYAN << std::string(41, '=') << UI::COLOR_RESET << std::endl;
+                UI::printTip("Link customers to track loyalty points!");
+                UI::printLine('=', 60);
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Existing Customer (Browse & Select)" << UI::COLOR_RESET << std::endl;
                 std::cout << "   - Earn loyalty points" << std::endl;
                 std::cout << "   - Track purchase history" << std::endl;
@@ -747,7 +809,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 std::cout << "   - No customer record needed" << std::endl;
                 std::cout << "   - No points earned" << std::endl;
                 std::cout << "   - Faster checkout" << std::endl;
-                std::cout << UI::COLOR_BRIGHT_CYAN << std::string(41, '=') << UI::COLOR_RESET << std::endl;
+                UI::printLine('=', 60);
                 
                 int customerChoice = getIntInput("Select option: ", 1, 4);
                 int customerId = 0;  // 0 for walk-in guest
@@ -926,7 +988,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Product Performance Report" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Business Analytics Dashboard (AI)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
-        std::cout << "=======================================" << std::endl;
+        UI::printLine('=', 60);
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 8);
         
@@ -1046,7 +1108,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Inventory Forecasting & Demand Prediction" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Sales Analytics & Trends" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
-        std::cout << "=======================================" << std::endl;
+        UI::printLine('=', 60);
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 2);
         
@@ -1459,7 +1521,7 @@ std::string MenuHandlers::selectSupplier() {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Dior London (Europe)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. [Custom] Enter your own supplier name" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Cancel" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_CYAN << "=======================================" << UI::COLOR_RESET << std::endl;
+        UI::printLine('=', 60);
         
         int choice = getIntInput("Select supplier (0-8): ", 0, 8);
         
