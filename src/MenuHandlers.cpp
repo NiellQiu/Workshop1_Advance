@@ -15,10 +15,10 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. View All Users" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Create New User" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Update User" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Delete User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Deactivate User (Soft Delete)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Reset User Password" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. 🔓 Activate/Deactivate User Account" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. 🔑 Unlock User Account (Clear Failed Logins)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_KEY << " Activate/Deactivate User Account" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_KEY << " Unlock User Account (Clear Failed Logins)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         
@@ -123,9 +123,11 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 userManager.displayUsers(users);
                 std::cout << "\n";
                 
-                UI::printSectionTitle("=== Delete User ===");
+                UI::printSectionTitle("=== Deactivate User ===");
+                UI::printInfo("Note: This will deactivate the user (soft delete) to preserve data integrity.");
+                UI::printInfo("Sales records and activity logs will remain linked to this user.");
                 UI::printInfo("Enter 0 to cancel");
-                int userId = getIntInput("Enter User ID to delete: ", 0);
+                int userId = getIntInput("Enter User ID to deactivate: ", 0);
                 if (userId == 0) {
                     UI::printInfo("Operation cancelled.");
                     Utils::pause();
