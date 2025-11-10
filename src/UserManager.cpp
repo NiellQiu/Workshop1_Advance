@@ -191,7 +191,7 @@ bool UserManager::updateUser(int userId, const std::string& email,
     }
 }
 
-bool UserManager::deleteUser(int userId) {
+bool UserManager::deactivateUser(int userId) {
     try {
         if (!currentUser) {
             UI::printError("No user logged in");
@@ -204,7 +204,7 @@ bool UserManager::deleteUser(int userId) {
         }
         
         if (userId == currentUser->getUserId()) {
-            UI::printError("Cannot delete your own account");
+            UI::printError("Cannot deactivate your own account");
             return false;
         }
         
@@ -235,7 +235,64 @@ bool UserManager::deleteUser(int userId) {
         return false;
         
     } catch (sql::SQLException& e) {
+        std::cerr << "Database error deactivating user: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Error deactivating user" << std::endl;
+        return false;
+    }
+}
+
+bool UserManager::hardDeleteUser(int userId) {
+    try {
+        if (!currentUser) {
+            UI::printError("No user logged in");
+            return false;
+        }
+        
+        if (userId <= 0) {
+            UI::printError("Invalid user ID");
+            return false;
+        }
+        
+        if (userId == currentUser->getUserId()) {
+            UI::printError("Cannot delete your own account");
+            return false;
+        }
+        
+        if (!db || !db->isConnected()) {
+            UI::printError("Database not connected");
+            return false;
+        }
+        
+        // Hard delete - permanently remove user and all related data (CASCADE)
+        // WARNING: This will delete:
+        // - All sales records by this user
+        // - All inventory transactions by this user
+        // - All activity logs by this user
+        std::string query = "DELETE FROM users WHERE user_id = ?";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            UI::printError("Failed to prepare statement");
+            return false;
+        }
+        
+        pstmt->setInt(1, userId);
+        
+        int result = pstmt->executeUpdate();
+        
+        if (result > 0) {
+            UI::printSuccess("User permanently deleted! All related data has been removed.");
+            return true;
+        }
+        
+        UI::printError("User not found");
+        return false;
+        
+    } catch (sql::SQLException& e) {
         std::cerr << "Database error deleting user: " << e.what() << std::endl;
+        UI::printError("Failed to delete user. Check if user has related records.");
         return false;
     } catch (...) {
         std::cerr << "Error deleting user" << std::endl;

@@ -34,9 +34,14 @@ public:
                    const std::string& fullName, UserRole role);
     
     /**
-     * Delete user (soft delete - set inactive)
+     * Deactivate user (soft delete - set inactive)
      */
-    bool deleteUser(int userId);
+    bool deactivateUser(int userId);
+    
+    /**
+     * Hard delete user (permanent removal - WARNING: deletes all related data)
+     */
+    bool hardDeleteUser(int userId);
     
     /**
      * Get user by ID

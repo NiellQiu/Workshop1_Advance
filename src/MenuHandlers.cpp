@@ -15,7 +15,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. View All Users" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Create New User" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Update User" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Deactivate User (Soft Delete)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_ERROR << " Delete User (Permanent)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Reset User Password" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_KEY << " Activate/Deactivate User Account" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_KEY << " Unlock User Account (Clear Failed Logins)" << UI::COLOR_RESET << std::endl;
@@ -123,20 +123,34 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 userManager.displayUsers(users);
                 std::cout << "\n";
                 
-                UI::printSectionTitle("=== Deactivate User ===");
-                UI::printInfo("Note: This will deactivate the user (soft delete) to preserve data integrity.");
-                UI::printInfo("Sales records and activity logs will remain linked to this user.");
+                UI::printSectionTitle("=== Delete User (Permanent) ===");
+                UI::printWarning("WARNING: This will PERMANENTLY DELETE the user and ALL related data!");
+                UI::printWarning("This includes:");
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_RED << "  - All sales records by this user" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_RED << "  - All inventory transactions by this user" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_RED << "  - All activity logs by this user" << UI::COLOR_RESET << std::endl;
+                UI::printWarning("This action CANNOT be undone!");
+                UI::printInfo("Consider using option 6 (Activate/Deactivate) instead for safer soft delete.");
                 UI::printInfo("Enter 0 to cancel");
-                int userId = getIntInput("Enter User ID to deactivate: ", 0);
+                int userId = getIntInput("Enter User ID to DELETE: ", 0);
                 if (userId == 0) {
                     UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
-                std::string confirm = getInput("Are you sure? (yes/no): ");
                 
-                if (Utils::toLowerCase(confirm) == "yes") {
-                    userManager.deleteUser(userId);
+                std::string confirm1 = getInput("Type 'DELETE' to confirm permanent deletion: ");
+                if (confirm1 != "DELETE") {
+                    UI::printInfo("Operation cancelled. You must type 'DELETE' exactly.");
+                    Utils::pause();
+                    break;
+                }
+                
+                std::string confirm2 = getInput("Are you absolutely sure? (yes/no): ");
+                if (Utils::toLowerCase(confirm2) == "yes") {
+                    userManager.hardDeleteUser(userId);
+                } else {
+                    UI::printInfo("Operation cancelled.");
                 }
                 Utils::pause();
                 break;
