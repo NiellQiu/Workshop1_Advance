@@ -844,20 +844,20 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 UI::printHeader("SELECT CUSTOMER", 60);
                 UI::printTip("Link customers to track loyalty points!");
                 UI::printLine('=', 60);
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Existing Customer (Browse & Select)" << UI::COLOR_RESET << std::endl;
+                UI::printCentered("1. Existing Customer (Browse & Select)");
                 UI::printCentered("   - Earn loyalty points");
                 UI::printCentered("   - Track purchase history");
                 std::cout << "\n";
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. New Customer (Quick Add)" << UI::COLOR_RESET << std::endl;
+                UI::printCentered("2. New Customer (Quick Add)");
                 UI::printCentered("   - Create customer account");
                 UI::printCentered("   - Start earning points immediately");
                 std::cout << "\n";
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Walk-in Member (Quick Register)" << UI::COLOR_RESET << std::endl;
+                UI::printCentered("3. Walk-in Member (Quick Register)");
                 UI::printCentered("   - Customer wants loyalty points");
                 UI::printCentered("   - Capture basic info (name, phone, email)");
                 UI::printCentered("   - Earn points from this purchase");
                 std::cout << "\n";
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Walk-in Guest (Anonymous)" << UI::COLOR_RESET << std::endl;
+                UI::printCentered("4. Walk-in Guest (Anonymous)");
                 UI::printCentered("   - No customer record needed");
                 UI::printCentered("   - No points earned");
                 UI::printCentered("   - Faster checkout");
@@ -996,6 +996,12 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     default: method = PaymentMethod::CASH; break;
                 }
                 
+                std::cout << "\n";
+                double totalAmount = salesModule.getTotal();
+                UI::printCentered("========================================");
+                UI::printCentered("TOTAL AMOUNT TO PAY: " + Utils::formatCurrency(totalAmount));
+                UI::printCentered("========================================");
+                std::cout << "\n";
                 double payment = getDoubleInput("Payment Amount: ");
                 
                 if (salesModule.checkout(customerId, method, payment)) {
