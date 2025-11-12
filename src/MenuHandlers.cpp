@@ -1152,12 +1152,12 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 std::string startDate(startDateBuffer);
                 
                 Utils::clearScreen();
-                std::cout << "\n========================================" << std::endl;
-                std::cout << "  BUSINESS ANALYTICS DASHBOARD (AI)" << std::endl;
-                std::cout << "========================================" << std::endl;
-                std::cout << "[*] Data Period: Last 30 Days" << std::endl;
-                std::cout << "[*] Date Range: " << startDate << " to " << currentDate << std::endl;
-                std::cout << "[*] Generated: " << currentDate << std::endl;
+                std::cout << "\n";
+                UI::printCentered("BUSINESS ANALYTICS DASHBOARD (AI)");
+                UI::printLine('=', 40);
+                UI::printInfo("Data Period: Last 30 Days");
+                UI::printInfo("Date Range: " + startDate + " to " + currentDate);
+                UI::printInfo("Generated: " + currentDate);
                 UI::printLine('=', 60);
                 std::cout << std::endl;
                 
