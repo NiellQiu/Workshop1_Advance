@@ -668,50 +668,45 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
         return;
     }
     
-    // Center the table
-    std::string pad = "";  // Left-aligned for wide tables
+    std::vector<std::string> headers = {"ID", "Name", "Email", "Segment", "Total Spent", "Points", "Last Purchase"};
+    std::vector<int> widths = {5, 25, 30, 15, 15, 15, 15};
     
-    std::cout << "\n" << UI::COLOR_BRIGHT_CYAN << std::string(140, '=') << UI::COLOR_RESET << std::endl;
-    std::cout << UI::COLOR_BRIGHT_YELLOW << std::left 
-              << std::setw(5) << "ID"
-              << std::setw(25) << "Name"
-              << std::setw(30) << "Email"
-              << std::setw(15) << "Segment"
-              << std::setw(15) << "Total Spent"
-              << std::setw(15) << "Points"
-              << std::setw(15) << "Last Purchase" << UI::COLOR_RESET << std::endl;
-    std::cout << UI::COLOR_BRIGHT_CYAN << std::string(140, '=') << UI::COLOR_RESET << std::endl;
+    UI::printHeaderForTable("CUSTOMER LIST", widths);
+    Utils::printTableHeader(headers, widths);
     
     for (const auto& customer : customers) {
         std::string icon;
-        std::string color = UI::COLOR_WHITE;
+        std::string segmentStr;
         if (customer.segment == CustomerSegment::VIP) {
             icon = "[VIP] ";
-            color = UI::COLOR_BRIGHT_MAGENTA;
+            segmentStr = icon + customer.getSegmentString();
         }
         else if (customer.segment == CustomerSegment::PREMIUM) {
             icon = "[PREM] ";
-            color = UI::COLOR_BRIGHT_CYAN;
+            segmentStr = icon + customer.getSegmentString();
         }
         else if (customer.segment == CustomerSegment::AT_RISK) {
             icon = "[!] ";
-            color = UI::COLOR_BRIGHT_RED;
+            segmentStr = icon + customer.getSegmentString();
         }
-        else icon = "   ";
+        else {
+            segmentStr = customer.getSegmentString();
+        }
         
-        std::cout << color << std::left
-                  << std::setw(5) << customer.customerId
-                  << std::setw(25) << customer.name.substr(0, 24)
-                  << std::setw(30) << customer.email.substr(0, 29)
-                  << std::setw(15) << (icon + customer.getSegmentString())
-                  << "$" << std::fixed << std::setprecision(2) << std::setw(14) << customer.totalPurchases
-                  << std::setw(15) << (std::to_string(customer.loyaltyPoints) + " pts")
-                  << std::setw(15) << (customer.lastPurchaseDate.empty() ? "Never" : customer.lastPurchaseDate.substr(0, 10))
-                  << UI::COLOR_RESET << std::endl;
+        std::vector<std::string> row = {
+            std::to_string(customer.customerId),
+            customer.name.substr(0, 24),
+            customer.email.substr(0, 29),
+            segmentStr,
+            Utils::formatCurrency(customer.totalPurchases),
+            std::to_string(customer.loyaltyPoints) + " pts",
+            customer.lastPurchaseDate.empty() ? "Never" : customer.lastPurchaseDate.substr(0, 10)
+        };
+        
+        Utils::printTableRow(row, widths);
     }
     
-    std::cout << UI::COLOR_BRIGHT_CYAN << std::string(140, '=') << UI::COLOR_RESET << std::endl;
-    UI::printSuccess("Total: " + std::to_string(customers.size()) + " customers");
+    UI::printCentered("Total: " + std::to_string(customers.size()) + " customers");
 }
 
 void CustomerManager::viewCustomerPurchaseHistory(int customerId) {

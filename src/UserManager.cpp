@@ -783,6 +783,7 @@ void UserManager::displayUsers(const std::vector<std::unique_ptr<User>>& users) 
         std::vector<std::string> headers = {"ID", "Username", "Full Name", "Email", "Role", "Status"};
         std::vector<int> widths = {5, 20, 25, 30, 18, 10};
         
+        UI::printHeaderForTable("USER LIST", widths);
         Utils::printTableHeader(headers, widths);
         
         for (const auto& user : users) {

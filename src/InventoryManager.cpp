@@ -714,6 +714,7 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
         std::vector<std::string> headers = {"ID", "Barcode", "Name", "Category", "Price", "Stock", "Status"};
         std::vector<int> widths = {6, 15, 30, 15, 10, 10, 12};
         
+        UI::printHeaderForTable("PRODUCT LIST", widths);
         Utils::printTableHeader(headers, widths);
         
         for (const auto& product : products) {
