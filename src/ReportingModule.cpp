@@ -84,13 +84,12 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        UI::printHeader("SALES SUMMARY REPORT", 60);
-        std::cout << "Period: " << startDate << " to " << endDate << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(43, '=') << std::endl;
-        
         std::vector<std::string> headers = {"Date", "Sales Count", "Total Revenue", "Discounts", "Tax", "Avg Sale"};
         std::vector<int> widths = {12, 12, 15, 12, 12, 12};
         
+        UI::printHeaderForTable("SALES SUMMARY REPORT", widths);
+        UI::printCentered("Period: " + startDate + " to " + endDate);
+        std::cout << std::endl;
         Utils::printTableHeader(headers, widths);
         
         double grandTotal = 0.0;
@@ -176,14 +175,13 @@ bool ReportingModule::generateInventoryReport() {
             return false;
         }
         
-        UI::printHeader("INVENTORY STATUS REPORT", 60);
-        std::cout << "Generated: " << Utils::getCurrentDateTime() << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(45, '=') << std::endl;
-        
         std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", 
                                            "Price", "Stock", "Value", "Margin%"};
         std::vector<int> widths = {6, 15, 25, 15, 10, 8, 12, 10};
         
+        UI::printHeaderForTable("INVENTORY STATUS REPORT", widths);
+        UI::printCentered("Generated: " + Utils::getCurrentDateTime());
+        std::cout << std::endl;
         Utils::printTableHeader(headers, widths);
         
         double totalValue = 0.0;
@@ -243,14 +241,13 @@ bool ReportingModule::generateLowStockReport() {
             return false;
         }
         
-        UI::printHeader("LOW STOCK ALERT REPORT", 60);
-        std::cout << "Generated: " << Utils::getCurrentDateTime() << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(44, '=') << std::endl;
-        
         std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", 
                                            "Stock", "Reorder", "Supplier"};
         std::vector<int> widths = {6, 15, 25, 15, 8, 8, 20};
         
+        UI::printHeaderForTable("LOW STOCK ALERT REPORT", widths);
+        UI::printCentered("Generated: " + Utils::getCurrentDateTime());
+        std::cout << std::endl;
         Utils::printTableHeader(headers, widths);
         
         int count = 0;
@@ -331,13 +328,12 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        UI::printHeader("EMPLOYEE PERFORMANCE REPORT", 60);
-        std::cout << "Period: " << startDate << " to " << endDate << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(49, '=') << std::endl;
-        
         std::vector<std::string> headers = {"ID", "Name", "Role", "Sales", "Revenue", "Avg Sale"};
         std::vector<int> widths = {6, 25, 18, 8, 12, 12};
         
+        UI::printHeaderForTable("EMPLOYEE PERFORMANCE REPORT", widths);
+        UI::printCentered("Period: " + startDate + " to " + endDate);
+        std::cout << std::endl;
         Utils::printTableHeader(headers, widths);
         
         while (res && res->next()) {
@@ -406,14 +402,13 @@ bool ReportingModule::generateDailySalesReport(const std::string& date) {
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        UI::printHeader("DAILY SALES REPORT", 60);
-        std::cout << "Date: " << date << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(41, '=') << std::endl;
-        
         std::vector<std::string> headers = {"Sale#", "Time", "Cashier", "Subtotal", 
                                            "Discount", "Tax", "Total", "Payment"};
         std::vector<int> widths = {18, 10, 20, 10, 10, 10, 10, 10};
         
+        UI::printHeaderForTable("DAILY SALES REPORT", widths);
+        UI::printCentered("Date: " + date);
+        std::cout << std::endl;
         Utils::printTableHeader(headers, widths);
         
         double totalRevenue = 0.0;
@@ -493,13 +488,12 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year) {
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        UI::printHeader("MONTHLY SALES REPORT", 60);
-        std::cout << "Month: " << month << "/" << year << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(42, '=') << std::endl;
-        
         std::vector<std::string> headers = {"Day", "Sales Count", "Revenue"};
         std::vector<int> widths = {10, 15, 15};
         
+        UI::printHeaderForTable("MONTHLY SALES REPORT", widths);
+        UI::printCentered("Month: " + std::to_string(month) + "/" + std::to_string(year));
+        std::cout << std::endl;
         Utils::printTableHeader(headers, widths);
         
         double monthlyTotal = 0.0;
@@ -579,13 +573,12 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        UI::printHeader("PRODUCT PERFORMANCE REPORT", 60);
-        std::cout << "Period: " << startDate << " to " << endDate << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(48, '=') << std::endl;
-        
         std::vector<std::string> headers = {"Rank", "Product", "Category", "Units Sold", "Revenue"};
         std::vector<int> widths = {6, 30, 15, 12, 15};
         
+        UI::printHeaderForTable("PRODUCT PERFORMANCE REPORT", widths);
+        UI::printCentered("Period: " + startDate + " to " + endDate);
+        std::cout << std::endl;
         Utils::printTableHeader(headers, widths);
         
         int rank = 0;

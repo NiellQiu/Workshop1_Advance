@@ -474,13 +474,18 @@ void printTableHeader(const std::vector<std::string>& headers,
         }
         std::string leftPad = UI::getLeftPadding(totalWidth);
         
-        printSeparator(widths);
+        // Style C: Ultra Minimal - Only header separator, no row separators
         std::cout << leftPad << UI::COLOR_BRIGHT_CYAN << "|";
         for (int i = 0; i < static_cast<int>(headers.size()); ++i) {
             std::cout << " " << UI::COLOR_BOLD << std::left << std::setw(widths[i]) << headers[i] << UI::COLOR_BRIGHT_CYAN << " |";
         }
         std::cout << UI::COLOR_RESET << std::endl;
-        printSeparator(widths);
+        // Print separator line after header only (Style C)
+        std::cout << leftPad << UI::COLOR_CYAN << "|";
+        for (int i = 0; i < static_cast<int>(widths.size()); ++i) {
+            std::cout << std::string(widths[i] + 2, '-') << "|";
+        }
+        std::cout << UI::COLOR_RESET << std::endl;
     } catch (...) {
         std::cerr << "Error printing table header" << std::endl;
     }
@@ -620,6 +625,25 @@ void printHeader(const std::string& title, int width) {
     
     std::cout << leftPad << COLOR_BRIGHT_CYAN << COLOR_BOLD 
               << BOX_BOTTOM_LEFT << line << BOX_BOTTOM_RIGHT << COLOR_RESET << std::endl;
+}
+
+void printHeaderForTable(const std::string& title, const std::vector<int>& tableWidths) {
+    // Calculate total table width
+    int totalWidth = 1; // Start with left border
+    for (int width : tableWidths) {
+        totalWidth += width + 3; // width + 2 spaces + 1 border
+    }
+    
+    // Design Option 3: Bold Professional with double equals
+    std::string line(totalWidth, '=');
+    std::string leftPad = getLeftPadding(totalWidth);
+    
+    std::cout << "\n" << leftPad << line << std::endl;
+    
+    std::string centeredTitle = centerText(title, totalWidth - 2);
+    std::cout << leftPad << "|" << centeredTitle << "|" << std::endl;
+    
+    std::cout << leftPad << line << std::endl;
 }
 
 void printSectionHeader(const std::string& title, const std::string& icon) {

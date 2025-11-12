@@ -266,6 +266,12 @@ namespace UI {
     void printHeader(const std::string& title, int width = STANDARD_WIDTH);
     
     /**
+     * Print header that matches table width (Design Option 3 - Bold Professional)
+     * Automatically calculates width from table column widths
+     */
+    void printHeaderForTable(const std::string& title, const std::vector<int>& tableWidths);
+    
+    /**
      * Print a section header
      */
     void printSectionHeader(const std::string& title, const std::string& icon = "");

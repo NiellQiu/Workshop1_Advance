@@ -235,11 +235,10 @@ void SalesModule::displayCart() {
             return;
         }
         
-        UI::printHeader("SHOPPING CART", 60);
-        
         std::vector<std::string> headers = {"#", "Product", "Price", "Qty", "Subtotal", "Tax", "Total"};
         std::vector<int> widths = {3, 30, 10, 5, 12, 10, 12};
         
+        UI::printHeaderForTable("SHOPPING CART", widths);
         Utils::printTableHeader(headers, widths);
         
         for (int i = 0; i < static_cast<int>(cart.size()); ++i) {
@@ -533,13 +532,11 @@ void SalesModule::displayAvailableCoupons() {
             return;
         }
         
-        UI::printHeader("AVAILABLE COUPONS/VOUCHERS", 60);
-        std::cout << std::left << std::setw(15) << "Code"
-                  << std::setw(30) << "Description"
-                  << std::setw(12) << "Discount"
-                  << std::setw(15) << "Min Purchase"
-                  << std::setw(12) << "Valid Until" << std::endl;
-        std::cout << std::string(84, '=') << std::endl;
+        std::vector<std::string> headers = {"Code", "Description", "Discount", "Min Purchase", "Valid Until"};
+        std::vector<int> widths = {15, 30, 12, 15, 12};
+        
+        UI::printHeaderForTable("AVAILABLE COUPONS/VOUCHERS", widths);
+        Utils::printTableHeader(headers, widths);
         
         int count = 0;
         while (res->next()) {
@@ -570,18 +567,20 @@ void SalesModule::displayAvailableCoupons() {
                 discountStr = Utils::formatCurrency(discountValue);
             }
             
-            std::cout << std::left << std::setw(15) << couponCode
-                      << std::setw(30) << description.substr(0, 28)
-                      << std::setw(12) << discountStr
-                      << std::setw(15) << Utils::formatCurrency(minPurchase)
-                      << std::setw(12) << validUntil << std::endl;
+            std::vector<std::string> row = {
+                couponCode,
+                description.substr(0, 28),
+                discountStr,
+                Utils::formatCurrency(minPurchase),
+                validUntil
+            };
+            Utils::printTableRow(row, widths);
         }
         
-        std::cout << std::string(84, '=') << std::endl;
-        std::cout << "Total: " << count << " active coupons" << std::endl;
-        
         if (count == 0) {
-            std::cout << "\n[!] No active coupons available at this time." << std::endl;
+            UI::printWarning("No active coupons available at this time.");
+        } else {
+            UI::printCentered("Total: " + std::to_string(count) + " active coupons");
         }
         
     } catch (sql::SQLException& e) {
