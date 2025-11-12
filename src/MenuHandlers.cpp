@@ -845,19 +845,22 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 UI::printTip("Link customers to track loyalty points!");
                 UI::printLine('=', 60);
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Existing Customer (Browse & Select)" << UI::COLOR_RESET << std::endl;
-                std::cout << "   - Earn loyalty points" << std::endl;
-                std::cout << "   - Track purchase history" << std::endl;
-                std::cout << "\n2. New Customer (Quick Add)" << std::endl;
-                std::cout << "   - Create customer account" << std::endl;
-                std::cout << "   - Start earning points immediately" << std::endl;
-                std::cout << "\n3. Walk-in Member (Quick Register)" << std::endl;
-                std::cout << "   - Customer wants loyalty points" << std::endl;
-                std::cout << "   - Capture basic info (name, phone, email)" << std::endl;
-                std::cout << "   - Earn points from this purchase" << std::endl;
-                std::cout << "\n4. Walk-in Guest (Anonymous)" << std::endl;
-                std::cout << "   - No customer record needed" << std::endl;
-                std::cout << "   - No points earned" << std::endl;
-                std::cout << "   - Faster checkout" << std::endl;
+                UI::printCentered("   - Earn loyalty points");
+                UI::printCentered("   - Track purchase history");
+                std::cout << "\n";
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. New Customer (Quick Add)" << UI::COLOR_RESET << std::endl;
+                UI::printCentered("   - Create customer account");
+                UI::printCentered("   - Start earning points immediately");
+                std::cout << "\n";
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Walk-in Member (Quick Register)" << UI::COLOR_RESET << std::endl;
+                UI::printCentered("   - Customer wants loyalty points");
+                UI::printCentered("   - Capture basic info (name, phone, email)");
+                UI::printCentered("   - Earn points from this purchase");
+                std::cout << "\n";
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Walk-in Guest (Anonymous)" << UI::COLOR_RESET << std::endl;
+                UI::printCentered("   - No customer record needed");
+                UI::printCentered("   - No points earned");
+                UI::printCentered("   - Faster checkout");
                 UI::printLine('=', 60);
                 
                 int customerChoice = getIntInput("Select option: ", 1, 4);
@@ -883,7 +886,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             pstmt->setInt(1, customerId);
                             auto res = pstmt->executeQuery();
                             if (res && res->next()) {
-                                std::cout << "[OK] Customer selected: " << res->getString("name") << std::endl;
+                                UI::printSuccess("Customer selected: " + res->getString("name"));
                             } else {
                                 UI::printError("Customer ID not found. Using walk-in instead.");
                                 customerId = 0;
@@ -896,9 +899,10 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     
                 } else if (customerChoice == 2) {
                     // NEW CUSTOMER (Quick Add)
-                    std::cout << "\n---------------------------------------" << std::endl;
-                    std::cout << "   QUICK ADD NEW CUSTOMER" << std::endl;
-                    std::cout << "---------------------------------------" << std::endl;
+                    Utils::clearScreen();
+                    UI::printLine('-', 40);
+                    UI::printCentered("QUICK ADD NEW CUSTOMER");
+                    UI::printLine('-', 40);
                     std::string name = getInput("Customer Name: ");
                     std::string phone = getInput("Phone Number: ");
                     std::string email = getInput("Email (optional, press Enter to skip): ");
@@ -909,27 +913,28 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                         auto customers = tempCM.searchCustomers(email.empty() ? name : email);
                         if (!customers.empty()) {
                             customerId = customers[0].getCustomerId();  // customers[0] is Customer object, not pointer
-                            std::cout << "[OK] New customer added successfully! ID: " << customerId << std::endl;
+                            UI::printSuccess("New customer added successfully! ID: " + std::to_string(customerId));
                             UI::printSuccess("Customer will earn loyalty points from this purchase!");
                         } else {
                             customerId = 0;
                         }
                     } else {
-                        std::cerr << "✗ Failed to add customer. Proceeding as walk-in guest." << std::endl;
+                        UI::printError("Failed to add customer. Proceeding as walk-in guest.");
                         customerId = 0;
                     }
                     
                 } else if (customerChoice == 3) {
                     // WALK-IN MEMBER (Quick Register)
-                    std::cout << "\n---------------------------------------" << std::endl;
-                    std::cout << "   WALK-IN MEMBER REGISTRATION" << std::endl;
-                    std::cout << "---------------------------------------" << std::endl;
-                    std::cout << "[*] Capture customer info to track loyalty points" << std::endl;
+                    Utils::clearScreen();
+                    UI::printLine('-', 40);
+                    UI::printCentered("WALK-IN MEMBER REGISTRATION");
+                    UI::printLine('-', 40);
+                    UI::printInfo("Capture customer info to track loyalty points");
                     std::cout << std::endl;
                     
                     std::string name = getInput("Customer Name: ");
                     if (name.empty()) {
-                        std::cerr << "✗ Name is required. Proceeding as walk-in guest." << std::endl;
+                        UI::printError("Name is required. Proceeding as walk-in guest.");
                         customerId = 0;
                     } else {
                         std::string phone = getInput("Phone Number: ");
@@ -949,23 +954,25 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             auto customers = tempCM.searchCustomers(finalEmail.empty() ? name : finalEmail);
                             if (!customers.empty()) {
                                 customerId = customers[0].getCustomerId();  // customers[0] is Customer object, not pointer
-                                std::cout << "\n[OK] Walk-in member registered successfully! ID: " << customerId << std::endl;
+                                std::cout << "\n";
+                                UI::printSuccess("Walk-in member registered successfully! ID: " + std::to_string(customerId));
                                 UI::printSuccess("Customer will earn loyalty points from this purchase!");
                                 UI::printSuccess("They can return and provide ID: " + std::to_string(customerId) + " for future purchases");
                             } else {
                                 customerId = 0;
                             }
                         } else {
-                            std::cerr << "✗ Failed to register walk-in member. Proceeding as guest." << std::endl;
+                            UI::printError("Failed to register walk-in member. Proceeding as guest.");
                             customerId = 0;
                         }
                     }
                     
                 } else {
                     // WALK-IN GUEST (Anonymous)
-                    std::cout << "\n---------------------------------------" << std::endl;
-                    std::cout << "   WALK-IN GUEST (ANONYMOUS)" << std::endl;
-                    std::cout << "---------------------------------------" << std::endl;
+                    Utils::clearScreen();
+                    UI::printLine('-', 40);
+                    UI::printCentered("WALK-IN GUEST (ANONYMOUS)");
+                    UI::printLine('-', 40);
                     customerId = 0;
                     UI::printSuccess("Proceeding without customer record");
                     UI::printWarning("Note: No loyalty points will be accumulated");

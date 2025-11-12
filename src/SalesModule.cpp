@@ -230,7 +230,8 @@ void SalesModule::clearCart() {
 void SalesModule::displayCart() {
     try {
         if (cart.empty()) {
-            std::cout << "\nCart is empty." << std::endl;
+            std::cout << "\n";
+            UI::printCentered("Cart is empty.");
             return;
         }
         
@@ -261,25 +262,28 @@ void SalesModule::displayCart() {
         Utils::printSeparator(widths);
         
         std::cout << "\n";
-        std::cout << UI::COLOR_BRIGHT_YELLOW << std::right << std::setw(75) << "Subtotal: " 
-                  << Utils::formatCurrency(currentSale.getSubtotal()) << UI::COLOR_RESET << std::endl;
+        std::string subtotalText = "Subtotal: " + Utils::formatCurrency(currentSale.getSubtotal());
+        UI::printCentered(subtotalText, UI::COLOR_BRIGHT_YELLOW);
         
         if (currentSale.getDiscountAmount() > 0) {
-            std::cout << UI::COLOR_BRIGHT_GREEN << std::right << std::setw(75) << "Discount: -"
-                      << Utils::formatCurrency(currentSale.getDiscountAmount()) << UI::COLOR_RESET << std::endl;
+            std::string discountText = "Discount: -" + Utils::formatCurrency(currentSale.getDiscountAmount());
+            UI::printCentered(discountText, UI::COLOR_BRIGHT_GREEN);
         }
         
-        std::cout << UI::COLOR_BRIGHT_YELLOW << std::right << std::setw(75) << "Tax: "
-                  << Utils::formatCurrency(currentSale.getTaxAmount()) << UI::COLOR_RESET << std::endl;
+        std::string taxText = "Tax: " + Utils::formatCurrency(currentSale.getTaxAmount());
+        UI::printCentered(taxText, UI::COLOR_BRIGHT_YELLOW);
         
         std::cout << "\n";
-        std::cout << UI::COLOR_BRIGHT_GREEN << UI::COLOR_BOLD << std::right << std::setw(75) << "╔═══════════════════════════════════╗" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::COLOR_BRIGHT_GREEN << UI::COLOR_BOLD << std::right << std::setw(60) << "║  💰 TOTAL TO PAY: " 
-                  << Utils::formatCurrency(currentSale.getTotalAmount()) << "  ║" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::COLOR_BRIGHT_GREEN << UI::COLOR_BOLD << std::right << std::setw(75) << "╚═══════════════════════════════════╝" << UI::COLOR_RESET << std::endl;
+        std::string totalBox = "╔═══════════════════════════════════╗";
+        UI::printCentered(totalBox, UI::COLOR_BRIGHT_GREEN + UI::COLOR_BOLD);
+        std::string totalText = "║  TOTAL TO PAY: " + Utils::formatCurrency(currentSale.getTotalAmount()) + "  ║";
+        UI::printCentered(totalText, UI::COLOR_BRIGHT_GREEN + UI::COLOR_BOLD);
+        std::string totalBoxBottom = "╚═══════════════════════════════════╝";
+        UI::printCentered(totalBoxBottom, UI::COLOR_BRIGHT_GREEN + UI::COLOR_BOLD);
         
-        std::cout << "\n" << UI::COLOR_BRIGHT_CYAN << std::right << std::setw(75) << "👉 Enter this amount to proceed with checkout" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::COLOR_CYAN << std::right << std::setw(75) << "=====================================" << UI::COLOR_RESET << std::endl;
+        std::cout << "\n";
+        UI::printCentered("Enter this amount to proceed with checkout", UI::COLOR_BRIGHT_CYAN);
+        UI::printLine('=', 40);
         
     } catch (...) {
         std::cerr << "Error displaying cart" << std::endl;
@@ -765,10 +769,11 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             // Commit transaction
             db->commit();
             
-            std::cout << "\n"; UI::printSuccess("SALE COMPLETED SUCCESSFULLY!");
-            std::cout << "Sale Number: " << saleNumber << std::endl;
-            std::cout << "Change: " << Utils::formatCurrency(currentSale.getChangeAmount()) << std::endl;
-            std::cout << "Loyalty Points Earned: " << loyaltyPoints << std::endl;
+            std::cout << "\n";
+            UI::printSuccess("SALE COMPLETED SUCCESSFULLY!");
+            UI::printCentered("Sale Number: " + saleNumber);
+            UI::printCentered("Change: " + Utils::formatCurrency(currentSale.getChangeAmount()));
+            UI::printCentered("Loyalty Points Earned: " + std::to_string(loyaltyPoints));
             
             // Print receipt
             printReceipt(saleId);
@@ -799,44 +804,46 @@ void SalesModule::printReceipt(int saleId) {
         if (!config) return;
         
         std::cout << "\n";
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
-        std::cout << "      " << config->COMPANY_NAME << std::endl;
-        std::cout << "           SALES RECEIPT" << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
-        std::cout << "Sale Number: " << currentSale.getSaleNumber() << std::endl;
-        std::cout << "Date: " << Utils::getCurrentDateTime() << std::endl;
-        std::cout << "Cashier: " << currentUser->getFullName() << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
+        UI::printLine('=', 40);
+        UI::printCentered(config->COMPANY_NAME, UI::COLOR_BRIGHT_CYAN);
+        UI::printCentered("SALES RECEIPT", UI::COLOR_BRIGHT_CYAN);
+        UI::printLine('=', 40);
+        UI::printCentered("Sale Number: " + currentSale.getSaleNumber(), UI::COLOR_BRIGHT_CYAN);
+        UI::printCentered("Date: " + Utils::getCurrentDateTime(), UI::COLOR_BRIGHT_CYAN);
+        UI::printCentered("Cashier: " + currentUser->getFullName(), UI::COLOR_BRIGHT_CYAN);
+        UI::printLine('=', 40);
         
         for (const auto& item : cart) {
             if (!item || !item->product) continue;
             
-            std::cout << item->product->getProductName() << std::endl;
-            std::cout << "  " << item->quantity << " x " 
-                      << Utils::formatCurrency(item->product->getPrice())
-                      << " = " << Utils::formatCurrency(item->total) << std::endl;
+            UI::printCentered(item->product->getProductName());
+            std::string itemLine = std::to_string(item->quantity) + " x " 
+                      + Utils::formatCurrency(item->product->getPrice())
+                      + " = " + Utils::formatCurrency(item->total);
+            UI::printCentered(itemLine);
         }
         
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
-        std::cout << "Subtotal:     " << std::right << std::setw(20) 
-                  << Utils::formatCurrency(currentSale.getSubtotal()) << std::endl;
+        UI::printLine('=', 40);
+        std::string subtotalLine = "Subtotal: " + Utils::formatCurrency(currentSale.getSubtotal());
+        UI::printCentered(subtotalLine);
         
         if (currentSale.getDiscountAmount() > 0) {
-            std::cout << "Discount:     " << std::right << std::setw(20)
-                      << "-" << Utils::formatCurrency(currentSale.getDiscountAmount()) << std::endl;
+            std::string discountLine = "Discount: -" + Utils::formatCurrency(currentSale.getDiscountAmount());
+            UI::printCentered(discountLine);
         }
         
-        std::cout << "Tax:          " << std::right << std::setw(20)
-                  << Utils::formatCurrency(currentSale.getTaxAmount()) << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
-        std::cout << "TOTAL:        " << std::right << std::setw(20)
-                  << Utils::formatCurrency(currentSale.getTotalAmount()) << std::endl;
-        std::cout << "Payment:      " << std::right << std::setw(20)
-                  << Utils::formatCurrency(currentSale.getPaymentAmount()) << std::endl;
-        std::cout << "Change:       " << std::right << std::setw(20)
-                  << Utils::formatCurrency(currentSale.getChangeAmount()) << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
-        std::cout << "Loyalty Points Earned: " << currentSale.getLoyaltyPoints() << std::endl;
+        std::string taxLine = "Tax: " + Utils::formatCurrency(currentSale.getTaxAmount());
+        UI::printCentered(taxLine);
+        UI::printLine('=', 40);
+        std::string totalLine = "TOTAL: " + Utils::formatCurrency(currentSale.getTotalAmount());
+        UI::printCentered(totalLine, UI::COLOR_BRIGHT_GREEN + UI::COLOR_BOLD);
+        std::string paymentLine = "Payment: " + Utils::formatCurrency(currentSale.getPaymentAmount());
+        UI::printCentered(paymentLine);
+        std::string changeLine = "Change: " + Utils::formatCurrency(currentSale.getChangeAmount());
+        UI::printCentered(changeLine);
+        UI::printLine('=', 40);
+        std::string pointsLine = "Loyalty Points Earned: " + std::to_string(currentSale.getLoyaltyPoints());
+        UI::printCentered(pointsLine);
         
         // Show total loyalty points if customer is registered
         if (currentSale.getCustomerId() > 0) {
@@ -849,16 +856,18 @@ void SalesModule::printReceipt(int saleId) {
                 
                 if (result && result->next()) {
                     int totalPoints = result->getInt("loyalty_points");
-                    std::cout << "Total Loyalty Points:  " << totalPoints << " pts" << std::endl;
+                    std::string totalPointsLine = "Total Loyalty Points: " + std::to_string(totalPoints) + " pts";
+                    UI::printCentered(totalPointsLine);
                 }
             } catch (const std::exception&) {
                 // Silently fail if can't fetch points (unused variable removed)
             }
         }
         
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
-        std::cout << "     Thank you for shopping with us!" << std::endl;
-        std::cout << "========================================\n" << std::endl;
+        UI::printLine('=', 40);
+        UI::printCentered("Thank you for shopping with us!", UI::COLOR_BRIGHT_CYAN);
+        UI::printLine('=', 40);
+        std::cout << "\n";
         
         // Save receipt to file
         // Create receipts directory if it doesn't exist

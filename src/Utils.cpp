@@ -467,8 +467,15 @@ void printTableHeader(const std::vector<std::string>& headers,
     }
     
     try {
+        // Calculate total table width
+        int totalWidth = 1; // Start with left border
+        for (int width : widths) {
+            totalWidth += width + 3; // width + 2 spaces + 1 border
+        }
+        std::string leftPad = UI::getLeftPadding(totalWidth);
+        
         printSeparator(widths);
-        std::cout << UI::COLOR_BRIGHT_CYAN << "|";
+        std::cout << leftPad << UI::COLOR_BRIGHT_CYAN << "|";
         for (int i = 0; i < static_cast<int>(headers.size()); ++i) {
             std::cout << " " << UI::COLOR_BOLD << std::left << std::setw(widths[i]) << headers[i] << UI::COLOR_BRIGHT_CYAN << " |";
         }
@@ -491,7 +498,14 @@ void printTableRow(const std::vector<std::string>& values,
         std::string rowColor = (rowCount % 2 == 0) ? UI::COLOR_WHITE : UI::COLOR_BRIGHT_WHITE;
         rowCount++;
         
-        std::cout << UI::COLOR_CYAN << "|" << rowColor;
+        // Calculate total table width
+        int totalWidth = 1; // Start with left border
+        for (int width : widths) {
+            totalWidth += width + 3; // width + 2 spaces + 1 border
+        }
+        std::string leftPad = UI::getLeftPadding(totalWidth);
+        
+        std::cout << leftPad << UI::COLOR_CYAN << "|" << rowColor;
         for (int i = 0; i < static_cast<int>(values.size()); ++i) {
             std::string val = values[i];
             if (val.length() > static_cast<size_t>(widths[i])) {
