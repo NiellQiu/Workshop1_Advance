@@ -29,6 +29,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 return;
                 
             case 1: {
+                Utils::clearScreen();
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
                 Utils::pause();
@@ -36,6 +37,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 2: {
+                Utils::clearScreen();
                 // Display all users first for reference
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -79,6 +81,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 3: {
+                Utils::clearScreen();
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -118,6 +121,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 4: {
+                Utils::clearScreen();
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -157,6 +161,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 5: {
+                Utils::clearScreen();
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -179,6 +184,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 6: {
+                Utils::clearScreen();
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -207,6 +213,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
             }
             
             case 7: {
+                Utils::clearScreen();
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -259,6 +266,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 return;
                 
             case 1: {
+                Utils::clearScreen();
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
                 Utils::pause();
@@ -266,6 +274,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 2: {
+                Utils::clearScreen();
                 UI::printSectionTitle("=== Add New Product ===");
                 UI::printInfo("Enter 0 at any prompt to cancel");
                 
@@ -315,6 +324,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 3: {
+                Utils::clearScreen();
                 // Display all products first
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
@@ -367,6 +377,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 4: {
+                Utils::clearScreen();
                 std::string searchTerm = getInput("Search (name or barcode): ");
                 auto products = invManager.searchProducts(searchTerm);
                 invManager.displayProducts(products);
@@ -375,6 +386,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 5: {
+                Utils::clearScreen();
                 // Display all products first
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
@@ -396,6 +408,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 6: {
+                Utils::clearScreen();
                 // Display all products first
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
@@ -417,6 +430,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             }
             
             case 7: {
+                Utils::clearScreen();
                 auto products = invManager.getLowStockProducts();
                 invManager.displayProducts(products);
                 Utils::pause();
@@ -457,6 +471,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 return;
                 
             case 1: {
+                Utils::clearScreen();
                 auto customers = customerManager.getAllCustomers();
                 customerManager.displayCustomers(customers);
                 Utils::pause();
@@ -464,6 +479,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 2: {
+                Utils::clearScreen();
                 std::string searchTerm = getInput("Search (name/email/phone): ");
                 auto customers = customerManager.searchCustomers(searchTerm);
                 customerManager.displayCustomers(customers);
@@ -472,6 +488,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 3: {
+                Utils::clearScreen();
                 UI::printSectionTitle("=== Add New Customer ===");
                 UI::printInfo("Enter 0 to cancel");
                 
@@ -503,6 +520,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 4: {
+                Utils::clearScreen();
                 // Display all customers first
                 auto customers = customerManager.getAllCustomers();
                 customerManager.displayCustomers(customers);
@@ -549,6 +567,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 5: {
+                Utils::clearScreen();
                 // Display all customers first
                 auto customers = customerManager.getAllCustomers();
                 customerManager.displayCustomers(customers);
@@ -568,6 +587,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 6: {
+                Utils::clearScreen();
                 // Display all customers first
                 auto customers = customerManager.getAllCustomers();
                 customerManager.displayCustomers(customers);
@@ -602,6 +622,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 7: {
+                Utils::clearScreen();
                 UI::printSectionTitle("=== Select Segment ===");
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. VIP (Top customers $20,000+)" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Premium (Good customers $5,000+)" << UI::COLOR_RESET << std::endl;
@@ -628,6 +649,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 8: {
+                Utils::clearScreen();
                 UI::printSectionTitle("=== Auto-Update All Customer Segments ===");
                 UI::printInfo("This will automatically update customer segments based on:");
                 std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "  - VIP: $20,000+ total spending" << UI::COLOR_RESET << std::endl;
@@ -648,12 +670,14 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             }
             
             case 9: {
+                Utils::clearScreen();
                 customerManager.displaySegmentStatistics();
                 Utils::pause();
                 break;
             }
             
             case 10: {
+                Utils::clearScreen();
                 UI::printSectionTitle("=== Customers Needing Attention ===");
                 UI::printInfo("Showing At-Risk customers and New customers without 2nd purchase:");
                 std::cout << "\n";
@@ -709,6 +733,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     break;
                 
             case 1: {
+                Utils::clearScreen();
                 std::string barcode = getInput("Scan/Enter Barcode: ");
                 int quantity = getIntInput("Quantity: ", 1, 10000);
                 salesModule.addToCart(barcode, quantity);
@@ -739,12 +764,15 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 break;
             }
             
-            case 3:
+            case 3: {
+                Utils::clearScreen();
                 salesModule.displayCart();
                 Utils::pause();
                 break;
+            }
                 
             case 4: {
+                Utils::clearScreen();
                 salesModule.displayCart();
                 int index = getIntInput("Item number to remove: ", 1) - 1;
                 salesModule.removeFromCart(index);
@@ -753,6 +781,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             }
             
             case 5: {
+                Utils::clearScreen();
                 salesModule.displayCart();
                 int index = getIntInput("Item number: ", 1) - 1;
                 int quantity = getIntInput("New quantity: ", 0, 10000);
@@ -762,6 +791,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             }
             
             case 6: {
+                Utils::clearScreen();
                 double percentage = getDoubleInput("Discount Percentage: ", 0.0, 100.0);
                 salesModule.applyPercentageDiscount(percentage);
                 salesModule.displayCart();
@@ -770,6 +800,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             }
             
             case 7: {
+                Utils::clearScreen();
                 double amount = getDoubleInput("Discount Amount: ");
                 salesModule.applyFixedDiscount(amount);
                 salesModule.displayCart();
@@ -778,6 +809,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             }
             
             case 8: {
+                Utils::clearScreen();
                 UI::printSectionTitle("=== Apply Coupon/Voucher ===");
                 UI::printInfo("Enter 0 to cancel");
                 
@@ -799,6 +831,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             }
             
             case 9: {
+                Utils::clearScreen();
                 salesModule.displayCart();
                 
                 if (salesModule.getTotal() <= 0) {
@@ -969,11 +1002,13 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 break;
             }
             
-                case 10:
+                case 10: {
+                    Utils::clearScreen();
                     salesModule.clearCart();
                     std::cout << "Cart cleared!" << std::endl;
                     Utils::pause();
                     break;
+                }
                     
                 default:
                     UI::printError("Invalid choice");
@@ -1013,6 +1048,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 return;
                 
             case 1: {
+                Utils::clearScreen();
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 reportingModule.generateSalesSummary(startDate, endDate);
@@ -1020,17 +1056,22 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 break;
             }
             
-            case 2:
+            case 2: {
+                Utils::clearScreen();
                 reportingModule.generateInventoryReport();
                 Utils::pause();
                 break;
+            }
                 
-            case 3:
+            case 3: {
+                Utils::clearScreen();
                 reportingModule.generateLowStockReport();
                 Utils::pause();
                 break;
+            }
                 
             case 4: {
+                Utils::clearScreen();
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 reportingModule.generateEmployeePerformanceReport(startDate, endDate);
@@ -1039,6 +1080,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
             }
             
             case 5: {
+                Utils::clearScreen();
                 std::string date = getInput("Date (YYYY-MM-DD): ");
                 reportingModule.generateDailySalesReport(date);
                 Utils::pause();
@@ -1046,6 +1088,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
             }
             
             case 6: {
+                Utils::clearScreen();
                 int month = getIntInput("Month (1-12): ", 1, 12);
                 int year = getIntInput("Year: ", 2000, 2100);
                 reportingModule.generateMonthlySalesReport(month, year);
@@ -1054,6 +1097,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
             }
             
             case 7: {
+                Utils::clearScreen();
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 reportingModule.generateProductPerformanceReport(startDate, endDate);
@@ -1062,6 +1106,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
             }
             
             case 8: {
+                Utils::clearScreen();
                 // Business Analytics Dashboard - AI powered overview
                 AIAnalytics aiAnalytics(reportingModule.getCurrentUser());
                 
@@ -1100,7 +1145,8 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 std::cout << "[*] Data Period: Last 30 Days" << std::endl;
                 std::cout << "[*] Date Range: " << startDate << " to " << currentDate << std::endl;
                 std::cout << "[*] Generated: " << currentDate << std::endl;
-                std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << UI::COLOR_RESET << "\n" << std::endl;
+                UI::printLine('=', 60);
+                std::cout << std::endl;
                 
                 aiAnalytics.displayAnalyticsDashboard();
                 Utils::pause();
@@ -1133,10 +1179,9 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                 return;
                 
             case 1: {
+                Utils::clearScreen();
                 // AI Inventory Forecasting
                 AIForecasting aiForec(currentUser);
-                
-                Utils::clearScreen();
                 UI::printSectionTitle("=== Inventory Forecasting ===");
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Forecast Single Product" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Reorder Recommendations" << UI::COLOR_RESET << std::endl;
@@ -1191,10 +1236,9 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
             }
             
             case 2: {
+                Utils::clearScreen();
                 // AI Sales Analytics
                 AIAnalytics aiAnalytics(currentUser);
-                
-                Utils::clearScreen();
                 UI::printSectionTitle("=== Sales Analytics ===");
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Sales Trend Analysis" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Predict Next Period Sales" << UI::COLOR_RESET << std::endl;
@@ -1606,9 +1650,8 @@ void MenuHandlers::printMenuOptions(const std::vector<std::string>& options) {
         std::cout << leftPad << UI::COLOR_BRIGHT_GREEN << option << UI::COLOR_RESET << std::endl;
     }
     
-    // Print separator
-    std::cout << leftPad << UI::COLOR_BRIGHT_CYAN 
-              << std::string(maxLen + 20, '=') << UI::COLOR_RESET << std::endl;
+    // Print separator (consistent 60-character width)
+    UI::printLine('=', 60);
 }
 
 void MenuHandlers::printSectionTitle(const std::string& title) {

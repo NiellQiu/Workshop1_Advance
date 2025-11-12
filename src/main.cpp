@@ -498,13 +498,13 @@ void displaySuperadminMenu() {
     UI::printHeader("SUPERADMIN DASHBOARD", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. " + UI::ICON_USERS + " User Management",
-        "2. " + UI::ICON_USERS + " Customer Management",
-        "3. " + UI::ICON_BOX + " Inventory Management",
-        "4. " + UI::ICON_CART + " Sales Processing",
-        "5. " + UI::ICON_CHART + " Reports",
-        "6. " + UI::ICON_WARNING + " Low Stock Alerts",
-        "7. " + UI::ICON_ROBOT + " AI Features",
+        "1. User Management",
+        "2. Customer Management",
+        "3. Inventory Management",
+        "4. Sales Processing",
+        "5. Reports",
+        "6. Low Stock Alerts",
+        "7. AI Features",
         "8. " + UI::ICON_KEY + " Change My Password",
         "0. " + UI::ICON_USER + " Logout"
     };
@@ -517,13 +517,13 @@ void displayAdminMenu() {
     UI::printHeader("ADMIN DASHBOARD", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. " + UI::ICON_USERS + " User Management",
-        "2. " + UI::ICON_USERS + " Customer Management",
-        "3. " + UI::ICON_BOX + " Inventory Management",
-        "4. " + UI::ICON_CART + " Sales Processing",
-        "5. " + UI::ICON_CHART + " Reports",
-        "6. " + UI::ICON_WARNING + " Low Stock Alerts",
-        "7. " + UI::ICON_ROBOT + " AI Features",
+        "1. User Management",
+        "2. Customer Management",
+        "3. Inventory Management",
+        "4. Sales Processing",
+        "5. Reports",
+        "6. Low Stock Alerts",
+        "7. AI Features",
         "8. " + UI::ICON_KEY + " Change My Password",
         "0. " + UI::ICON_USER + " Logout"
     };
@@ -536,12 +536,12 @@ void displayStoreManagerMenu() {
     UI::printHeader("STORE MANAGER DASHBOARD", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. " + UI::ICON_USERS + " Customer Management",
-        "2. " + UI::ICON_BOX + " Inventory Management",
-        "3. " + UI::ICON_CART + " Sales Processing",
-        "4. " + UI::ICON_CHART + " Reports",
-        "5. " + UI::ICON_WARNING + " Low Stock Alerts",
-        "6. " + UI::ICON_ROBOT + " AI Features",
+        "1. Customer Management",
+        "2. Inventory Management",
+        "3. Sales Processing",
+        "4. Reports",
+        "5. Low Stock Alerts",
+        "6. AI Features",
         "7. " + UI::ICON_KEY + " Change My Password",
         "0. " + UI::ICON_USER + " Logout"
     };
