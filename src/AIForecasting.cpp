@@ -340,6 +340,17 @@ void AIForecasting::displayForecast(const std::vector<ForecastResult>& forecasts
         oss.str("");
         oss << "Confidence: " << std::fixed << std::setprecision(1) << (forecast.confidenceScore * 100.0) << "%";
         UI::printCentered(oss.str(), UI::COLOR_BRIGHT_WHITE);
+        
+        // Add formula remarks
+        std::cout << "\n";
+        UI::printInfo("CALCULATION METHOD:");
+        UI::printCentered("Formula: avgDailyDemand = (MA7 + EMA) / 2");
+        UI::printCentered("MA7 = 7-day Moving Average, EMA = Exponential Moving Average (α=0.3)");
+        UI::printCentered("7-day Demand = avgDailyDemand × 7");
+        UI::printCentered("30-day Demand = avgDailyDemand × 30");
+        UI::printCentered("Recommended Order = (7-day Demand + Safety Stock) - Current Stock");
+        UI::printCentered("Safety Stock = 7-day Demand × 50% (assumes 7-day lead time)");
+        UI::printInfo("DATA SOURCE: Last 90 days of sales history from ai_sales_history view");
         std::cout << "\n";
     }
     

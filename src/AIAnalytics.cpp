@@ -637,6 +637,14 @@ void AIAnalytics::displayAnalyticsDashboard() {
     } else {
         UI::printError(scoreMsg.str() + " [NEEDS ATTENTION]");
     }
+    
+    // Add formula remarks
+    std::cout << "\n";
+    UI::printInfo("CALCULATION METHOD:");
+    UI::printCentered("Health Score = (Sales Growth × 30%) + (Customer Retention × 25%)");
+    UI::printCentered("              + (Inventory Turnover × 20%) + (Profit Margin × 15%)");
+    UI::printCentered("              + (Stock Availability × 10%)");
+    UI::printInfo("DATA SOURCE: Last 30 days of sales, inventory, and customer data");
     std::cout << "\n";
     
     // Top 5 Products by Revenue
@@ -727,7 +735,16 @@ void AIAnalytics::displayTrendAnalysis(const TrendAnalysis& analysis) {
     oss << "Predicted Next Period: $" << std::fixed << std::setprecision(2) << analysis.predictedNextPeriod;
     UI::printCentered(oss.str(), UI::COLOR_BRIGHT_GREEN);
     
-    std::cout << "\n" << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << UI::COLOR_RESET << "\n" << std::endl;
+    // Add formula remarks
+    std::cout << "\n";
+    UI::printInfo("CALCULATION METHOD:");
+    UI::printCentered("Trend Detection: Linear Regression (slope analysis)");
+    UI::printCentered("Growth Rate = ((Last Value - First Value) / First Value) × 100%");
+    UI::printCentered("Volatility = Standard Deviation of daily revenues");
+    UI::printCentered("Prediction = Linear Regression: y = slope × n + intercept");
+    UI::printInfo("DATA SOURCE: Daily sales revenue from last 30 days");
+    std::cout << "\n";
+    UI::printLine('=', 40);
 }
 
 void AIAnalytics::displaySegmentAnalysis(const std::vector<CustomerSegmentAnalysis>& segments) {
@@ -735,17 +752,32 @@ void AIAnalytics::displaySegmentAnalysis(const std::vector<CustomerSegmentAnalys
     std::cout << "\n";
     
     for (const auto& seg : segments) {
-        std::cout << seg.segment << " Segment:" << std::endl;
-        std::cout << "  Customers: " << seg.customerCount << std::endl;
-        std::cout << "  Avg Purchase Value: $" << std::fixed << std::setprecision(2) 
-                  << seg.avgPurchaseValue << std::endl;
-        std::cout << "  Total Revenue: $" << std::fixed << std::setprecision(2) 
-                  << seg.totalRevenue << " (" << std::setprecision(1) 
-                  << seg.revenuePercentage << "%)" << std::endl;
-        std::cout << "  Avg Purchase Frequency: " << seg.avgPurchaseFrequency << " times" << std::endl;
-        std::cout << "  Churn Risk: " << std::fixed << std::setprecision(1) 
-                  << (seg.churnRisk * 100) << "%" << std::endl;
-        std::cout << std::endl;
+        UI::printSectionHeader(seg.segment + " Segment", "");
+        UI::printCentered("Customers: " + std::to_string(seg.customerCount));
+        std::ostringstream oss;
+        oss << "Avg Purchase Value: $" << std::fixed << std::setprecision(2) << seg.avgPurchaseValue;
+        UI::printCentered(oss.str());
+        oss.str("");
+        oss << "Total Revenue: $" << std::fixed << std::setprecision(2) << seg.totalRevenue 
+            << " (" << std::setprecision(1) << seg.revenuePercentage << "%)";
+        UI::printCentered(oss.str());
+        oss.str("");
+        oss << "Avg Purchase Frequency: " << seg.avgPurchaseFrequency << " times";
+        UI::printCentered(oss.str());
+        oss.str("");
+        oss << "Churn Risk: " << std::fixed << std::setprecision(1) << (seg.churnRisk * 100) << "%";
+        UI::printCentered(oss.str());
+        
+        // Add formula remarks
+        std::cout << "\n";
+        UI::printInfo("CALCULATION METHOD:");
+        UI::printCentered("Avg Purchase Value = Total Revenue / Total Transactions");
+        UI::printCentered("Revenue % = (Segment Revenue / Total Revenue) × 100%");
+        UI::printCentered("Churn Risk = Weighted factors: Days since last purchase (40%),");
+        UI::printCentered("             Purchase frequency decline (30%), AOV trend (20%),");
+        UI::printCentered("             Customer segment (10%)");
+        UI::printInfo("DATA SOURCE: Customer purchase history and segment data");
+        std::cout << "\n";
     }
     
     std::cout << "========================================\n" << std::endl;

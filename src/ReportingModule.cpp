@@ -122,12 +122,13 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
         
         Utils::printSeparator(widths);
         UI::printSectionTitle("=== SUMMARY ===");
-        std::cout << "Total Sales Count: " << totalSalesCount << std::endl;
-        std::cout << "Total Revenue: " << Utils::formatCurrency(grandTotal) << std::endl;
-        std::cout << "Total Discounts: " << Utils::formatCurrency(totalDiscounts) << std::endl;
-        std::cout << "Total Tax: " << Utils::formatCurrency(totalTax) << std::endl;
+        UI::printCentered("Total Sales Count: " + std::to_string(totalSalesCount));
+        UI::printCentered("Total Revenue: " + Utils::formatCurrency(grandTotal));
+        UI::printCentered("Total Discounts: " + Utils::formatCurrency(totalDiscounts));
+        UI::printCentered("Total Tax: " + Utils::formatCurrency(totalTax));
         if (totalSalesCount > 0) {
-            std::cout << "Average Sale Value: " << Utils::formatCurrency(grandTotal / totalSalesCount) << std::endl;
+            UI::printCentered("Average Sale Value: " + Utils::formatCurrency(grandTotal / totalSalesCount));
+            UI::printInfo("Formula: Average Sale = Total Revenue / Total Sales Count");
         }
         
         return true;
@@ -207,8 +208,9 @@ bool ReportingModule::generateInventoryReport() {
         }
         
         Utils::printSeparator(widths);
-        std::cout << "Total Products: " << totalProducts << std::endl;
-        std::cout << "Total Inventory Value: " << Utils::formatCurrency(totalValue) << std::endl;
+        UI::printCentered("Total Products: " + std::to_string(totalProducts));
+        UI::printCentered("Total Inventory Value: " + Utils::formatCurrency(totalValue));
+        UI::printInfo("Calculation: Inventory Value = SUM(price × stock_quantity) for all active products");
         
         return true;
         
@@ -269,9 +271,10 @@ bool ReportingModule::generateLowStockReport() {
         Utils::printSeparator(widths);
         
         if (count == 0) {
-            std::cout << "? No low stock items found." << std::endl;
+            UI::printCentered("No low stock items found.");
         } else {
-            std::cout << "? Total Low Stock Items: " << count << std::endl;
+            UI::printCentered("Total Low Stock Items: " + std::to_string(count));
+            UI::printInfo("Criteria: Products where stock_quantity <= reorder_level");
         }
         
         return true;
@@ -350,6 +353,8 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
         }
         
         Utils::printSeparator(widths);
+        UI::printInfo("Calculation: Total Sales = COUNT(sale_id), Revenue = SUM(total_amount), Avg Sale = AVG(total_amount)");
+        UI::printInfo("Data Source: Completed sales within date range, grouped by user");
         
         return true;
         
@@ -437,8 +442,9 @@ bool ReportingModule::generateDailySalesReport(const std::string& date) {
         }
         
         Utils::printSeparator(widths);
-        std::cout << "Total Sales: " << totalSales << std::endl;
-        std::cout << "Total Revenue: " << Utils::formatCurrency(totalRevenue) << std::endl;
+        UI::printCentered("Total Sales: " + std::to_string(totalSales));
+        UI::printCentered("Total Revenue: " + Utils::formatCurrency(totalRevenue));
+        UI::printInfo("Calculation: Revenue = SUM(sale_items.total) for completed sales");
         
         return true;
         
@@ -516,8 +522,9 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year) {
         }
         
         Utils::printSeparator(widths);
-        std::cout << "Total Sales: " << totalSalesCount << std::endl;
-        std::cout << "Monthly Revenue: " << Utils::formatCurrency(monthlyTotal) << std::endl;
+        UI::printCentered("Total Sales: " + std::to_string(totalSalesCount));
+        UI::printCentered("Monthly Revenue: " + Utils::formatCurrency(monthlyTotal));
+        UI::printInfo("Calculation: Monthly Revenue = SUM(daily_revenue) for all days in month");
         
         return true;
         
@@ -599,6 +606,9 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
         
         if (rank == 0) {
             UI::printWarning("No sales found for this period.");
+        } else {
+            UI::printInfo("Calculation: Units Sold = SUM(quantity), Revenue = SUM(sale_items.total)");
+            UI::printInfo("Data Source: Completed sales within date range, grouped by product");
         }
         
         return true;

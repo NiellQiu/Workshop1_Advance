@@ -284,14 +284,14 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 
                 std::string barcode = getInput("Barcode (or 0 to cancel): ");
                 if (barcode == "0") {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
                 
                 std::string name = getInput("Product Name (or 0 to cancel): ");
                 if (name == "0") {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -299,7 +299,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 std::string description = getInput("Description: ");
                 int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
                 if (categoryId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -312,7 +312,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 // Supplier selection with common DIOR suppliers
                 std::string supplier = selectSupplier();
                 if (supplier == "0") {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -334,7 +334,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 UI::printInfo("Enter 0 to cancel");
                 int productId = getIntInput("Enter Product ID to update: ", 0);
                 if (productId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -345,7 +345,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 
                 std::string name = getInput("Product Name (or 0 to cancel): ");
                 if (name == "0") {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -353,7 +353,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 std::string description = getInput("Description: ");
                 int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
                 if (categoryId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -365,7 +365,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 // Supplier selection with common DIOR suppliers
                 std::string supplier = selectSupplier();
                 if (supplier == "0") {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -395,7 +395,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 UI::printInfo("Enter 0 to cancel");
                 int productId = getIntInput("Enter Product ID: ", 0);
                 if (productId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -417,7 +417,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 UI::printInfo("Enter 0 to cancel");
                 int productId = getIntInput("Enter Product ID: ", 0);
                 if (productId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -753,7 +753,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 int productId = getIntInput("Product ID (or 0 to cancel): ", 0);
                 
                 if (productId == 0) {
-                    std::cout << "Cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -819,7 +819,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 
                 std::string couponCode = getInput("Coupon Code (or 0 to cancel): ");
                 if (couponCode == "0") {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
@@ -1200,10 +1200,17 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                 
                 switch (forecChoice) {
                     case 1: {
+                        Utils::clearScreen();
+                        UI::printHeader("BROWSE PRODUCTS", 60);
+                        InventoryManager invManager(currentUser);
+                        auto products = invManager.getAllProducts();
+                        invManager.displayProducts(products);
+                        std::cout << "\n";
+                        UI::printInfo("Enter Product ID from the list above");
                         UI::printInfo("Enter 0 to cancel");
                         int productId = getIntInput("Product ID: ", 0);
                         if (productId == 0) {
-                            std::cout << "Operation cancelled." << std::endl;
+                            UI::printInfo("Operation cancelled.");
                             Utils::pause();
                             break;
                         }
@@ -1226,15 +1233,25 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         break;
                     }
                     case 4: {
+                        Utils::clearScreen();
+                        UI::printHeader("BROWSE PRODUCTS", 60);
+                        InventoryManager invManager(currentUser);
+                        auto products = invManager.getAllProducts();
+                        invManager.displayProducts(products);
+                        std::cout << "\n";
+                        UI::printInfo("Enter Product ID from the list above");
                         UI::printInfo("Enter 0 to cancel");
                         int productId = getIntInput("Product ID: ", 0);
                         if (productId == 0) {
-                            std::cout << "Operation cancelled." << std::endl;
+                            UI::printInfo("Operation cancelled.");
                             Utils::pause();
                             break;
                         }
                         std::string prediction = aiForec.predictStockoutDate(productId);
-                        std::cout << "\nStockout Prediction: " << prediction << std::endl;
+                        std::cout << "\n";
+                        UI::printCentered("Stockout Prediction: " + prediction);
+                        UI::printInfo("Formula: Days Until Stockout = Current Stock / Average Daily Demand");
+                        UI::printInfo("Data Source: Last 90 days sales history, Average Daily Demand = (MA7 + EMA) / 2");
                         Utils::pause();
                         break;
                     }
