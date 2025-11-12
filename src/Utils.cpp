@@ -521,7 +521,14 @@ void printTableRow(const std::vector<std::string>& values,
 
 void printSeparator(const std::vector<int>& widths) {
     try {
-        std::cout << UI::COLOR_CYAN << "+";
+        // Calculate total table width
+        int totalWidth = 1; // Start with left border
+        for (int width : widths) {
+            totalWidth += width + 3; // width + 2 spaces + 1 border
+        }
+        std::string leftPad = UI::getLeftPadding(totalWidth);
+        
+        std::cout << leftPad << UI::COLOR_CYAN << "+";
         for (int width : widths) {
             std::cout << std::string(width + 2, '-') << "+";
         }
