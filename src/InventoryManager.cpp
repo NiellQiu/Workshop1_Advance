@@ -751,7 +751,6 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
         
         Utils::printSeparator(widths);
         UI::printSuccess("Total products: " + std::to_string(products.size()));
-        UI::printInfo("Note: Use the actual ID (not #) when entering Product ID for operations.");
         
     } catch (...) {
         std::cerr << "Error displaying products" << std::endl;

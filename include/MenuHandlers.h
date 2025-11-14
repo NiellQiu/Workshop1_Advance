@@ -7,6 +7,8 @@
 #include "SalesModule.h"
 #include "ReportingModule.h"
 #include "User.h"
+#include "Product.h"
+#include "Customer.h"
 
 /**
  * Menu Handler Functions
@@ -78,6 +80,24 @@ public:
      * Print section header centered and colored
      */
     static void printSectionTitle(const std::string& title);
+    
+    /**
+     * Convert sequential number (#) to actual User ID
+     * Returns -1 if invalid
+     */
+    static int getUserIdFromSequential(const std::vector<std::unique_ptr<User>>& users, int sequentialNum);
+    
+    /**
+     * Convert sequential number (#) to actual Product ID
+     * Returns -1 if invalid
+     */
+    static int getProductIdFromSequential(const std::vector<std::unique_ptr<Product>>& products, int sequentialNum);
+    
+    /**
+     * Convert sequential number (#) to actual Customer ID
+     * Returns -1 if invalid
+     */
+    static int getCustomerIdFromSequential(const std::vector<Customer>& customers, int sequentialNum);
 };
 
 #endif // MENU_HANDLERS_H

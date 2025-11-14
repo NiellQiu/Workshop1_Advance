@@ -889,7 +889,6 @@ void UserManager::displayUsers(const std::vector<std::unique_ptr<User>>& users) 
         
         Utils::printSeparator(widths);
         UI::printCentered("Total users: " + std::to_string(users.size()));
-        UI::printInfo("Note: Use the actual ID (not #) when entering User ID for operations.");
         
     } catch (...) {
         std::cerr << "Error displaying users" << std::endl;

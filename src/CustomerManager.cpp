@@ -710,7 +710,6 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
     
     Utils::printSeparator(widths);
     UI::printCentered("Total: " + std::to_string(customers.size()) + " customers");
-    UI::printInfo("Note: Use the actual ID (not #) when entering Customer ID for operations.");
 }
 
 void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
