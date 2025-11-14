@@ -88,17 +88,10 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 std::cout << "\n";
                 
                 UI::printSectionTitle("=== Update User ===");
-                UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                int sequentialNum = getIntInput("Enter #: ", 0);
-                if (sequentialNum == 0) {
+                UI::printInfo("Enter 0 to cancel");
+                int userId = getIntInput("Enter User ID to update: ", 0);
+                if (userId == 0) {
                     UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
-                int userId = getUserIdFromSequential(users, sequentialNum);
-                if (userId == -1) {
-                    UI::printError("Invalid selection. Please enter a valid # from the list.");
                     Utils::pause();
                     break;
                 }
@@ -142,17 +135,10 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_RED << "  - All activity logs by this user" << UI::COLOR_RESET << std::endl;
                 UI::printWarning("This action CANNOT be undone!");
                 UI::printInfo("Consider using option 6 (Activate/Deactivate) instead for safer soft delete.");
-                UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                int sequentialNum = getIntInput("Enter # to DELETE: ", 0);
-                if (sequentialNum == 0) {
+                UI::printInfo("Enter 0 to cancel");
+                int userId = getIntInput("Enter User ID to DELETE: ", 0);
+                if (userId == 0) {
                     UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
-                int userId = getUserIdFromSequential(users, sequentialNum);
-                if (userId == -1) {
-                    UI::printError("Invalid selection. Please enter a valid # from the list.");
                     Utils::pause();
                     break;
                 }
@@ -166,7 +152,14 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 
                 std::string confirm2 = getInput("Are you absolutely sure? (yes/no): ");
                 if (Utils::toLowerCase(confirm2) == "yes") {
-                    userManager.hardDeleteUser(userId);
+                    if (userManager.hardDeleteUser(userId)) {
+                        // Refresh display after successful deletion
+                        Utils::clearScreen();
+                        UI::printSuccess("User deleted successfully!");
+                        std::cout << "\n";
+                        auto updatedUsers = userManager.getAllUsers();
+                        userManager.displayUsers(updatedUsers);
+                    }
                 } else {
                     UI::printInfo("Operation cancelled.");
                 }
@@ -181,17 +174,10 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 userManager.displayUsers(users);
                 std::cout << "\n";
                 
-                UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                int sequentialNum = getIntInput("Enter #: ", 0);
-                if (sequentialNum == 0) {
+                UI::printInfo("Enter 0 to cancel");
+                int userId = getIntInput("Enter User ID: ", 0);
+                if (userId == 0) {
                     UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
-                int userId = getUserIdFromSequential(users, sequentialNum);
-                if (userId == -1) {
-                    UI::printError("Invalid selection. Please enter a valid # from the list.");
                     Utils::pause();
                     break;
                 }
@@ -211,17 +197,10 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 userManager.displayUsers(users);
                 std::cout << "\n";
                 
-                UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                int sequentialNum = getIntInput("Enter #: ", 0);
-                if (sequentialNum == 0) {
+                UI::printInfo("Enter 0 to cancel");
+                int userId = getIntInput("Enter User ID: ", 0);
+                if (userId == 0) {
                     UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
-                int userId = getUserIdFromSequential(users, sequentialNum);
-                if (userId == -1) {
-                    UI::printError("Invalid selection. Please enter a valid # from the list.");
                     Utils::pause();
                     break;
                 }
@@ -234,7 +213,14 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 
                 std::string confirm = getInput("Are you sure? (yes/no): ");
                 if (Utils::toLowerCase(confirm) == "yes") {
-                    userManager.toggleUserStatus(userId, activate);
+                    if (userManager.toggleUserStatus(userId, activate)) {
+                        // Refresh display after successful status change
+                        Utils::clearScreen();
+                        UI::printSuccess("User " + std::string(activate ? "activated" : "deactivated") + " successfully!");
+                        std::cout << "\n";
+                        auto updatedUsers = userManager.getAllUsers();
+                        userManager.displayUsers(updatedUsers);
+                    }
                 }
                 Utils::pause();
                 break;
@@ -247,17 +233,10 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 userManager.displayUsers(users);
                 std::cout << "\n";
                 
-                UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                int sequentialNum = getIntInput("Enter #: ", 0);
-                if (sequentialNum == 0) {
+                UI::printInfo("Enter 0 to cancel");
+                int userId = getIntInput("Enter User ID: ", 0);
+                if (userId == 0) {
                     UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
-                int userId = getUserIdFromSequential(users, sequentialNum);
-                if (userId == -1) {
-                    UI::printError("Invalid selection. Please enter a valid # from the list.");
                     Utils::pause();
                     break;
                 }
@@ -366,17 +345,10 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 std::cout << "\n";
                 
                 UI::printSectionTitle("=== Update Product ===");
-                UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                int sequentialNum = getIntInput("Enter #: ", 0);
-                if (sequentialNum == 0) {
+                UI::printInfo("Enter 0 to cancel");
+                int productId = getIntInput("Enter Product ID to update: ", 0);
+                if (productId == 0) {
                     UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
-                int productId = getProductIdFromSequential(products, sequentialNum);
-                if (productId == -1) {
-                    UI::printError("Invalid selection. Please enter a valid # from the list.");
                     Utils::pause();
                     break;
                 }
@@ -434,17 +406,10 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 invManager.displayProducts(products);
                 std::cout << "\n";
                 
-                UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                int sequentialNum = getIntInput("Enter #: ", 0);
-                if (sequentialNum == 0) {
+                UI::printInfo("Enter 0 to cancel");
+                int productId = getIntInput("Enter Product ID: ", 0);
+                if (productId == 0) {
                     UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
-                int productId = getProductIdFromSequential(products, sequentialNum);
-                if (productId == -1) {
-                    UI::printError("Invalid selection. Please enter a valid # from the list.");
                     Utils::pause();
                     break;
                 }
@@ -463,17 +428,10 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 invManager.displayProducts(products);
                 std::cout << "\n";
                 
-                UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                int sequentialNum = getIntInput("Enter #: ", 0);
-                if (sequentialNum == 0) {
+                UI::printInfo("Enter 0 to cancel");
+                int productId = getIntInput("Enter Product ID: ", 0);
+                if (productId == 0) {
                     UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
-                int productId = getProductIdFromSequential(products, sequentialNum);
-                if (productId == -1) {
-                    UI::printError("Invalid selection. Please enter a valid # from the list.");
                     Utils::pause();
                     break;
                 }
@@ -583,17 +541,10 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 std::cout << "\n";
                 
                 UI::printSectionTitle("=== Update Customer ===");
-                UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                int sequentialNum = getIntInput("Enter #: ", 0);
-                if (sequentialNum == 0) {
+                UI::printInfo("Enter 0 to cancel");
+                int customerId = getIntInput("Customer ID to update (or 0 to cancel): ", 0);
+                if (customerId == 0) {
                     UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
-                int customerId = getCustomerIdFromSequential(customers, sequentialNum);
-                if (customerId == -1) {
-                    UI::printError("Invalid selection. Please enter a valid # from the list.");
                     Utils::pause();
                     break;
                 }
@@ -637,17 +588,10 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 std::cout << "\n";
                 
                 UI::printSectionTitle("=== View Customer Details & History ===");
-                UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                int sequentialNum = getIntInput("Enter #: ", 0);
-                if (sequentialNum == 0) {
+                UI::printInfo("Enter 0 to cancel");
+                int customerId = getIntInput("Customer ID: ", 0);
+                if (customerId == 0) {
                     UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
-                int customerId = getCustomerIdFromSequential(customers, sequentialNum);
-                if (customerId == -1) {
-                    UI::printError("Invalid selection. Please enter a valid # from the list.");
                     Utils::pause();
                     break;
                 }
@@ -664,17 +608,10 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 std::cout << "\n";
                 
                 UI::printSectionTitle("=== Add Customer Remark/Note ===");
-                UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                int sequentialNum = getIntInput("Enter #: ", 0);
-                if (sequentialNum == 0) {
+                UI::printInfo("Enter 0 to cancel");
+                int customerId = getIntInput("Customer ID: ", 0);
+                if (customerId == 0) {
                     UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
-                int customerId = getCustomerIdFromSequential(customers, sequentialNum);
-                if (customerId == -1) {
-                    UI::printError("Invalid selection. Please enter a valid # from the list.");
                     Utils::pause();
                     break;
                 }
@@ -826,18 +763,11 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
                 
-                UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                int sequentialNum = getIntInput("Enter #: ", 0);
+                UI::printInfo("Enter Product ID from the list above");
+                int productId = getIntInput("Product ID (or 0 to cancel): ", 0);
                 
-                if (sequentialNum == 0) {
+                if (productId == 0) {
                     UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
-                int productId = getProductIdFromSequential(products, sequentialNum);
-                if (productId == -1) {
-                    UI::printError("Invalid selection. Please enter a valid # from the list.");
                     Utils::pause();
                     break;
                 }
@@ -958,31 +888,26 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     auto customers = tempCM.getAllCustomers();
                     tempCM.displayCustomers(customers);
                     
-                UI::printInfo("Enter # from the list above (or 0 to cancel and use walk-in)");
-                    int sequentialNum = getIntInput("Enter #: ", 0);
+                UI::printInfo("Select customer from list above");
+                UI::printInfo("Or enter 0 to cancel and use walk-in");
+                    customerId = getIntInput("Enter Customer ID: ", 0);
                     
-                    if (sequentialNum > 0) {
-                        customerId = getCustomerIdFromSequential(customers, sequentialNum);
-                        if (customerId == -1) {
-                            UI::printError("Invalid selection. Using walk-in instead.");
-                            customerId = 0;
-                        } else {
-                            // Verify customer exists
-                            try {
-                                Database* db = Database::getInstance();
-                                auto pstmt = db->prepareStatement("SELECT customer_id, name FROM customers WHERE customer_id = ? AND is_active = TRUE");
-                                pstmt->setInt(1, customerId);
-                                auto res = pstmt->executeQuery();
-                                if (res && res->next()) {
-                                    UI::printSuccess("Customer selected: " + res->getString("name"));
-                                } else {
-                                    UI::printError("Customer not found. Using walk-in instead.");
-                                    customerId = 0;
-                                }
-                            } catch (...) {
-                                std::cerr << "Error verifying customer" << std::endl;
+                    if (customerId > 0) {
+                        // Verify customer exists
+                        try {
+                            Database* db = Database::getInstance();
+                            auto pstmt = db->prepareStatement("SELECT customer_id, name FROM customers WHERE customer_id = ? AND is_active = TRUE");
+                            pstmt->setInt(1, customerId);
+                            auto res = pstmt->executeQuery();
+                            if (res && res->next()) {
+                                UI::printSuccess("Customer selected: " + res->getString("name"));
+                            } else {
+                                UI::printError("Customer ID not found. Using walk-in instead.");
                                 customerId = 0;
                             }
+                        } catch (...) {
+                            std::cerr << "Error verifying customer" << std::endl;
+                            customerId = 0;
                         }
                     }
                     
@@ -1301,17 +1226,11 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         auto products = invManager.getAllProducts();
                         invManager.displayProducts(products);
                         std::cout << "\n";
-                        UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                        int sequentialNum = getIntInput("Enter #: ", 0);
-                        if (sequentialNum == 0) {
+                        UI::printInfo("Enter Product ID from the list above");
+                        UI::printInfo("Enter 0 to cancel");
+                        int productId = getIntInput("Product ID: ", 0);
+                        if (productId == 0) {
                             UI::printInfo("Operation cancelled.");
-                            Utils::pause();
-                            break;
-                        }
-                        
-                        int productId = getProductIdFromSequential(products, sequentialNum);
-                        if (productId == -1) {
-                            UI::printError("Invalid selection. Please enter a valid # from the list.");
                             Utils::pause();
                             break;
                         }
@@ -1340,17 +1259,11 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         auto products = invManager.getAllProducts();
                         invManager.displayProducts(products);
                         std::cout << "\n";
-                        UI::printInfo("Enter # from the list above (or 0 to cancel)");
-                        int sequentialNum = getIntInput("Enter #: ", 0);
-                        if (sequentialNum == 0) {
+                        UI::printInfo("Enter Product ID from the list above");
+                        UI::printInfo("Enter 0 to cancel");
+                        int productId = getIntInput("Product ID: ", 0);
+                        if (productId == 0) {
                             UI::printInfo("Operation cancelled.");
-                            Utils::pause();
-                            break;
-                        }
-                        
-                        int productId = getProductIdFromSequential(products, sequentialNum);
-                        if (productId == -1) {
-                            UI::printError("Invalid selection. Please enter a valid # from the list.");
                             Utils::pause();
                             break;
                         }
