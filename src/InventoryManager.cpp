@@ -711,8 +711,8 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
             return;
         }
         
-        std::vector<std::string> headers = {"#", "ID", "Barcode", "Name", "Category", "Price", "Stock", "Status"};
-        std::vector<int> widths = {4, 6, 15, 30, 15, 10, 10, 12};
+        std::vector<std::string> headers = {"ID", "Barcode", "Name", "Category", "Price", "Stock", "Status"};
+        std::vector<int> widths = {6, 15, 30, 15, 10, 10, 12};
         
         UI::printHeaderForTable("PRODUCT LIST", widths);
         Utils::printTableHeader(headers, widths);
@@ -737,7 +737,6 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
             
             std::vector<std::string> row = {
                 std::to_string(rowNumber++),
-                std::to_string(product->getProductId()),
                 product->getBarcode(),
                 product->getProductName(),
                 product->getCategoryName(),

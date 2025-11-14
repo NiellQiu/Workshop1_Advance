@@ -864,8 +864,8 @@ void UserManager::displayUsers(const std::vector<std::unique_ptr<User>>& users) 
             return;
         }
         
-        std::vector<std::string> headers = {"#", "ID", "Username", "Full Name", "Email", "Role", "Status"};
-        std::vector<int> widths = {4, 5, 20, 25, 30, 18, 10};
+        std::vector<std::string> headers = {"ID", "Username", "Full Name", "Email", "Role", "Status"};
+        std::vector<int> widths = {5, 20, 25, 30, 18, 10};
         
         UI::printHeaderForTable("USER LIST", widths);
         Utils::printTableHeader(headers, widths);
@@ -876,7 +876,6 @@ void UserManager::displayUsers(const std::vector<std::unique_ptr<User>>& users) 
             
             std::vector<std::string> row = {
                 std::to_string(rowNumber++),
-                std::to_string(user->getUserId()),
                 user->getUsername(),
                 user->getFullName(),
                 user->getEmail(),
