@@ -19,7 +19,7 @@ Config::Config() {
     
     COMPANY_NAME = "Designer Retail Store";
     CURRENCY_SYMBOL = "$";
-    DEFAULT_TAX_RATE = 8.0;
+    DEFAULT_TAX_RATE = 6.0;
 }
 
 Config* Config::getInstance() {
