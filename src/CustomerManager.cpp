@@ -668,12 +668,13 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
         return;
     }
     
-    std::vector<std::string> headers = {"ID", "Name", "Email", "Segment", "Total Spent", "Points", "Last Purchase"};
-    std::vector<int> widths = {5, 25, 30, 15, 15, 15, 15};
+    std::vector<std::string> headers = {"#", "ID", "Name", "Email", "Segment", "Total Spent", "Points", "Last Purchase"};
+    std::vector<int> widths = {4, 5, 25, 30, 15, 15, 15, 15};
     
     UI::printHeaderForTable("CUSTOMER LIST", widths);
     Utils::printTableHeader(headers, widths);
     
+    int rowNumber = 1;
     for (const auto& customer : customers) {
         std::string icon;
         std::string segmentStr;
@@ -694,6 +695,7 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
         }
         
         std::vector<std::string> row = {
+            std::to_string(rowNumber++),
             std::to_string(customer.customerId),
             customer.name.substr(0, 24),
             customer.email.substr(0, 29),
@@ -706,7 +708,9 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
         Utils::printTableRow(row, widths);
     }
     
+    Utils::printSeparator(widths);
     UI::printCentered("Total: " + std::to_string(customers.size()) + " customers");
+    UI::printInfo("Note: Use the actual ID (not #) when entering Customer ID for operations.");
 }
 
 void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
