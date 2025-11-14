@@ -153,7 +153,7 @@ This comprehensive documentation suite provides complete technical and business 
 |---------|-------|----------|--------|
 | **Session Timeout** | 120 seconds | config.ini | ✅ Correct |
 | **Max Login Attempts** | 5 | config.ini | ✅ Correct |
-| **Default Tax Rate** | 0.10 (10%) | config.ini | ✅ Correct |
+| **Default Tax Rate** | 6.00 (6%) | database categories table | ✅ Correct |
 | **Database Name** | designer_retail_db | config.ini | ✅ Correct |
 | **Default Port** | 3306 | config.ini | ✅ Correct |
 

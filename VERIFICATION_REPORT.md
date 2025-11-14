@@ -51,7 +51,7 @@ All 4 documentation files have been **thoroughly verified** against the actual c
 **Key Verifications:**
 - ✅ Session timeout: 120 seconds (matches config.ini)
 - ✅ Max login attempts: 5 (matches config.ini)
-- ✅ Default tax rate: 10% (matches config.ini)
+- ✅ Default tax rate: 6% (matches database categories table)
 - ✅ VIP threshold: $20,000 (matches CustomerManager.h)
 - ✅ Premium threshold: $5,000 (matches CustomerManager.h)
 - ✅ Regular threshold: $500 (matches CustomerManager.h)
@@ -188,7 +188,7 @@ All 4 documentation files have been **thoroughly verified** against the actual c
 | **Database Name** | designer_retail_db | ✓ | ✓ | ✅ PASS |
 | **Session Timeout** | 120 seconds | ✓ | ✓ | ✅ PASS |
 | **Max Login Attempts** | 5 | ✓ | ✓ | ✅ PASS |
-| **Default Tax Rate** | 10% (0.10) | ✓ | ✓ | ✅ PASS |
+| **Default Tax Rate** | 6% (6.00) | ✓ | ✓ | ✅ PASS |
 | **VIP Threshold** | $20,000 | N/A | ✓ | ✅ PASS |
 | **Premium Threshold** | $5,000 | N/A | ✓ | ✅ PASS |
 | **Regular Threshold** | $500 | N/A | ✓ | ✅ PASS |
