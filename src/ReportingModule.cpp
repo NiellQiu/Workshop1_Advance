@@ -128,34 +128,35 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
             pstmt->setString(2, endDate);
             std::unique_ptr<sql::ResultSet> res2(pstmt->executeQuery());
             
-            while (res2 && res2->next()) {
-                double revenue = res2->getDouble("total_revenue");
-                double discounts = res2->getDouble("total_discounts");
-                double tax = res2->getDouble("total_tax");
-                int salesCount = res2->getInt("total_sales");
+                while (res2 && res2->next()) {
+                    double revenue = res2->getDouble("total_revenue");
+                    double discounts = res2->getDouble("total_discounts");
+                    double tax = res2->getDouble("total_tax");
+                    int salesCount = res2->getInt("total_sales");
+                    
+                    std::vector<std::string> row = {
+                        res2->getString("sale_date"),
+                        std::to_string(salesCount),
+                        Utils::formatCurrency(revenue),
+                        Utils::formatCurrency(discounts),
+                        Utils::formatCurrency(tax),
+                        Utils::formatCurrency(res2->getDouble("avg_sale"))
+                    };
+                    
+                    Utils::printTableRow(row, widths);
+                }
                 
-                std::vector<std::string> row = {
-                    res2->getString("sale_date"),
-                    std::to_string(salesCount),
-                    Utils::formatCurrency(revenue),
-                    Utils::formatCurrency(discounts),
-                    Utils::formatCurrency(tax),
-                    Utils::formatCurrency(res2->getDouble("avg_sale"))
-                };
-                
-                Utils::printTableRow(row, widths);
+                Utils::printSeparator(widths);
+                UI::printSectionTitle("=== SUMMARY ===");
+                UI::printCentered("Total Sales Count: " + std::to_string(totalSalesCount));
+                UI::printCentered("Total Revenue: " + Utils::formatCurrency(grandTotal));
+                UI::printCentered("Total Discounts: " + Utils::formatCurrency(totalDiscounts));
+                UI::printCentered("Total Tax: " + Utils::formatCurrency(totalTax));
+                if (totalSalesCount > 0) {
+                    UI::printCentered("Average Sale Value: " + Utils::formatCurrency(grandTotal / totalSalesCount));
+                }
+                std::cout << "\n";
             }
-            
-            Utils::printSeparator(widths);
-            UI::printSectionTitle("=== SUMMARY ===");
-            UI::printCentered("Total Sales Count: " + std::to_string(totalSalesCount));
-            UI::printCentered("Total Revenue: " + Utils::formatCurrency(grandTotal));
-            UI::printCentered("Total Discounts: " + Utils::formatCurrency(totalDiscounts));
-            UI::printCentered("Total Tax: " + Utils::formatCurrency(totalTax));
-            if (totalSalesCount > 0) {
-                UI::printCentered("Average Sale Value: " + Utils::formatCurrency(grandTotal / totalSalesCount));
-            }
-            std::cout << "\n";
         }
         
         if (viewType == 2 || viewType == 4) {
@@ -532,7 +533,7 @@ bool ReportingModule::generateDailySalesReport(const std::string& date) {
     }
 }
 
-bool ReportingModule::generateMonthlySalesReport(int month, int year) {
+bool ReportingModule::generateMonthlySalesReport(int month, int year, int viewType) {
     try {
         if (!hasReportPermission()) {
             UI::printError("Permission denied");
@@ -600,24 +601,27 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year) {
             std::cout << std::endl;
             Utils::printTableHeader(headers, widths);
             
-            // Re-execute for table
-            pstmt->setInt(1, month);
-            pstmt->setInt(2, year);
-            std::unique_ptr<sql::ResultSet> res2(pstmt->executeQuery());
+            // Re-execute for table - need to recreate pstmt
+            auto pstmt2 = db->prepareStatement(query);
+            if (pstmt2) {
+                pstmt2->setInt(1, month);
+                pstmt2->setInt(2, year);
+                std::unique_ptr<sql::ResultSet> res2(pstmt2->executeQuery());
             
-            while (res2 && res2->next()) {
-                std::vector<std::string> row = {
-                    std::to_string(res2->getInt("day")),
-                    std::to_string(res2->getInt("total_sales")),
-                    Utils::formatCurrency(res2->getDouble("daily_revenue"))
-                };
-                Utils::printTableRow(row, widths);
+                while (res2 && res2->next()) {
+                    std::vector<std::string> row = {
+                        std::to_string(res2->getInt("day")),
+                        std::to_string(res2->getInt("total_sales")),
+                        Utils::formatCurrency(res2->getDouble("daily_revenue"))
+                    };
+                    Utils::printTableRow(row, widths);
+                }
+                
+                Utils::printSeparator(widths);
+                UI::printCentered("Total Sales: " + std::to_string(totalSalesCount));
+                UI::printCentered("Monthly Revenue: " + Utils::formatCurrency(monthlyTotal));
+                std::cout << "\n";
             }
-            
-            Utils::printSeparator(widths);
-            UI::printCentered("Total Sales: " + std::to_string(totalSalesCount));
-            UI::printCentered("Monthly Revenue: " + Utils::formatCurrency(monthlyTotal));
-            std::cout << "\n";
         }
         
         if (viewType == 2 || viewType == 4) {

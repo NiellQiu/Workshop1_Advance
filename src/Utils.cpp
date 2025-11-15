@@ -1,6 +1,5 @@
 #define NOMINMAX  // MUST be first to prevent Windows min/max macros!
 #include "Utils.h"
-#include "UI.h"
 #include <iostream>
 #include <algorithm>
 #include <cctype>
