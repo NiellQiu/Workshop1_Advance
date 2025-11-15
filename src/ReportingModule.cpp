@@ -727,30 +727,33 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
             std::cout << std::endl;
             Utils::printTableHeader(headers, widths);
             
-            // Re-execute for table
-            pstmt->setString(1, startDate);
-            pstmt->setString(2, endDate);
-            std::unique_ptr<sql::ResultSet> res2(pstmt->executeQuery());
-            
-            int rank2 = 0;
-            while (res2 && res2->next()) {
-                rank2++;
-                std::vector<std::string> row = {
-                    std::to_string(rank2),
-                    res2->getString("product_name"),
-                    res2->getString("category_name"),
-                    std::to_string(res2->getInt("total_sold")),
-                    Utils::formatCurrency(res2->getDouble("total_revenue"))
-                };
-                Utils::printTableRow(row, widths);
+            // Re-execute for table - need to recreate pstmt
+            auto pstmt2 = db->prepareStatement(query);
+            if (pstmt2) {
+                pstmt2->setString(1, startDate);
+                pstmt2->setString(2, endDate);
+                std::unique_ptr<sql::ResultSet> res2(pstmt2->executeQuery());
+                
+                int rank2 = 0;
+                while (res2 && res2->next()) {
+                    rank2++;
+                    std::vector<std::string> row = {
+                        std::to_string(rank2),
+                        res2->getString("product_name"),
+                        res2->getString("category_name"),
+                        std::to_string(res2->getInt("total_sold")),
+                        Utils::formatCurrency(res2->getDouble("total_revenue"))
+                    };
+                    Utils::printTableRow(row, widths);
+                }
+                
+                Utils::printSeparator(widths);
+                
+                if (rank2 == 0) {
+                    UI::printWarning("No sales found for this period.");
+                }
+                std::cout << "\n";
             }
-            
-            Utils::printSeparator(widths);
-            
-            if (rank2 == 0) {
-                UI::printWarning("No sales found for this period.");
-            }
-            std::cout << "\n";
         }
         
         if (viewType == 2 || viewType == 3) {
