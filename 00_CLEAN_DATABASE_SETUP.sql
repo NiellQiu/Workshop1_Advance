@@ -284,7 +284,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 5973.10, loyalty_points = loyalty_points + 597, last_purchase_date = '2025-09-05' WHERE customer_id = 1;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (1, 597, 'EARNED', @sale_id_1, 'Purchase on 2025-09-05');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-001 for customer Sarah Johnson', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(3, 'sales_staff', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-09-05 08:00:00'),
+(3, 'sales_staff', 'CREATE_SALE', 'Created sale SALE-2025-001 for customer Sarah Johnson', TRUE, '2025-09-05 14:30:00');
 
 -- Sale 2: September 12, 2025 - Customer 3 (Emma Wilson) - Premium
 -- Products: Dior Book Tote (2) + J'adore Perfume (7)
@@ -305,7 +307,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 3545.70, loyalty_points = loyalty_points + 355, last_purchase_date = '2025-09-12' WHERE customer_id = 3;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (3, 355, 'EARNED', @sale_id_2, 'Purchase on 2025-09-12');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-002 for customer Emma Wilson', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(2, 'danil_manager', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-09-12 09:00:00'),
+(2, 'danil_manager', 'CREATE_SALE', 'Created sale SALE-2025-002 for customer Emma Wilson', TRUE, '2025-09-12 11:15:00');
 
 -- Sale 3: September 18, 2025 - Customer 5 (Lisa Anderson) - Regular
 -- Products: Dior Saddle Bag (3) + Silk Scarf (11)
@@ -326,7 +330,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 4579.20, loyalty_points = loyalty_points + 458, last_purchase_date = '2025-09-18' WHERE customer_id = 5;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (5, 458, 'EARNED', @sale_id_3, 'Purchase on 2025-09-18');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-003 for customer Lisa Anderson', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(3, 'sales_staff', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-09-18 14:00:00'),
+(3, 'sales_staff', 'CREATE_SALE', 'Created sale SALE-2025-003 for customer Lisa Anderson', TRUE, '2025-09-18 16:45:00');
 
 -- Sale 4: September 22, 2025 - Customer 7 (Maria Garcia) - New
 -- Products: Dior Bobby Bag (4) + Sauvage Perfume (8)
@@ -347,7 +353,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 3201.20, loyalty_points = loyalty_points + 320, last_purchase_date = '2025-09-22' WHERE customer_id = 7;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (7, 320, 'EARNED', @sale_id_4, 'Purchase on 2025-09-22');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-004 for customer Maria Garcia', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(2, 'danil_manager', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-09-22 08:30:00'),
+(2, 'danil_manager', 'CREATE_SALE', 'Created sale SALE-2025-004 for customer Maria Garcia', TRUE, '2025-09-22 10:20:00');
 
 -- Sale 5: September 28, 2025 - Customer 2 (Michael Chen) - VIP
 -- Products: Dior Caro Bag (5) + Dior Logo Belt (12) + Sunglasses (13)
@@ -371,7 +379,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 5549.10, loyalty_points = loyalty_points + 555, last_purchase_date = '2025-09-28' WHERE customer_id = 2;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (2, 555, 'EARNED', @sale_id_5, 'Purchase on 2025-09-28');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-005 for customer Michael Chen', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(3, 'sales_staff', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-09-28 13:00:00'),
+(3, 'sales_staff', 'CREATE_SALE', 'Created sale SALE-2025-005 for customer Michael Chen', TRUE, '2025-09-28 15:30:00');
 
 -- ═══════════════════════════════════════════════════════════════════
 -- OCTOBER 2025 - 5 Sales
@@ -399,7 +409,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 1118.30, loyalty_points = loyalty_points + 112, last_purchase_date = '2025-10-03' WHERE customer_id = 4;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (4, 112, 'EARNED', @sale_id_6, 'Purchase on 2025-10-03');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-006 for customer James Brown', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(2, 'danil_manager', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-10-03 10:00:00'),
+(2, 'danil_manager', 'CREATE_SALE', 'Created sale SALE-2025-006 for customer James Brown', TRUE, '2025-10-03 13:20:00');
 
 -- Sale 7: October 10, 2025 - Customer 1 (Sarah Johnson) - VIP
 -- Products: Dior Silk Dress (14) + Cashmere Sweater (15)
@@ -420,7 +432,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 5618.00, loyalty_points = loyalty_points + 562, last_purchase_date = '2025-10-10' WHERE customer_id = 1;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (1, 562, 'EARNED', @sale_id_7, 'Purchase on 2025-10-10');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-007 for customer Sarah Johnson', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(3, 'sales_staff', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-10-10 11:00:00'),
+(3, 'sales_staff', 'CREATE_SALE', 'Created sale SALE-2025-007 for customer Sarah Johnson', TRUE, '2025-10-10 14:15:00');
 
 -- Sale 8: October 15, 2025 - Customer 6 (David Lee) - Regular
 -- Products: Dior Book Tote (2) + Miss Dior Perfume (6)
@@ -441,7 +455,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 3535.10, loyalty_points = loyalty_points + 354, last_purchase_date = '2025-10-15' WHERE customer_id = 6;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (6, 354, 'EARNED', @sale_id_8, 'Purchase on 2025-10-15');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-008 for customer David Lee', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(2, 'danil_manager', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-10-15 09:00:00'),
+(2, 'danil_manager', 'CREATE_SALE', 'Created sale SALE-2025-008 for customer David Lee', TRUE, '2025-10-15 11:45:00');
 
 -- Sale 9: October 20, 2025 - Customer 8 (John Smith) - New
 -- Products: Dior Bobby Bag (4) + J'adore Perfume (7) + Belt (12)
@@ -465,7 +481,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 3810.70, loyalty_points = loyalty_points + 381, last_purchase_date = '2025-10-20' WHERE customer_id = 8;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (8, 381, 'EARNED', @sale_id_9, 'Purchase on 2025-10-20');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-009 for customer John Smith', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(3, 'sales_staff', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-10-20 14:00:00'),
+(3, 'sales_staff', 'CREATE_SALE', 'Created sale SALE-2025-009 for customer John Smith', TRUE, '2025-10-20 16:30:00');
 
 -- Sale 10: October 28, 2025 - Customer 3 (Emma Wilson) - Premium
 -- Products: Dior Saddle Bag (3) + Sunglasses (13)
@@ -486,7 +504,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 4648.10, loyalty_points = loyalty_points + 465, last_purchase_date = '2025-10-28' WHERE customer_id = 3;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (3, 465, 'EARNED', @sale_id_10, 'Purchase on 2025-10-28');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-010 for customer Emma Wilson', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(2, 'danil_manager', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-10-28 09:30:00'),
+(2, 'danil_manager', 'CREATE_SALE', 'Created sale SALE-2025-010 for customer Emma Wilson', TRUE, '2025-10-28 12:00:00');
 
 -- ═══════════════════════════════════════════════════════════════════
 -- NOVEMBER 2025 - 5 Sales
@@ -511,7 +531,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 10282.00, loyalty_points = loyalty_points + 1028, last_purchase_date = '2025-11-02' WHERE customer_id = 2;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (2, 1028, 'EARNED', @sale_id_11, 'Purchase on 2025-11-02');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-011 for customer Michael Chen', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(3, 'sales_staff', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-11-02 12:00:00'),
+(3, 'sales_staff', 'CREATE_SALE', 'Created sale SALE-2025-011 for customer Michael Chen', TRUE, '2025-11-02 15:20:00');
 
 -- Sale 12: November 8, 2025 - Customer 5 (Lisa Anderson) - Regular
 -- Products: Dior Book Tote (2) + Sauvage Perfume (8) + Scarf (11)
@@ -535,7 +557,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 3964.40, loyalty_points = loyalty_points + 396, last_purchase_date = '2025-11-08' WHERE customer_id = 5;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (5, 396, 'EARNED', @sale_id_12, 'Purchase on 2025-11-08');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-012 for customer Lisa Anderson', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(2, 'danil_manager', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-11-08 08:00:00'),
+(2, 'danil_manager', 'CREATE_SALE', 'Created sale SALE-2025-012 for customer Lisa Anderson', TRUE, '2025-11-08 10:30:00');
 
 -- Sale 13: November 1, 2025 - Customer 1 (Sarah Johnson) - VIP
 -- Products: Dior Silk Dress (14) + Miss Dior Perfume (6) + Belt (12)
@@ -559,7 +583,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 5167.50, loyalty_points = loyalty_points + 517, last_purchase_date = '2025-11-01' WHERE customer_id = 1;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (1, 517, 'EARNED', @sale_id_13, 'Purchase on 2025-11-01');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-013 for customer Sarah Johnson', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(3, 'sales_staff', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-11-01 10:00:00'),
+(3, 'sales_staff', 'CREATE_SALE', 'Created sale SALE-2025-013 for customer Sarah Johnson', TRUE, '2025-11-01 14:00:00');
 
 -- Sale 14: November 5, 2025 - Customer 4 (James Brown) - Premium
 -- Products: Dior Saddle Bag (3) + J'adore Perfume (7) + Sunglasses (13)
@@ -583,7 +609,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 4801.80, loyalty_points = loyalty_points + 480, last_purchase_date = '2025-11-05' WHERE customer_id = 4;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (4, 480, 'EARNED', @sale_id_14, 'Purchase on 2025-11-05');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-014 for customer James Brown', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(2, 'danil_manager', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-11-05 08:30:00'),
+(2, 'danil_manager', 'CREATE_SALE', 'Created sale SALE-2025-014 for customer James Brown', TRUE, '2025-11-05 11:15:00');
 
 -- Sale 15: November 10, 2025 - Customer 6 (David Lee) - Regular
 -- Products: Dior Bobby Bag (4) + Cashmere Sweater (15) + Dior Homme Intense (9)
@@ -607,7 +635,9 @@ INSERT INTO inventory_transactions (product_id, transaction_type, quantity, prev
 
 UPDATE customers SET total_purchases = total_purchases + 4796.50, loyalty_points = loyalty_points + 480, last_purchase_date = '2025-11-10' WHERE customer_id = 6;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (6, 480, 'EARNED', @sale_id_15, 'Purchase on 2025-11-10');
-INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-015 for customer David Lee', TRUE);
+INSERT INTO activity_logs (user_id, username, activity_type, description, success, created_at) VALUES 
+(3, 'sales_staff', 'LOGIN_SUCCESS', 'User logged in successfully', TRUE, '2025-11-10 11:00:00'),
+(3, 'sales_staff', 'CREATE_SALE', 'Created sale SALE-2025-015 for customer David Lee', TRUE, '2025-11-10 13:45:00');
 
 -- ═══════════════════════════════════════════════════════════════════
 -- PART 3: CREATE VIEWS FOR REPORTS
