@@ -163,9 +163,10 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
         
         stmt->executeUpdate();
         
-        std::cout << "\n"; UI::printSuccess("Customer created successfully!");
-        std::cout << "Segment: New Customer" << std::endl;
-        std::cout << "Note: Segment will auto-update after purchases" << std::endl;
+        std::cout << "\n";
+        UI::printSuccess("Customer created successfully!");
+        UI::printCentered("Segment: New Customer");
+        UI::printCentered("Note: Segment will auto-update after purchases");
         
         logActivity("CREATE_CUSTOMER", "Created customer: " + name + " (" + email + ")");
         
@@ -253,8 +254,9 @@ bool CustomerManager::setCustomerSegment(int customerId, CustomerSegment segment
         
         stmt->executeUpdate();
         
-        std::cout << "\n[OK] Customer segment updated to: " << segmentStr << std::endl;
-        std::cout << "Reason: " << reason << std::endl;
+        std::cout << "\n";
+        UI::printSuccess("Customer segment updated to: " + segmentStr);
+        UI::printCentered("Reason: " + reason);
         
         logActivity("UPDATE_SEGMENT", 
                    "Changed customer " + std::to_string(customerId) + 
@@ -806,15 +808,16 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
         // Get customer info first
         auto customer = getCustomer(customerId);
         if (!customer) {
-            std::cout << "Customer not found!" << std::endl;
+            UI::printError("Customer not found!");
             return;
         }
         
         UI::printHeader("LOYALTY POINTS HISTORY", 60);
-        std::cout << "Customer: " << customer->name << std::endl;
-        std::cout << "Email: " << customer->email << std::endl;
-        std::cout << "Current Total Points: " << customer->loyaltyPoints << " pts" << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << UI::COLOR_RESET << "\n" << std::endl;
+        UI::printCentered("Customer: " + customer->name);
+        UI::printCentered("Email: " + customer->email);
+        UI::printCentered("Current Total Points: " + std::to_string(customer->loyaltyPoints) + " pts");
+        UI::printLine('=', 60);
+        std::cout << "\n";
         
         // Query loyalty points history
         std::string query = 
@@ -874,31 +877,34 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
             else if (type == "ADJUSTED") typeDisplay = "[*] ADJUSTED";
             else typeDisplay = type;
             
-            std::cout << std::left << std::setw(12) << date
-                      << std::setw(10) << typeDisplay
-                      << std::right << std::setw(8) << points << "  "
-                      << std::left << std::setw(20) << saleNum
-                      << notes << std::endl;
+            std::vector<std::string> row = {
+                date,
+                typeDisplay,
+                std::to_string(points),
+                saleNum,
+                notes
+            };
+            Utils::printTableRow(row, widths);
         }
         
         if (count == 0) {
             UI::printWarning("No transactions yet. Make a purchase to earn points!");
         } else {
-            std::cout << UI::COLOR_CYAN << std::string(80, '-') << UI::COLOR_RESET << std::endl;
+            Utils::printSeparator(widths);
             UI::printSectionTitle("=== SUMMARY ===");
-            std::cout << "Total Transactions: " << count << std::endl;
-            std::cout << "Total Earned: " << totalEarned << " points [+]" << std::endl;
+            UI::printCentered("Total Transactions: " + std::to_string(count));
+            UI::printCentered("Total Earned: " + std::to_string(totalEarned) + " points [+]");
             if (totalRedeemed > 0) {
-                std::cout << "Total Redeemed: " << totalRedeemed << " points [-]" << std::endl;
+                UI::printCentered("Total Redeemed: " + std::to_string(totalRedeemed) + " points [-]");
             }
-            std::cout << "Current Balance: " << customer->loyaltyPoints << " pts" << std::endl;
+            UI::printCentered("Current Balance: " + std::to_string(customer->loyaltyPoints) + " pts");
             
             if (count >= 50) {
-                std::cout << "\n(Showing last 50 transactions)" << std::endl;
+                UI::printInfo("(Showing last 50 transactions)");
             }
         }
         
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << UI::COLOR_RESET << "\n" << std::endl;
+        std::cout << "\n";
         
     } catch (const std::exception& e) {
         std::cerr << "Error displaying loyalty points history: " << e.what() << std::endl;
