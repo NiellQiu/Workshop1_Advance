@@ -714,7 +714,7 @@ bool ReportingModule::exportToText(const std::string& content, const std::string
         file << content;
         file.close();
         
-        std::cout << "Report exported to: " << filename << std::endl;
+        UI::printSuccess("Report exported to: " + filename);
         return true;
         
     } catch (const std::exception& e) {
