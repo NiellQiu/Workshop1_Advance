@@ -703,6 +703,95 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::string& f
     }
 }
 
+bool ReportingModule::exportToCSV(const std::string& query, const std::vector<std::string>& headers, 
+                                   const std::string& filename, bool formatCurrency) {
+    try {
+        if (!db || !db->isConnected()) {
+            UI::printError("Database not connected");
+            return false;
+        }
+        
+        auto res = db->executeQuery(query);
+        
+        if (!res) {
+            UI::printError("Query execution failed");
+            return false;
+        }
+        
+        std::ofstream file(filename);
+        if (!file.is_open()) {
+            UI::printError("Cannot create file: " + filename);
+            return false;
+        }
+        
+        // Write custom headers
+        for (size_t i = 0; i < headers.size(); ++i) {
+            file << headers[i];
+            if (i < headers.size() - 1) file << ",";
+        }
+        file << "\n";
+        
+        // Write data with proper formatting
+        sql::ResultSetMetaData* metaData = res->getMetaData();
+        int columnCount = metaData->getColumnCount();
+        
+        while (res->next()) {
+            for (int i = 1; i <= columnCount; ++i) {
+                std::string value;
+                std::string columnName = metaData->getColumnName(i);
+                std::string columnType = metaData->getColumnTypeName(i);
+                
+                // Format currency columns
+                if (formatCurrency && (columnName.find("revenue") != std::string::npos || 
+                                      columnName.find("amount") != std::string::npos ||
+                                      columnName.find("price") != std::string::npos ||
+                                      columnName.find("total") != std::string::npos ||
+                                      columnName.find("avg") != std::string::npos ||
+                                      columnName.find("discount") != std::string::npos ||
+                                      columnName.find("tax") != std::string::npos)) {
+                    try {
+                        double numValue = res->getDouble(i);
+                        value = Utils::formatCurrency(numValue);
+                        // Remove currency symbols for CSV (keep just numbers)
+                        // Or keep with $ symbol - let's keep it clean
+                        std::ostringstream oss;
+                        oss << std::fixed << std::setprecision(2) << numValue;
+                        value = oss.str();
+                    } catch (...) {
+                        value = res->getString(i);
+                    }
+                } else {
+                    value = res->getString(i);
+                }
+                
+                // Escape commas in CSV
+                if (value.find(',') != std::string::npos || value.find('"') != std::string::npos) {
+                    value = "\"" + value + "\"";
+                }
+                
+                file << value;
+                if (i < columnCount) file << ",";
+            }
+            file << "\n";
+        }
+        
+        file.close();
+        
+        UI::printSuccess("Report exported to: " + filename);
+        return true;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+        return false;
+    } catch (const std::exception& e) {
+        std::cerr << "Error exporting to CSV: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Unknown error exporting to CSV" << std::endl;
+        return false;
+    }
+}
+
 bool ReportingModule::exportToText(const std::string& content, const std::string& filename) {
     try {
         std::ofstream file(filename);

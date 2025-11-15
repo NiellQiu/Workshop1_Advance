@@ -1310,7 +1310,8 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                                       "FROM sales WHERE DATE(created_at) BETWEEN '" + startDate + 
                                       "' AND '" + endDate + "' AND sale_status = 'COMPLETED' "
                                       "GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
-                    reportingModule.exportToCSV(query, filename);
+                    std::vector<std::string> headers = {"Date", "Sales Count", "Total Revenue", "Discounts", "Tax", "Avg Sale"};
+                    reportingModule.exportToCSV(query, headers, filename, true);
                 } else if (exportChoice == 2) {
                     std::string filename = "sales_summary_" + startDate + "_to_" + endDate + ".txt";
                     reportingModule.exportToText("Sales Summary Report: " + startDate + " to " + endDate, filename);
@@ -1356,7 +1357,8 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                                       "' AND s.sale_status = 'COMPLETED' "
                                       "WHERE u.role IN ('Sales Associate', 'Store Manager', 'Admin', 'Superadmin') "
                                       "GROUP BY u.user_id, u.username, u.full_name, u.role ORDER BY total_revenue DESC";
-                    reportingModule.exportToCSV(query, filename);
+                    std::vector<std::string> headers = {"ID", "Name", "Role", "Sales", "Revenue", "Avg Sale"};
+                    reportingModule.exportToCSV(query, headers, filename, true);
                 } else if (exportChoice == 2) {
                     std::string filename = "employee_performance_" + startDate + "_to_" + endDate + ".txt";
                     reportingModule.exportToText("Employee Performance Report: " + startDate + " to " + endDate, filename);
@@ -1396,7 +1398,8 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                                       " AND YEAR(created_at) = " + std::to_string(year) + 
                                       " AND sale_status = 'COMPLETED' "
                                       "GROUP BY DAY(created_at) ORDER BY DAY(created_at)";
-                    reportingModule.exportToCSV(query, filename);
+                    std::vector<std::string> headers = {"Day", "Sales Count", "Revenue"};
+                    reportingModule.exportToCSV(query, headers, filename, true);
                 } else if (exportChoice == 2) {
                     std::string filename = "monthly_sales_" + std::to_string(year) + 
                                          (month < 10 ? "0" : "") + std::to_string(month) + ".txt";
@@ -1422,7 +1425,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 int exportChoice = getIntInput("1. Export to CSV  2. Export to Text  0. Skip: ", 0, 2);
                 if (exportChoice == 1) {
                     std::string filename = "product_performance_" + startDate + "_to_" + endDate + ".csv";
-                    std::string query = "SELECT p.product_id, p.product_name, c.category_name, "
+                    std::string query = "SELECT p.product_name, c.category_name, "
                                       "SUM(si.quantity) as total_sold, SUM(si.total) as total_revenue "
                                       "FROM sale_items si JOIN sales s ON si.sale_id = s.sale_id "
                                       "JOIN products p ON si.product_id = p.product_id "
@@ -1431,7 +1434,9 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                                       "' AND s.sale_status = 'COMPLETED' "
                                       "GROUP BY p.product_id, p.product_name, c.category_name "
                                       "ORDER BY total_revenue DESC LIMIT 50";
-                    reportingModule.exportToCSV(query, filename);
+                    // Note: Rank will be calculated during export (1, 2, 3...)
+                    std::vector<std::string> headers = {"Product", "Category", "Units Sold", "Revenue"};
+                    reportingModule.exportToCSV(query, headers, filename, true);
                 } else if (exportChoice == 2) {
                     std::string filename = "product_performance_" + startDate + "_to_" + endDate + ".txt";
                     reportingModule.exportToText("Product Performance Report: " + startDate + " to " + endDate, filename);
@@ -1456,12 +1461,28 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 if (exportChoice == 1) {
                     std::string filename = "sales_comparison_" + std::to_string(year) + 
                                          (month < 10 ? "0" : "") + std::to_string(month) + ".csv";
-                    std::string query = "SELECT 'Current Month' as period, COUNT(*) as total_sales, "
-                                      "SUM(total_amount) as total_revenue FROM sales "
-                                      "WHERE MONTH(created_at) = " + std::to_string(month) + 
-                                      " AND YEAR(created_at) = " + std::to_string(year) + 
-                                      " AND sale_status = 'COMPLETED'";
-                    reportingModule.exportToCSV(query, filename);
+                    int prevMonth = month - 1;
+                    int prevYear = year;
+                    if (prevMonth < 1) {
+                        prevMonth = 12;
+                        prevYear = year - 1;
+                    }
+                    std::string query = 
+                        "SELECT 'Current Month' as period, COUNT(*) as total_sales, "
+                        "SUM(total_amount) as total_revenue, AVG(total_amount) as avg_sale, "
+                        "SUM(discount_amount) as total_discounts, SUM(tax_amount) as total_tax "
+                        "FROM sales WHERE MONTH(created_at) = " + std::to_string(month) + 
+                        " AND YEAR(created_at) = " + std::to_string(year) + 
+                        " AND sale_status = 'COMPLETED' "
+                        "UNION ALL "
+                        "SELECT 'Previous Month' as period, COUNT(*) as total_sales, "
+                        "SUM(total_amount) as total_revenue, AVG(total_amount) as avg_sale, "
+                        "SUM(discount_amount) as total_discounts, SUM(tax_amount) as total_tax "
+                        "FROM sales WHERE MONTH(created_at) = " + std::to_string(prevMonth) + 
+                        " AND YEAR(created_at) = " + std::to_string(prevYear) + 
+                        " AND sale_status = 'COMPLETED'";
+                    std::vector<std::string> headers = {"Period", "Total Sales", "Total Revenue", "Avg Sale", "Total Discounts", "Total Tax"};
+                    reportingModule.exportToCSV(query, headers, filename, true);
                 } else if (exportChoice == 2) {
                     std::string filename = "sales_comparison_" + std::to_string(year) + 
                                          (month < 10 ? "0" : "") + std::to_string(month) + ".txt";
