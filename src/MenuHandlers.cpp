@@ -1345,6 +1345,26 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 reportingModule.generateEmployeePerformanceReport(startDate, endDate);
+                
+                // Export option
+                std::cout << "\n";
+                UI::printInfo("Export this report?");
+                int exportChoice = getIntInput("1. Export to CSV  2. Export to Text  0. Skip: ", 0, 2);
+                if (exportChoice == 1) {
+                    std::string filename = "employee_performance_" + startDate + "_to_" + endDate + ".csv";
+                    std::string query = "SELECT u.user_id, u.full_name, u.role, COUNT(s.sale_id) as total_sales, "
+                                      "SUM(s.total_amount) as total_revenue, AVG(s.total_amount) as avg_sale_value "
+                                      "FROM users u LEFT JOIN sales s ON u.user_id = s.user_id "
+                                      "AND DATE(s.created_at) BETWEEN '" + startDate + "' AND '" + endDate + 
+                                      "' AND s.sale_status = 'COMPLETED' "
+                                      "WHERE u.role IN ('Sales Associate', 'Store Manager', 'Admin', 'Superadmin') "
+                                      "GROUP BY u.user_id, u.username, u.full_name, u.role ORDER BY total_revenue DESC";
+                    reportingModule.exportToCSV(query, filename);
+                } else if (exportChoice == 2) {
+                    std::string filename = "employee_performance_" + startDate + "_to_" + endDate + ".txt";
+                    reportingModule.exportToText("Employee Performance Report: " + startDate + " to " + endDate, filename);
+                }
+                
                 Utils::pause();
                 break;
             }
@@ -1365,6 +1385,27 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 int month = getIntInput("Month (1-12): ", 1, 12);
                 int year = getIntInput("Year: ", 2000, 2100);
                 reportingModule.generateMonthlySalesReport(month, year);
+                
+                // Export option
+                std::cout << "\n";
+                UI::printInfo("Export this report?");
+                int exportChoice = getIntInput("1. Export to CSV  2. Export to Text  0. Skip: ", 0, 2);
+                if (exportChoice == 1) {
+                    std::string filename = "monthly_sales_" + std::to_string(year) + 
+                                         (month < 10 ? "0" : "") + std::to_string(month) + ".csv";
+                    std::string query = "SELECT DAY(created_at) as day, COUNT(*) as total_sales, "
+                                      "SUM(total_amount) as daily_revenue FROM sales "
+                                      "WHERE MONTH(created_at) = " + std::to_string(month) + 
+                                      " AND YEAR(created_at) = " + std::to_string(year) + 
+                                      " AND sale_status = 'COMPLETED' "
+                                      "GROUP BY DAY(created_at) ORDER BY DAY(created_at)";
+                    reportingModule.exportToCSV(query, filename);
+                } else if (exportChoice == 2) {
+                    std::string filename = "monthly_sales_" + std::to_string(year) + 
+                                         (month < 10 ? "0" : "") + std::to_string(month) + ".txt";
+                    reportingModule.exportToText("Monthly Sales Report: " + std::to_string(month) + "/" + std::to_string(year), filename);
+                }
+                
                 Utils::pause();
                 break;
             }
@@ -1377,6 +1418,28 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 reportingModule.generateProductPerformanceReport(startDate, endDate);
+                
+                // Export option
+                std::cout << "\n";
+                UI::printInfo("Export this report?");
+                int exportChoice = getIntInput("1. Export to CSV  2. Export to Text  0. Skip: ", 0, 2);
+                if (exportChoice == 1) {
+                    std::string filename = "product_performance_" + startDate + "_to_" + endDate + ".csv";
+                    std::string query = "SELECT p.product_id, p.product_name, c.category_name, "
+                                      "SUM(si.quantity) as total_sold, SUM(si.total) as total_revenue "
+                                      "FROM sale_items si JOIN sales s ON si.sale_id = s.sale_id "
+                                      "JOIN products p ON si.product_id = p.product_id "
+                                      "LEFT JOIN categories c ON p.category_id = c.category_id "
+                                      "WHERE DATE(s.created_at) BETWEEN '" + startDate + "' AND '" + endDate + 
+                                      "' AND s.sale_status = 'COMPLETED' "
+                                      "GROUP BY p.product_id, p.product_name, c.category_name "
+                                      "ORDER BY total_revenue DESC LIMIT 50";
+                    reportingModule.exportToCSV(query, filename);
+                } else if (exportChoice == 2) {
+                    std::string filename = "product_performance_" + startDate + "_to_" + endDate + ".txt";
+                    reportingModule.exportToText("Product Performance Report: " + startDate + " to " + endDate, filename);
+                }
+                
                 Utils::pause();
                 break;
             }

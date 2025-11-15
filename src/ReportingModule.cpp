@@ -99,6 +99,7 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
         double totalDiscounts = 0.0;
         double totalTax = 0.0;
         int totalSalesCount = 0;
+        std::vector<double> revenues; // For statistical analysis
         
         while (res && res->next()) {
             double revenue = res->getDouble("total_revenue");
@@ -106,6 +107,7 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
             double tax = res->getDouble("total_tax");
             int salesCount = res->getInt("total_sales");
             
+            revenues.push_back(revenue);
             totalSalesCount += salesCount;
             grandTotal += revenue;
             totalDiscounts += discounts;
@@ -131,6 +133,11 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
         UI::printCentered("Total Tax: " + Utils::formatCurrency(totalTax));
         if (totalSalesCount > 0) {
             UI::printCentered("Average Sale Value: " + Utils::formatCurrency(grandTotal / totalSalesCount));
+        }
+        
+        // Statistical Summary
+        if (!revenues.empty()) {
+            printStatisticalSummary(revenues, "Daily Revenue");
         }
         
         return true;
@@ -339,13 +346,18 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
         std::cout << std::endl;
         Utils::printTableHeader(headers, widths);
         
+        std::vector<double> revenues; // For statistical analysis
+        
         while (res && res->next()) {
+            double revenue = res->getDouble("total_revenue");
+            revenues.push_back(revenue);
+            
             std::vector<std::string> row = {
                 std::to_string(res->getInt("user_id")),
                 res->getString("full_name"),
                 res->getString("role"),
                 std::to_string(res->getInt("total_sales")),
-                Utils::formatCurrency(res->getDouble("total_revenue")),
+                Utils::formatCurrency(revenue),
                 Utils::formatCurrency(res->getDouble("avg_sale_value"))
             };
             
@@ -353,6 +365,11 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
         }
         
         Utils::printSeparator(widths);
+        
+        // Statistical Summary
+        if (!revenues.empty()) {
+            printStatisticalSummary(revenues, "Employee Revenue");
+        }
         
         return true;
         
@@ -534,7 +551,7 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year, int viewTy
 }
 
 bool ReportingModule::generateProductPerformanceReport(const std::string& startDate,
-                                                      const std::string& endDate, int viewType) {
+                                                      const std::string& endDate) {
     try {
         if (!hasReportPermission()) {
             UI::printError("Permission denied");
@@ -585,14 +602,19 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
         Utils::printTableHeader(headers, widths);
         
         int rank = 0;
+        std::vector<double> revenues; // For statistical analysis
+        
         while (res && res->next()) {
             rank++;
+            double revenue = res->getDouble("total_revenue");
+            revenues.push_back(revenue);
+            
             std::vector<std::string> row = {
                 std::to_string(rank),
                 res->getString("product_name"),
                 res->getString("category_name"),
                 std::to_string(res->getInt("total_sold")),
-                Utils::formatCurrency(res->getDouble("total_revenue"))
+                Utils::formatCurrency(revenue)
             };
             
             Utils::printTableRow(row, widths);
@@ -602,6 +624,9 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
         
         if (rank == 0) {
             UI::printWarning("No sales found for this period.");
+        } else {
+            // Statistical Summary
+            printStatisticalSummary(revenues, "Product Revenue");
         }
         
         return true;
