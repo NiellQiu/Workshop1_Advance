@@ -772,9 +772,16 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::vector<st
                     value = res->getString(i);
                 }
                 
-                // Escape commas in CSV
-                if (value.find(',') != std::string::npos || value.find('"') != std::string::npos) {
-                    value = "\"" + value + "\"";
+                // Escape commas, quotes, and newlines in CSV
+                if (value.find(',') != std::string::npos || value.find('"') != std::string::npos || value.find('\n') != std::string::npos) {
+                    // Replace quotes with double quotes (CSV standard)
+                    std::string escaped = value;
+                    size_t pos = 0;
+                    while ((pos = escaped.find('"', pos)) != std::string::npos) {
+                        escaped.replace(pos, 1, "\"\"");
+                        pos += 2;
+                    }
+                    value = "\"" + escaped + "\"";
                 }
                 
                 file << value;
