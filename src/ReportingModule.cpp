@@ -706,12 +706,12 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::string& f
 bool ReportingModule::exportToCSV(const std::string& query, const std::vector<std::string>& headers, 
                                    const std::string& filename, bool formatCurrency) {
     try {
-        if (!db || !db->isConnected()) {
+        if (!this->db || !this->db->isConnected()) {
             UI::printError("Database not connected");
             return false;
         }
         
-        auto res = db->executeQuery(query);
+        auto res = this->db->executeQuery(query);
         
         if (!res) {
             UI::printError("Query execution failed");
