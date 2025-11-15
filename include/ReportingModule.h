@@ -99,6 +99,12 @@ public:
     bool exportToCSV(const std::string& query, const std::string& filename);
     
     /**
+     * Export report to CSV with custom headers and formatted data
+     */
+    bool exportToCSV(const std::string& query, const std::vector<std::string>& headers, 
+                     const std::string& filename, bool formatCurrency = false);
+    
+    /**
      * Export report to text file
      */
     bool exportToText(const std::string& content, const std::string& filename);
