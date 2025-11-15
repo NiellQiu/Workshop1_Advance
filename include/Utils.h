@@ -101,15 +101,6 @@ namespace Utils {
     std::string formatPercentage(double value);
     
     /**
-     * Chart and Graph Utilities
-     */
-    void printBarChart(const std::string& label, double value, double maxValue, int width = 40);
-    void printHorizontalBarChart(const std::vector<std::pair<std::string, double>>& data, const std::string& title, int maxWidth = 50);
-    void printLineGraph(const std::vector<double>& values, const std::vector<std::string>& labels, const std::string& title, int height = 10);
-    void printPercentageBar(const std::string& label, double percentage, double value, int width = 40);
-    void printVerticalHistogram(const std::vector<std::pair<std::string, int>>& data, const std::string& title, int maxHeight = 15);
-    
-    /**
      * Clear console screen (cross-platform)
      */
     void clearScreen();
