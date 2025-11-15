@@ -518,11 +518,13 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year, int viewTy
         
         double monthlyTotal = 0.0;
         int totalSalesCount = 0;
+        std::vector<double> revenues; // For statistical analysis
         
         while (res && res->next()) {
             int salesCount = res->getInt("total_sales");
             double revenue = res->getDouble("daily_revenue");
             
+            revenues.push_back(revenue);
             totalSalesCount += salesCount;
             monthlyTotal += revenue;
             
@@ -538,6 +540,11 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year, int viewTy
         Utils::printSeparator(widths);
         UI::printCentered("Total Sales: " + std::to_string(totalSalesCount));
         UI::printCentered("Monthly Revenue: " + Utils::formatCurrency(monthlyTotal));
+        
+        // Statistical Summary
+        if (!revenues.empty()) {
+            printStatisticalSummary(revenues, "Daily Revenue");
+        }
         
         return true;
         
