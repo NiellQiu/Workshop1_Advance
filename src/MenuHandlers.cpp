@@ -932,17 +932,16 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Add Item to Cart (by Barcode)" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Add Item to Cart (by ID)" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. View Cart" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Remove Item from Cart" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Update Item Quantity" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Apply Percentage Discount" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Apply Fixed Discount" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Coupon Management" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. Checkout" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Clear Cart" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Update Item Quantity" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Remove Item from Cart" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Apply Discount" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Manage Coupons" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Checkout" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. Clear Cart" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
             UI::printLine('=', 60);
             
-            int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
+            int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 9);
             
             switch (choice) {
                 case 0:
@@ -998,15 +997,6 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             case 4: {
                 Utils::clearScreen();
                 salesModule.displayCart();
-                int index = getIntInput("Item number to remove: ", 1) - 1;
-                salesModule.removeFromCart(index);
-                Utils::pause();
-                break;
-            }
-            
-            case 5: {
-                Utils::clearScreen();
-                salesModule.displayCart();
                 int index = getIntInput("Item number: ", 1) - 1;
                 int quantity = getIntInput("New quantity: ", 0, 10000);
                 salesModule.updateCartItemQuantity(index, quantity);
@@ -1014,26 +1004,80 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 break;
             }
             
-            case 6: {
+            case 5: {
                 Utils::clearScreen();
-                double percentage = getDoubleInput("Discount Percentage: ", 0.0, 100.0);
-                salesModule.applyPercentageDiscount(percentage);
                 salesModule.displayCart();
+                int index = getIntInput("Item number to remove: ", 1) - 1;
+                salesModule.removeFromCart(index);
                 Utils::pause();
+                break;
+            }
+            
+            case 6: {
+                // Apply Discount Sub-menu (combines percentage, fixed, and coupon)
+                bool continueDiscountMenu = true;
+                while (continueDiscountMenu) {
+                    Utils::clearScreen();
+                    UI::printHeader("APPLY DISCOUNT", 60);
+                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Percentage Discount" << UI::COLOR_RESET << std::endl;
+                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Fixed Amount Discount" << UI::COLOR_RESET << std::endl;
+                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Apply Coupon/Voucher" << UI::COLOR_RESET << std::endl;
+                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Sales Menu" << UI::COLOR_RESET << std::endl;
+                    UI::printLine('=', 60);
+                    
+                    int discountChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 3);
+                    
+                    switch (discountChoice) {
+                        case 0:
+                            continueDiscountMenu = false;
+                            break;
+                            
+                        case 1: {
+                            Utils::clearScreen();
+                            double percentage = getDoubleInput("Discount Percentage: ", 0.0, 100.0);
+                            salesModule.applyPercentageDiscount(percentage);
+                            salesModule.displayCart();
+                            Utils::pause();
+                            break;
+                        }
+                        
+                        case 2: {
+                            Utils::clearScreen();
+                            double amount = getDoubleInput("Discount Amount: ");
+                            salesModule.applyFixedDiscount(amount);
+                            salesModule.displayCart();
+                            Utils::pause();
+                            break;
+                        }
+                        
+                        case 3: {
+                            Utils::clearScreen();
+                            UI::printSectionTitle("=== Apply Coupon/Voucher ===");
+                            UI::printInfo("Enter 0 to cancel");
+                            
+                            // Show available coupons first
+                            salesModule.displayAvailableCoupons();
+                            std::cout << std::endl;
+                            
+                            std::string couponCode = getInput("Coupon Code (or 0 to cancel): ");
+                            if (couponCode == "0") {
+                                UI::printInfo("Operation cancelled.");
+                                Utils::pause();
+                                break;
+                            }
+                            
+                            salesModule.applyCoupon(couponCode);
+                            salesModule.displayCart();
+                            Utils::pause();
+                            break;
+                        }
+                    }
+                }
                 break;
             }
             
             case 7: {
-                Utils::clearScreen();
-                double amount = getDoubleInput("Discount Amount: ");
-                salesModule.applyFixedDiscount(amount);
-                salesModule.displayCart();
-                Utils::pause();
-                break;
-            }
-            
-            case 8: {
-                // Coupon Management Sub-menu
+                // Coupon Management Sub-menu (Create/View only, Apply moved to Discount menu)
                 bool continueCouponMenu = true;
                 while (continueCouponMenu) {
                     Utils::clearScreen();
@@ -1041,11 +1085,10 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Create Coupon" << UI::COLOR_RESET << std::endl;
                     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. View All Coupons" << UI::COLOR_RESET << std::endl;
                     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. View Active Coupons" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Apply Coupon to Cart" << UI::COLOR_RESET << std::endl;
                     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Sales Menu" << UI::COLOR_RESET << std::endl;
                     UI::printLine('=', 60);
                     
-                    int couponChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 4);
+                    int couponChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 3);
                     
                     CouponManager couponManager(currentUser);
                     
@@ -1131,34 +1174,12 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             Utils::pause();
                             break;
                         }
-                        
-                        case 4: {
-                            Utils::clearScreen();
-                            UI::printSectionTitle("=== Apply Coupon/Voucher ===");
-                            UI::printInfo("Enter 0 to cancel");
-                            
-                            // Show available coupons first
-                            salesModule.displayAvailableCoupons();
-                            std::cout << std::endl;
-                            
-                            std::string couponCode = getInput("Coupon Code (or 0 to cancel): ");
-                            if (couponCode == "0") {
-                                UI::printInfo("Operation cancelled.");
-                                Utils::pause();
-                                break;
-                            }
-                            
-                            salesModule.applyCoupon(couponCode);
-                            salesModule.displayCart();
-                            Utils::pause();
-                            break;
-                        }
                     }
                 }
                 break;
             }
             
-            case 9: {
+            case 8: {
                 Utils::clearScreen();
                 salesModule.displayCart();
                 
@@ -1348,15 +1369,15 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 break;
             }
             
-                case 10: {
-                    Utils::clearScreen();
-                    salesModule.clearCart();
-                    std::cout << "Cart cleared!" << std::endl;
-                    Utils::pause();
-                    break;
-                }
+            case 9: {
+                Utils::clearScreen();
+                salesModule.clearCart();
+                std::cout << "Cart cleared!" << std::endl;
+                Utils::pause();
+                break;
+            }
                     
-                default:
+            default:
                     UI::printError("Invalid choice");
                     Utils::pause();
                     break;
