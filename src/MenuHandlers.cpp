@@ -57,7 +57,17 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_YELLOW << "Password: " << UI::COLOR_RESET;
                 std::string password = Utils::getPasswordInput();
                 std::cout << std::endl;  // Add newline after password input
+                
+                // Email input with helpful tips
+                std::cout << std::endl;
+                UI::printTip("Email is required for password recovery and system notifications");
+                UI::printInfo("Format: user@example.com");
                 std::string email = getInput("Email: ");
+                if (email == "0") {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
                 std::string fullName = getInput("Full Name: ");
                 
                 UI::printSectionTitle("=== Select Role ===");
@@ -939,7 +949,9 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Checkout" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. Clear Cart" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
-            UI::printLine('=', 60);
+            // Boxed separator to match header style
+            std::string separatorLine(58, '=');
+            std::cout << UI::getLeftPadding(60) << UI::COLOR_BRIGHT_CYAN << "+" << separatorLine << "+" << UI::COLOR_RESET << std::endl;
             
             int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 9);
             
@@ -1023,7 +1035,9 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Fixed Amount Discount" << UI::COLOR_RESET << std::endl;
                     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Apply Coupon/Voucher" << UI::COLOR_RESET << std::endl;
                     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Sales Menu" << UI::COLOR_RESET << std::endl;
-                    UI::printLine('=', 60);
+                    // Boxed separator to match header style
+                    std::string separatorLine(58, '=');
+                    std::cout << UI::getLeftPadding(60) << UI::COLOR_BRIGHT_CYAN << "+" << separatorLine << "+" << UI::COLOR_RESET << std::endl;
                     
                     int discountChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 3);
                     
@@ -1086,7 +1100,9 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. View All Coupons" << UI::COLOR_RESET << std::endl;
                     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. View Active Coupons" << UI::COLOR_RESET << std::endl;
                     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Sales Menu" << UI::COLOR_RESET << std::endl;
-                    UI::printLine('=', 60);
+                    // Boxed separator to match header style
+                    std::string separatorLine(58, '=');
+                    std::cout << UI::getLeftPadding(60) << UI::COLOR_BRIGHT_CYAN << "+" << separatorLine << "+" << UI::COLOR_RESET << std::endl;
                     
                     int couponChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 3);
                     
