@@ -806,9 +806,9 @@ void ReportingModule::printStatisticalSummary(const std::vector<double>& data, c
     UI::printCentered("Standard Deviation: " + Utils::formatCurrency(stdDev));
     if (data.size() >= 2) {
         std::string growthColor = growthRate >= 0 ? UI::COLOR_BRIGHT_GREEN : UI::COLOR_BRIGHT_RED;
-        UI::printCentered("Growth Rate: " + growthColor + 
-                         std::to_string(std::fixed) + std::to_string(static_cast<int>(growthRate * 10) / 10.0) + 
-                         "%" + UI::COLOR_RESET);
+                std::ostringstream growthStream;
+                growthStream << std::fixed << std::setprecision(2) << growthRate;
+                UI::printCentered("Growth Rate: " + growthColor + growthStream.str() + "%" + UI::COLOR_RESET);
     }
     std::cout << "\n";
 }
@@ -956,12 +956,11 @@ bool ReportingModule::generateSalesComparisonReport(int month, int year) {
                 std::string revenueColor = revenueChange >= 0 ? UI::COLOR_BRIGHT_GREEN : UI::COLOR_BRIGHT_RED;
                 std::string salesColor = salesChange >= 0 ? UI::COLOR_BRIGHT_GREEN : UI::COLOR_BRIGHT_RED;
                 
-                UI::printCentered("Revenue Change: " + revenueColor + 
-                                 std::to_string(std::fixed) + std::to_string(static_cast<int>(revenueChange * 10) / 10.0) + 
-                                 "%" + UI::COLOR_RESET);
-                UI::printCentered("Sales Count Change: " + salesColor + 
-                                 std::to_string(std::fixed) + std::to_string(static_cast<int>(salesChange * 10) / 10.0) + 
-                                 "%" + UI::COLOR_RESET);
+                std::ostringstream revStream, salesStream;
+                revStream << std::fixed << std::setprecision(2) << revenueChange;
+                salesStream << std::fixed << std::setprecision(2) << salesChange;
+                UI::printCentered("Revenue Change: " + revenueColor + revStream.str() + "%" + UI::COLOR_RESET);
+                UI::printCentered("Sales Count Change: " + salesColor + salesStream.str() + "%" + UI::COLOR_RESET);
                 
                 if (prevRevenue > 0) {
                     double absoluteChange = currentRevenue - prevRevenue;
