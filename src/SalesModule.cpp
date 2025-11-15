@@ -200,10 +200,27 @@ bool SalesModule::updateCartItemQuantity(int index, int newQuantity) {
             return false;
         }
         
-        if (newQuantity > item->product->getStockQuantity()) {
-            UI::printError("Insufficient stock");
+        // Re-fetch product from database to get current stock (prevents stale data)
+        InventoryManager invManager(currentUser);
+        auto currentProduct = invManager.getProductById(item->product->getProductId());
+        if (!currentProduct) {
+            UI::printError("Product no longer exists");
             return false;
         }
+        
+        if (!currentProduct->getIsActive()) {
+            UI::printError("Product is no longer active");
+            return false;
+        }
+        
+        if (newQuantity > currentProduct->getStockQuantity()) {
+            UI::printError("Insufficient stock. Available: " + 
+                      std::to_string(currentProduct->getStockQuantity()));
+            return false;
+        }
+        
+        // Update cart item with fresh product data
+        item->product = std::move(currentProduct);
         
         item->quantity = newQuantity;
         item->calculateTotals();
@@ -614,6 +631,65 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             return false;
         }
         
+        // CRITICAL: Re-validate stock for all cart items before transaction begins
+        // This prevents race conditions where stock changes between add-to-cart and checkout
+        InventoryManager invManager(currentUser);
+        for (const auto& item : cart) {
+            if (!item || !item->product) {
+                UI::printError("Invalid cart item detected");
+                return false;
+            }
+            
+            if (item->quantity <= 0) {
+                UI::printError("Invalid quantity in cart item");
+                return false;
+            }
+            
+            // Re-fetch product from database to get current stock
+            auto currentProduct = invManager.getProductById(item->product->getProductId());
+            if (!currentProduct) {
+                UI::printError("Product no longer exists: " + item->product->getProductName());
+                return false;
+            }
+            
+            if (!currentProduct->getIsActive()) {
+                UI::printError("Product is no longer active: " + item->product->getProductName());
+                return false;
+            }
+            
+            if (currentProduct->getStockQuantity() < item->quantity) {
+                UI::printError("Insufficient stock for: " + item->product->getProductName() + 
+                          " (Available: " + std::to_string(currentProduct->getStockQuantity()) + 
+                          ", Requested: " + std::to_string(item->quantity) + ")");
+                return false;
+            }
+            
+            // Update cart item with fresh product data (price, tax rate may have changed)
+            item->product = std::move(currentProduct);
+            item->calculateTotals();
+        }
+        
+        // Recalculate cart totals with fresh product data
+        calculateCartTotals();
+        
+        // Re-validate payment amount after cart recalculation
+        if (paymentAmount < currentSale.getTotalAmount()) {
+            UI::printError("Insufficient payment. Required: " +
+                      Utils::formatCurrency(currentSale.getTotalAmount()) +
+                      ", Provided: " + Utils::formatCurrency(paymentAmount));
+            return false;
+        }
+        
+        // Re-validate coupon if one was applied
+        if (currentSale.getDiscountType() == DiscountType::COUPON) {
+            double dummyValue;
+            DiscountType dummyType;
+            if (!validateCoupon(currentSale.getDiscountValue(), dummyValue, dummyType)) {
+                UI::printError("Coupon is no longer valid. Please remove it and try again.");
+                return false;
+            }
+        }
+        
         // Begin transaction
         try {
             db->beginTransaction();
@@ -687,10 +763,15 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             }
             
             // Insert sale items and update inventory
-            InventoryManager invManager(currentUser);
-            
+            // Note: Stock already validated before transaction, but double-check here for safety
             for (const auto& item : cart) {
-                if (!item || !item->product) continue;
+                if (!item || !item->product) {
+                    throw std::runtime_error("Invalid cart item during checkout");
+                }
+                
+                if (item->quantity <= 0) {
+                    throw std::runtime_error("Invalid quantity in cart item");
+                }
                 
                 // Insert sale item
                 std::string itemQuery = "INSERT INTO sale_items (sale_id, product_id, quantity, "
@@ -784,15 +865,18 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             
         } catch (const std::exception& e) {
             db->rollback();
-            std::cerr << "Transaction failed: " << e.what() << std::endl;
+            UI::printError("Transaction failed: " + std::string(e.what()));
+            std::cerr << "Transaction rollback: " << e.what() << std::endl; // Log for debugging
             return false;
         }
         
     } catch (const std::exception& e) {
-        std::cerr << "Error during checkout: " << e.what() << std::endl;
+        UI::printError("Error during checkout: " + std::string(e.what()));
+        std::cerr << "Checkout error: " << e.what() << std::endl; // Log for debugging
         return false;
     } catch (...) {
-        std::cerr << "Unknown error during checkout" << std::endl;
+        UI::printError("Unknown error during checkout. Please try again.");
+        std::cerr << "Unknown checkout error" << std::endl; // Log for debugging
         return false;
     }
 }
