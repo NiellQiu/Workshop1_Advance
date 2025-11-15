@@ -1300,11 +1300,12 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Daily Sales Report" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Monthly Sales Report" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Product Performance Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Business Analytics Dashboard (AI)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Sales Comparison Report (Month-over-Month)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. Business Analytics Dashboard (AI)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         
-        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 8);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 9);
         
         switch (choice) {
             case 0:

@@ -7,6 +7,7 @@
 #include <regex>
 #include <algorithm>
 #include <numeric>
+#include <cmath>
 
 ReportingModule::ReportingModule(User* user) : db(nullptr), currentUser(user) {
     try {
@@ -757,6 +758,226 @@ bool ReportingModule::hasReportPermission() const {
         
         return currentUser->hasPermission("view_reports");
     } catch (...) {
+        return false;
+    }
+}
+
+void ReportingModule::printStatisticalSummary(const std::vector<double>& data, const std::string& label) {
+    if (data.empty()) return;
+    
+    // Calculate statistics
+    double sum = std::accumulate(data.begin(), data.end(), 0.0);
+    double mean = sum / data.size();
+    
+    // Calculate median
+    std::vector<double> sortedData = data;
+    std::sort(sortedData.begin(), sortedData.end());
+    double median = 0.0;
+    if (sortedData.size() % 2 == 0) {
+        median = (sortedData[sortedData.size() / 2 - 1] + sortedData[sortedData.size() / 2]) / 2.0;
+    } else {
+        median = sortedData[sortedData.size() / 2];
+    }
+    
+    // Min and Max
+    double minVal = *std::min_element(data.begin(), data.end());
+    double maxVal = *std::max_element(data.begin(), data.end());
+    
+    // Standard Deviation
+    double variance = 0.0;
+    for (double val : data) {
+        variance += (val - mean) * (val - mean);
+    }
+    variance /= data.size();
+    double stdDev = std::sqrt(variance);
+    
+    // Growth Rate (first vs last)
+    double growthRate = 0.0;
+    if (data.size() >= 2 && data[0] != 0) {
+        growthRate = ((data.back() - data.front()) / data.front()) * 100.0;
+    }
+    
+    std::cout << "\n";
+    UI::printSectionTitle("=== STATISTICAL SUMMARY: " + label + " ===");
+    UI::printCentered("Mean: " + Utils::formatCurrency(mean));
+    UI::printCentered("Median: " + Utils::formatCurrency(median));
+    UI::printCentered("Minimum: " + Utils::formatCurrency(minVal));
+    UI::printCentered("Maximum: " + Utils::formatCurrency(maxVal));
+    UI::printCentered("Standard Deviation: " + Utils::formatCurrency(stdDev));
+    if (data.size() >= 2) {
+        std::string growthColor = growthRate >= 0 ? UI::COLOR_BRIGHT_GREEN : UI::COLOR_BRIGHT_RED;
+        UI::printCentered("Growth Rate: " + growthColor + 
+                         std::to_string(std::fixed) + std::to_string(static_cast<int>(growthRate * 10) / 10.0) + 
+                         "%" + UI::COLOR_RESET);
+    }
+    std::cout << "\n";
+}
+
+bool ReportingModule::generateSalesComparisonReport(int month, int year) {
+    try {
+        if (!hasReportPermission()) {
+            UI::printError("Permission denied");
+            return false;
+        }
+        
+        if (month < 1 || month > 12 || year < 2000 || year > 2100) {
+            UI::printError("Invalid month or year");
+            return false;
+        }
+        
+        if (!db || !db->isConnected()) {
+            UI::printError("Database not connected");
+            return false;
+        }
+        
+        // Advanced SQL: Subqueries, CASE statements, UNION
+        // Compare current month with previous month
+        int prevMonth = month - 1;
+        int prevYear = year;
+        if (prevMonth < 1) {
+            prevMonth = 12;
+            prevYear = year - 1;
+        }
+        
+        std::string query = 
+            "SELECT "
+            "  'Current Month' as period, "
+            "  COUNT(*) as total_sales, "
+            "  SUM(total_amount) as total_revenue, "
+            "  AVG(total_amount) as avg_sale, "
+            "  SUM(discount_amount) as total_discounts, "
+            "  SUM(tax_amount) as total_tax "
+            "FROM sales "
+            "WHERE MONTH(created_at) = ? AND YEAR(created_at) = ? "
+            "  AND sale_status = 'COMPLETED' "
+            "UNION ALL "
+            "SELECT "
+            "  'Previous Month' as period, "
+            "  COUNT(*) as total_sales, "
+            "  SUM(total_amount) as total_revenue, "
+            "  AVG(total_amount) as avg_sale, "
+            "  SUM(discount_amount) as total_discounts, "
+            "  SUM(tax_amount) as total_tax "
+            "FROM sales "
+            "WHERE MONTH(created_at) = ? AND YEAR(created_at) = ? "
+            "  AND sale_status = 'COMPLETED'";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            return false;
+        }
+        
+        pstmt->setInt(1, month);
+        pstmt->setInt(2, year);
+        pstmt->setInt(3, prevMonth);
+        pstmt->setInt(4, prevYear);
+        
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        
+        std::vector<std::string> headers = {"Period", "Sales Count", "Total Revenue", "Avg Sale", "Discounts", "Tax"};
+        std::vector<int> widths = {15, 12, 15, 12, 12, 12};
+        
+        UI::printHeaderForTable("SALES COMPARISON REPORT", widths);
+        UI::printCentered("Current: " + std::to_string(month) + "/" + std::to_string(year) + 
+                         " vs Previous: " + std::to_string(prevMonth) + "/" + std::to_string(prevYear));
+        std::cout << std::endl;
+        Utils::printTableHeader(headers, widths);
+        
+        double currentRevenue = 0.0, prevRevenue = 0.0;
+        int currentSales = 0, prevSales = 0;
+        
+        while (res && res->next()) {
+            std::string period = res->getString("period");
+            double revenue = res->getDouble("total_revenue");
+            int sales = res->getInt("total_sales");
+            
+            if (period == "Current Month") {
+                currentRevenue = revenue;
+                currentSales = sales;
+            } else {
+                prevRevenue = revenue;
+                prevSales = sales;
+            }
+            
+            std::vector<std::string> row = {
+                period,
+                std::to_string(sales),
+                Utils::formatCurrency(revenue),
+                Utils::formatCurrency(res->getDouble("avg_sale")),
+                Utils::formatCurrency(res->getDouble("total_discounts")),
+                Utils::formatCurrency(res->getDouble("total_tax"))
+            };
+            
+            Utils::printTableRow(row, widths);
+        }
+        
+        Utils::printSeparator(widths);
+        
+        // Calculate percentage change using CASE statement in SQL
+        std::string comparisonQuery = 
+            "SELECT "
+            "  CASE "
+            "    WHEN prev.total_revenue = 0 THEN 0 "
+            "    ELSE ((curr.total_revenue - prev.total_revenue) / prev.total_revenue * 100) "
+            "  END as revenue_change_pct, "
+            "  CASE "
+            "    WHEN prev.total_sales = 0 THEN 0 "
+            "    ELSE ((curr.total_sales - prev.total_sales) / prev.total_sales * 100) "
+            "  END as sales_change_pct "
+            "FROM ("
+            "  SELECT COUNT(*) as total_sales, SUM(total_amount) as total_revenue "
+            "  FROM sales "
+            "  WHERE MONTH(created_at) = ? AND YEAR(created_at) = ? "
+            "    AND sale_status = 'COMPLETED'"
+            ") curr, "
+            "("
+            "  SELECT COUNT(*) as total_sales, SUM(total_amount) as total_revenue "
+            "  FROM sales "
+            "  WHERE MONTH(created_at) = ? AND YEAR(created_at) = ? "
+            "    AND sale_status = 'COMPLETED'"
+            ") prev";
+        
+        auto pstmt2 = db->prepareStatement(comparisonQuery);
+        if (pstmt2) {
+            pstmt2->setInt(1, month);
+            pstmt2->setInt(2, year);
+            pstmt2->setInt(3, prevMonth);
+            pstmt2->setInt(4, prevYear);
+            
+            std::unique_ptr<sql::ResultSet> res2(pstmt2->executeQuery());
+            
+            if (res2 && res2->next()) {
+                double revenueChange = res2->getDouble("revenue_change_pct");
+                double salesChange = res2->getDouble("sales_change_pct");
+                
+                std::cout << "\n";
+                UI::printSectionTitle("=== COMPARISON ANALYSIS ===");
+                
+                std::string revenueColor = revenueChange >= 0 ? UI::COLOR_BRIGHT_GREEN : UI::COLOR_BRIGHT_RED;
+                std::string salesColor = salesChange >= 0 ? UI::COLOR_BRIGHT_GREEN : UI::COLOR_BRIGHT_RED;
+                
+                UI::printCentered("Revenue Change: " + revenueColor + 
+                                 std::to_string(std::fixed) + std::to_string(static_cast<int>(revenueChange * 10) / 10.0) + 
+                                 "%" + UI::COLOR_RESET);
+                UI::printCentered("Sales Count Change: " + salesColor + 
+                                 std::to_string(std::fixed) + std::to_string(static_cast<int>(salesChange * 10) / 10.0) + 
+                                 "%" + UI::COLOR_RESET);
+                
+                if (prevRevenue > 0) {
+                    double absoluteChange = currentRevenue - prevRevenue;
+                    UI::printCentered("Absolute Revenue Change: " + 
+                                     (absoluteChange >= 0 ? "+" : "") + Utils::formatCurrency(absoluteChange));
+                }
+            }
+        }
+        
+        return true;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Error generating sales comparison report" << std::endl;
         return false;
     }
 }

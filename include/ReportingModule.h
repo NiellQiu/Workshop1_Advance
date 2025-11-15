@@ -104,6 +104,17 @@ public:
     bool exportToText(const std::string& content, const std::string& filename);
     
     /**
+     * Generate sales comparison report (month-over-month)
+     * Uses advanced SQL: subqueries, CASE statements, UNION
+     */
+    bool generateSalesComparisonReport(int month, int year);
+    
+    /**
+     * Calculate statistical summary from revenue data
+     */
+    void printStatisticalSummary(const std::vector<double>& revenues, const std::string& label);
+    
+    /**
      * Display report on console
      */
     void displayReport(const std::string& title, 
