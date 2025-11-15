@@ -123,11 +123,13 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
             std::cout << std::endl;
             Utils::printTableHeader(headers, widths);
             
-            // Re-execute query for table display
-            pstmt->setString(1, startDate);
-            pstmt->setString(2, endDate);
-            std::unique_ptr<sql::ResultSet> res2(pstmt->executeQuery());
-            
+            // Re-execute query for table display - need to recreate pstmt
+            auto pstmt2 = db->prepareStatement(query);
+            if (pstmt2) {
+                pstmt2->setString(1, startDate);
+                pstmt2->setString(2, endDate);
+                std::unique_ptr<sql::ResultSet> res2(pstmt2->executeQuery());
+                
                 while (res2 && res2->next()) {
                     double revenue = res2->getDouble("total_revenue");
                     double discounts = res2->getDouble("total_discounts");
@@ -399,25 +401,28 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
             std::cout << std::endl;
             Utils::printTableHeader(headers, widths);
             
-            // Re-execute for table
-            pstmt->setString(1, startDate);
-            pstmt->setString(2, endDate);
-            std::unique_ptr<sql::ResultSet> res2(pstmt->executeQuery());
-            
-            while (res2 && res2->next()) {
-                std::vector<std::string> row = {
-                    std::to_string(res2->getInt("user_id")),
-                    res2->getString("full_name"),
-                    res2->getString("role"),
-                    std::to_string(res2->getInt("total_sales")),
-                    Utils::formatCurrency(res2->getDouble("total_revenue")),
-                    Utils::formatCurrency(res2->getDouble("avg_sale_value"))
-                };
-                Utils::printTableRow(row, widths);
+            // Re-execute for table - need to recreate pstmt
+            auto pstmt2 = db->prepareStatement(query);
+            if (pstmt2) {
+                pstmt2->setString(1, startDate);
+                pstmt2->setString(2, endDate);
+                std::unique_ptr<sql::ResultSet> res2(pstmt2->executeQuery());
+                
+                while (res2 && res2->next()) {
+                    std::vector<std::string> row = {
+                        std::to_string(res2->getInt("user_id")),
+                        res2->getString("full_name"),
+                        res2->getString("role"),
+                        std::to_string(res2->getInt("total_sales")),
+                        Utils::formatCurrency(res2->getDouble("total_revenue")),
+                        Utils::formatCurrency(res2->getDouble("avg_sale_value"))
+                    };
+                    Utils::printTableRow(row, widths);
+                }
+                
+                Utils::printSeparator(widths);
+                std::cout << "\n";
             }
-            
-            Utils::printSeparator(widths);
-            std::cout << "\n";
         }
         
         if (viewType == 2 || viewType == 3) {
