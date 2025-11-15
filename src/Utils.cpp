@@ -825,13 +825,13 @@ void printBarChart(const std::string& label, double value, double maxValue, int 
     if (barLength < 0) barLength = 0;
     if (barLength > width) barLength = width;
     
-    std::string bar(barLength, '█');
-    std::string empty(width - barLength, '░');
+    std::string bar(barLength, static_cast<char>(0x2588)); // Full block █
+    std::string empty(width - barLength, static_cast<char>(0x2591)); // Light shade ░
     
     std::string leftPad = UI::getLeftPadding(50);
     std::cout << leftPad << std::left << std::setw(15) << label 
               << " " << UI::COLOR_BRIGHT_CYAN << bar << UI::COLOR_RESET 
-              << empty << " " << UI::formatCurrency(value) << std::endl;
+              << empty << " " << Utils::formatCurrency(value) << std::endl;
 }
 
 void printHorizontalBarChart(const std::vector<std::pair<std::string, double>>& data, const std::string& title, int maxWidth) {
@@ -873,11 +873,11 @@ void printLineGraph(const std::vector<double>& values, const std::vector<std::st
     // Print graph from top to bottom
     for (int row = height; row >= 0; row--) {
         double threshold = minVal + (range * row / height);
-        std::cout << leftPad << std::right << std::setw(8) << UI::formatCurrency(threshold) << " |";
+        std::cout << leftPad << std::right << std::setw(8) << Utils::formatCurrency(threshold) << " |";
         
         for (size_t i = 0; i < values.size(); i++) {
             if (values[i] >= threshold) {
-                std::cout << UI::COLOR_BRIGHT_GREEN << "█" << UI::COLOR_RESET;
+                std::cout << UI::COLOR_BRIGHT_GREEN << static_cast<char>(0x2588) << UI::COLOR_RESET; // Full block █
             } else {
                 std::cout << " ";
             }
@@ -909,8 +909,8 @@ void printPercentageBar(const std::string& label, double percentage, double valu
     if (barLength < 0) barLength = 0;
     if (barLength > width) barLength = width;
     
-    std::string bar(barLength, '█');
-    std::string empty(width - barLength, '░');
+    std::string bar(barLength, static_cast<char>(0x2588)); // Full block █
+    std::string empty(width - barLength, static_cast<char>(0x2591)); // Light shade ░
     
     std::string leftPad = UI::getLeftPadding(50);
     std::string color = percentage >= 70 ? UI::COLOR_BRIGHT_GREEN : 
@@ -919,7 +919,7 @@ void printPercentageBar(const std::string& label, double percentage, double valu
     std::cout << leftPad << std::left << std::setw(20) << label 
               << " [" << color << bar << UI::COLOR_RESET << empty << "] "
               << std::fixed << std::setprecision(1) << percentage << "% "
-              << "(" << UI::formatCurrency(value) << ")" << std::endl;
+              << "(" << Utils::formatCurrency(value) << ")" << std::endl;
 }
 
 void printVerticalHistogram(const std::vector<std::pair<std::string, int>>& data, const std::string& title, int maxHeight) {
@@ -947,7 +947,7 @@ void printVerticalHistogram(const std::vector<std::pair<std::string, int>>& data
         for (const auto& item : data) {
             int barHeight = (item.second * maxHeight) / maxValue;
             if (barHeight >= row) {
-                std::cout << UI::COLOR_BRIGHT_CYAN << "█" << UI::COLOR_RESET;
+                std::cout << UI::COLOR_BRIGHT_CYAN << static_cast<char>(0x2588) << UI::COLOR_RESET; // Full block █
             } else {
                 std::cout << " ";
             }
