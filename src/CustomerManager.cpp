@@ -615,7 +615,11 @@ std::vector<Customer> CustomerManager::getCustomersNeedingAttention() {
 
 void CustomerManager::displaySegmentStatistics() {
     try {
+        // Auto-update segments before displaying statistics
+        autoUpdateAllSegments();
+        
         UI::printHeader("CUSTOMER SEGMENT STATISTICS", 60);
+        std::cout << "\n";
         
         std::string query = 
             "SELECT customer_segment, "
@@ -643,19 +647,20 @@ void CustomerManager::displaySegmentStatistics() {
             else if (segment == "At-Risk") icon = "[!]";
             else icon = "  ";
             
-            std::cout << "\n" << icon << " " << segment << " Segment:" << std::endl;
-            std::cout << "   Customers: " << count << std::endl;
-            std::cout << "   Total Revenue: $" << std::fixed << std::setprecision(2) << revenue << std::endl;
-            std::cout << "   Avg per Customer: $" << std::fixed << std::setprecision(2) << avg << std::endl;
+            UI::printCentered(icon + " " + segment + " Segment:");
+            UI::printCentered("Customers: " + std::to_string(count));
+            UI::printCentered("Total Revenue: " + Utils::formatCurrency(revenue));
+            UI::printCentered("Avg per Customer: " + Utils::formatCurrency(avg));
+            std::cout << "\n";
             
             grandTotal += revenue;
             grandCount += count;
         }
         
-        std::cout << "\n" << std::string(50, '=') << std::endl;
-        std::cout << "TOTAL: " << grandCount << " customers | $" 
-                  << std::fixed << std::setprecision(2) << grandTotal << " revenue" << std::endl;
-        std::cout << std::string(50, '=') << "\n" << std::endl;
+        UI::printLine('=', 60);
+        UI::printCentered("TOTAL: " + std::to_string(grandCount) + " customers | " + Utils::formatCurrency(grandTotal) + " revenue");
+        UI::printLine('=', 60);
+        std::cout << "\n";
         
     } catch (sql::SQLException& e) {
         std::cerr << "Error displaying statistics: " << e.what() << std::endl;

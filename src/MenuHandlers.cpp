@@ -675,13 +675,12 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. View Customer Details & History" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Add Customer Remark/Note" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. View by Segment (VIP, Premium, etc.)" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Auto-Update All Segments" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. View Segment Statistics" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Customers Needing Attention" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. View Segment Statistics" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. Customers Needing Attention" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         
-        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 9);
         
         switch (choice) {
             case 0:
@@ -888,33 +887,12 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             
             case 8: {
                 Utils::clearScreen();
-                UI::printSectionTitle("=== Auto-Update All Customer Segments ===");
-                UI::printInfo("This will automatically update customer segments based on:");
-                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "  - VIP: $20,000+ total spending" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "  - Premium: $5,000-$19,999 spending" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "  - Regular: $500-$4,999 spending" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "  - At-Risk: No purchase in 90+ days" << UI::COLOR_RESET << std::endl;
-                UI::printInfo("Remarks will be auto-generated for each customer.");
-                
-                std::string confirm = getInput("Proceed? (yes/no): ");
-                if (confirm == "yes" || confirm == "y" || confirm == "YES") {
-                    int updated = customerManager.autoUpdateAllSegments();
-                    UI::printSuccess("Done! " + std::to_string(updated) + " customers updated.");
-                } else {
-                    UI::printInfo("Cancelled.");
-                }
-                Utils::pause();
-                break;
-            }
-            
-            case 9: {
-                Utils::clearScreen();
                 customerManager.displaySegmentStatistics();
                 Utils::pause();
                 break;
             }
             
-            case 10: {
+            case 9: {
                 Utils::clearScreen();
                 UI::printSectionTitle("=== Customers Needing Attention ===");
                 UI::printInfo("Showing At-Risk customers and New customers without 2nd purchase:");
@@ -1319,6 +1297,25 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 reportingModule.generateSalesSummary(startDate, endDate);
+                
+                // Export option
+                std::cout << "\n";
+                UI::printInfo("Export this report?");
+                int exportChoice = getIntInput("1. Export to CSV  2. Export to Text  0. Skip: ", 0, 2);
+                if (exportChoice == 1) {
+                    std::string filename = "sales_summary_" + startDate + "_to_" + endDate + ".csv";
+                    std::string query = "SELECT DATE(created_at) as sale_date, COUNT(*) as total_sales, "
+                                      "SUM(total_amount) as total_revenue, SUM(discount_amount) as total_discounts, "
+                                      "SUM(tax_amount) as total_tax, AVG(total_amount) as avg_sale "
+                                      "FROM sales WHERE DATE(created_at) BETWEEN '" + startDate + 
+                                      "' AND '" + endDate + "' AND sale_status = 'COMPLETED' "
+                                      "GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
+                    reportingModule.exportToCSV(query, filename);
+                } else if (exportChoice == 2) {
+                    std::string filename = "sales_summary_" + startDate + "_to_" + endDate + ".txt";
+                    reportingModule.exportToText("Sales Summary Report: " + startDate + " to " + endDate, filename);
+                }
+                
                 Utils::pause();
                 break;
             }
