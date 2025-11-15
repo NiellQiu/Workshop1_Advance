@@ -220,7 +220,8 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 std::cout << "\n";
                 
                 UI::printSectionTitle("=== Reset User Password ===");
-                UI::printWarning("SECURITY: You must verify your own password to reset another user's password");
+                UI::printWarning("SECURITY: You must enter the TARGET USER's current password to reset it");
+                UI::printTip("Even as an admin, you need the account owner's current password for security");
                 std::cout << "\n";
                 
                 UI::printInfo("Enter ID number from the list above (or 0 to cancel)");
@@ -249,16 +250,25 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 std::cout << "\n";
                 UI::printSectionTitle("=== Security Verification ===");
                 UI::printInfo("Target User: " + targetUser->getUsername() + " (" + targetUser->getFullName() + ")");
-                UI::printWarning("You must enter YOUR OWN password to authorize this reset");
-                std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Your Password (for verification): " << UI::COLOR_RESET;
-                std::string adminPassword = Utils::getPasswordInput();
+                UI::printWarning("SECURITY: You must enter the TARGET USER's current password to reset it");
+                UI::printTip("This ensures only authorized personnel with the account password can reset it");
+                std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Target User's Current Password: " << UI::COLOR_RESET;
+                std::string targetUserPassword = Utils::getPasswordInput();
                 std::cout << std::endl;
                 
-                // Verify admin's password
+                // Get target user's password hash from database
+                std::string targetUserHash = userManager.getUserPasswordHash(userId);
+                if (targetUserHash.empty()) {
+                    UI::printError("Failed to retrieve user's password information. Password reset cancelled.");
+                    Utils::pause();
+                    break;
+                }
+                
+                // Verify target user's current password
                 AuthManager authManager;
-                if (!authManager.verifyPassword(adminPassword, userManager.getCurrentUser()->getPasswordHash())) {
-                    UI::printError("Your password is incorrect. Password reset cancelled.");
-                    UI::printWarning("This action requires your password for security.");
+                if (!authManager.verifyPassword(targetUserPassword, targetUserHash)) {
+                    UI::printError("The target user's current password is incorrect. Password reset cancelled.");
+                    UI::printWarning("You must know the account's current password to reset it.");
                     Utils::pause();
                     break;
                 }

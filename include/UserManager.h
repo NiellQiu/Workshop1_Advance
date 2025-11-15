@@ -54,6 +54,11 @@ public:
     std::unique_ptr<User> getUserById(int userId);
     
     /**
+     * Get password hash for a user (for verification purposes)
+     */
+    std::string getUserPasswordHash(int userId);
+    
+    /**
      * Get user by username
      */
     std::unique_ptr<User> getUserByUsername(const std::string& username);

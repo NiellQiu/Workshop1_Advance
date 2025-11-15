@@ -399,6 +399,40 @@ std::unique_ptr<User> UserManager::getUserById(int userId) {
     }
 }
 
+std::string UserManager::getUserPasswordHash(int userId) {
+    try {
+        if (userId <= 0) {
+            return "";
+        }
+        
+        if (!db || !db->isConnected()) {
+            return "";
+        }
+        
+        std::string query = "SELECT password_hash FROM users WHERE user_id = ?";
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            return "";
+        }
+        
+        pstmt->setInt(1, userId);
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        
+        if (!res || !res->next()) {
+            return "";
+        }
+        
+        return res->getString("password_hash");
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error getting password hash: " << e.what() << std::endl;
+        return "";
+    } catch (...) {
+        std::cerr << "Error getting password hash" << std::endl;
+        return "";
+    }
+}
+
 std::unique_ptr<User> UserManager::getUserByUsername(const std::string& username) {
     try {
         if (!Utils::isValidUsername(username)) {
