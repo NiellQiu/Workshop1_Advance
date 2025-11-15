@@ -173,7 +173,7 @@ bool ReportingModule::generateInventoryReport() {
                           "p.stock_quantity, "
                           "p.reorder_level, "
                           "(p.price * p.stock_quantity) as inventory_value, "
-                          "((p.price - p.cost) / p.price * 100) as profit_margin "
+                          "CASE WHEN p.price > 0 THEN ((p.price - p.cost) / p.price * 100) ELSE 0 END as profit_margin "
                           "FROM products p "
                           "LEFT JOIN categories c ON p.category_id = c.category_id "
                           "WHERE p.is_active = TRUE "
@@ -318,8 +318,8 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
                           "u.full_name, "
                           "u.role, "
                           "COUNT(s.sale_id) as total_sales, "
-                          "SUM(s.total_amount) as total_revenue, "
-                          "AVG(s.total_amount) as avg_sale_value "
+                          "COALESCE(SUM(s.total_amount), 0) as total_revenue, "
+                          "COALESCE(AVG(s.total_amount), 0) as avg_sale_value "
                           "FROM users u "
                           "LEFT JOIN sales s ON u.user_id = s.user_id "
                           "  AND DATE(s.created_at) BETWEEN ? AND ? "
@@ -350,15 +350,21 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
         
         while (res && res->next()) {
             double revenue = res->getDouble("total_revenue");
-            revenues.push_back(revenue);
+            double avgSale = res->getDouble("avg_sale_value");
+            int salesCount = res->getInt("total_sales");
+            
+            // Only add to statistical analysis if employee has sales
+            if (salesCount > 0 && revenue > 0) {
+                revenues.push_back(revenue);
+            }
             
             std::vector<std::string> row = {
                 std::to_string(res->getInt("user_id")),
                 res->getString("full_name"),
                 res->getString("role"),
-                std::to_string(res->getInt("total_sales")),
+                std::to_string(salesCount),
                 Utils::formatCurrency(revenue),
-                Utils::formatCurrency(res->getDouble("avg_sale_value"))
+                salesCount > 0 ? Utils::formatCurrency(avgSale) : "N/A"
             };
             
             Utils::printTableRow(row, widths);
