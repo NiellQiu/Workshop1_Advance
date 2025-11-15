@@ -237,20 +237,20 @@ INSERT INTO products (barcode, product_name, description, category_id, price, co
 -- Insert customers (ID order: 1-10)
 INSERT INTO customers (name, email, phone, customer_segment, total_purchases, loyalty_points, last_purchase_date) VALUES
 -- ID 1-2: VIP customers
-('Sarah Johnson', 'sarah.j@email.com', '555-0101', 'VIP', 52000.00, 5200, '2025-11-28'),
-('Michael Chen', 'michael.c@email.com', '555-0102', 'VIP', 45000.00, 4500, '2025-11-25'),
+('Sarah Johnson', 'sarah.j@email.com', '555-0101', 'VIP', 52000.00, 5200, '2025-11-01'),
+('Michael Chen', 'michael.c@email.com', '555-0102', 'VIP', 45000.00, 4500, '2025-11-02'),
 
 -- ID 3-4: Premium customers
-('Emma Wilson', 'emma.w@email.com', '555-0103', 'Premium', 22000.00, 2200, '2025-11-20'),
-('James Brown', 'james.b@email.com', '555-0104', 'Premium', 18000.00, 1800, '2025-11-15'),
+('Emma Wilson', 'emma.w@email.com', '555-0103', 'Premium', 22000.00, 2200, '2025-10-28'),
+('James Brown', 'james.b@email.com', '555-0104', 'Premium', 18000.00, 1800, '2025-11-05'),
 
 -- ID 5-6: Regular customers
-('Lisa Anderson', 'lisa.a@email.com', '555-0105', 'Regular', 10000.00, 1000, '2025-11-10'),
-('David Lee', 'david.l@email.com', '555-0106', 'Regular', 8500.00, 850, '2025-11-05'),
+('Lisa Anderson', 'lisa.a@email.com', '555-0105', 'Regular', 10000.00, 1000, '2025-11-08'),
+('David Lee', 'david.l@email.com', '555-0106', 'Regular', 8500.00, 850, '2025-11-10'),
 
 -- ID 7-8: New customers
-('Maria Garcia', 'maria.g@email.com', '555-0107', 'New', 1500.00, 150, '2025-11-28'),
-('John Smith', 'john.s@email.com', '555-0108', 'New', 1200.00, 120, '2025-11-22'),
+('Maria Garcia', 'maria.g@email.com', '555-0107', 'New', 1500.00, 150, '2025-09-22'),
+('John Smith', 'john.s@email.com', '555-0108', 'New', 1200.00, 120, '2025-10-20'),
 
 -- ID 9-10: At-Risk customers
 ('Patricia Taylor', 'patricia.t@email.com', '555-0109', 'At-Risk', 5000.00, 500, '2025-08-15'),
@@ -278,12 +278,13 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 1;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 6;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(1, 'SALE', -1, 15, 14, 3, 'Sale #SALE-2025-001'),
-(6, 'SALE', -1, 50, 49, 3, 'Sale #SALE-2025-001');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(1, 'SALE', -1, 15, 14, 3, 'Sale #SALE-2025-001', '2025-09-05 14:30:00'),
+(6, 'SALE', -1, 50, 49, 3, 'Sale #SALE-2025-001', '2025-09-05 14:30:00');
 
 UPDATE customers SET total_purchases = total_purchases + 5973.10, loyalty_points = loyalty_points + 597, last_purchase_date = '2025-09-05' WHERE customer_id = 1;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (1, 597, 'EARNED', @sale_id_1, 'Purchase on 2025-09-05');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-001 for customer Sarah Johnson', TRUE);
 
 -- Sale 2: September 12, 2025 - Customer 3 (Emma Wilson) - Premium
 -- Products: Dior Book Tote (2) + J'adore Perfume (7)
@@ -298,12 +299,13 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 2;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 7;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(2, 'SALE', -1, 20, 19, 2, 'Sale #SALE-2025-002'),
-(7, 'SALE', -1, 55, 54, 2, 'Sale #SALE-2025-002');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(2, 'SALE', -1, 20, 19, 2, 'Sale #SALE-2025-002', '2025-09-12 11:15:00'),
+(7, 'SALE', -1, 55, 54, 2, 'Sale #SALE-2025-002', '2025-09-12 11:15:00');
 
 UPDATE customers SET total_purchases = total_purchases + 3545.70, loyalty_points = loyalty_points + 355, last_purchase_date = '2025-09-12' WHERE customer_id = 3;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (3, 355, 'EARNED', @sale_id_2, 'Purchase on 2025-09-12');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-002 for customer Emma Wilson', TRUE);
 
 -- Sale 3: September 18, 2025 - Customer 5 (Lisa Anderson) - Regular
 -- Products: Dior Saddle Bag (3) + Silk Scarf (11)
@@ -318,12 +320,13 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 3;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 11;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(3, 'SALE', -1, 18, 17, 3, 'Sale #SALE-2025-003'),
-(11, 'SALE', -1, 30, 29, 3, 'Sale #SALE-2025-003');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(3, 'SALE', -1, 18, 17, 3, 'Sale #SALE-2025-003', '2025-09-18 16:45:00'),
+(11, 'SALE', -1, 30, 29, 3, 'Sale #SALE-2025-003', '2025-09-18 16:45:00');
 
 UPDATE customers SET total_purchases = total_purchases + 4579.20, loyalty_points = loyalty_points + 458, last_purchase_date = '2025-09-18' WHERE customer_id = 5;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (5, 458, 'EARNED', @sale_id_3, 'Purchase on 2025-09-18');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-003 for customer Lisa Anderson', TRUE);
 
 -- Sale 4: September 22, 2025 - Customer 7 (Maria Garcia) - New
 -- Products: Dior Bobby Bag (4) + Sauvage Perfume (8)
@@ -338,12 +341,13 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 4;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 8;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(4, 'SALE', -1, 25, 24, 2, 'Sale #SALE-2025-004'),
-(8, 'SALE', -1, 60, 59, 2, 'Sale #SALE-2025-004');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(4, 'SALE', -1, 25, 24, 2, 'Sale #SALE-2025-004', '2025-09-22 10:20:00'),
+(8, 'SALE', -1, 60, 59, 2, 'Sale #SALE-2025-004', '2025-09-22 10:20:00');
 
 UPDATE customers SET total_purchases = total_purchases + 3201.20, loyalty_points = loyalty_points + 320, last_purchase_date = '2025-09-22' WHERE customer_id = 7;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (7, 320, 'EARNED', @sale_id_4, 'Purchase on 2025-09-22');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-004 for customer Maria Garcia', TRUE);
 
 -- Sale 5: September 28, 2025 - Customer 2 (Michael Chen) - VIP
 -- Products: Dior Caro Bag (5) + Dior Logo Belt (12) + Sunglasses (13)
@@ -360,13 +364,14 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 5;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 12;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 13;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(5, 'SALE', -1, 12, 11, 3, 'Sale #SALE-2025-005'),
-(12, 'SALE', -1, 25, 24, 3, 'Sale #SALE-2025-005'),
-(13, 'SALE', -1, 35, 34, 3, 'Sale #SALE-2025-005');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(5, 'SALE', -1, 12, 11, 3, 'Sale #SALE-2025-005', '2025-09-28 15:30:00'),
+(12, 'SALE', -1, 25, 24, 3, 'Sale #SALE-2025-005', '2025-09-28 15:30:00'),
+(13, 'SALE', -1, 35, 34, 3, 'Sale #SALE-2025-005', '2025-09-28 15:30:00');
 
 UPDATE customers SET total_purchases = total_purchases + 5549.10, loyalty_points = loyalty_points + 555, last_purchase_date = '2025-09-28' WHERE customer_id = 2;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (2, 555, 'EARNED', @sale_id_5, 'Purchase on 2025-09-28');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-005 for customer Michael Chen', TRUE);
 
 -- ═══════════════════════════════════════════════════════════════════
 -- OCTOBER 2025 - 5 Sales
@@ -387,13 +392,14 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 9;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 10;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 11;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(9, 'SALE', -1, 45, 44, 2, 'Sale #SALE-2025-006'),
-(10, 'SALE', -1, 48, 47, 2, 'Sale #SALE-2025-006'),
-(11, 'SALE', -1, 29, 28, 2, 'Sale #SALE-2025-006');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(9, 'SALE', -1, 45, 44, 2, 'Sale #SALE-2025-006', '2025-10-03 13:20:00'),
+(10, 'SALE', -1, 48, 47, 2, 'Sale #SALE-2025-006', '2025-10-03 13:20:00'),
+(11, 'SALE', -1, 29, 28, 2, 'Sale #SALE-2025-006', '2025-10-03 13:20:00');
 
 UPDATE customers SET total_purchases = total_purchases + 1118.30, loyalty_points = loyalty_points + 112, last_purchase_date = '2025-10-03' WHERE customer_id = 4;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (4, 112, 'EARNED', @sale_id_6, 'Purchase on 2025-10-03');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-006 for customer James Brown', TRUE);
 
 -- Sale 7: October 10, 2025 - Customer 1 (Sarah Johnson) - VIP
 -- Products: Dior Silk Dress (14) + Cashmere Sweater (15)
@@ -408,12 +414,13 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 14;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 15;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(14, 'SALE', -1, 10, 9, 3, 'Sale #SALE-2025-007'),
-(15, 'SALE', -1, 20, 19, 3, 'Sale #SALE-2025-007');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(14, 'SALE', -1, 10, 9, 3, 'Sale #SALE-2025-007', '2025-10-10 14:15:00'),
+(15, 'SALE', -1, 20, 19, 3, 'Sale #SALE-2025-007', '2025-10-10 14:15:00');
 
 UPDATE customers SET total_purchases = total_purchases + 5618.00, loyalty_points = loyalty_points + 562, last_purchase_date = '2025-10-10' WHERE customer_id = 1;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (1, 562, 'EARNED', @sale_id_7, 'Purchase on 2025-10-10');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-007 for customer Sarah Johnson', TRUE);
 
 -- Sale 8: October 15, 2025 - Customer 6 (David Lee) - Regular
 -- Products: Dior Book Tote (2) + Miss Dior Perfume (6)
@@ -428,12 +435,13 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 2;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 6;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(2, 'SALE', -1, 19, 18, 2, 'Sale #SALE-2025-008'),
-(6, 'SALE', -1, 49, 48, 2, 'Sale #SALE-2025-008');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(2, 'SALE', -1, 19, 18, 2, 'Sale #SALE-2025-008', '2025-10-15 11:45:00'),
+(6, 'SALE', -1, 49, 48, 2, 'Sale #SALE-2025-008', '2025-10-15 11:45:00');
 
 UPDATE customers SET total_purchases = total_purchases + 3535.10, loyalty_points = loyalty_points + 354, last_purchase_date = '2025-10-15' WHERE customer_id = 6;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (6, 354, 'EARNED', @sale_id_8, 'Purchase on 2025-10-15');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-008 for customer David Lee', TRUE);
 
 -- Sale 9: October 20, 2025 - Customer 8 (John Smith) - New
 -- Products: Dior Bobby Bag (4) + J'adore Perfume (7) + Belt (12)
@@ -450,13 +458,14 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 4;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 7;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 12;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(4, 'SALE', -1, 24, 23, 3, 'Sale #SALE-2025-009'),
-(7, 'SALE', -1, 54, 53, 3, 'Sale #SALE-2025-009'),
-(12, 'SALE', -1, 24, 23, 3, 'Sale #SALE-2025-009');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(4, 'SALE', -1, 24, 23, 3, 'Sale #SALE-2025-009', '2025-10-20 16:30:00'),
+(7, 'SALE', -1, 54, 53, 3, 'Sale #SALE-2025-009', '2025-10-20 16:30:00'),
+(12, 'SALE', -1, 24, 23, 3, 'Sale #SALE-2025-009', '2025-10-20 16:30:00');
 
 UPDATE customers SET total_purchases = total_purchases + 3810.70, loyalty_points = loyalty_points + 381, last_purchase_date = '2025-10-20' WHERE customer_id = 8;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (8, 381, 'EARNED', @sale_id_9, 'Purchase on 2025-10-20');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-009 for customer John Smith', TRUE);
 
 -- Sale 10: October 28, 2025 - Customer 3 (Emma Wilson) - Premium
 -- Products: Dior Saddle Bag (3) + Sunglasses (13)
@@ -471,12 +480,13 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 3;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 13;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(3, 'SALE', -1, 17, 16, 2, 'Sale #SALE-2025-010'),
-(13, 'SALE', -1, 34, 33, 2, 'Sale #SALE-2025-010');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(3, 'SALE', -1, 17, 16, 2, 'Sale #SALE-2025-010', '2025-10-28 12:00:00'),
+(13, 'SALE', -1, 34, 33, 2, 'Sale #SALE-2025-010', '2025-10-28 12:00:00');
 
 UPDATE customers SET total_purchases = total_purchases + 4648.10, loyalty_points = loyalty_points + 465, last_purchase_date = '2025-10-28' WHERE customer_id = 3;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (3, 465, 'EARNED', @sale_id_10, 'Purchase on 2025-10-28');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-010 for customer Emma Wilson', TRUE);
 
 -- ═══════════════════════════════════════════════════════════════════
 -- NOVEMBER 2025 - 5 Sales
@@ -495,12 +505,13 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 1;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 5;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(1, 'SALE', -1, 14, 13, 3, 'Sale #SALE-2025-011'),
-(5, 'SALE', -1, 11, 10, 3, 'Sale #SALE-2025-011');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(1, 'SALE', -1, 14, 13, 3, 'Sale #SALE-2025-011', '2025-11-02 15:20:00'),
+(5, 'SALE', -1, 11, 10, 3, 'Sale #SALE-2025-011', '2025-11-02 15:20:00');
 
 UPDATE customers SET total_purchases = total_purchases + 10282.00, loyalty_points = loyalty_points + 1028, last_purchase_date = '2025-11-02' WHERE customer_id = 2;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (2, 1028, 'EARNED', @sale_id_11, 'Purchase on 2025-11-02');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-011 for customer Michael Chen', TRUE);
 
 -- Sale 12: November 8, 2025 - Customer 5 (Lisa Anderson) - Regular
 -- Products: Dior Book Tote (2) + Sauvage Perfume (8) + Scarf (11)
@@ -517,18 +528,19 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 2;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 8;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 11;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(2, 'SALE', -1, 18, 17, 2, 'Sale #SALE-2025-012'),
-(8, 'SALE', -1, 59, 58, 2, 'Sale #SALE-2025-012'),
-(11, 'SALE', -1, 28, 27, 2, 'Sale #SALE-2025-012');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(2, 'SALE', -1, 18, 17, 2, 'Sale #SALE-2025-012', '2025-11-08 10:30:00'),
+(8, 'SALE', -1, 59, 58, 2, 'Sale #SALE-2025-012', '2025-11-08 10:30:00'),
+(11, 'SALE', -1, 28, 27, 2, 'Sale #SALE-2025-012', '2025-11-08 10:30:00');
 
 UPDATE customers SET total_purchases = total_purchases + 3964.40, loyalty_points = loyalty_points + 396, last_purchase_date = '2025-11-08' WHERE customer_id = 5;
 INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (5, 396, 'EARNED', @sale_id_12, 'Purchase on 2025-11-08');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-012 for customer Lisa Anderson', TRUE);
 
--- Sale 13: November 14, 2025 - Customer 1 (Sarah Johnson) - VIP
+-- Sale 13: November 1, 2025 - Customer 1 (Sarah Johnson) - VIP
 -- Products: Dior Silk Dress (14) + Miss Dior Perfume (6) + Belt (12)
 INSERT INTO sales (sale_number, customer_id, user_id, subtotal, discount_amount, discount_type, tax_amount, total_amount, payment_method, payment_amount, change_amount, loyalty_points_earned, created_at) VALUES
-('SALE-2025-013', 1, 3, 4875.00, 0.00, 'NONE', 292.50, 5167.50, 'CARD', 5167.50, 0.00, 517, '2025-11-14 14:00:00');
+('SALE-2025-013', 1, 3, 4875.00, 0.00, 'NONE', 292.50, 5167.50, 'CARD', 5167.50, 0.00, 517, '2025-11-01 14:00:00');
 
 SET @sale_id_13 = LAST_INSERT_ID();
 
@@ -540,18 +552,19 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 14;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 6;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 12;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(14, 'SALE', -1, 9, 8, 3, 'Sale #SALE-2025-013'),
-(6, 'SALE', -1, 48, 47, 3, 'Sale #SALE-2025-013'),
-(12, 'SALE', -1, 23, 22, 3, 'Sale #SALE-2025-013');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(14, 'SALE', -1, 9, 8, 3, 'Sale #SALE-2025-013', '2025-11-01 14:00:00'),
+(6, 'SALE', -1, 48, 47, 3, 'Sale #SALE-2025-013', '2025-11-01 14:00:00'),
+(12, 'SALE', -1, 23, 22, 3, 'Sale #SALE-2025-013', '2025-11-01 14:00:00');
 
-UPDATE customers SET total_purchases = total_purchases + 5167.50, loyalty_points = loyalty_points + 517, last_purchase_date = '2025-11-14' WHERE customer_id = 1;
-INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (1, 517, 'EARNED', @sale_id_13, 'Purchase on 2025-11-14');
+UPDATE customers SET total_purchases = total_purchases + 5167.50, loyalty_points = loyalty_points + 517, last_purchase_date = '2025-11-01' WHERE customer_id = 1;
+INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (1, 517, 'EARNED', @sale_id_13, 'Purchase on 2025-11-01');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-013 for customer Sarah Johnson', TRUE);
 
--- Sale 14: November 20, 2025 - Customer 4 (James Brown) - Premium
+-- Sale 14: November 5, 2025 - Customer 4 (James Brown) - Premium
 -- Products: Dior Saddle Bag (3) + J'adore Perfume (7) + Sunglasses (13)
 INSERT INTO sales (sale_number, customer_id, user_id, subtotal, discount_amount, discount_type, tax_amount, total_amount, payment_method, payment_amount, change_amount, loyalty_points_earned, created_at) VALUES
-('SALE-2025-014', 4, 2, 4530.00, 0.00, 'NONE', 271.80, 4801.80, 'MOBILE', 4801.80, 0.00, 480, '2025-11-20 11:15:00');
+('SALE-2025-014', 4, 2, 4530.00, 0.00, 'NONE', 271.80, 4801.80, 'MOBILE', 4801.80, 0.00, 480, '2025-11-05 11:15:00');
 
 SET @sale_id_14 = LAST_INSERT_ID();
 
@@ -563,18 +576,19 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 3;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 7;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 13;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(3, 'SALE', -1, 16, 15, 2, 'Sale #SALE-2025-014'),
-(7, 'SALE', -1, 53, 52, 2, 'Sale #SALE-2025-014'),
-(13, 'SALE', -1, 33, 32, 2, 'Sale #SALE-2025-014');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(3, 'SALE', -1, 16, 15, 2, 'Sale #SALE-2025-014', '2025-11-05 11:15:00'),
+(7, 'SALE', -1, 53, 52, 2, 'Sale #SALE-2025-014', '2025-11-05 11:15:00'),
+(13, 'SALE', -1, 33, 32, 2, 'Sale #SALE-2025-014', '2025-11-05 11:15:00');
 
-UPDATE customers SET total_purchases = total_purchases + 4801.80, loyalty_points = loyalty_points + 480, last_purchase_date = '2025-11-20' WHERE customer_id = 4;
-INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (4, 480, 'EARNED', @sale_id_14, 'Purchase on 2025-11-20');
+UPDATE customers SET total_purchases = total_purchases + 4801.80, loyalty_points = loyalty_points + 480, last_purchase_date = '2025-11-05' WHERE customer_id = 4;
+INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (4, 480, 'EARNED', @sale_id_14, 'Purchase on 2025-11-05');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (2, 'manager1', 'CREATE_SALE', 'Created sale SALE-2025-014 for customer James Brown', TRUE);
 
--- Sale 15: November 25, 2025 - Customer 6 (David Lee) - Regular
+-- Sale 15: November 10, 2025 - Customer 6 (David Lee) - Regular
 -- Products: Dior Bobby Bag (4) + Cashmere Sweater (15) + Dior Homme Intense (9)
 INSERT INTO sales (sale_number, customer_id, user_id, subtotal, discount_amount, discount_type, tax_amount, total_amount, payment_method, payment_amount, change_amount, loyalty_points_earned, created_at) VALUES
-('SALE-2025-015', 6, 3, 4525.00, 0.00, 'NONE', 271.50, 4796.50, 'CARD', 4796.50, 0.00, 480, '2025-11-25 13:45:00');
+('SALE-2025-015', 6, 3, 4525.00, 0.00, 'NONE', 271.50, 4796.50, 'CARD', 4796.50, 0.00, 480, '2025-11-10 13:45:00');
 
 SET @sale_id_15 = LAST_INSERT_ID();
 
@@ -586,13 +600,14 @@ INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, subtotal, tax
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 4;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 15;
 UPDATE products SET stock_quantity = stock_quantity - 1 WHERE product_id = 9;
-INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes) VALUES
-(4, 'SALE', -1, 23, 22, 3, 'Sale #SALE-2025-015'),
-(15, 'SALE', -1, 19, 18, 3, 'Sale #SALE-2025-015'),
-(9, 'SALE', -1, 44, 43, 3, 'Sale #SALE-2025-015');
+INSERT INTO inventory_transactions (product_id, transaction_type, quantity, previous_quantity, new_quantity, user_id, notes, transaction_date) VALUES
+(4, 'SALE', -1, 23, 22, 3, 'Sale #SALE-2025-015', '2025-11-10 13:45:00'),
+(15, 'SALE', -1, 19, 18, 3, 'Sale #SALE-2025-015', '2025-11-10 13:45:00'),
+(9, 'SALE', -1, 44, 43, 3, 'Sale #SALE-2025-015', '2025-11-10 13:45:00');
 
-UPDATE customers SET total_purchases = total_purchases + 4796.50, loyalty_points = loyalty_points + 480, last_purchase_date = '2025-11-25' WHERE customer_id = 6;
-INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (6, 480, 'EARNED', @sale_id_15, 'Purchase on 2025-11-25');
+UPDATE customers SET total_purchases = total_purchases + 4796.50, loyalty_points = loyalty_points + 480, last_purchase_date = '2025-11-10' WHERE customer_id = 6;
+INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, notes) VALUES (6, 480, 'EARNED', @sale_id_15, 'Purchase on 2025-11-10');
+INSERT INTO activity_logs (user_id, username, activity_type, description, success) VALUES (3, 'sales1', 'CREATE_SALE', 'Created sale SALE-2025-015 for customer David Lee', TRUE);
 
 -- ═══════════════════════════════════════════════════════════════════
 -- PART 3: CREATE VIEWS FOR REPORTS

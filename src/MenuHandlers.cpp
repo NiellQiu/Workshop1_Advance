@@ -1,6 +1,7 @@
 #include "MenuHandlers.h"
 #include "AIForecasting.h"
 #include "AIAnalytics.h"
+#include "CouponManager.h"
 #include "Utils.h"
 #include "Database.h"
 #include "AuthManager.h"
@@ -935,7 +936,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Update Item Quantity" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Apply Percentage Discount" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Apply Fixed Discount" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Apply Coupon" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Coupon Management" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. Checkout" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Clear Cart" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
@@ -1032,24 +1033,128 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             }
             
             case 8: {
-                Utils::clearScreen();
-                UI::printSectionTitle("=== Apply Coupon/Voucher ===");
-                UI::printInfo("Enter 0 to cancel");
-                
-                // Show available coupons first
-                salesModule.displayAvailableCoupons();
-                std::cout << std::endl;
-                
-                std::string couponCode = getInput("Coupon Code (or 0 to cancel): ");
-                if (couponCode == "0") {
-                    UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
+                // Coupon Management Sub-menu
+                bool continueCouponMenu = true;
+                while (continueCouponMenu) {
+                    Utils::clearScreen();
+                    UI::printHeader("COUPON MANAGEMENT", 60);
+                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Create Coupon" << UI::COLOR_RESET << std::endl;
+                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. View All Coupons" << UI::COLOR_RESET << std::endl;
+                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. View Active Coupons" << UI::COLOR_RESET << std::endl;
+                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Apply Coupon to Cart" << UI::COLOR_RESET << std::endl;
+                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Sales Menu" << UI::COLOR_RESET << std::endl;
+                    UI::printLine('=', 60);
+                    
+                    int couponChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 4);
+                    
+                    CouponManager couponManager(currentUser);
+                    
+                    switch (couponChoice) {
+                        case 0:
+                            continueCouponMenu = false;
+                            break;
+                            
+                        case 1: {
+                            Utils::clearScreen();
+                            UI::printSectionTitle("=== Create New Coupon ===");
+                            UI::printInfo("Enter 0 at any prompt to cancel");
+                            
+                            std::string couponCode = getInput("Coupon Code: ");
+                            if (couponCode == "0") {
+                                UI::printInfo("Operation cancelled.");
+                                Utils::pause();
+                                break;
+                            }
+                            
+                            std::string description = getInput("Description: ");
+                            if (description == "0") {
+                                UI::printInfo("Operation cancelled.");
+                                Utils::pause();
+                                break;
+                            }
+                            
+                            UI::printInfo("Discount Type: 1. Percentage  2. Fixed Amount");
+                            int discType = getIntInput("Select type: ", 1, 2);
+                            if (discType == 0) {
+                                UI::printInfo("Operation cancelled.");
+                                Utils::pause();
+                                break;
+                            }
+                            
+                            std::string discountType = (discType == 1) ? "PERCENTAGE" : "FIXED";
+                            
+                            double discountValue = getDoubleInput("Discount Value: ", 0.01);
+                            if (discountValue == 0) {
+                                UI::printInfo("Operation cancelled.");
+                                Utils::pause();
+                                break;
+                            }
+                            
+                            double minPurchase = getDoubleInput("Minimum Purchase (0 for none): ", 0.0);
+                            double maxDiscount = 0.0;
+                            if (discountType == "PERCENTAGE") {
+                                maxDiscount = getDoubleInput("Maximum Discount Amount (0 for no limit): ", 0.0);
+                            }
+                            
+                            std::string validFrom = getInput("Valid From (YYYY-MM-DD): ");
+                            if (validFrom == "0") {
+                                UI::printInfo("Operation cancelled.");
+                                Utils::pause();
+                                break;
+                            }
+                            
+                            std::string validUntil = getInput("Valid Until (YYYY-MM-DD): ");
+                            if (validUntil == "0") {
+                                UI::printInfo("Operation cancelled.");
+                                Utils::pause();
+                                break;
+                            }
+                            
+                            int usageLimit = getIntInput("Usage Limit (0 for unlimited): ", 0);
+                            
+                            couponManager.createCoupon(couponCode, description, discountType, discountValue,
+                                                      minPurchase, maxDiscount, validFrom, validUntil, usageLimit);
+                            Utils::pause();
+                            break;
+                        }
+                        
+                        case 2: {
+                            Utils::clearScreen();
+                            couponManager.viewCoupons();
+                            Utils::pause();
+                            break;
+                        }
+                        
+                        case 3: {
+                            Utils::clearScreen();
+                            couponManager.viewActiveCoupons();
+                            Utils::pause();
+                            break;
+                        }
+                        
+                        case 4: {
+                            Utils::clearScreen();
+                            UI::printSectionTitle("=== Apply Coupon/Voucher ===");
+                            UI::printInfo("Enter 0 to cancel");
+                            
+                            // Show available coupons first
+                            salesModule.displayAvailableCoupons();
+                            std::cout << std::endl;
+                            
+                            std::string couponCode = getInput("Coupon Code (or 0 to cancel): ");
+                            if (couponCode == "0") {
+                                UI::printInfo("Operation cancelled.");
+                                Utils::pause();
+                                break;
+                            }
+                            
+                            salesModule.applyCoupon(couponCode);
+                            salesModule.displayCart();
+                            Utils::pause();
+                            break;
+                        }
+                    }
                 }
-                
-                salesModule.applyCoupon(couponCode);
-                salesModule.displayCart();
-                Utils::pause();
                 break;
             }
             
