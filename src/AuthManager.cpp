@@ -223,6 +223,7 @@ std::string AuthManager::hashPassword(const std::string& password) {
 bool AuthManager::validatePasswordStrength(const std::string& password) {
     // Minimum 8 characters
     if (password.length() < 8) {
+        UI::printError("Password must be at least 8 characters long");
         return false;
     }
     
@@ -236,10 +237,28 @@ bool AuthManager::validatePasswordStrength(const std::string& password) {
         if (std::isupper(c)) hasUpper = true;
         else if (std::islower(c)) hasLower = true;
         else if (std::isdigit(c)) hasDigit = true;
-        else hasSpecial = true;
+        else if (!std::isspace(c)) hasSpecial = true; // Special char (not space, not alphanumeric)
     }
     
-    return hasUpper && hasLower && hasDigit && hasSpecial;
+    // Provide specific error messages
+    if (!hasUpper) {
+        UI::printError("Password must contain at least one uppercase letter (A-Z)");
+        return false;
+    }
+    if (!hasLower) {
+        UI::printError("Password must contain at least one lowercase letter (a-z)");
+        return false;
+    }
+    if (!hasDigit) {
+        UI::printError("Password must contain at least one number (0-9)");
+        return false;
+    }
+    if (!hasSpecial) {
+        UI::printError("Password must contain at least one special character (!@#$%^&* etc.)");
+        return false;
+    }
+    
+    return true;
 }
 
 bool AuthManager::verifyPassword(const std::string& password, const std::string& hash) {

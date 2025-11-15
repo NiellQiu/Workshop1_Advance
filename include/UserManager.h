@@ -44,6 +44,11 @@ public:
     bool hardDeleteUser(int userId);
     
     /**
+     * Get current user (admin performing the action)
+     */
+    User* getCurrentUser() const;
+    
+    /**
      * Get user by ID
      */
     std::unique_ptr<User> getUserById(int userId);

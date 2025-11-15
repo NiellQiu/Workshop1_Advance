@@ -345,6 +345,10 @@ bool UserManager::hardDeleteUser(int userId) {
     }
 }
 
+User* UserManager::getCurrentUser() const {
+    return currentUser;
+}
+
 std::unique_ptr<User> UserManager::getUserById(int userId) {
     try {
         if (userId <= 0) {
