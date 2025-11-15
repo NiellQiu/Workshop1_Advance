@@ -102,24 +102,54 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                     Utils::pause();
                     break;
                 }
-                std::string email = getInput("New Email: ");
-                std::string fullName = getInput("New Full Name: ");
+                
+                // Get current user data to display
+                auto currentUser = userManager.getUserById(userId);
+                if (!currentUser) {
+                    UI::printError("User not found!");
+                    Utils::pause();
+                    break;
+                }
+                
+                std::cout << "\n";
+                UI::printSectionTitle("=== Current User Information ===");
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "Username: " << UI::COLOR_RESET << currentUser->getUsername() << std::endl;
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "Email: " << UI::COLOR_RESET << currentUser->getEmail() << std::endl;
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "Full Name: " << UI::COLOR_RESET << currentUser->getFullName() << std::endl;
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "Role: " << UI::COLOR_RESET << currentUser->getRoleString() << std::endl;
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "Status: " << UI::COLOR_RESET << (currentUser->getIsActive() ? "Active" : "Inactive") << std::endl;
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== Update User Information ===");
+                UI::printInfo("Press Enter to keep current value");
+                
+                std::string email = getInput("Email [" + currentUser->getEmail() + "]: ");
+                if (email.empty()) email = currentUser->getEmail();
+                
+                std::string fullName = getInput("Full Name [" + currentUser->getFullName() + "]: ");
+                if (fullName.empty()) fullName = currentUser->getFullName();
                 
                 UI::printSectionTitle("=== Select New Role ===");
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "Current Role: " << UI::COLOR_RESET << currentUser->getRoleString() << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Store Manager" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Keep Current Role (" << currentUser->getRoleString() << ")" << UI::COLOR_RESET << std::endl;
                 
-                int roleChoice = getIntInput("Role: ", 1, 4);
+                int roleChoice = getIntInput("Role (0 to keep current): ", 0, 4);
                 UserRole role;
                 
-                switch (roleChoice) {
-                    case 1: role = UserRole::SUPERADMIN; break;
-                    case 2: role = UserRole::ADMIN; break;
-                    case 3: role = UserRole::SALES_ASSOCIATE; break;
-                    case 4: role = UserRole::STORE_MANAGER; break;
-                    default: role = UserRole::SALES_ASSOCIATE; break;
+                if (roleChoice == 0) {
+                    role = currentUser->getRoleEnum();
+                } else {
+                    switch (roleChoice) {
+                        case 1: role = UserRole::SUPERADMIN; break;
+                        case 2: role = UserRole::ADMIN; break;
+                        case 3: role = UserRole::SALES_ASSOCIATE; break;
+                        case 4: role = UserRole::STORE_MANAGER; break;
+                        default: role = currentUser->getRoleEnum(); break;
+                    }
                 }
                 
                 userManager.updateUser(userId, email, fullName, role);
@@ -395,36 +425,82 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                     break;
                 }
                 
+                // Get current product data to display
+                auto currentProduct = invManager.getProductById(productId);
+                if (!currentProduct) {
+                    UI::printError("Product not found!");
+                    Utils::pause();
+                    break;
+                }
+                
+                std::cout << "\n";
+                currentProduct->display();
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== Update Product Information ===");
+                UI::printInfo("Press Enter to keep current value (or 0 to cancel)");
+                
                 // Show available categories
                 invManager.displayCategories();
                 std::cout << std::endl;
                 
-                std::string name = getInput("Product Name (or 0 to cancel): ");
+                std::string name = getInput("Product Name [" + currentProduct->getProductName() + "] (or 0 to cancel): ");
                 if (name == "0") {
                     UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
+                if (name.empty()) name = currentProduct->getProductName();
                 
-                std::string description = getInput("Description: ");
-                int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
+                std::string description = getInput("Description [" + currentProduct->getDescription() + "]: ");
+                if (description.empty()) description = currentProduct->getDescription();
+                
+                std::string categoryPrompt = "Category ID [" + std::to_string(currentProduct->getCategoryId()) + "] (or 0 to cancel): ";
+                int categoryId = getIntInput(categoryPrompt, 0);
                 if (categoryId == 0) {
                     UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
+                if (categoryId == -1) categoryId = currentProduct->getCategoryId();
                 
-                double price = getDoubleInput("Price: ");
-                double cost = getDoubleInput("Cost: ");
-                int reorderLevel = getIntInput("Reorder Level: ", 0);
+                std::string pricePrompt = "Price [" + Utils::formatCurrency(currentProduct->getPrice()) + "] (or 0 to cancel): ";
+                double price = getDoubleInput(pricePrompt, 0.0);
+                if (price == 0.0 && currentProduct->getPrice() != 0.0) {
+                    // User might have entered 0 to cancel, but also might want to set price to 0
+                    std::string confirm = getInput("Set price to $0.00? (yes/no): ");
+                    if (Utils::toLowerCase(confirm) != "yes") {
+                        UI::printInfo("Operation cancelled.");
+                        Utils::pause();
+                        break;
+                    }
+                } else if (price == 0.0) {
+                    price = currentProduct->getPrice();
+                }
+                
+                std::string costPrompt = "Cost [" + Utils::formatCurrency(currentProduct->getCost()) + "]: ";
+                double cost = getDoubleInput(costPrompt, 0.0);
+                if (cost == 0.0) cost = currentProduct->getCost();
+                
+                std::string reorderPrompt = "Reorder Level [" + std::to_string(currentProduct->getReorderLevel()) + "]: ";
+                int reorderLevel = getIntInput(reorderPrompt, 0);
+                if (reorderLevel == 0 && currentProduct->getReorderLevel() != 0) {
+                    reorderLevel = currentProduct->getReorderLevel();
+                }
                 
                 // Supplier selection with common DIOR suppliers
-                std::string supplier = selectSupplier();
+                std::string supplierPrompt = "Supplier [" + currentProduct->getSupplier() + "] (or 0 to cancel): ";
+                UI::printInfo("Enter supplier name or 0 to select from list");
+                std::string supplier = getInput(supplierPrompt);
                 if (supplier == "0") {
-                    UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
+                    supplier = selectSupplier();
+                    if (supplier == "0") {
+                        UI::printInfo("Operation cancelled.");
+                        Utils::pause();
+                        break;
+                    }
                 }
+                if (supplier.empty()) supplier = currentProduct->getSupplier();
                 
                 invManager.updateProduct(productId, name, description, categoryId,
                                         price, cost, reorderLevel, supplier);
@@ -1165,6 +1241,9 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 
             case 1: {
                 Utils::clearScreen();
+                UI::printSectionTitle("=== Sales Summary Report ===");
+                UI::printInfo("Enter date range for the report (format: YYYY-MM-DD)");
+                UI::printTip("Example: 2025-09-01 for September 1, 2025");
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 reportingModule.generateSalesSummary(startDate, endDate);
@@ -1188,6 +1267,9 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 
             case 4: {
                 Utils::clearScreen();
+                UI::printSectionTitle("=== Employee Performance Report ===");
+                UI::printInfo("Enter date range for the report (format: YYYY-MM-DD)");
+                UI::printTip("Example: 2025-09-01 for September 1, 2025");
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 reportingModule.generateEmployeePerformanceReport(startDate, endDate);
@@ -1197,6 +1279,9 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
             
             case 5: {
                 Utils::clearScreen();
+                UI::printSectionTitle("=== Daily Sales Report ===");
+                UI::printInfo("Enter the date for the report (format: YYYY-MM-DD)");
+                UI::printTip("Example: 2025-11-15 for November 15, 2025");
                 std::string date = getInput("Date (YYYY-MM-DD): ");
                 reportingModule.generateDailySalesReport(date);
                 Utils::pause();
@@ -1214,6 +1299,9 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
             
             case 7: {
                 Utils::clearScreen();
+                UI::printSectionTitle("=== Product Performance Report ===");
+                UI::printInfo("Enter date range for the report (format: YYYY-MM-DD)");
+                UI::printTip("Example: 2025-09-01 for September 1, 2025");
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 reportingModule.generateProductPerformanceReport(startDate, endDate);
@@ -1336,12 +1424,18 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         break;
                     }
                     case 2: {
+                        Utils::clearScreen();
+                        UI::printSectionTitle("=== Reorder Recommendations ===");
+                        UI::printInfo("Analyzing all products and generating reorder suggestions...");
                         auto forecasts = aiForec.getReorderRecommendations();
                         aiForec.displayForecast(forecasts);
                         Utils::pause();
                         break;
                     }
                     case 3: {
+                        Utils::clearScreen();
+                        UI::printSectionTitle("=== Critical Stock Alerts ===");
+                        UI::printInfo("Products requiring immediate attention...");
                         auto alerts = aiForec.getCriticalStockAlerts();
                         aiForec.displayForecast(alerts);
                         Utils::pause();
@@ -1396,6 +1490,10 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                 
                 switch (analyticsChoice) {
                     case 1: {
+                        Utils::clearScreen();
+                        UI::printSectionTitle("=== Sales Trend Analysis ===");
+                        UI::printInfo("Enter date range for analysis (format: YYYY-MM-DD)");
+                        UI::printTip("Example: 2025-09-01 for September 1, 2025");
                         std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                         std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                         auto trend = aiAnalytics.analyzeSalesTrend(startDate, endDate, "Daily");
@@ -1404,14 +1502,21 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         break;
                     }
                     case 2: {
+                        Utils::clearScreen();
+                        UI::printSectionTitle("=== Predict Next Period Sales ===");
+                        UI::printInfo("Enter number of days to analyze (7-90 days)");
+                        UI::printTip("More days = more data = better accuracy, but slower");
                         int daysBack = getIntInput("Days back for analysis (7-90): ", 7, 90);
                         double prediction = aiAnalytics.predictNextPeriodSales(daysBack);
-                        std::cout << "\nPredicted Next Period Sales: $" 
-                                  << std::fixed << std::setprecision(2) << prediction << std::endl;
+                        std::cout << "\n";
+                        UI::printCentered("Predicted Next Period Sales: " + Utils::formatCurrency(prediction));
                         Utils::pause();
                         break;
                     }
                     case 3: {
+                        Utils::clearScreen();
+                        UI::printSectionTitle("=== Customer Segment Analysis ===");
+                        UI::printInfo("Analyzing customer segments and purchase patterns...");
                         auto segments = aiAnalytics.analyzeCustomerSegments();
                         aiAnalytics.displaySegmentAnalysis(segments);
                         Utils::pause();
@@ -1533,6 +1638,9 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         break;
                     }
                     case 5: {
+                        Utils::clearScreen();
+                        UI::printSectionTitle("=== Underperforming Products Analysis ===");
+                        UI::printInfo("Identifying products with low sales performance...");
                         auto products = aiAnalytics.getUnderperformingProducts(10);
                         
                         UI::printSectionTitle("=== Underperforming Products (RANKED BY LOWEST REVENUE) ===");
