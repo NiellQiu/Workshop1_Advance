@@ -58,8 +58,11 @@ public:
     
     /**
      * Generate sales summary report
+     * @param startDate Start date (YYYY-MM-DD)
+     * @param endDate End date (YYYY-MM-DD)
+     * @param viewType 1=Table, 2=Bar Chart, 3=Line Graph, 4=All
      */
-    bool generateSalesSummary(const std::string& startDate, const std::string& endDate);
+    bool generateSalesSummary(const std::string& startDate, const std::string& endDate, int viewType = 1);
     
     /**
      * Generate inventory status report
@@ -73,9 +76,12 @@ public:
     
     /**
      * Generate employee performance report
+     * @param startDate Start date (YYYY-MM-DD)
+     * @param endDate End date (YYYY-MM-DD)
+     * @param viewType 1=Table, 2=Bar Chart, 3=All
      */
     bool generateEmployeePerformanceReport(const std::string& startDate, 
-                                          const std::string& endDate);
+                                          const std::string& endDate, int viewType = 1);
     
     /**
      * Generate daily sales report
@@ -84,14 +90,20 @@ public:
     
     /**
      * Generate monthly sales report
+     * @param month Month (1-12)
+     * @param year Year
+     * @param viewType 1=Table, 2=Bar Chart, 3=Line Graph, 4=All
      */
-    bool generateMonthlySalesReport(int month, int year);
+    bool generateMonthlySalesReport(int month, int year, int viewType = 1);
     
     /**
      * Generate product performance report
+     * @param startDate Start date (YYYY-MM-DD)
+     * @param endDate End date (YYYY-MM-DD)
+     * @param viewType 1=Table, 2=Bar Chart, 3=All
      */
     bool generateProductPerformanceReport(const std::string& startDate,
-                                         const std::string& endDate);
+                                         const std::string& endDate, int viewType = 1);
     
     /**
      * Export report to CSV

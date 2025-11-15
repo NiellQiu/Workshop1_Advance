@@ -5,6 +5,8 @@
 #include <sstream>
 #include <iomanip>
 #include <regex>
+#include <algorithm>
+#include <numeric>
 
 ReportingModule::ReportingModule(User* user) : db(nullptr), currentUser(user) {
     try {
@@ -45,7 +47,7 @@ bool ReportingModule::validateDateRange(const std::string& startDate, const std:
 }
 
 bool ReportingModule::generateSalesSummary(const std::string& startDate, 
-                                          const std::string& endDate) {
+                                          const std::string& endDate, int viewType) {
     try {
         if (!hasReportPermission()) {
             UI::printError("Permission denied");
@@ -84,50 +86,98 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        std::vector<std::string> headers = {"Date", "Sales Count", "Total Revenue", "Discounts", "Tax", "Avg Sale"};
-        std::vector<int> widths = {12, 12, 15, 12, 12, 12};
-        
-        UI::printHeaderForTable("SALES SUMMARY REPORT", widths);
-        UI::printCentered("Period: " + startDate + " to " + endDate);
-        std::cout << std::endl;
-        Utils::printTableHeader(headers, widths);
-        
+        // Collect data first
+        std::vector<std::string> dates;
+        std::vector<double> revenues;
+        std::vector<int> salesCounts;
         double grandTotal = 0.0;
         double totalDiscounts = 0.0;
         double totalTax = 0.0;
         int totalSalesCount = 0;
         
         while (res && res->next()) {
+            std::string date = res->getString("sale_date");
             double revenue = res->getDouble("total_revenue");
             double discounts = res->getDouble("total_discounts");
             double tax = res->getDouble("total_tax");
             int salesCount = res->getInt("total_sales");
             
+            dates.push_back(date);
+            revenues.push_back(revenue);
+            salesCounts.push_back(salesCount);
+            
             totalSalesCount += salesCount;
             grandTotal += revenue;
             totalDiscounts += discounts;
             totalTax += tax;
-            
-            std::vector<std::string> row = {
-                res->getString("sale_date"),
-                std::to_string(salesCount),
-                Utils::formatCurrency(revenue),
-                Utils::formatCurrency(discounts),
-                Utils::formatCurrency(tax),
-                Utils::formatCurrency(res->getDouble("avg_sale"))
-            };
-            
-            Utils::printTableRow(row, widths);
         }
         
-        Utils::printSeparator(widths);
-        UI::printSectionTitle("=== SUMMARY ===");
-        UI::printCentered("Total Sales Count: " + std::to_string(totalSalesCount));
-        UI::printCentered("Total Revenue: " + Utils::formatCurrency(grandTotal));
-        UI::printCentered("Total Discounts: " + Utils::formatCurrency(totalDiscounts));
-        UI::printCentered("Total Tax: " + Utils::formatCurrency(totalTax));
-        if (totalSalesCount > 0) {
-            UI::printCentered("Average Sale Value: " + Utils::formatCurrency(grandTotal / totalSalesCount));
+        // Display based on view type
+        if (viewType == 1 || viewType == 4) {
+            // Table View
+            std::vector<std::string> headers = {"Date", "Sales Count", "Total Revenue", "Discounts", "Tax", "Avg Sale"};
+            std::vector<int> widths = {12, 12, 15, 12, 12, 12};
+            
+            UI::printHeaderForTable("SALES SUMMARY REPORT (TABLE VIEW)", widths);
+            UI::printCentered("Period: " + startDate + " to " + endDate);
+            std::cout << std::endl;
+            Utils::printTableHeader(headers, widths);
+            
+            // Re-execute query for table display
+            pstmt->setString(1, startDate);
+            pstmt->setString(2, endDate);
+            std::unique_ptr<sql::ResultSet> res2(pstmt->executeQuery());
+            
+            while (res2 && res2->next()) {
+                double revenue = res2->getDouble("total_revenue");
+                double discounts = res2->getDouble("total_discounts");
+                double tax = res2->getDouble("total_tax");
+                int salesCount = res2->getInt("total_sales");
+                
+                std::vector<std::string> row = {
+                    res2->getString("sale_date"),
+                    std::to_string(salesCount),
+                    Utils::formatCurrency(revenue),
+                    Utils::formatCurrency(discounts),
+                    Utils::formatCurrency(tax),
+                    Utils::formatCurrency(res2->getDouble("avg_sale"))
+                };
+                
+                Utils::printTableRow(row, widths);
+            }
+            
+            Utils::printSeparator(widths);
+            UI::printSectionTitle("=== SUMMARY ===");
+            UI::printCentered("Total Sales Count: " + std::to_string(totalSalesCount));
+            UI::printCentered("Total Revenue: " + Utils::formatCurrency(grandTotal));
+            UI::printCentered("Total Discounts: " + Utils::formatCurrency(totalDiscounts));
+            UI::printCentered("Total Tax: " + Utils::formatCurrency(totalTax));
+            if (totalSalesCount > 0) {
+                UI::printCentered("Average Sale Value: " + Utils::formatCurrency(grandTotal / totalSalesCount));
+            }
+            std::cout << "\n";
+        }
+        
+        if (viewType == 2 || viewType == 4) {
+            // Bar Chart View
+            if (!revenues.empty()) {
+                std::vector<std::pair<std::string, double>> chartData;
+                for (size_t i = 0; i < dates.size() && i < revenues.size(); i++) {
+                    chartData.push_back({dates[i], revenues[i]});
+                }
+                Utils::printHorizontalBarChart(chartData, "Daily Revenue (Bar Chart)", 50);
+            }
+        }
+        
+        if (viewType == 3 || viewType == 4) {
+            // Line Graph View
+            if (!revenues.empty() && !dates.empty()) {
+                std::vector<std::string> shortLabels;
+                for (const auto& date : dates) {
+                    shortLabels.push_back(date.length() > 5 ? date.substr(5) : date); // Get MM-DD part
+                }
+                Utils::printLineGraph(revenues, shortLabels, "Revenue Trend (Line Graph)", 10);
+            }
         }
         
         return true;
@@ -286,7 +336,7 @@ bool ReportingModule::generateLowStockReport() {
 }
 
 bool ReportingModule::generateEmployeePerformanceReport(const std::string& startDate,
-                                                       const std::string& endDate) {
+                                                       const std::string& endDate, int viewType) {
     try {
         if (!hasReportPermission()) {
             UI::printError("Permission denied");
@@ -328,28 +378,59 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        std::vector<std::string> headers = {"ID", "Name", "Role", "Sales", "Revenue", "Avg Sale"};
-        std::vector<int> widths = {6, 25, 18, 8, 12, 12};
-        
-        UI::printHeaderForTable("EMPLOYEE PERFORMANCE REPORT", widths);
-        UI::printCentered("Period: " + startDate + " to " + endDate);
-        std::cout << std::endl;
-        Utils::printTableHeader(headers, widths);
+        // Collect data first
+        std::vector<std::string> employeeNames;
+        std::vector<double> revenues;
         
         while (res && res->next()) {
-            std::vector<std::string> row = {
-                std::to_string(res->getInt("user_id")),
-                res->getString("full_name"),
-                res->getString("role"),
-                std::to_string(res->getInt("total_sales")),
-                Utils::formatCurrency(res->getDouble("total_revenue")),
-                Utils::formatCurrency(res->getDouble("avg_sale_value"))
-            };
-            
-            Utils::printTableRow(row, widths);
+            employeeNames.push_back(res->getString("full_name"));
+            revenues.push_back(res->getDouble("total_revenue"));
         }
         
-        Utils::printSeparator(widths);
+        // Display based on view type
+        if (viewType == 1 || viewType == 3) {
+            // Table View
+            std::vector<std::string> headers = {"ID", "Name", "Role", "Sales", "Revenue", "Avg Sale"};
+            std::vector<int> widths = {6, 25, 18, 8, 12, 12};
+            
+            UI::printHeaderForTable("EMPLOYEE PERFORMANCE REPORT (TABLE VIEW)", widths);
+            UI::printCentered("Period: " + startDate + " to " + endDate);
+            std::cout << std::endl;
+            Utils::printTableHeader(headers, widths);
+            
+            // Re-execute for table
+            pstmt->setString(1, startDate);
+            pstmt->setString(2, endDate);
+            std::unique_ptr<sql::ResultSet> res2(pstmt->executeQuery());
+            
+            while (res2 && res2->next()) {
+                std::vector<std::string> row = {
+                    std::to_string(res2->getInt("user_id")),
+                    res2->getString("full_name"),
+                    res2->getString("role"),
+                    std::to_string(res2->getInt("total_sales")),
+                    Utils::formatCurrency(res2->getDouble("total_revenue")),
+                    Utils::formatCurrency(res2->getDouble("avg_sale_value"))
+                };
+                Utils::printTableRow(row, widths);
+            }
+            
+            Utils::printSeparator(widths);
+            std::cout << "\n";
+        }
+        
+        if (viewType == 2 || viewType == 3) {
+            // Bar Chart View
+            if (!revenues.empty()) {
+                std::vector<std::pair<std::string, double>> chartData;
+                for (size_t i = 0; i < employeeNames.size() && i < revenues.size(); i++) {
+                    std::string shortName = employeeNames[i].length() > 15 ? 
+                                          employeeNames[i].substr(0, 12) + "..." : employeeNames[i];
+                    chartData.push_back({shortName, revenues[i]});
+                }
+                Utils::printHorizontalBarChart(chartData, "Employee Performance (Bar Chart)", 50);
+            }
+        }
         
         return true;
         
@@ -488,36 +569,78 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year) {
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        std::vector<std::string> headers = {"Day", "Sales Count", "Revenue"};
-        std::vector<int> widths = {10, 15, 15};
-        
-        UI::printHeaderForTable("MONTHLY SALES REPORT", widths);
-        UI::printCentered("Month: " + std::to_string(month) + "/" + std::to_string(year));
-        std::cout << std::endl;
-        Utils::printTableHeader(headers, widths);
-        
+        // Collect data first
+        std::vector<int> days;
+        std::vector<double> revenues;
+        std::vector<int> salesCounts;
         double monthlyTotal = 0.0;
         int totalSalesCount = 0;
         
         while (res && res->next()) {
+            int day = res->getInt("day");
             int salesCount = res->getInt("total_sales");
             double revenue = res->getDouble("daily_revenue");
             
+            days.push_back(day);
+            revenues.push_back(revenue);
+            salesCounts.push_back(salesCount);
+            
             totalSalesCount += salesCount;
             monthlyTotal += revenue;
-            
-            std::vector<std::string> row = {
-                std::to_string(res->getInt("day")),
-                std::to_string(salesCount),
-                Utils::formatCurrency(revenue)
-            };
-            
-            Utils::printTableRow(row, widths);
         }
         
-        Utils::printSeparator(widths);
-        UI::printCentered("Total Sales: " + std::to_string(totalSalesCount));
-        UI::printCentered("Monthly Revenue: " + Utils::formatCurrency(monthlyTotal));
+        // Display based on view type
+        if (viewType == 1 || viewType == 4) {
+            // Table View
+            std::vector<std::string> headers = {"Day", "Sales Count", "Revenue"};
+            std::vector<int> widths = {10, 15, 15};
+            
+            UI::printHeaderForTable("MONTHLY SALES REPORT (TABLE VIEW)", widths);
+            UI::printCentered("Month: " + std::to_string(month) + "/" + std::to_string(year));
+            std::cout << std::endl;
+            Utils::printTableHeader(headers, widths);
+            
+            // Re-execute for table
+            pstmt->setInt(1, month);
+            pstmt->setInt(2, year);
+            std::unique_ptr<sql::ResultSet> res2(pstmt->executeQuery());
+            
+            while (res2 && res2->next()) {
+                std::vector<std::string> row = {
+                    std::to_string(res2->getInt("day")),
+                    std::to_string(res2->getInt("total_sales")),
+                    Utils::formatCurrency(res2->getDouble("daily_revenue"))
+                };
+                Utils::printTableRow(row, widths);
+            }
+            
+            Utils::printSeparator(widths);
+            UI::printCentered("Total Sales: " + std::to_string(totalSalesCount));
+            UI::printCentered("Monthly Revenue: " + Utils::formatCurrency(monthlyTotal));
+            std::cout << "\n";
+        }
+        
+        if (viewType == 2 || viewType == 4) {
+            // Bar Chart View
+            if (!revenues.empty()) {
+                std::vector<std::pair<std::string, double>> chartData;
+                for (size_t i = 0; i < days.size() && i < revenues.size(); i++) {
+                    chartData.push_back({"Day " + std::to_string(days[i]), revenues[i]});
+                }
+                Utils::printHorizontalBarChart(chartData, "Daily Revenue (Bar Chart)", 50);
+            }
+        }
+        
+        if (viewType == 3 || viewType == 4) {
+            // Line Graph View
+            if (!revenues.empty() && !days.empty()) {
+                std::vector<std::string> labels;
+                for (int day : days) {
+                    labels.push_back(std::to_string(day));
+                }
+                Utils::printLineGraph(revenues, labels, "Daily Revenue Trend (Line Graph)", 10);
+            }
+        }
         
         return true;
         
@@ -531,7 +654,7 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year) {
 }
 
 bool ReportingModule::generateProductPerformanceReport(const std::string& startDate,
-                                                      const std::string& endDate) {
+                                                      const std::string& endDate, int viewType) {
     try {
         if (!hasReportPermission()) {
             UI::printError("Permission denied");
@@ -573,32 +696,66 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        std::vector<std::string> headers = {"Rank", "Product", "Category", "Units Sold", "Revenue"};
-        std::vector<int> widths = {6, 30, 15, 12, 15};
-        
-        UI::printHeaderForTable("PRODUCT PERFORMANCE REPORT", widths);
-        UI::printCentered("Period: " + startDate + " to " + endDate);
-        std::cout << std::endl;
-        Utils::printTableHeader(headers, widths);
-        
+        // Collect data first
+        std::vector<std::string> productNames;
+        std::vector<double> revenues;
         int rank = 0;
+        
         while (res && res->next()) {
             rank++;
-            std::vector<std::string> row = {
-                std::to_string(rank),
-                res->getString("product_name"),
-                res->getString("category_name"),
-                std::to_string(res->getInt("total_sold")),
-                Utils::formatCurrency(res->getDouble("total_revenue"))
-            };
-            
-            Utils::printTableRow(row, widths);
+            productNames.push_back(res->getString("product_name"));
+            revenues.push_back(res->getDouble("total_revenue"));
         }
         
-        Utils::printSeparator(widths);
+        // Display based on view type
+        if (viewType == 1 || viewType == 3) {
+            // Table View
+            std::vector<std::string> headers = {"Rank", "Product", "Category", "Units Sold", "Revenue"};
+            std::vector<int> widths = {6, 30, 15, 12, 15};
+            
+            UI::printHeaderForTable("PRODUCT PERFORMANCE REPORT (TABLE VIEW)", widths);
+            UI::printCentered("Period: " + startDate + " to " + endDate);
+            std::cout << std::endl;
+            Utils::printTableHeader(headers, widths);
+            
+            // Re-execute for table
+            pstmt->setString(1, startDate);
+            pstmt->setString(2, endDate);
+            std::unique_ptr<sql::ResultSet> res2(pstmt->executeQuery());
+            
+            int rank2 = 0;
+            while (res2 && res2->next()) {
+                rank2++;
+                std::vector<std::string> row = {
+                    std::to_string(rank2),
+                    res2->getString("product_name"),
+                    res2->getString("category_name"),
+                    std::to_string(res2->getInt("total_sold")),
+                    Utils::formatCurrency(res2->getDouble("total_revenue"))
+                };
+                Utils::printTableRow(row, widths);
+            }
+            
+            Utils::printSeparator(widths);
+            
+            if (rank2 == 0) {
+                UI::printWarning("No sales found for this period.");
+            }
+            std::cout << "\n";
+        }
         
-        if (rank == 0) {
-            UI::printWarning("No sales found for this period.");
+        if (viewType == 2 || viewType == 3) {
+            // Bar Chart View (Top 10)
+            if (!revenues.empty()) {
+                std::vector<std::pair<std::string, double>> chartData;
+                int limit = std::min(10, static_cast<int>(productNames.size()));
+                for (int i = 0; i < limit; i++) {
+                    std::string shortName = productNames[i].length() > 20 ? 
+                                          productNames[i].substr(0, 17) + "..." : productNames[i];
+                    chartData.push_back({shortName, revenues[i]});
+                }
+                Utils::printHorizontalBarChart(chartData, "Top Products by Revenue (Bar Chart)", 50);
+            }
         }
         
         return true;

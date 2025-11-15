@@ -1317,7 +1317,16 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 UI::printTip("Example: 2025-09-01 for September 1, 2025");
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
-                reportingModule.generateSalesSummary(startDate, endDate);
+                
+                std::cout << "\n";
+                UI::printSectionTitle("=== Select View Type ===");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Table View" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Bar Chart" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Line Graph" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. All Views" << UI::COLOR_RESET << std::endl;
+                int viewType = getIntInput("Select view type (1-4): ", 1, 4);
+                
+                reportingModule.generateSalesSummary(startDate, endDate, viewType);
                 Utils::pause();
                 break;
             }
@@ -1343,7 +1352,15 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 UI::printTip("Example: 2025-09-01 for September 1, 2025");
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
-                reportingModule.generateEmployeePerformanceReport(startDate, endDate);
+                
+                std::cout << "\n";
+                UI::printSectionTitle("=== Select View Type ===");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Table View" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Bar Chart" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. All Views" << UI::COLOR_RESET << std::endl;
+                int viewType = getIntInput("Select view type (1-3): ", 1, 3);
+                
+                reportingModule.generateEmployeePerformanceReport(startDate, endDate, viewType);
                 Utils::pause();
                 break;
             }
@@ -1363,7 +1380,16 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 Utils::clearScreen();
                 int month = getIntInput("Month (1-12): ", 1, 12);
                 int year = getIntInput("Year: ", 2000, 2100);
-                reportingModule.generateMonthlySalesReport(month, year);
+                
+                std::cout << "\n";
+                UI::printSectionTitle("=== Select View Type ===");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Table View" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Bar Chart" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Line Graph" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. All Views" << UI::COLOR_RESET << std::endl;
+                int viewType = getIntInput("Select view type (1-4): ", 1, 4);
+                
+                reportingModule.generateMonthlySalesReport(month, year, viewType);
                 Utils::pause();
                 break;
             }
@@ -1375,7 +1401,15 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 UI::printTip("Example: 2025-09-01 for September 1, 2025");
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
-                reportingModule.generateProductPerformanceReport(startDate, endDate);
+                
+                std::cout << "\n";
+                UI::printSectionTitle("=== Select View Type ===");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Table View" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Bar Chart (Top 10)" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. All Views" << UI::COLOR_RESET << std::endl;
+                int viewType = getIntInput("Select view type (1-3): ", 1, 3);
+                
+                reportingModule.generateProductPerformanceReport(startDate, endDate, viewType);
                 Utils::pause();
                 break;
             }
