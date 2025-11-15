@@ -465,8 +465,7 @@ int CustomerManager::autoUpdateAllSegments() {
     int updatedCount = 0;
     
     try {
-        std::cout << "\n[*] Auto-updating all customer segments..." << std::endl;
-        
+        // Silent auto-update (no console output) - runs in background
         // Get all customers with their purchase data
         std::string query = 
             "SELECT c.customer_id, c.name, "
@@ -479,7 +478,6 @@ int CustomerManager::autoUpdateAllSegments() {
         
         while (result->next()) {
             int customerId = result->getInt("customer_id");
-            std::string name = result->getString("name");
             double totalPurchases = result->getDouble("total_purchases");
             int daysSince = result->getInt("days_since_purchase");
             std::string currentSegment = result->getString("customer_segment");
@@ -494,7 +492,6 @@ int CustomerManager::autoUpdateAllSegments() {
             
             // Update if changed
             if (currentSegment != newSegmentStr) {
-                std::string autoRemark = generateAutoRemark(tempCustomer);
                 std::string updateRemark = currentRemarks;
                 if (!updateRemark.empty()) {
                     updateRemark += " | ";
@@ -506,19 +503,18 @@ int CustomerManager::autoUpdateAllSegments() {
                     "UPDATE customers SET customer_segment = ?, remarks = ? WHERE customer_id = ?";
                 auto updateStmt = db->prepareStatement(updateQuery);
                 updateStmt->setString(1, newSegmentStr);
-                updateStmt->setString(2, autoRemark);
+                updateStmt->setString(2, updateRemark);
                 updateStmt->setInt(3, customerId);
                 updateStmt->executeUpdate();
                 
-                std::cout << "[OK] Updated: " << name << " -> " << newSegmentStr << std::endl;
                 updatedCount++;
             }
         }
         
-        std::cout << "\n"; UI::printSuccess("Auto-update complete! " + std::to_string(updatedCount) + " customers updated.");
-        
-        logActivity("AUTO_UPDATE_SEGMENTS", 
-                   "Auto-updated " + std::to_string(updatedCount) + " customer segments");
+        if (updatedCount > 0) {
+            logActivity("AUTO_UPDATE_SEGMENTS", 
+                       "Auto-updated " + std::to_string(updatedCount) + " customer segments");
+        }
         
         return updatedCount;
         
