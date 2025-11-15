@@ -330,62 +330,28 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
         
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         
-        // Collect data first
-        std::vector<std::string> employeeNames;
-        std::vector<double> revenues;
+        std::vector<std::string> headers = {"ID", "Name", "Role", "Sales", "Revenue", "Avg Sale"};
+        std::vector<int> widths = {6, 25, 18, 8, 12, 12};
+        
+        UI::printHeaderForTable("EMPLOYEE PERFORMANCE REPORT", widths);
+        UI::printCentered("Period: " + startDate + " to " + endDate);
+        std::cout << std::endl;
+        Utils::printTableHeader(headers, widths);
         
         while (res && res->next()) {
-            employeeNames.push_back(res->getString("full_name"));
-            revenues.push_back(res->getDouble("total_revenue"));
+            std::vector<std::string> row = {
+                std::to_string(res->getInt("user_id")),
+                res->getString("full_name"),
+                res->getString("role"),
+                std::to_string(res->getInt("total_sales")),
+                Utils::formatCurrency(res->getDouble("total_revenue")),
+                Utils::formatCurrency(res->getDouble("avg_sale_value"))
+            };
+            
+            Utils::printTableRow(row, widths);
         }
         
-        // Display based on view type
-        if (viewType == 1 || viewType == 3) {
-            // Table View
-            std::vector<std::string> headers = {"ID", "Name", "Role", "Sales", "Revenue", "Avg Sale"};
-            std::vector<int> widths = {6, 25, 18, 8, 12, 12};
-            
-            UI::printHeaderForTable("EMPLOYEE PERFORMANCE REPORT (TABLE VIEW)", widths);
-            UI::printCentered("Period: " + startDate + " to " + endDate);
-            std::cout << std::endl;
-            Utils::printTableHeader(headers, widths);
-            
-            // Re-execute for table - need to recreate pstmt
-            auto pstmt2 = db->prepareStatement(query);
-            if (pstmt2) {
-                pstmt2->setString(1, startDate);
-                pstmt2->setString(2, endDate);
-                std::unique_ptr<sql::ResultSet> res2(pstmt2->executeQuery());
-                
-                while (res2 && res2->next()) {
-                    std::vector<std::string> row = {
-                        std::to_string(res2->getInt("user_id")),
-                        res2->getString("full_name"),
-                        res2->getString("role"),
-                        std::to_string(res2->getInt("total_sales")),
-                        Utils::formatCurrency(res2->getDouble("total_revenue")),
-                        Utils::formatCurrency(res2->getDouble("avg_sale_value"))
-                    };
-                    Utils::printTableRow(row, widths);
-                }
-                
-                Utils::printSeparator(widths);
-                std::cout << "\n";
-            }
-        }
-        
-        if (viewType == 2 || viewType == 3) {
-            // Bar Chart View
-            if (!revenues.empty()) {
-                std::vector<std::pair<std::string, double>> chartData;
-                for (size_t i = 0; i < employeeNames.size() && i < revenues.size(); i++) {
-                    std::string shortName = employeeNames[i].length() > 15 ? 
-                                          employeeNames[i].substr(0, 12) + "..." : employeeNames[i];
-                    chartData.push_back({shortName, revenues[i]});
-                }
-                Utils::printHorizontalBarChart(chartData, "Employee Performance (Bar Chart)", 50);
-            }
-        }
+        Utils::printSeparator(widths);
         
         return true;
         
