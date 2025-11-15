@@ -471,9 +471,9 @@ bool ReportingModule::generateDailySalesReport(const std::string& date) {
     }
 }
 
-bool ReportingModule::generateMonthlySalesReport(int month, int year, int viewType) {
+bool ReportingModule::generateMonthlySalesReport(int month, int year) {
     try {
-        if (!hasReportPermission()) {
+        if (!this->hasReportPermission()) {
             UI::printError("Permission denied");
             return false;
         }
@@ -483,7 +483,7 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year, int viewTy
             return false;
         }
         
-        if (!db || !db->isConnected()) {
+        if (!this->db || !this->db->isConnected()) {
             UI::printError("Database not connected");
             return false;
         }
@@ -498,7 +498,7 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year, int viewTy
                           "GROUP BY DAY(created_at) "
                           "ORDER BY DAY(created_at)";
         
-        auto pstmt = db->prepareStatement(query);
+        auto pstmt = this->db->prepareStatement(query);
         if (!pstmt) {
             return false;
         }
@@ -543,7 +543,7 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year, int viewTy
         
         // Statistical Summary
         if (!revenues.empty()) {
-            printStatisticalSummary(revenues, "Daily Revenue");
+            this->printStatisticalSummary(revenues, "Daily Revenue");
         }
         
         return true;
@@ -996,8 +996,8 @@ bool ReportingModule::generateSalesComparisonReport(int month, int year) {
                 
                 if (prevRevenue > 0) {
                     double absoluteChange = currentRevenue - prevRevenue;
-                    UI::printCentered("Absolute Revenue Change: " + 
-                                     (absoluteChange >= 0 ? "+" : "") + Utils::formatCurrency(absoluteChange));
+                    std::string changeSign = (absoluteChange >= 0 ? "+" : "");
+                    UI::printCentered("Absolute Revenue Change: " + changeSign + Utils::formatCurrency(absoluteChange));
                 }
             }
         }
