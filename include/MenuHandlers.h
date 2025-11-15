@@ -8,7 +8,6 @@
 #include "ReportingModule.h"
 #include "User.h"
 #include "Product.h"
-#include "Customer.h"
 
 /**
  * Menu Handler Functions
