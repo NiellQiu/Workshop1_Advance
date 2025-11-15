@@ -735,6 +735,14 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::vector<st
         sql::ResultSetMetaData* metaData = res->getMetaData();
         int columnCount = metaData->getColumnCount();
         
+        // Validate header count matches column count
+        if (static_cast<int>(headers.size()) != columnCount) {
+            UI::printError("CSV Export Error: Header count (" + std::to_string(headers.size()) + 
+                          ") doesn't match column count (" + std::to_string(columnCount) + ")");
+            file.close();
+            return false;
+        }
+        
         while (res->next()) {
             for (int i = 1; i <= columnCount; ++i) {
                 std::string value;
