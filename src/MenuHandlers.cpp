@@ -1443,6 +1443,37 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
             
             case 8: {
                 Utils::clearScreen();
+                UI::printSectionTitle("=== Sales Comparison Report ===");
+                UI::printInfo("Compare current month with previous month");
+                int month = getIntInput("Month (1-12): ", 1, 12);
+                int year = getIntInput("Year: ", 2000, 2100);
+                reportingModule.generateSalesComparisonReport(month, year);
+                
+                // Export option
+                std::cout << "\n";
+                UI::printInfo("Export this report?");
+                int exportChoice = getIntInput("1. Export to CSV  2. Export to Text  0. Skip: ", 0, 2);
+                if (exportChoice == 1) {
+                    std::string filename = "sales_comparison_" + std::to_string(year) + 
+                                         (month < 10 ? "0" : "") + std::to_string(month) + ".csv";
+                    std::string query = "SELECT 'Current Month' as period, COUNT(*) as total_sales, "
+                                      "SUM(total_amount) as total_revenue FROM sales "
+                                      "WHERE MONTH(created_at) = " + std::to_string(month) + 
+                                      " AND YEAR(created_at) = " + std::to_string(year) + 
+                                      " AND sale_status = 'COMPLETED'";
+                    reportingModule.exportToCSV(query, filename);
+                } else if (exportChoice == 2) {
+                    std::string filename = "sales_comparison_" + std::to_string(year) + 
+                                         (month < 10 ? "0" : "") + std::to_string(month) + ".txt";
+                    reportingModule.exportToText("Sales Comparison Report", filename);
+                }
+                
+                Utils::pause();
+                break;
+            }
+            
+            case 9: {
+                Utils::clearScreen();
                 // Business Analytics Dashboard - AI powered overview
                 AIAnalytics aiAnalytics(reportingModule.getCurrentUser());
                 

@@ -753,7 +753,7 @@ void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
         if (count == 0) {
             UI::printWarning("No purchases yet.");
         } else {
-            std::cout << "\nShowing last " << count << " purchases." << std::endl;
+            UI::printInfo("Showing last " + std::to_string(count) + " purchases.");
         }
         
     } catch (sql::SQLException& e) {
