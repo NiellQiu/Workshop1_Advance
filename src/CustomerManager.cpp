@@ -847,12 +847,9 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
         int totalRedeemed = 0;
         int count = 0;
         
-        std::cout << std::left << std::setw(12) << "Date"
-                  << std::setw(10) << "Type"
-                  << std::setw(10) << "Points"
-                  << std::setw(20) << "Sale Number"
-                  << "Notes" << std::endl;
-        std::cout << UI::COLOR_CYAN << std::string(80, '-') << UI::COLOR_RESET << std::endl;
+        std::vector<std::string> headers = {"Date", "Type", "Points", "Sale Number", "Notes"};
+        std::vector<int> widths = {12, 10, 10, 20, 26};
+        Utils::printTableHeader(headers, widths);
         
         while (result->next()) {
             count++;
