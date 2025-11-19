@@ -436,8 +436,17 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             
             case 2: {
                 Utils::clearScreen();
+                UI::printHeader("ADD NEW PRODUCT", 60);
+                
+                // Show existing products first to help avoid duplicate barcodes
+                UI::printSectionTitle("=== Existing Products (for reference) ===");
+                auto existingProducts = invManager.getAllProducts();
+                invManager.displayProducts(existingProducts);
+                std::cout << "\n";
+                
                 UI::printSectionTitle("=== Add New Product ===");
                 UI::printInfo("Enter 0 at any prompt to cancel");
+                UI::printTip("Check the list above to avoid duplicate barcodes");
                 
                 // Show available categories first
                 invManager.displayCategories();
@@ -592,7 +601,23 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
             
             case 4: {
                 Utils::clearScreen();
-                std::string searchTerm = getInput("Search (name or barcode): ");
+                UI::printHeader("SEARCH PRODUCTS", 60);
+                
+                // Show all products first for reference
+                UI::printSectionTitle("=== All Products (for reference) ===");
+                auto allProducts = invManager.getAllProducts();
+                invManager.displayProducts(allProducts);
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== Search Products ===");
+                UI::printInfo("Search by product name or barcode");
+                UI::printTip("You can also browse the list above and use View option");
+                std::string searchTerm = getInput("Search (name or barcode, or 0 to cancel): ");
+                if (searchTerm == "0") {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
                 auto products = invManager.searchProducts(searchTerm);
                 invManager.displayProducts(products);
                 Utils::pause();
@@ -707,7 +732,23 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             
             case 2: {
                 Utils::clearScreen();
-                std::string searchTerm = getInput("Search (name/email/phone): ");
+                UI::printHeader("SEARCH CUSTOMER", 60);
+                
+                // Show all customers first for reference
+                UI::printSectionTitle("=== All Customers (for reference) ===");
+                auto allCustomers = customerManager.getAllCustomers();
+                customerManager.displayCustomers(allCustomers);
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== Search Customer ===");
+                UI::printInfo("Search by name, email, or phone number");
+                UI::printTip("You can also browse the list above and use View option");
+                std::string searchTerm = getInput("Search (name/email/phone or 0 to cancel): ");
+                if (searchTerm == "0") {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
                 auto customers = customerManager.searchCustomers(searchTerm);
                 customerManager.displayCustomers(customers);
                 Utils::pause();
@@ -716,8 +757,17 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
             
             case 3: {
                 Utils::clearScreen();
+                UI::printHeader("ADD NEW CUSTOMER", 60);
+                
+                // Show existing customers first to help avoid duplicates
+                UI::printSectionTitle("=== Existing Customers (for reference) ===");
+                auto existingCustomers = customerManager.getAllCustomers();
+                customerManager.displayCustomers(existingCustomers);
+                std::cout << "\n";
+                
                 UI::printSectionTitle("=== Add New Customer ===");
                 UI::printInfo("Enter 0 to cancel");
+                UI::printTip("Check the list above to avoid duplicate emails");
                 
                 std::string name = getInput("Full Name (or 0 to cancel): ");
                 if (name == "0") {
