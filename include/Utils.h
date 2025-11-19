@@ -56,9 +56,19 @@ namespace Utils {
     bool isValidDate(const std::string& date);
     
     /**
+     * Validate coupon code format (alphanumeric, uppercase, 3-20 chars)
+     */
+    bool isValidCouponCode(const std::string& code);
+    
+    /**
      * Validate phone number
      */
     bool isValidPhoneNumber(const std::string& phone);
+    
+    /**
+     * Validate string length (for input validation)
+     */
+    bool isValidLength(const std::string& str, int minLen, int maxLen);
     
     /**
      * Sanitize string input (prevent SQL injection)

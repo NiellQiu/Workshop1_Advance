@@ -212,6 +212,24 @@ bool isValidDate(const std::string& date) {
     }
 }
 
+bool isValidCouponCode(const std::string& code) {
+    if (code.empty() || code.length() < 3 || code.length() > 20) {
+        return false;
+    }
+    
+    try {
+        // Coupon code should be alphanumeric and uppercase
+        for (char c : code) {
+            if (!std::isalnum(c)) {
+                return false;
+            }
+        }
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
+
 bool isValidPhoneNumber(const std::string& phone) {
     if (phone.empty() || phone.length() < 10 || phone.length() > 15) {
         return false;
@@ -224,6 +242,15 @@ bool isValidPhoneNumber(const std::string& phone) {
             }
         }
         return true;
+    } catch (...) {
+        return false;
+    }
+}
+
+bool isValidLength(const std::string& str, int minLen, int maxLen) {
+    try {
+        int len = static_cast<int>(str.length());
+        return len >= minLen && len <= maxLen;
     } catch (...) {
         return false;
     }

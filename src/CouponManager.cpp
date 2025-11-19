@@ -62,8 +62,19 @@ bool CouponManager::createCoupon(const std::string& couponCode,
             return false;
         }
         
+        // Validate coupon code format (alphanumeric, 3-20 characters)
+        if (!Utils::isValidCouponCode(couponCode)) {
+            UI::printError("Invalid coupon code format");
+            UI::printInfo("Coupon code must be 3-20 alphanumeric characters");
+            UI::printTip("Example: SAVE10, WELCOME2025, VIP50");
+            return false;
+        }
+        
+        // Convert to uppercase for consistency
+        std::string upperCode = Utils::toUpperCase(couponCode);
+        
         // Check if coupon code already exists
-        if (couponCodeExists(couponCode)) {
+        if (couponCodeExists(upperCode)) {
             UI::printError("Coupon code already exists");
             return false;
         }

@@ -54,6 +54,12 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                     Utils::pause();
                     break;
                 }
+                // Validate length (3-50 characters)
+                if (!Utils::isValidLength(username, 3, 50)) {
+                    UI::printError("Username must be 3-50 characters long");
+                    Utils::pause();
+                    break;
+                }
                 std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_YELLOW << "Password: " << UI::COLOR_RESET;
                 std::string password = Utils::getPasswordInput();
                 std::cout << std::endl;  // Add newline after password input
@@ -69,6 +75,12 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                     break;
                 }
                 std::string fullName = getInput("Full Name: ");
+                // Validate length (1-100 characters)
+                if (!Utils::isValidLength(fullName, 1, 100)) {
+                    UI::printError("Full name must be 1-100 characters long");
+                    Utils::pause();
+                    break;
+                }
                 
                 UI::printSectionTitle("=== Select Role ===");
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
@@ -465,8 +477,20 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                     Utils::pause();
                     break;
                 }
+                // Validate length (1-100 characters)
+                if (!Utils::isValidLength(name, 1, 100)) {
+                    UI::printError("Product name must be 1-100 characters long");
+                    Utils::pause();
+                    break;
+                }
                 
                 std::string description = getInput("Description: ");
+                // Validate length (0-500 characters, optional)
+                if (!description.empty() && !Utils::isValidLength(description, 0, 500)) {
+                    UI::printError("Description must be 0-500 characters long");
+                    Utils::pause();
+                    break;
+                }
                 int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
                 if (categoryId == 0) {
                     UI::printInfo("Operation cancelled.");
@@ -772,6 +796,12 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
                 std::string name = getInput("Full Name (or 0 to cancel): ");
                 if (name == "0") {
                     UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
+                // Validate length (1-100 characters)
+                if (!Utils::isValidLength(name, 1, 100)) {
+                    UI::printError("Full name must be 1-100 characters long");
                     Utils::pause();
                     break;
                 }
@@ -1232,10 +1262,22 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                                 Utils::pause();
                                 break;
                             }
+                            // Format validation is done in CouponManager, but check length here too
+                            if (!Utils::isValidLength(couponCode, 3, 20)) {
+                                UI::printError("Coupon code must be 3-20 characters long");
+                                Utils::pause();
+                                break;
+                            }
                             
                             std::string description = getInput("Description: ");
                             if (description == "0") {
                                 UI::printInfo("Operation cancelled.");
+                                Utils::pause();
+                                break;
+                            }
+                            // Validate length (0-500 characters, optional)
+                            if (!description.empty() && !Utils::isValidLength(description, 0, 500)) {
+                                UI::printError("Description must be 0-500 characters long");
                                 Utils::pause();
                                 break;
                             }
@@ -1269,10 +1311,22 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                                 Utils::pause();
                                 break;
                             }
+                            if (!Utils::isValidDate(validFrom)) {
+                                UI::printError("Invalid date format. Please use YYYY-MM-DD");
+                                UI::printTip("Example: 2025-01-15 for January 15, 2025");
+                                Utils::pause();
+                                break;
+                            }
                             
                             std::string validUntil = getInput("Valid Until (YYYY-MM-DD): ");
                             if (validUntil == "0") {
                                 UI::printInfo("Operation cancelled.");
+                                Utils::pause();
+                                break;
+                            }
+                            if (!Utils::isValidDate(validUntil)) {
+                                UI::printError("Invalid date format. Please use YYYY-MM-DD");
+                                UI::printTip("Example: 2025-12-31 for December 31, 2025");
                                 Utils::pause();
                                 break;
                             }
@@ -1545,7 +1599,19 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 UI::printInfo("Enter date range for the report (format: YYYY-MM-DD)");
                 UI::printTip("Example: 2025-09-01 for September 1, 2025");
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
+                if (!Utils::isValidDate(startDate)) {
+                    UI::printError("Invalid start date format. Please use YYYY-MM-DD");
+                    UI::printTip("Example: 2025-09-01 for September 1, 2025");
+                    Utils::pause();
+                    break;
+                }
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
+                if (!Utils::isValidDate(endDate)) {
+                    UI::printError("Invalid end date format. Please use YYYY-MM-DD");
+                    UI::printTip("Example: 2025-09-30 for September 30, 2025");
+                    Utils::pause();
+                    break;
+                }
                 reportingModule.generateSalesSummary(startDate, endDate);
                 
                 // Export option
@@ -1591,7 +1657,19 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 UI::printInfo("Enter date range for the report (format: YYYY-MM-DD)");
                 UI::printTip("Example: 2025-09-01 for September 1, 2025");
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
+                if (!Utils::isValidDate(startDate)) {
+                    UI::printError("Invalid start date format. Please use YYYY-MM-DD");
+                    UI::printTip("Example: 2025-09-01 for September 1, 2025");
+                    Utils::pause();
+                    break;
+                }
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
+                if (!Utils::isValidDate(endDate)) {
+                    UI::printError("Invalid end date format. Please use YYYY-MM-DD");
+                    UI::printTip("Example: 2025-09-30 for September 30, 2025");
+                    Utils::pause();
+                    break;
+                }
                 reportingModule.generateEmployeePerformanceReport(startDate, endDate);
                 
                 // Export option
@@ -1624,6 +1702,12 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 UI::printInfo("Enter the date for the report (format: YYYY-MM-DD)");
                 UI::printTip("Example: 2025-11-15 for November 15, 2025");
                 std::string date = getInput("Date (YYYY-MM-DD): ");
+                if (!Utils::isValidDate(date)) {
+                    UI::printError("Invalid date format. Please use YYYY-MM-DD");
+                    UI::printTip("Example: 2025-11-15 for November 15, 2025");
+                    Utils::pause();
+                    break;
+                }
                 reportingModule.generateDailySalesReport(date);
                 Utils::pause();
                 break;
@@ -1666,7 +1750,19 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                 UI::printInfo("Enter date range for the report (format: YYYY-MM-DD)");
                 UI::printTip("Example: 2025-09-01 for September 1, 2025");
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
+                if (!Utils::isValidDate(startDate)) {
+                    UI::printError("Invalid start date format. Please use YYYY-MM-DD");
+                    UI::printTip("Example: 2025-09-01 for September 1, 2025");
+                    Utils::pause();
+                    break;
+                }
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
+                if (!Utils::isValidDate(endDate)) {
+                    UI::printError("Invalid end date format. Please use YYYY-MM-DD");
+                    UI::printTip("Example: 2025-09-30 for September 30, 2025");
+                    Utils::pause();
+                    break;
+                }
                 reportingModule.generateProductPerformanceReport(startDate, endDate);
                 
                 // Export option
@@ -1929,7 +2025,19 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         UI::printInfo("Enter date range for analysis (format: YYYY-MM-DD)");
                         UI::printTip("Example: 2025-09-01 for September 1, 2025");
                         std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
+                        if (!Utils::isValidDate(startDate)) {
+                            UI::printError("Invalid start date format. Please use YYYY-MM-DD");
+                            UI::printTip("Example: 2025-09-01 for September 1, 2025");
+                            Utils::pause();
+                            break;
+                        }
                         std::string endDate = getInput("End Date (YYYY-MM-DD): ");
+                        if (!Utils::isValidDate(endDate)) {
+                            UI::printError("Invalid end date format. Please use YYYY-MM-DD");
+                            UI::printTip("Example: 2025-09-30 for September 30, 2025");
+                            Utils::pause();
+                            break;
+                        }
                         auto trend = aiAnalytics.analyzeSalesTrend(startDate, endDate, "Daily");
                         aiAnalytics.displayTrendAnalysis(trend);
                         Utils::pause();
@@ -2309,6 +2417,60 @@ std::string MenuHandlers::selectSupplier() {
     } catch (...) {
         std::cerr << "Unknown error selecting supplier" << std::endl;
         return "Dior Paris";  // Safe default
+    }
+}
+
+void MenuHandlers::handleChangePassword(UserManager& userManager, User* currentUser) {
+    try {
+        if (!currentUser) {
+            UI::printError("No user logged in");
+            Utils::pause();
+            return;
+        }
+        
+        Utils::clearScreen();
+        UI::printHeader("CHANGE MY PASSWORD", 60);
+        std::cout << "\n";
+        
+        UI::printSectionHeader("PASSWORD REQUIREMENTS", UI::ICON_INFO);
+        UI::printInfo("  - Minimum 8 characters");
+        UI::printInfo("  - At least 1 uppercase letter (A-Z)");
+        UI::printInfo("  - At least 1 lowercase letter (a-z)");
+        UI::printInfo("  - At least 1 number (0-9)");
+        UI::printInfo("  - At least 1 special character (!@#$%^&*)");
+        UI::printTip("Example: MyPass123!");
+        std::cout << "\n";
+        
+        UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
+        std::cout << std::string(UI::getLeftPadding(30)) << "Current Password: ";
+        std::string currentPassword = Utils::getPasswordInput();
+        
+        std::cout << "\n";
+        UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
+        std::cout << std::string(UI::getLeftPadding(30)) << "New Password: ";
+        std::string newPassword = Utils::getPasswordInput();
+        
+        std::cout << "\n";
+        UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
+        std::cout << std::string(UI::getLeftPadding(30)) << "Confirm Password: ";
+        std::string confirmPassword = Utils::getPasswordInput();
+        
+        if (newPassword != confirmPassword) {
+            UI::printError("Passwords don't match!");
+            UI::printTip("Make sure you type the exact same password twice.");
+        } else if (userManager.changePassword(currentUser->getUserId(), currentPassword, newPassword)) {
+            UI::printSuccess("Password changed successfully!");
+        } else {
+            UI::printError("Failed to change password. Please check your current password.");
+        }
+        Utils::pause();
+        
+    } catch (const std::exception& e) {
+        UI::printError("Error changing password: " + std::string(e.what()));
+        Utils::pause();
+    } catch (...) {
+        UI::printError("Unknown error changing password");
+        Utils::pause();
     }
 }
 

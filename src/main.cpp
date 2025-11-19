@@ -308,43 +308,7 @@ int main() {
                         
                     case 5: // Reports (Superadmin/Admin) or Low Stock (Store Manager) or Change Password (Sales Associate)
                         if (role == UserRole::SALES_ASSOCIATE) {
-                            // Change password for Sales Associate
-                            Utils::clearScreen();
-                            UI::printHeader("CHANGE MY PASSWORD", 60);
-                            std::cout << "\n";
-                            
-                            UI::printSectionHeader("PASSWORD REQUIREMENTS", UI::ICON_INFO);
-                            UI::printInfo("  - Minimum 8 characters");
-                            UI::printInfo("  - At least 1 uppercase letter (A-Z)");
-                            UI::printInfo("  - At least 1 lowercase letter (a-z)");
-                            UI::printInfo("  - At least 1 number (0-9)");
-                            UI::printInfo("  - At least 1 special character (!@#$%^&*)");
-                            UI::printTip("Example: MyPass123!");
-                            std::cout << "\n";
-                            
-                            UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(30)) << "Current Password: ";
-                            std::string currentPassword = Utils::getPasswordInput();
-                            
-                            std::cout << "\n";
-                            UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(30)) << "New Password: ";
-                            std::string newPassword = Utils::getPasswordInput();
-                            
-                            std::cout << "\n";
-                            UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(30)) << "Confirm Password: ";
-                            std::string confirmPassword = Utils::getPasswordInput();
-                            
-                            if (newPassword != confirmPassword) {
-                                UI::printError("Passwords don't match!");
-                                UI::printTip("Make sure you type the exact same password twice.");
-                            } else if (userManager.changePassword(currentUser->getUserId(), currentPassword, newPassword)) {
-                                UI::printSuccess("Password changed successfully!");
-                            } else {
-                                UI::printError("Failed to change password. Please check your current password.");
-                            }
-                            Utils::pause();
+                            MenuHandlers::handleChangePassword(userManager, currentUser);
                         } else if (role == UserRole::STORE_MANAGER) {
                             invManager.displayLowStockAlerts();
                             Utils::pause();
@@ -366,80 +330,13 @@ int main() {
                         if (role == UserRole::SUPERADMIN || role == UserRole::ADMIN) {
                             MenuHandlers::handleAIFeatures(currentUser);
                         } else if (role == UserRole::STORE_MANAGER) {
-                            // Change password for Store Manager
-                            Utils::clearScreen();
-                            UI::printHeader("CHANGE MY PASSWORD", 60);
-                            std::cout << "\n";
-                            
-                            UI::printSectionHeader("PASSWORD REQUIREMENTS", UI::ICON_INFO);
-                            UI::printInfo("  - Minimum 8 characters");
-                            UI::printInfo("  - At least 1 uppercase letter (A-Z)");
-                            UI::printInfo("  - At least 1 lowercase letter (a-z)");
-                            UI::printInfo("  - At least 1 number (0-9)");
-                            UI::printInfo("  - At least 1 special character (!@#$%^&*)");
-                            UI::printTip("Example: MyPass123!");
-                            std::cout << "\n";
-                            
-                            UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(30)) << "Current Password: ";
-                            std::string oldPassword = Utils::getPasswordInput();
-                            
-                            std::cout << "\n";
-                            UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(30)) << "New Password: ";
-                            std::string newPassword = Utils::getPasswordInput();
-                            
-                            std::cout << "\n";
-                            UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(30)) << "Confirm Password: ";
-                            std::string confirmPassword = Utils::getPasswordInput();
-                            
-                            if (newPassword != confirmPassword) {
-                                UI::printError("Passwords don't match!");
-                                UI::printTip("Make sure you type the exact same password twice.");
-                            } else {
-                                userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword);
-                            }
-                            Utils::pause();
+                            MenuHandlers::handleChangePassword(userManager, currentUser);
                         }
                         break;
                         
                     case 8: // Change My Password (Superadmin/Admin)
                         if (role == UserRole::SUPERADMIN || role == UserRole::ADMIN) {
-                            Utils::clearScreen();
-                            UI::printHeader("CHANGE MY PASSWORD", 60);
-                            std::cout << "\n";
-                            
-                            UI::printSectionHeader("PASSWORD REQUIREMENTS", UI::ICON_INFO);
-                            UI::printInfo("  - Minimum 8 characters");
-                            UI::printInfo("  - At least 1 uppercase letter (A-Z)");
-                            UI::printInfo("  - At least 1 lowercase letter (a-z)");
-                            UI::printInfo("  - At least 1 number (0-9)");
-                            UI::printInfo("  - At least 1 special character (!@#$%^&*)");
-                            UI::printTip("Example: MyPass123!");
-                            std::cout << "\n";
-                            
-                            UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(30)) << "Current Password: ";
-                            std::string oldPassword = Utils::getPasswordInput();
-                            
-                            std::cout << "\n";
-                            UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(30)) << "New Password: ";
-                            std::string newPassword = Utils::getPasswordInput();
-                            
-                            std::cout << "\n";
-                            UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
-                            std::cout << std::string(UI::getLeftPadding(30)) << "Confirm Password: ";
-                            std::string confirmPassword = Utils::getPasswordInput();
-                            
-                            if (newPassword != confirmPassword) {
-                                UI::printError("Passwords don't match!");
-                                UI::printTip("Make sure you type the exact same password twice.");
-                            } else {
-                                userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword);
-                            }
-                            Utils::pause();
+                            MenuHandlers::handleChangePassword(userManager, currentUser);
                         }
                         break;
                         

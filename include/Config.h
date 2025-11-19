@@ -28,6 +28,7 @@ public:
     // Security settings
     int SESSION_TIMEOUT_SECONDS;
     int MAX_LOGIN_ATTEMPTS;
+    int ACCOUNT_LOCKOUT_MINUTES;
     bool REQUIRE_2FA_FOR_ADMIN;
     
     // System settings

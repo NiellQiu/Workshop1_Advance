@@ -97,6 +97,11 @@ public:
      * Returns -1 if invalid
      */
     static int getCustomerIdFromSequential(const std::vector<Customer>& customers, int sequentialNum);
+    
+    /**
+     * Handle password change for any user (common function)
+     */
+    static void handleChangePassword(UserManager& userManager, User* currentUser);
 };
 
 #endif // MENU_HANDLERS_H

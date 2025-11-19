@@ -13,8 +13,9 @@ Config::Config() {
     DB_NAME = "designer_retail_db";
     DB_PORT = 3306;
     
-    SESSION_TIMEOUT_SECONDS = 120; // 2 minutes
+    SESSION_TIMEOUT_SECONDS = 1800; // 30 minutes (1800 seconds)
     MAX_LOGIN_ATTEMPTS = 5;
+    ACCOUNT_LOCKOUT_MINUTES = 15; // 15 minutes lockout after 5 failed attempts
     REQUIRE_2FA_FOR_ADMIN = false;
     
     COMPANY_NAME = "Designer Retail Store";
@@ -90,6 +91,26 @@ void Config::loadConfig() {
                     std::cerr << "Invalid SESSION_TIMEOUT value: " << value << std::endl;
                 }
             }
+            else if (key == "MAX_LOGIN_ATTEMPTS") {
+                try {
+                    int attempts = std::stoi(value);
+                    if (attempts > 0 && attempts <= 10) {
+                        MAX_LOGIN_ATTEMPTS = attempts;
+                    }
+                } catch (...) {
+                    std::cerr << "Invalid MAX_LOGIN_ATTEMPTS value: " << value << std::endl;
+                }
+            }
+            else if (key == "ACCOUNT_LOCKOUT_MINUTES") {
+                try {
+                    int minutes = std::stoi(value);
+                    if (minutes > 0 && minutes <= 60) {
+                        ACCOUNT_LOCKOUT_MINUTES = minutes;
+                    }
+                } catch (...) {
+                    std::cerr << "Invalid ACCOUNT_LOCKOUT_MINUTES value: " << value << std::endl;
+                }
+            }
             else if (key == "COMPANY_NAME" && !value.empty()) COMPANY_NAME = value;
             else if (key == "CURRENCY_SYMBOL" && !value.empty()) CURRENCY_SYMBOL = value;
             else if (key == "DEFAULT_TAX_RATE") {
@@ -132,7 +153,8 @@ void Config::saveConfig() {
         
         configFile << "# Security Settings\n";
         configFile << "SESSION_TIMEOUT_SECONDS=" << SESSION_TIMEOUT_SECONDS << "\n";
-        configFile << "MAX_LOGIN_ATTEMPTS=" << MAX_LOGIN_ATTEMPTS << "\n\n";
+        configFile << "MAX_LOGIN_ATTEMPTS=" << MAX_LOGIN_ATTEMPTS << "\n";
+        configFile << "ACCOUNT_LOCKOUT_MINUTES=" << ACCOUNT_LOCKOUT_MINUTES << "\n\n";
         
         configFile << "# System Settings\n";
         configFile << "COMPANY_NAME=" << COMPANY_NAME << "\n";

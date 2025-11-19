@@ -279,8 +279,10 @@ bool AuthManager::checkSessionTimeout() {
             return true;
         }
         
-        // Session timeout: 30 minutes (1800 seconds)
-        const int sessionTimeout = 1800;
+        // Get session timeout from config
+        Config* config = Config::getInstance();
+        int sessionTimeout = config ? config->SESSION_TIMEOUT_SECONDS : 1800; // Default 30 minutes
+        
         std::time_t currentTime = std::time(nullptr);
         
         if (currentTime - lastActivityTime > sessionTimeout) {
@@ -345,7 +347,11 @@ void AuthManager::logLoginAttempt(const std::string& username, bool success) {
                 pstmt->executeUpdate();
             }
             
-            // Check if should lock account (5 failed attempts)
+            // Check if should lock account (from config)
+            Config* config = Config::getInstance();
+            int maxAttempts = config ? config->MAX_LOGIN_ATTEMPTS : 5;
+            int lockoutMinutes = config ? config->ACCOUNT_LOCKOUT_MINUTES : 15;
+            
             std::string checkQuery = "SELECT failed_login_attempts FROM users WHERE username = ?";
             auto checkStmt = db->prepareStatement(checkQuery);
             if (checkStmt) {
@@ -354,11 +360,12 @@ void AuthManager::logLoginAttempt(const std::string& username, bool success) {
                 
                 if (res && res->next()) {
                     int attempts = res->getInt("failed_login_attempts");
-                    if (attempts >= 5) {
-                        // Lock account for 15 minutes
-                        std::string lockQuery = "UPDATE users SET account_locked_until = "
-                                              "DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE username = ?";
-                        auto lockStmt = db->prepareStatement(lockQuery);
+                    if (attempts >= maxAttempts) {
+                        // Lock account for configured minutes
+                        std::ostringstream lockQuery;
+                        lockQuery << "UPDATE users SET account_locked_until = "
+                                 << "DATE_ADD(NOW(), INTERVAL " << lockoutMinutes << " MINUTE) WHERE username = ?";
+                        auto lockStmt = db->prepareStatement(lockQuery.str());
                         if (lockStmt) {
                             lockStmt->setString(1, username);
                             lockStmt->executeUpdate();
