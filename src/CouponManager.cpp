@@ -116,8 +116,7 @@ bool CouponManager::createCoupon(const std::string& couponCode,
             return false;
         }
         
-        // Convert to uppercase for consistency
-        std::string upperCode = Utils::toUpperCase(couponCode);
+        // Use upperCode already declared above
         pstmt->setString(1, upperCode);
         pstmt->setString(2, description);
         pstmt->setString(3, discountType);
