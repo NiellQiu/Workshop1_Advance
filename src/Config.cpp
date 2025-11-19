@@ -13,7 +13,7 @@ Config::Config() {
     DB_NAME = "designer_retail_db";
     DB_PORT = 3306;
     
-    SESSION_TIMEOUT_SECONDS = 1800; // 30 minutes (1800 seconds)
+    SESSION_TIMEOUT_SECONDS = 120; // 2 minutes (120 seconds)
     MAX_LOGIN_ATTEMPTS = 5;
     ACCOUNT_LOCKOUT_MINUTES = 15; // 15 minutes lockout after 5 failed attempts
     REQUIRE_2FA_FOR_ADMIN = false;

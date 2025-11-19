@@ -281,7 +281,7 @@ bool AuthManager::checkSessionTimeout() {
         
         // Get session timeout from config
         Config* config = Config::getInstance();
-        int sessionTimeout = config ? config->SESSION_TIMEOUT_SECONDS : 1800; // Default 30 minutes
+        int sessionTimeout = config ? config->SESSION_TIMEOUT_SECONDS : 120; // Default 2 minutes
         
         std::time_t currentTime = std::time(nullptr);
         
