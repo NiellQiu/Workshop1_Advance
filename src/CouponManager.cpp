@@ -31,7 +31,9 @@ bool CouponManager::couponCodeExists(const std::string& couponCode) {
             return false;
         }
         
-        pstmt->setString(1, couponCode);
+        // Convert to uppercase for consistency
+        std::string upperCode = Utils::toUpperCase(couponCode);
+        pstmt->setString(1, upperCode);
         auto res = pstmt->executeQuery();
         
         return res && res->next();
@@ -114,7 +116,9 @@ bool CouponManager::createCoupon(const std::string& couponCode,
             return false;
         }
         
-        pstmt->setString(1, couponCode);
+        // Convert to uppercase for consistency
+        std::string upperCode = Utils::toUpperCase(couponCode);
+        pstmt->setString(1, upperCode);
         pstmt->setString(2, description);
         pstmt->setString(3, discountType);
         pstmt->setDouble(4, discountValue);
