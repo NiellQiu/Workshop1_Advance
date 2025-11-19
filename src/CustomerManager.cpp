@@ -514,8 +514,8 @@ int CustomerManager::autoUpdateAllSegments() {
         }
         
         if (updatedCount > 0) {
-            logActivity("AUTO_UPDATE_SEGMENTS", 
-                       "Auto-updated " + std::to_string(updatedCount) + " customer segments");
+        logActivity("AUTO_UPDATE_SEGMENTS", 
+                   "Auto-updated " + std::to_string(updatedCount) + " customer segments");
         }
         
         return updatedCount;

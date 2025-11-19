@@ -155,11 +155,11 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 if (roleChoice == 0) {
                     role = currentUser->getRoleEnum();
                 } else {
-                    switch (roleChoice) {
-                        case 1: role = UserRole::SUPERADMIN; break;
-                        case 2: role = UserRole::ADMIN; break;
-                        case 3: role = UserRole::SALES_ASSOCIATE; break;
-                        case 4: role = UserRole::STORE_MANAGER; break;
+                switch (roleChoice) {
+                    case 1: role = UserRole::SUPERADMIN; break;
+                    case 2: role = UserRole::ADMIN; break;
+                    case 3: role = UserRole::SALES_ASSOCIATE; break;
+                    case 4: role = UserRole::STORE_MANAGER; break;
                         default: role = currentUser->getRoleEnum(); break;
                     }
                 }
@@ -578,9 +578,9 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                     supplier = selectSupplier();
                     if (supplier == "0") {
                         UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
+                    Utils::pause();
+                    break;
+                }
                 }
                 if (supplier.empty()) supplier = currentProduct->getSupplier();
                 
@@ -961,8 +961,22 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     break;
                 
             case 1: {
+                // IMPROVED UX: Show products first before asking for barcode
                 Utils::clearScreen();
-                std::string barcode = getInput("Scan/Enter Barcode: ");
+                UI::printHeader("BROWSE PRODUCTS", 60);
+                InventoryManager invManager(currentUser);
+                auto products = invManager.getAllProducts();
+                invManager.displayProducts(products);
+                
+                std::cout << "\n";
+                UI::printInfo("Enter barcode from the list above (or scan barcode)");
+                UI::printTip("You can scan barcode or type it manually");
+                std::string barcode = getInput("Scan/Enter Barcode (or 0 to cancel): ");
+                if (barcode == "0") {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
                 int quantity = getIntInput("Quantity: ", 1, 10000);
                 salesModule.addToCart(barcode, quantity);
                 Utils::pause();
@@ -1048,41 +1062,41 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             
                         case 1: {
                             Utils::clearScreen();
-                            double percentage = getDoubleInput("Discount Percentage: ", 0.0, 100.0);
-                            salesModule.applyPercentageDiscount(percentage);
-                            salesModule.displayCart();
-                            Utils::pause();
-                            break;
-                        }
-                        
+                double percentage = getDoubleInput("Discount Percentage: ", 0.0, 100.0);
+                salesModule.applyPercentageDiscount(percentage);
+                salesModule.displayCart();
+                Utils::pause();
+                break;
+            }
+            
                         case 2: {
                             Utils::clearScreen();
-                            double amount = getDoubleInput("Discount Amount: ");
-                            salesModule.applyFixedDiscount(amount);
-                            salesModule.displayCart();
-                            Utils::pause();
-                            break;
-                        }
-                        
+                double amount = getDoubleInput("Discount Amount: ");
+                salesModule.applyFixedDiscount(amount);
+                salesModule.displayCart();
+                Utils::pause();
+                break;
+            }
+            
                         case 3: {
                             Utils::clearScreen();
-                            UI::printSectionTitle("=== Apply Coupon/Voucher ===");
-                            UI::printInfo("Enter 0 to cancel");
-                            
-                            // Show available coupons first
-                            salesModule.displayAvailableCoupons();
-                            std::cout << std::endl;
-                            
-                            std::string couponCode = getInput("Coupon Code (or 0 to cancel): ");
-                            if (couponCode == "0") {
+                UI::printSectionTitle("=== Apply Coupon/Voucher ===");
+                UI::printInfo("Enter 0 to cancel");
+                
+                // Show available coupons first
+                salesModule.displayAvailableCoupons();
+                std::cout << std::endl;
+                
+                std::string couponCode = getInput("Coupon Code (or 0 to cancel): ");
+                if (couponCode == "0") {
                                 UI::printInfo("Operation cancelled.");
-                                Utils::pause();
-                                break;
-                            }
-                            
-                            salesModule.applyCoupon(couponCode);
-                            salesModule.displayCart();
-                            Utils::pause();
+                    Utils::pause();
+                    break;
+                }
+                
+                salesModule.applyCoupon(couponCode);
+                salesModule.displayCart();
+                Utils::pause();
                             break;
                         }
                     }
@@ -1248,21 +1262,21 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             UI::printError("Invalid selection. Using walk-in instead.");
                             customerId = 0;
                         } else {
-                            // Verify customer exists
-                            try {
-                                Database* db = Database::getInstance();
-                                auto pstmt = db->prepareStatement("SELECT customer_id, name FROM customers WHERE customer_id = ? AND is_active = TRUE");
-                                pstmt->setInt(1, customerId);
-                                auto res = pstmt->executeQuery();
-                                if (res && res->next()) {
+                        // Verify customer exists
+                        try {
+                            Database* db = Database::getInstance();
+                            auto pstmt = db->prepareStatement("SELECT customer_id, name FROM customers WHERE customer_id = ? AND is_active = TRUE");
+                            pstmt->setInt(1, customerId);
+                            auto res = pstmt->executeQuery();
+                            if (res && res->next()) {
                                     UI::printSuccess("Customer selected: " + res->getString("name"));
-                                } else {
+                            } else {
                                     UI::printError("Customer not found. Using walk-in instead.");
-                                    customerId = 0;
-                                }
-                            } catch (...) {
-                                std::cerr << "Error verifying customer" << std::endl;
                                 customerId = 0;
+                            }
+                        } catch (...) {
+                            std::cerr << "Error verifying customer" << std::endl;
+                            customerId = 0;
                             }
                         }
                     }
@@ -1387,13 +1401,13 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             
             case 9: {
                 Utils::clearScreen();
-                salesModule.clearCart();
-                std::cout << "Cart cleared!" << std::endl;
-                Utils::pause();
-                break;
+                    salesModule.clearCart();
+                    std::cout << "Cart cleared!" << std::endl;
+                    Utils::pause();
+                    break;
             }
                     
-            default:
+                default:
                     UI::printError("Invalid choice");
                     Utils::pause();
                     break;

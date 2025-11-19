@@ -363,3 +363,4 @@ INSERT INTO loyalty_points (customer_id, points, transaction_type, sale_id, note
 -- Customer 8 (John Smith): 3,810.70
 -- ═══════════════════════════════════════════════════════════════════
 
+
