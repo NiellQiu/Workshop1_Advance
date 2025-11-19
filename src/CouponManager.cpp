@@ -174,7 +174,7 @@ void CouponManager::viewCoupons() {
         std::string query = 
             "SELECT coupon_id, coupon_code, description, discount_type, discount_value, "
             "min_purchase, max_discount, valid_from, valid_until, usage_limit, times_used, is_active, created_at "
-            "FROM coupons ORDER BY created_at DESC";
+            "FROM coupons ORDER BY coupon_id ASC";
         
         auto res = db->executeQuery(query);
         
@@ -245,7 +245,7 @@ void CouponManager::viewActiveCoupons() {
             "WHERE is_active = TRUE "
             "AND ? BETWEEN valid_from AND valid_until "
             "AND (usage_limit IS NULL OR times_used < usage_limit) "
-            "ORDER BY created_at DESC";
+            "ORDER BY coupon_id ASC";
         
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
