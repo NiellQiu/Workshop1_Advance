@@ -1022,9 +1022,17 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 
             case 4: {
                 Utils::clearScreen();
+                UI::printHeader("UPDATE ITEM QUANTITY", 60);
                 salesModule.displayCart();
-                int index = getIntInput("Item number: ", 1) - 1;
-                int quantity = getIntInput("New quantity: ", 0, 10000);
+                std::cout << "\n";
+                UI::printInfo("Enter item number from the cart above (or 0 to cancel)");
+                int index = getIntInput("Item number: ", 0) - 1;
+                if (index < 0) {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
+                int quantity = getIntInput("New quantity (0 to remove item): ", 0, 10000);
                 salesModule.updateCartItemQuantity(index, quantity);
                 Utils::pause();
                 break;
@@ -1032,8 +1040,16 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             
             case 5: {
                 Utils::clearScreen();
+                UI::printHeader("REMOVE ITEM FROM CART", 60);
                 salesModule.displayCart();
-                int index = getIntInput("Item number to remove: ", 1) - 1;
+                std::cout << "\n";
+                UI::printInfo("Enter item number from the cart above (or 0 to cancel)");
+                int index = getIntInput("Item number to remove: ", 0) - 1;
+                if (index < 0) {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
                 salesModule.removeFromCart(index);
                 Utils::pause();
                 break;
@@ -1062,21 +1078,41 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             
                         case 1: {
                             Utils::clearScreen();
-                double percentage = getDoubleInput("Discount Percentage: ", 0.0, 100.0);
-                salesModule.applyPercentageDiscount(percentage);
-                salesModule.displayCart();
-                Utils::pause();
-                break;
-            }
-            
+                            UI::printHeader("APPLY PERCENTAGE DISCOUNT", 60);
+                            salesModule.displayCart();
+                            std::cout << "\n";
+                            UI::printInfo("Enter discount percentage (0-100)");
+                            UI::printTip("Example: 10 for 10% discount");
+                            double percentage = getDoubleInput("Discount Percentage (or 0 to cancel): ", 0.0, 100.0);
+                            if (percentage == 0.0) {
+                                UI::printInfo("Operation cancelled.");
+                                Utils::pause();
+                                break;
+                            }
+                            salesModule.applyPercentageDiscount(percentage);
+                            salesModule.displayCart();
+                            Utils::pause();
+                            break;
+                        }
+                        
                         case 2: {
                             Utils::clearScreen();
-                double amount = getDoubleInput("Discount Amount: ");
-                salesModule.applyFixedDiscount(amount);
-                salesModule.displayCart();
-                Utils::pause();
-                break;
-            }
+                            UI::printHeader("APPLY FIXED AMOUNT DISCOUNT", 60);
+                            salesModule.displayCart();
+                            std::cout << "\n";
+                            UI::printInfo("Enter fixed discount amount");
+                            UI::printTip("Example: 50.00 for $50 discount");
+                            double amount = getDoubleInput("Discount Amount (or 0 to cancel): ", 0.0);
+                            if (amount == 0.0) {
+                                UI::printInfo("Operation cancelled.");
+                                Utils::pause();
+                                break;
+                            }
+                            salesModule.applyFixedDiscount(amount);
+                            salesModule.displayCart();
+                            Utils::pause();
+                            break;
+                        }
             
                         case 3: {
                             Utils::clearScreen();
@@ -1129,8 +1165,16 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             
                         case 1: {
                             Utils::clearScreen();
+                            UI::printHeader("CREATE NEW COUPON", 60);
+                            
+                            // Show existing coupons first to help avoid duplicates
+                            UI::printSectionTitle("=== Existing Coupons (for reference) ===");
+                            couponManager.viewCoupons();
+                            std::cout << "\n";
+                            
                             UI::printSectionTitle("=== Create New Coupon ===");
                             UI::printInfo("Enter 0 at any prompt to cancel");
+                            UI::printTip("Check the list above to avoid duplicate coupon codes");
                             
                             std::string couponCode = getInput("Coupon Code: ");
                             if (couponCode == "0") {
