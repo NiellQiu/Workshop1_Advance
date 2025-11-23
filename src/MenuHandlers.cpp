@@ -1780,7 +1780,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
                                       "' AND s.sale_status = 'COMPLETED' "
                                       "GROUP BY p.product_id, p.product_name, c.category_name "
                                       "ORDER BY total_revenue DESC LIMIT 50";
-                    // Note: Rank will be calculated during export (1, 2, 3...)
+                    // Rank gets added during export
                     std::vector<std::string> headers = {"Product", "Category", "Units Sold", "Revenue"};
                     reportingModule.exportToCSV(query, headers, filename, true);
                 } else if (exportChoice == 2) {

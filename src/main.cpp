@@ -34,14 +34,11 @@ void displaySalesAssociateMenu();
 bool handleLogin(AuthManager& authManager);
 
 int main() {
-    // ============================================
-    // FIX: Enable UTF-8 support for Windows Console
-    // This fixes garbled UI characters in Visual Studio
-    // ============================================
+    // Fix Windows console UTF-8 support (stops garbled characters)
     #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
-    // Enable ANSI escape sequences for colors
+    // Enable colors in Windows console
     HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD dwMode = 0;
     GetConsoleMode(hOut, &dwMode);

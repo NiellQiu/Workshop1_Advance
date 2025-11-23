@@ -4,10 +4,7 @@
 #include <string>
 #include <map>
 
-/**
- * Configuration Manager
- * Handles system configuration and settings
- */
+// Loads and saves config settings
 class Config {
 private:
     std::map<std::string, std::string> settings;
@@ -36,24 +33,16 @@ public:
     std::string CURRENCY_SYMBOL;
     double DEFAULT_TAX_RATE;
     
-    /**
-     * Load configuration from file or set defaults
-     */
+    // Load config from file (or use defaults if file missing)
     void loadConfig();
     
-    /**
-     * Save configuration to file
-     */
+    // Save config to file
     void saveConfig();
     
-    /**
-     * Get configuration value
-     */
+    // Get a config value
     std::string get(const std::string& key);
     
-    /**
-     * Set configuration value
-     */
+    // Set a config value
     void set(const std::string& key, const std::string& value);
 };
 

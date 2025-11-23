@@ -6,10 +6,7 @@
 #include <string>
 #include <vector>
 
-/**
- * Coupon Manager
- * Handles coupon creation, viewing, and management
- */
+// Handles coupons - create, view, manage
 class CouponManager {
 private:
     Database* db;
@@ -19,9 +16,7 @@ public:
     CouponManager(User* user);
     ~CouponManager();
     
-    /**
-     * Create a new coupon
-     */
+    // Create new coupon
     bool createCoupon(const std::string& couponCode,
                      const std::string& description,
                      const std::string& discountType,
@@ -32,22 +27,20 @@ public:
                      const std::string& validUntil,
                      int usageLimit);
     
-    /**
-     * View all coupons
-     */
+    // Show all coupons
     void viewCoupons();
     
-    /**
-     * View active coupons only
-     */
+    // Show only active coupons
     void viewActiveCoupons();
     
-    /**
-     * Check if coupon code already exists
-     */
+    // Check if coupon code is already taken
     bool couponCodeExists(const std::string& couponCode);
 };
 
 #endif // COUPON_MANAGER_H
+
+
+
+
 
 

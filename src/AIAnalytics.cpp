@@ -12,7 +12,7 @@ AIAnalytics::AIAnalytics(User* user) : currentUser(user) {
 }
 
 AIAnalytics::~AIAnalytics() {
-    // No dynamic allocation to clean up
+    // Nothing to clean up
 }
 
 std::pair<double, double> AIAnalytics::calculateLinearRegression(
@@ -32,7 +32,13 @@ std::pair<double, double> AIAnalytics::calculateLinearRegression(
         sumX2 += x[i] * x[i];
     }
     
-    double slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+    double denominator = (n * sumX2 - sumX * sumX);
+    if (std::abs(denominator) < 1e-10) {
+        // All x values identical, can't calculate slope
+        return {0.0, sumY / n};
+    }
+    
+    double slope = (n * sumXY - sumX * sumY) / denominator;
     double intercept = (sumY - slope * sumX) / n;
     
     return {slope, intercept};
@@ -55,7 +61,7 @@ double AIAnalytics::calculateStdDev(const std::vector<double>& data) {
 std::string AIAnalytics::detectPattern(const std::vector<double>& data) {
     if (data.size() < 3) return "INSUFFICIENT DATA";
     
-    // Create x values (0, 1, 2, ...)
+    // Make x values (0, 1, 2, 3...)
     std::vector<double> x(data.size());
     std::iota(x.begin(), x.end(), 0);
     
@@ -240,7 +246,7 @@ std::vector<ProductPerformance> AIAnalytics::getTopProducts(int topN) {
     try {
         std::string query = 
             "SELECT p.product_id, p.product_name, c.category_name, "
-            "       COUNT(si.item_id) as units_sold, "
+            "       SUM(si.quantity) as units_sold, "
             "       SUM(si.total) as revenue, "
             "       AVG((si.unit_price - p.cost) / si.unit_price * 100) as profit_margin "
             "FROM products p "
@@ -294,7 +300,7 @@ std::vector<ProductPerformance> AIAnalytics::getTopProductsByUnitsSold(int topN)
     try {
         std::string query = 
             "SELECT p.product_id, p.product_name, c.category_name, "
-            "       COUNT(si.item_id) as units_sold, "
+            "       SUM(si.quantity) as units_sold, "
             "       SUM(si.total) as revenue, "
             "       AVG((si.unit_price - p.cost) / si.unit_price * 100) as profit_margin "
             "FROM products p "
@@ -310,6 +316,8 @@ std::vector<ProductPerformance> AIAnalytics::getTopProductsByUnitsSold(int topN)
         stmt->setInt(1, topN);
         auto result = stmt->executeQuery();
         
+        // First pass: collect all products
+        std::vector<ProductPerformance> tempProducts;
         while (result->next()) {
             ProductPerformance prod;
             prod.productId = result->getInt("product_id");
@@ -318,22 +326,42 @@ std::vector<ProductPerformance> AIAnalytics::getTopProductsByUnitsSold(int topN)
             prod.unitsSold = result->getInt("units_sold");
             prod.revenue = result->getDouble("revenue");
             prod.profitMargin = result->isNull("profit_margin") ? 0.0 : result->getDouble("profit_margin");
-            
-            // Performance rating based on units sold
-            if (prod.unitsSold > 100) {
-                prod.performanceRating = "EXCELLENT";
-            } else if (prod.unitsSold > 50) {
-                prod.performanceRating = "GOOD";
-            } else if (prod.unitsSold > 20) {
-                prod.performanceRating = "AVERAGE";
-            } else {
-                prod.performanceRating = "POOR";
-            }
-            
             prod.growthTrend = 0.0;
-            
-            products.push_back(prod);
+            tempProducts.push_back(prod);
         }
+        
+        // Second pass: assign ratings based on max units sold (first item has max since sorted DESC)
+        if (!tempProducts.empty()) {
+            int maxUnits = tempProducts[0].unitsSold;
+            
+            for (auto& prod : tempProducts) {
+                // Use relative thresholds: EXCELLENT = top 20%, GOOD = top 40%, AVERAGE = top 60%
+                if (maxUnits > 0) {
+                    if (prod.unitsSold >= maxUnits * 0.8) {
+                        prod.performanceRating = "EXCELLENT";
+                    } else if (prod.unitsSold >= maxUnits * 0.5) {
+                        prod.performanceRating = "GOOD";
+                    } else if (prod.unitsSold >= maxUnits * 0.2) {
+                        prod.performanceRating = "AVERAGE";
+                    } else {
+                        prod.performanceRating = "POOR";
+                    }
+                } else {
+                    // Fallback to absolute thresholds
+                    if (prod.unitsSold >= 10) {
+                        prod.performanceRating = "EXCELLENT";
+                    } else if (prod.unitsSold >= 5) {
+                        prod.performanceRating = "GOOD";
+                    } else if (prod.unitsSold >= 2) {
+                        prod.performanceRating = "AVERAGE";
+                    } else {
+                        prod.performanceRating = "POOR";
+                    }
+                }
+            }
+        }
+        
+        products = tempProducts;
         
     } catch (sql::SQLException& e) {
         std::cerr << "Error getting top products by units: " << e.what() << std::endl;
@@ -348,7 +376,7 @@ std::vector<ProductPerformance> AIAnalytics::getTopProductsByProfit(int topN) {
     try {
         std::string query = 
             "SELECT p.product_id, p.product_name, c.category_name, "
-            "       COUNT(si.item_id) as units_sold, "
+            "       SUM(si.quantity) as units_sold, "
             "       SUM(si.total) as revenue, "
             "       AVG((si.unit_price - p.cost) / si.unit_price * 100) as profit_margin, "
             "       SUM(si.total - (si.quantity * p.cost)) as total_profit "
@@ -403,7 +431,7 @@ std::vector<ProductPerformance> AIAnalytics::getUnderperformingProducts(int topN
     try {
         std::string query = 
             "SELECT p.product_id, p.product_name, c.category_name, "
-            "       COALESCE(COUNT(si.item_id), 0) as units_sold, "
+            "       COALESCE(SUM(si.quantity), 0) as units_sold, "
             "       COALESCE(SUM(si.total), 0) as revenue, "
             "       p.cost "
             "FROM products p "
@@ -496,7 +524,7 @@ double AIAnalytics::calculateCustomerLTV(int customerId) {
             int ageDays = result->getInt("customer_age_days");
             
             if (ageDays > 0 && purchaseCount > 0) {
-                // Simple LTV: (average purchase value) * (purchase frequency) * (customer lifespan estimate)
+                // Basic LTV calc: avg purchase * frequency * estimated lifespan
                 double avgPurchase = totalSpent / purchaseCount;
                 double purchasesPerDay = static_cast<double>(purchaseCount) / ageDays;
                 double estimatedLifespanDays = 365.0 * 3.0; // Estimate 3 years
@@ -528,7 +556,7 @@ double AIAnalytics::predictChurnRisk(int customerId) {
             int daysSinceLastPurchase = result->getInt("days_since_last_purchase");
             int purchaseCount = result->getInt("purchase_count");
             
-            // Simple churn risk model
+            // Basic churn model (days since last purchase)
             if (daysSinceLastPurchase > 365) return 0.9;
             if (daysSinceLastPurchase > 180) return 0.7;
             if (daysSinceLastPurchase > 90) return 0.5;
@@ -552,11 +580,14 @@ std::map<std::string, double> AIAnalytics::forecastRevenue(int days) {
         // Get historical average
         double predicted = predictNextPeriodSales(30);
         
-        // Generate forecast for next N days
+        // Use deterministic variance based on day number (instead of random)
+        // This provides consistent forecasts while showing variation
         for (int i = 1; i <= days; i++) {
             std::ostringstream dateKey;
             dateKey << "Day+" << i;
-            forecast[dateKey.str()] = predicted * (1.0 + (std::rand() % 20 - 10) / 100.0); // ?10% variance
+            // Use sine wave for smooth variation (±5% variance)
+            double variance = std::sin(i * 0.1) * 0.05; // ±5% variance
+            forecast[dateKey.str()] = predicted * (1.0 + variance);
         }
         
     } catch (std::exception& e) {

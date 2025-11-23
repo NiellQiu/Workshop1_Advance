@@ -24,7 +24,7 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
                             const std::string& email, const std::string& fullName,
                             UserRole role) {
     try {
-        // Permission check
+        // Check if user has permission
         if (!currentUser) {
             UI::printError("No user logged in");
             return false;
@@ -35,7 +35,7 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
             return false;
         }
         
-        // Input validation
+        // Validate inputs
         if (!Utils::isValidUsername(username)) {
             UI::printError("Invalid username format (3-50 alphanumeric characters)");
             return false;
@@ -60,7 +60,7 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
             return false;
         }
         
-        // Check if username already exists
+        // See if username is taken
         std::string checkQuery = "SELECT COUNT(*) as count FROM users WHERE username = ?";
         auto checkStmt = db->prepareStatement(checkQuery);
         if (!checkStmt) {
@@ -76,14 +76,14 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
             return false;
         }
         
-        // Hash password
+        // Hash the password
         std::string passwordHash = AuthManager::hashPassword(password);
         if (passwordHash.empty()) {
             UI::printError("Failed to hash password");
             return false;
         }
         
-        // Insert new user
+        // Save to database
         std::string query = "INSERT INTO users (username, password_hash, email, full_name, role) "
                           "VALUES (?, ?, ?, ?, ?)";
         
@@ -155,7 +155,7 @@ bool UserManager::updateUser(int userId, const std::string& email,
             return false;
         }
         
-        // Get target user's current role to check permissions
+        // Get the user we're trying to update
         auto targetUser = getUserById(userId);
         if (!targetUser) {
             UI::printError("User not found");
@@ -245,7 +245,7 @@ bool UserManager::deactivateUser(int userId) {
             return false;
         }
         
-        // Soft delete - set is_active to FALSE
+        // Soft delete (just mark as inactive)
         std::string query = "UPDATE users SET is_active = FALSE WHERE user_id = ?";
         
         auto pstmt = db->prepareStatement(query);
@@ -310,11 +310,8 @@ bool UserManager::hardDeleteUser(int userId) {
             return false;
         }
         
-        // Hard delete - permanently remove user and all related data (CASCADE)
-        // WARNING: This will delete:
-        // - All sales records by this user
-        // - All inventory transactions by this user
-        // - All activity logs by this user
+        // Hard delete - permanently removes user and related data
+        // WARNING: This permanently deletes sales, transactions, and logs
         std::string query = "DELETE FROM users WHERE user_id = ?";
         
         auto pstmt = db->prepareStatement(query);
@@ -731,8 +728,8 @@ bool UserManager::toggle2FA(int userId, bool enable) {
             return false;
         }
         
-        // TODO: Implement proper TOTP 2FA in future
-        // Current 2FA implementation was insecure - disabled
+        // TODO: Add proper 2FA later
+        // Old 2FA was insecure so it's disabled
         UI::printWarning("2FA feature not available (security reasons)");
         return false;
         

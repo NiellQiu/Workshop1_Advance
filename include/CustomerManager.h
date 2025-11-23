@@ -7,10 +7,7 @@
 #include <vector>
 #include <memory>
 
-/**
- * Customer Management Module
- * Handles customer CRUD, automatic segmentation, and remarks
- */
+// Customer management - CRUD, auto-segmentation, loyalty points
 
 enum class CustomerSegment {
     NEW,
@@ -70,113 +67,75 @@ private:
     Database* db;
     User* currentUser;
     
-    // Automatic segmentation thresholds (can be configured)
+    // Customer segmentation thresholds
     const double VIP_THRESHOLD = 20000.0;
     const double PREMIUM_THRESHOLD = 5000.0;
     const double REGULAR_THRESHOLD = 500.0;
     const int AT_RISK_DAYS = 90;
     
-    /**
-     * Determine customer segment based on purchase amount
-     */
+    // Determine customer segment based on purchase history
     CustomerSegment determineSegment(double totalPurchases, int daysSinceLastPurchase);
     
-    /**
-     * Generate automatic remark based on segment and spending
-     */
+    // Generate automatic remark based on customer segment
     std::string generateAutoRemark(const Customer& customer);
     
-    /**
-     * Log activity
-     */
+    // Log customer management activity
     void logActivity(const std::string& activityType, const std::string& description);
     
 public:
     CustomerManager(User* user);
     ~CustomerManager();
     
-    /**
-     * Create new customer
-     */
+    // Create new customer record
     bool createCustomer(const std::string& name, const std::string& email,
                        const std::string& phone, const std::string& remarks = "");
     
-    /**
-     * Update customer information
-     */
+    // Update customer information
     bool updateCustomer(int customerId, const std::string& name,
                        const std::string& email, const std::string& phone,
                        const std::string& remarks);
     
-    /**
-     * Manually set customer segment (admin override)
-     */
+    // Manually override customer segment (admin only)
     bool setCustomerSegment(int customerId, CustomerSegment segment,
                            const std::string& reason);
     
-    /**
-     * Add remark/note to customer
-     */
+    // Add remark or note to customer record
     bool addCustomerRemark(int customerId, const std::string& remark);
     
-    /**
-     * Get customer by ID
-     */
+    // Retrieve customer by ID
     std::unique_ptr<Customer> getCustomer(int customerId);
     
-    /**
-     * Search customers
-     */
+    // Search customers by name, email, or phone
     std::vector<Customer> searchCustomers(const std::string& searchTerm);
     
-    /**
-     * Get customers by segment
-     */
+    // Get all customers in specified segment
     std::vector<Customer> getCustomersBySegment(CustomerSegment segment);
     
-    /**
-     * Get all customers
-     */
+    // Get all active customers
     std::vector<Customer> getAllCustomers();
     
-    /**
-     * AUTOMATIC SEGMENTATION: Update all customer segments based on spending
-     */
+    // Automatically update all customer segments based on purchase data
     int autoUpdateAllSegments();
     
-    /**
-     * AUTOMATIC: Update single customer segment after purchase
-     */
+    // Automatically update single customer segment
     bool autoUpdateCustomerSegment(int customerId);
     
-    /**
-     * Get customers needing attention (at-risk, new without 2nd purchase)
-     */
+    // Get customers requiring attention (at-risk or new without repeat purchase)
     std::vector<Customer> getCustomersNeedingAttention();
     
-    /**
-     * Get segment statistics
-     */
+    // Display segment distribution statistics
     void displaySegmentStatistics();
     
-    /**
-     * Display customers list
-     */
+    // Display customer list in formatted table
     void displayCustomers(const std::vector<Customer>& customers);
     
-    /**
-     * View customer purchase history
-     */
+    // View customer purchase history
     void viewCustomerPurchaseHistory(int customerId);
     
-    /**
-     * Display loyalty points history
-     */
+    // Display loyalty points transaction history
     void displayLoyaltyPointsHistory(int customerId);
     
-    /**
-     * Delete customer (mark as inactive)
-     */
+    // Delete customer (only if no purchase history exists)
     bool deleteCustomer(int customerId);
 };
 

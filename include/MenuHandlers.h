@@ -9,98 +9,59 @@
 #include "User.h"
 #include "Product.h"
 
-/**
- * Menu Handler Functions
- * Separated from main.cpp for better organization and maintainability
- */
+// Menu handlers - moved these out of main.cpp to keep things organized
 class MenuHandlers {
 public:
-    /**
-     * Handle user management menu (Superadmin/Admin only)
-     */
+    // User management menu (only admins can access)
     static void handleUserManagement(UserManager& userManager);
     
-    /**
-     * Handle inventory management menu
-     */
+    // Inventory stuff
     static void handleInventoryManagement(InventoryManager& invManager);
     
-    /**
-     * Handle customer management menu
-     */
+    // Customer management
     static void handleCustomerManagement(CustomerManager& customerManager);
     
-    /**
-     * Handle sales processing menu
-     */
+    // Sales/checkout processing
     static void handleSalesProcessing(SalesModule& salesModule, User* currentUser);
     
-    /**
-     * Handle reporting menu
-     */
+    // Reports and analytics
     static void handleReporting(ReportingModule& reportingModule);
     
-    /**
-     * Handle AI features menu
-     */
+    // AI features (analytics + forecasting)
     static void handleAIFeatures(User* currentUser);
     
-    /**
-     * Get string input with validation
-     */
+    // Get user input with basic validation
     static std::string getInput(const std::string& prompt);
     
-    /**
-     * Get integer input with range validation
-     */
+    // Get integer input, optionally check min/max range
     static int getIntInput(const std::string& prompt, int min = -1, int max = -1);
     
-    /**
-     * Get double input with range validation
-     */
+    // Get decimal input with range check
     static double getDoubleInput(const std::string& prompt, double min = 0.0, double max = 999999.99);
     
-    /**
-     * Select supplier from common list or enter custom
-     */
+    // Let user pick from common suppliers or type custom
     static std::string selectSupplier();
     
-    /**
-     * Print centered menu header with color
-     */
+    // Print menu header (centered with colors)
     static void printMenuHeader(const std::string& title);
     
-    /**
-     * Print centered menu options with colors
-     */
+    // Print menu options list
     static void printMenuOptions(const std::vector<std::string>& options);
     
-    /**
-     * Print section header centered and colored
-     */
+    // Print section title
     static void printSectionTitle(const std::string& title);
     
-    /**
-     * Convert sequential number (#) to actual User ID
-     * Returns -1 if invalid
-     */
+    // Convert display number (1, 2, 3...) to actual user ID from list
+    // Returns -1 if not found
     static int getUserIdFromSequential(const std::vector<std::unique_ptr<User>>& users, int sequentialNum);
     
-    /**
-     * Convert sequential number (#) to actual Product ID
-     * Returns -1 if invalid
-     */
+    // Same as above but for products
     static int getProductIdFromSequential(const std::vector<std::unique_ptr<Product>>& products, int sequentialNum);
     
-    /**
-     * Convert sequential number (#) to actual Customer ID
-     * Returns -1 if invalid
-     */
+    // Same as above but for customers
     static int getCustomerIdFromSequential(const std::vector<Customer>& customers, int sequentialNum);
     
-    /**
-     * Handle password change for any user (common function)
-     */
+    // Common password change handler (used in multiple places)
     static void handleChangePassword(UserManager& userManager, User* currentUser);
 };
 

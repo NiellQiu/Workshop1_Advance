@@ -724,7 +724,7 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
             int stock = product->getStockQuantity();
             std::string status;
             
-            // Enhanced stock status display
+            // Show stock status
             if (stock < 0) {
                 status = "[ERROR]";  // Should NEVER happen with validation
             } else if (stock == 0) {

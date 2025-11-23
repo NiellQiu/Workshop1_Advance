@@ -147,7 +147,7 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
             return false;
         }
         
-        // New customers start with "New" segment
+        // All new customers start as "New" segment
         std::string autoRemark = "New Customer - Welcome! | First purchase bonus eligible";
         std::string finalRemark = remarks.empty() ? autoRemark : remarks + " | " + autoRemark;
         
@@ -467,8 +467,8 @@ int CustomerManager::autoUpdateAllSegments() {
     int updatedCount = 0;
     
     try {
-        // Silent auto-update (no console output) - runs in background
-        // Get all customers with their purchase data
+        // Auto-update runs quietly in background
+        // Get all customers and their purchase history
         std::string query = 
             "SELECT c.customer_id, c.name, "
             "       COALESCE(c.total_purchases, 0) as total_purchases, "
@@ -573,7 +573,7 @@ std::vector<Customer> CustomerManager::getCustomersNeedingAttention() {
     std::vector<Customer> customers;
     
     try {
-        // Get At-Risk customers and New customers with no 2nd purchase
+        // Get customers that need attention (at-risk or new with no repeat purchase)
         std::string query = 
             "SELECT customer_id, name, email, phone, customer_segment, "
             "       COALESCE(total_purchases, 0) as total_purchases, "
@@ -613,7 +613,7 @@ std::vector<Customer> CustomerManager::getCustomersNeedingAttention() {
 
 void CustomerManager::displaySegmentStatistics() {
     try {
-        // Auto-update segments before displaying statistics
+        // Update segments first, then show stats
         autoUpdateAllSegments();
         
         UI::printHeader("CUSTOMER SEGMENT STATISTICS", 60);

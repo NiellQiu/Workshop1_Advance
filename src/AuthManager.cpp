@@ -26,13 +26,13 @@ AuthManager::~AuthManager() {
     try {
         logout();
     } catch (...) {
-        // Suppress exceptions in destructor
+        // Don't throw in destructor
     }
 }
 
 bool AuthManager::login(const std::string& username, const std::string& password) {
     try {
-        // Input validation
+        // Make sure they actually entered something
         if (username.empty() || password.empty()) {
             UI::printError("Username and password cannot be empty");
             return false;
@@ -59,8 +59,8 @@ bool AuthManager::login(const std::string& username, const std::string& password
             return false;
         }
         
-        // Prepare query with parameterized statement to prevent SQL injection
-        // Using BINARY for case-sensitive username comparison
+        // Use prepared statement to avoid SQL injection
+        // BINARY makes username comparison case-sensitive
         std::string query = "SELECT user_id, username, password_hash, email, full_name, "
                           "role, is_active, two_factor_enabled, two_factor_secret "
                           "FROM users WHERE BINARY username = ? AND is_active = TRUE";
@@ -88,13 +88,13 @@ bool AuthManager::login(const std::string& username, const std::string& password
             return false;
         }
         
-        // Get stored password hash
+        // Retrieve stored password hash from database
         std::string storedHash = res->getString("password_hash");
         
-        // Hash input password and compare
+        // Hash the provided password for comparison
         std::string inputHash = hashPassword(password);
         
-        // Password verification
+        // Verify password hash matches
         if (inputHash != storedHash) {
             std::cout << "\n";
             UI::printError("LOGIN FAILED - INCORRECT PASSWORD");
@@ -112,7 +112,7 @@ bool AuthManager::login(const std::string& username, const std::string& password
             return false;
         }
         
-        // Login successful - create user object
+        // Login worked, create user object
         currentUser.reset(new User());
         if (!currentUser) {
             UI::printError("Failed to allocate memory for user");
@@ -125,7 +125,7 @@ bool AuthManager::login(const std::string& username, const std::string& password
         currentUser->setEmail(res->getString("email"));
         currentUser->setFullName(res->getString("full_name"));
         
-        // Convert SQL string to UserRole string
+        // Convert role string from DB to enum
         std::string roleStr = res->getString("role");
         currentUser->setRole(roleStr);
         
@@ -279,7 +279,7 @@ bool AuthManager::checkSessionTimeout() {
             return true;
         }
         
-        // Get session timeout from config
+        // Get timeout from config (default 2 minutes)
         Config* config = Config::getInstance();
         int sessionTimeout = config ? config->SESSION_TIMEOUT_SECONDS : 120; // Default 2 minutes
         

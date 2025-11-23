@@ -135,7 +135,7 @@ bool ReportingModule::generateSalesSummary(const std::string& startDate,
             UI::printCentered("Average Sale Value: " + Utils::formatCurrency(grandTotal / totalSalesCount));
         }
         
-        // Statistical Summary
+        // Calculate and show stats
         if (!revenues.empty()) {
             printStatisticalSummary(revenues, "Daily Revenue");
         }
@@ -372,7 +372,7 @@ bool ReportingModule::generateEmployeePerformanceReport(const std::string& start
         
         Utils::printSeparator(widths);
         
-        // Statistical Summary
+        // Calculate and show stats
         if (!revenues.empty()) {
             printStatisticalSummary(revenues, "Employee Revenue");
         }
@@ -547,7 +547,7 @@ bool ReportingModule::generateMonthlySalesReport(int month, int year) {
         UI::printCentered("Total Sales: " + std::to_string(totalSalesCount));
         UI::printCentered("Monthly Revenue: " + Utils::formatCurrency(monthlyTotal));
         
-        // Statistical Summary
+        // Calculate and show stats
         if (!revenues.empty()) {
             this->printStatisticalSummary(revenues, "Daily Revenue");
         }
@@ -638,7 +638,7 @@ bool ReportingModule::generateProductPerformanceReport(const std::string& startD
         if (rank == 0) {
             UI::printWarning("No sales found for this period.");
         } else {
-            // Statistical Summary
+            // Calculate and show stats
             printStatisticalSummary(revenues, "Product Revenue");
         }
         

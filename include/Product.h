@@ -3,9 +3,7 @@
 
 #include <string>
 
-/**
- * Product Entity Class
- */
+// Product class - stores product info
 class Product {
 private:
     int productId;
@@ -57,19 +55,13 @@ public:
     void setIsActive(bool active) { isActive = active; }
     void setTaxRate(double rate) { taxRate = rate; }
     
-    /**
-     * Check if product needs reordering
-     */
+    // Check if stock is below reorder level
     bool needsReorder() const;
     
-    /**
-     * Calculate profit margin
-     */
+    // Calculate profit margin percentage
     double getProfitMargin() const;
     
-    /**
-     * Display product information
-     */
+    // Show product info
     void display() const;
 };
 

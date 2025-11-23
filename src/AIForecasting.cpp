@@ -12,7 +12,7 @@ AIForecasting::AIForecasting(User* user) : currentUser(user) {
 }
 
 AIForecasting::~AIForecasting() {
-    // No dynamic allocation to clean up
+    // Nothing to delete
 }
 
 double AIForecasting::calculateMovingAverage(const std::vector<int>& data, int window) {
@@ -54,7 +54,13 @@ std::string AIForecasting::detectTrend(const std::vector<int>& data) {
         sumX2 += i * i;
     }
     
-    double slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+    double denominator = (n * sumX2 - sumX * sumX);
+    if (std::abs(denominator) < 1e-10) {
+        // All x values are the same, trend is stable
+        return "STABLE";
+    }
+    
+    double slope = (n * sumXY - sumX * sumY) / denominator;
     
     if (slope > 0.1) return "INCREASING";
     if (slope < -0.1) return "DECREASING";
@@ -62,8 +68,8 @@ std::string AIForecasting::detectTrend(const std::vector<int>& data) {
 }
 
 double AIForecasting::calculateSeasonalIndex(int productId, int month) {
-    // Simplified seasonal index (in real implementation, this would use historical data)
-    // Luxury retail typically sees higher sales in Nov-Dec (holiday season)
+    // Basic seasonal factors (would use real data in production)
+    // Holiday season (Nov-Dec) usually higher for retail
     
     std::map<int, double> seasonalFactors = {
         {1, 0.9}, {2, 0.85}, {3, 0.95}, {4, 1.0},
@@ -107,8 +113,7 @@ bool AIForecasting::loadSalesHistory(int days) {
 }
 
 bool AIForecasting::detectSeasonality(int productId) {
-    // Simplified seasonality detection
-    // In real implementation, this would use FFT or autocorrelation
+    // Basic seasonality check (would use FFT in real system)
     return true; // Assume seasonality exists
 }
 
@@ -243,6 +248,9 @@ std::string AIForecasting::predictStockoutDate(int productId) {
         }
         
         double avgDailyDemand = forecast.predictedDemand7Days / 7.0;
+        if (avgDailyDemand <= 0) {
+            return "No stockout predicted (no demand)";
+        }
         int daysUntilStockout = static_cast<int>(forecast.currentStock / avgDailyDemand);
         
         if (daysUntilStockout <= 0) {

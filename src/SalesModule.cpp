@@ -219,7 +219,7 @@ bool SalesModule::updateCartItemQuantity(int index, int newQuantity) {
             return false;
         }
         
-        // Update cart item with fresh product data
+            // Refresh cart item with latest product data
         item->product = std::move(currentProduct);
         
         item->quantity = newQuantity;
@@ -567,7 +567,7 @@ void SalesModule::displayAvailableCoupons() {
             int usageLimit = res->getInt("usage_limit");
             int timesUsed = res->getInt("times_used");
             
-            // Check if usage limit reached
+            // See if coupon hit its usage limit
             if (usageLimit > 0 && timesUsed >= usageLimit) {
                 continue;  // Skip this coupon
             }
@@ -631,8 +631,8 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             return false;
         }
         
-        // CRITICAL: Re-validate stock for all cart items before transaction begins
-        // This prevents race conditions where stock changes between add-to-cart and checkout
+        // Re-validate stock before checkout to prevent race conditions
+        // Stock may have changed while items were sitting in cart
         InventoryManager invManager(currentUser);
         for (const auto& item : cart) {
             if (!item || !item->product) {
@@ -645,7 +645,7 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
                 return false;
             }
             
-            // Re-fetch product from database to get current stock
+            // Fetch current stock from database
             auto currentProduct = invManager.getProductById(item->product->getProductId());
             if (!currentProduct) {
                 UI::printError("Product no longer exists: " + item->product->getProductName());
@@ -664,15 +664,15 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
                 return false;
             }
             
-            // Update cart item with fresh product data (price, tax rate may have changed)
+            // Refresh cart item with latest product data
             item->product = std::move(currentProduct);
             item->calculateTotals();
         }
         
-        // Recalculate cart totals with fresh product data
+        // Recalculate totals with updated product prices
         calculateCartTotals();
         
-        // Re-validate payment amount after cart recalculation
+        // Validate payment amount matches recalculated total
         if (paymentAmount < currentSale.getTotalAmount()) {
             UI::printError("Insufficient payment. Required: " +
                       Utils::formatCurrency(currentSale.getTotalAmount()) +
@@ -690,11 +690,11 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             }
         }
         
-        // Begin transaction
+        // Start database transaction
         try {
             db->beginTransaction();
             
-            // Generate sale number
+            // Create unique sale number
             std::string saleNumber = generateSaleNumber();
             currentSale.setSaleNumber(saleNumber);
             currentSale.setUserId(currentUser->getUserId());
@@ -702,7 +702,7 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             currentSale.setPaymentAmount(paymentAmount);
             currentSale.setChangeAmount(paymentAmount - currentSale.getTotalAmount());
             
-            // Calculate loyalty points (1 point per $10 spent - luxury brand standard)
+            // Calculate loyalty points (1 point per $10 spent)
             int loyaltyPoints = static_cast<int>(currentSale.getTotalAmount() / 10.0);
             currentSale.setLoyaltyPoints(loyaltyPoints);
             
@@ -762,8 +762,8 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
                 throw std::runtime_error("Failed to get sale ID");
             }
             
-            // Insert sale items and update inventory
-            // Note: Stock already validated before transaction, but double-check here for safety
+            // Save sale items and update inventory
+            // Stock was already checked, but check again just to be safe
             for (const auto& item : cart) {
                 if (!item || !item->product) {
                     throw std::runtime_error("Invalid cart item during checkout");
