@@ -227,6 +227,9 @@ int main() {
                 
                 int choice = MenuHandlers::getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, maxChoice);
                 
+                // Update activity time on every menu interaction
+                authManager.updateLastActivity();
+                
                 if (choice == 0) {
                     persistentSalesModule.reset();  // Clear cart on logout
                     authManager.logout();
