@@ -21,9 +21,6 @@ private:
     // Log the login attempt (success or failure)
     void logLoginAttempt(const std::string& username, bool success);
     
-    // Update when user last did something (for session timeout)
-    void updateLastActivity();
-    
 public:
     AuthManager();
     ~AuthManager();
@@ -53,6 +50,9 @@ public:
     
     // Update activity timestamp
     void updateActivity();
+    
+    // Update when user last did something (for session timeout)
+    void updateLastActivity();
     
     // Check if session expired (default 2 minutes)
     bool checkSessionTimeout();
