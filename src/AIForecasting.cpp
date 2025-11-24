@@ -77,6 +77,11 @@ double AIForecasting::calculateSeasonalIndex(int productId, int month) {
         {9, 1.0}, {10, 1.1}, {11, 1.3}, {12, 1.4}
     };
     
+    // Validate month range
+    if (month < 1 || month > 12) {
+        return 1.0; // Default neutral factor for invalid months
+    }
+    
     return seasonalFactors[month];
 }
 

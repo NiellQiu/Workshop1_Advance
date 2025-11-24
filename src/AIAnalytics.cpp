@@ -126,11 +126,17 @@ TrendAnalysis AIAnalytics::analyzeSalesTrend(const std::string& startDate,
             std::iota(x.begin(), x.end(), 0);
             auto [slope, intercept] = calculateLinearRegression(x, revenues);
             
-            if (slope > 0.1 * analysis.averageSales) {
-                analysis.trend = "INCREASING";
-            } else if (slope < -0.1 * analysis.averageSales) {
-                analysis.trend = "DECREASING";
+            // Check for division by zero
+            if (analysis.averageSales > 0) {
+                if (slope > 0.1 * analysis.averageSales) {
+                    analysis.trend = "INCREASING";
+                } else if (slope < -0.1 * analysis.averageSales) {
+                    analysis.trend = "DECREASING";
+                } else {
+                    analysis.trend = "STABLE";
+                }
             } else {
+                // No sales data, trend is stable
                 analysis.trend = "STABLE";
             }
             
@@ -162,7 +168,8 @@ double AIAnalytics::predictNextPeriodSales(int daysBack) {
         
         std::vector<double> revenues;
         while (result->next()) {
-            revenues.push_back(result->getDouble("daily_revenue"));
+            double revenue = result->isNull("daily_revenue") ? 0.0 : result->getDouble("daily_revenue");
+            revenues.push_back(revenue);
         }
         
         if (revenues.size() >= 7) {
@@ -205,10 +212,10 @@ std::vector<CustomerSegmentAnalysis> AIAnalytics::analyzeCustomerSegments() {
             CustomerSegmentAnalysis seg;
             seg.segment = result->getString("customer_segment");
             seg.customerCount = result->getInt("customer_count");
-            seg.avgPurchaseValue = result->getDouble("avg_purchase_value");
-            seg.totalRevenue = result->getDouble("total_revenue");
+            seg.avgPurchaseValue = result->isNull("avg_purchase_value") ? 0.0 : result->getDouble("avg_purchase_value");
+            seg.totalRevenue = result->isNull("total_revenue") ? 0.0 : result->getDouble("total_revenue");
             
-            int transactions = result->getInt("total_transactions");
+            int transactions = result->isNull("total_transactions") ? 0 : result->getInt("total_transactions");
             seg.avgPurchaseFrequency = seg.customerCount > 0 ? 
                 static_cast<double>(transactions) / static_cast<double>(seg.customerCount) : 0.0;
             
@@ -270,8 +277,8 @@ std::vector<ProductPerformance> AIAnalytics::getTopProducts(int topN) {
             prod.productId = result->getInt("product_id");
             prod.productName = result->getString("product_name");
             prod.category = result->isNull("category_name") ? "Uncategorized" : result->getString("category_name");
-            prod.unitsSold = result->getInt("units_sold");
-            prod.revenue = result->getDouble("revenue");
+            prod.unitsSold = result->isNull("units_sold") ? 0 : result->getInt("units_sold");
+            prod.revenue = result->isNull("revenue") ? 0.0 : result->getDouble("revenue");
             prod.profitMargin = result->isNull("profit_margin") ? 0.0 : result->getDouble("profit_margin");
             prod.growthTrend = 0.0; // Would need historical comparison
             tempProducts.push_back(prod);
@@ -346,8 +353,8 @@ std::vector<ProductPerformance> AIAnalytics::getTopProductsByUnitsSold(int topN)
             prod.productId = result->getInt("product_id");
             prod.productName = result->getString("product_name");
             prod.category = result->isNull("category_name") ? "Uncategorized" : result->getString("category_name");
-            prod.unitsSold = result->getInt("units_sold");
-            prod.revenue = result->getDouble("revenue");
+            prod.unitsSold = result->isNull("units_sold") ? 0 : result->getInt("units_sold");
+            prod.revenue = result->isNull("revenue") ? 0.0 : result->getDouble("revenue");
             prod.profitMargin = result->isNull("profit_margin") ? 0.0 : result->getDouble("profit_margin");
             prod.growthTrend = 0.0;
             tempProducts.push_back(prod);
@@ -421,8 +428,8 @@ std::vector<ProductPerformance> AIAnalytics::getTopProductsByProfit(int topN) {
             prod.productId = result->getInt("product_id");
             prod.productName = result->getString("product_name");
             prod.category = result->isNull("category_name") ? "Uncategorized" : result->getString("category_name");
-            prod.unitsSold = result->getInt("units_sold");
-            prod.revenue = result->getDouble("revenue");
+            prod.unitsSold = result->isNull("units_sold") ? 0 : result->getInt("units_sold");
+            prod.revenue = result->isNull("revenue") ? 0.0 : result->getDouble("revenue");
             prod.profitMargin = result->isNull("profit_margin") ? 0.0 : result->getDouble("profit_margin");
             
             // Performance rating based on profit margin
@@ -476,8 +483,8 @@ std::vector<ProductPerformance> AIAnalytics::getUnderperformingProducts(int topN
             prod.productId = result->getInt("product_id");
             prod.productName = result->getString("product_name");
             prod.category = result->isNull("category_name") ? "Uncategorized" : result->getString("category_name");
-            prod.unitsSold = result->getInt("units_sold");
-            prod.revenue = result->getDouble("revenue");
+            prod.unitsSold = result->isNull("units_sold") ? 0 : result->getInt("units_sold");
+            prod.revenue = result->isNull("revenue") ? 0.0 : result->getDouble("revenue");
             prod.profitMargin = 0.0;
             prod.performanceRating = "POOR";
             prod.growthTrend = -5.0; // Negative trend for underperforming
