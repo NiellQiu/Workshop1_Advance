@@ -168,7 +168,10 @@ ForecastResult AIForecasting::forecastDemand(int productId, int days) {
             forecast.predictedDemand30Days = static_cast<int>(std::ceil(avgDailyDemand * 30));
             
             // Confidence based on data availability
-            forecast.confidenceScore = std::min(0.95, dailySales.size() / 30.0);
+            // We load 90 days of history, so confidence = (days with sales) / 90
+            // Minimum 30% confidence, maximum 95% confidence
+            double dataCoverage = static_cast<double>(dailySales.size()) / 90.0;
+            forecast.confidenceScore = std::max(0.3, std::min(0.95, dataCoverage));
         }
         
         // Calculate recommended order quantity
