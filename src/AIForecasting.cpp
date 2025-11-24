@@ -98,10 +98,12 @@ bool AIForecasting::loadSalesHistory(int days) {
         
         while (result->next()) {
             int productId = result->getInt("product_id");
-            std::string date = result->getString("sale_date");
-            int quantity = result->getInt("daily_quantity");
+            std::string date = result->isNull("sale_date") ? "" : result->getString("sale_date");
+            int quantity = result->isNull("daily_quantity") ? 0 : result->getInt("daily_quantity");
             
-            salesHistory[productId].push_back({date, quantity});
+            if (!date.empty() && quantity >= 0) {
+                salesHistory[productId].push_back({date, quantity});
+            }
         }
         
         return !salesHistory.empty();
@@ -129,8 +131,12 @@ ForecastResult AIForecasting::forecastDemand(int productId, int days) {
         auto result = stmt->executeQuery();
         
         if (result->next()) {
-            forecast.productName = result->getString("product_name");
-            forecast.currentStock = result->getInt("stock_quantity");
+            forecast.productName = result->isNull("product_name") ? "Unknown Product" : result->getString("product_name");
+            forecast.currentStock = result->isNull("stock_quantity") ? 0 : result->getInt("stock_quantity");
+        } else {
+            // Product not found
+            forecast.productName = "Product Not Found";
+            forecast.currentStock = 0;
         }
         
         // Get sales history from AI view

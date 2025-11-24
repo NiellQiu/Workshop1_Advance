@@ -209,7 +209,8 @@ std::vector<CustomerSegmentAnalysis> AIAnalytics::analyzeCustomerSegments() {
             seg.totalRevenue = result->getDouble("total_revenue");
             
             int transactions = result->getInt("total_transactions");
-            seg.avgPurchaseFrequency = seg.customerCount > 0 ? transactions / seg.customerCount : 0;
+            seg.avgPurchaseFrequency = seg.customerCount > 0 ? 
+                static_cast<double>(transactions) / static_cast<double>(seg.customerCount) : 0.0;
             
             totalRevenue += seg.totalRevenue;
             tempSegments.push_back(seg);
@@ -262,6 +263,8 @@ std::vector<ProductPerformance> AIAnalytics::getTopProducts(int topN) {
         stmt->setInt(1, topN);
         auto result = stmt->executeQuery();
         
+        // First pass: collect all products
+        std::vector<ProductPerformance> tempProducts;
         while (result->next()) {
             ProductPerformance prod;
             prod.productId = result->getInt("product_id");
@@ -270,22 +273,42 @@ std::vector<ProductPerformance> AIAnalytics::getTopProducts(int topN) {
             prod.unitsSold = result->getInt("units_sold");
             prod.revenue = result->getDouble("revenue");
             prod.profitMargin = result->isNull("profit_margin") ? 0.0 : result->getDouble("profit_margin");
-            
-            // Performance rating based on revenue
-            if (prod.revenue > 100000) {
-                prod.performanceRating = "EXCELLENT";
-            } else if (prod.revenue > 50000) {
-                prod.performanceRating = "GOOD";
-            } else if (prod.revenue > 10000) {
-                prod.performanceRating = "AVERAGE";
-            } else {
-                prod.performanceRating = "POOR";
-            }
-            
             prod.growthTrend = 0.0; // Would need historical comparison
-            
-            products.push_back(prod);
+            tempProducts.push_back(prod);
         }
+        
+        // Second pass: assign ratings based on max revenue (first item has max since sorted DESC)
+        if (!tempProducts.empty()) {
+            double maxRevenue = tempProducts[0].revenue;
+            
+            for (auto& prod : tempProducts) {
+                // Use relative thresholds: EXCELLENT = top 20%, GOOD = top 40%, AVERAGE = top 60%
+                if (maxRevenue > 0) {
+                    if (prod.revenue >= maxRevenue * 0.8) {
+                        prod.performanceRating = "EXCELLENT";
+                    } else if (prod.revenue >= maxRevenue * 0.5) {
+                        prod.performanceRating = "GOOD";
+                    } else if (prod.revenue >= maxRevenue * 0.2) {
+                        prod.performanceRating = "AVERAGE";
+                    } else {
+                        prod.performanceRating = "POOR";
+                    }
+                } else {
+                    // Fallback to absolute thresholds
+                    if (prod.revenue >= 100000) {
+                        prod.performanceRating = "EXCELLENT";
+                    } else if (prod.revenue >= 50000) {
+                        prod.performanceRating = "GOOD";
+                    } else if (prod.revenue >= 10000) {
+                        prod.performanceRating = "AVERAGE";
+                    } else {
+                        prod.performanceRating = "POOR";
+                    }
+                }
+            }
+        }
+        
+        products = tempProducts;
         
     } catch (sql::SQLException& e) {
         std::cerr << "Error getting top products: " << e.what() << std::endl;
@@ -492,8 +515,8 @@ std::vector<PeakTimeAnalysis> AIAnalytics::analyzePeakTimes() {
             peak.dayOfWeek = result->getString("day_of_week");
             peak.hourOfDay = result->getInt("hour_of_day");
             peak.transactionCount = result->getInt("transaction_count");
-            peak.avgTransactionValue = result->getDouble("avg_transaction_value");
-            peak.revenueContribution = result->getDouble("revenue_contribution");
+            peak.avgTransactionValue = result->isNull("avg_transaction_value") ? 0.0 : result->getDouble("avg_transaction_value");
+            peak.revenueContribution = result->isNull("revenue_contribution") ? 0.0 : result->getDouble("revenue_contribution");
             
             peakTimes.push_back(peak);
         }
@@ -519,11 +542,12 @@ double AIAnalytics::calculateCustomerLTV(int customerId) {
         auto result = stmt->executeQuery();
         
         if (result->next()) {
-            double totalSpent = result->getDouble("total_spent");
-            int purchaseCount = result->getInt("purchase_count");
-            int ageDays = result->getInt("customer_age_days");
+            // Check for NULL values
+            double totalSpent = result->isNull("total_spent") ? 0.0 : result->getDouble("total_spent");
+            int purchaseCount = result->isNull("purchase_count") ? 0 : result->getInt("purchase_count");
+            int ageDays = result->isNull("customer_age_days") ? 0 : result->getInt("customer_age_days");
             
-            if (ageDays > 0 && purchaseCount > 0) {
+            if (ageDays > 0 && purchaseCount > 0 && totalSpent > 0) {
                 // Basic LTV calc: avg purchase * frequency * estimated lifespan
                 double avgPurchase = totalSpent / purchaseCount;
                 double purchasesPerDay = static_cast<double>(purchaseCount) / ageDays;
@@ -553,6 +577,11 @@ double AIAnalytics::predictChurnRisk(int customerId) {
         auto result = stmt->executeQuery();
         
         if (result->next()) {
+            // Handle NULL values (customer with no purchases)
+            if (result->isNull("days_since_last_purchase") || result->isNull("purchase_count")) {
+                return 0.8; // High risk if no purchase history
+            }
+            
             int daysSinceLastPurchase = result->getInt("days_since_last_purchase");
             int purchaseCount = result->getInt("purchase_count");
             
@@ -577,17 +606,63 @@ std::map<std::string, double> AIAnalytics::forecastRevenue(int days) {
     std::map<std::string, double> forecast;
     
     try {
-        // Get historical average
-        double predicted = predictNextPeriodSales(30);
+        // Get historical daily revenue data for trend analysis
+        std::string query = 
+            "SELECT DATE(created_at) as sale_date, "
+            "       SUM(total_amount) as daily_revenue "
+            "FROM sales "
+            "WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) "
+            "  AND sale_status = 'COMPLETED' "
+            "GROUP BY DATE(created_at) "
+            "ORDER BY sale_date";
         
-        // Use deterministic variance based on day number (instead of random)
-        // This provides consistent forecasts while showing variation
+        auto result = db->executeQuery(query);
+        std::vector<double> dailyRevenues;
+        while (result->next()) {
+            double revenue = result->isNull("daily_revenue") ? 0.0 : result->getDouble("daily_revenue");
+            dailyRevenues.push_back(revenue);
+        }
+        
+        // Calculate base prediction using linear regression
+        double basePrediction = 0.0;
+        if (dailyRevenues.size() >= 7) {
+            std::vector<double> x(dailyRevenues.size());
+            std::iota(x.begin(), x.end(), 0);
+            auto [slope, intercept] = calculateLinearRegression(x, dailyRevenues);
+            basePrediction = slope * dailyRevenues.size() + intercept;
+        } else if (!dailyRevenues.empty()) {
+            // Use average if insufficient data
+            basePrediction = std::accumulate(dailyRevenues.begin(), dailyRevenues.end(), 0.0) / dailyRevenues.size();
+        } else {
+            // No historical data
+            basePrediction = 0.0;
+        }
+        
+        // Generate daily forecasts with trend and variation
         for (int i = 1; i <= days; i++) {
             std::ostringstream dateKey;
             dateKey << "Day+" << i;
+            
+            // Apply trend (slope continues forward) and add variation
+            double trendFactor = 1.0;
+            if (dailyRevenues.size() >= 7) {
+                std::vector<double> x(dailyRevenues.size());
+                std::iota(x.begin(), x.end(), 0);
+                auto [slope, intercept] = calculateLinearRegression(x, dailyRevenues);
+                if (std::abs(slope) > 1e-10 && !dailyRevenues.empty()) {
+                    double avgRevenue = std::accumulate(dailyRevenues.begin(), dailyRevenues.end(), 0.0) / dailyRevenues.size();
+                    trendFactor = 1.0 + (slope * i) / avgRevenue * 0.1; // Small trend continuation
+                }
+            }
+            
             // Use sine wave for smooth variation (±5% variance)
-            double variance = std::sin(i * 0.1) * 0.05; // ±5% variance
-            forecast[dateKey.str()] = predicted * (1.0 + variance);
+            double variance = std::sin(i * 0.1) * 0.05;
+            forecast[dateKey.str()] = basePrediction * trendFactor * (1.0 + variance);
+            
+            // Ensure non-negative
+            if (forecast[dateKey.str()] < 0) {
+                forecast[dateKey.str()] = 0.0;
+            }
         }
         
     } catch (std::exception& e) {
@@ -613,7 +688,7 @@ std::map<std::string, double> AIAnalytics::identifySeasonalPatterns() {
         
         while (result->next()) {
             std::string month = result->getString("month_name");
-            double revenue = result->getDouble("monthly_revenue");
+            double revenue = result->isNull("monthly_revenue") ? 0.0 : result->getDouble("monthly_revenue");
             patterns[month] = revenue;
         }
         
@@ -628,9 +703,19 @@ double AIAnalytics::getBusinessHealthScore() {
     double score = 50.0; // Base score
     
     try {
-        // Factor 1: Sales trend (30 points)
-        std::string startDate = Utils::getCurrentDate();  // Use current date functions
-        std::string endDate = Utils::getCurrentDate();
+        // Factor 1: Sales trend (30 points) - analyze last 30 days
+        std::string query = "SELECT DATE_SUB(CURDATE(), INTERVAL 30 DAY) as start_date, CURDATE() as end_date";
+        auto result = db->executeQuery(query);
+        std::string startDate, endDate;
+        if (result->next()) {
+            startDate = result->getString("start_date");
+            endDate = result->getString("end_date");
+        } else {
+            // Fallback: use current date (will analyze single day if query fails)
+            endDate = Utils::getCurrentDate();
+            startDate = endDate;
+        }
+        
         auto trendData = analyzeSalesTrend(startDate, endDate);
         
         if (trendData.trend == "INCREASING") score += 30.0;
