@@ -6,6 +6,7 @@
 #include "InventoryManager.h"
 #include "SalesModule.h"
 #include "ReportingModule.h"
+#include "AuthManager.h"
 #include "User.h"
 #include "Product.h"
 
@@ -13,22 +14,22 @@
 class MenuHandlers {
 public:
     // User management menu (only admins can access)
-    static void handleUserManagement(UserManager& userManager);
+    static void handleUserManagement(UserManager& userManager, AuthManager* authManager = nullptr);
     
     // Inventory stuff
-    static void handleInventoryManagement(InventoryManager& invManager);
+    static void handleInventoryManagement(InventoryManager& invManager, AuthManager* authManager = nullptr);
     
     // Customer management
-    static void handleCustomerManagement(CustomerManager& customerManager);
+    static void handleCustomerManagement(CustomerManager& customerManager, AuthManager* authManager = nullptr);
     
     // Sales/checkout processing
-    static void handleSalesProcessing(SalesModule& salesModule, User* currentUser);
+    static void handleSalesProcessing(SalesModule& salesModule, User* currentUser, AuthManager* authManager = nullptr);
     
     // Reports and analytics
-    static void handleReporting(ReportingModule& reportingModule);
+    static void handleReporting(ReportingModule& reportingModule, AuthManager* authManager = nullptr);
     
     // AI features (analytics + forecasting)
-    static void handleAIFeatures(User* currentUser);
+    static void handleAIFeatures(User* currentUser, AuthManager* authManager = nullptr);
     
     // Get user input with basic validation
     static std::string getInput(const std::string& prompt);

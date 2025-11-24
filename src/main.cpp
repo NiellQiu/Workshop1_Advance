@@ -257,11 +257,11 @@ int main() {
                 switch (choice) {
                     case 1: // User Management or Customer Management for Store Manager
                         if (role == UserRole::SALES_ASSOCIATE) {
-                            MenuHandlers::handleSalesProcessing(*persistentSalesModule, currentUser);
+                            MenuHandlers::handleSalesProcessing(*persistentSalesModule, currentUser, &authManager);
                         } else if (role == UserRole::STORE_MANAGER) {
-                            MenuHandlers::handleCustomerManagement(customerManager);
+                            MenuHandlers::handleCustomerManagement(customerManager, &authManager);
                         } else {
-                            MenuHandlers::handleUserManagement(userManager);
+                            MenuHandlers::handleUserManagement(userManager, &authManager);
                         }
                         break;
                         
@@ -271,10 +271,11 @@ int main() {
                             auto products = invManager.getAllProducts();
                             invManager.displayProducts(products);
                             Utils::pause();
+                            authManager.updateLastActivity();
                         } else if (role == UserRole::STORE_MANAGER) {
-                            MenuHandlers::handleInventoryManagement(invManager);
+                            MenuHandlers::handleInventoryManagement(invManager, &authManager);
                         } else {
-                            MenuHandlers::handleCustomerManagement(customerManager);
+                            MenuHandlers::handleCustomerManagement(customerManager, &authManager);
                         }
                         break;
                         
@@ -289,54 +290,60 @@ int main() {
                             auto customers = customerManager.searchCustomers(searchTerm);
                             customerManager.displayCustomers(customers);
                             Utils::pause();
+                            authManager.updateLastActivity();
                         } else if (role == UserRole::STORE_MANAGER) {
-                            MenuHandlers::handleSalesProcessing(*persistentSalesModule, currentUser);
+                            MenuHandlers::handleSalesProcessing(*persistentSalesModule, currentUser, &authManager);
                         } else {
-                            MenuHandlers::handleInventoryManagement(invManager);
+                            MenuHandlers::handleInventoryManagement(invManager, &authManager);
                         }
                         break;
                         
                     case 4: // Sales (Superadmin/Admin) or Reports (Store Manager) or AI Features (Sales Associate)
                         if (role == UserRole::SALES_ASSOCIATE) {
-                            MenuHandlers::handleAIFeatures(currentUser);
+                            MenuHandlers::handleAIFeatures(currentUser, &authManager);
                         } else if (role == UserRole::STORE_MANAGER) {
-                            MenuHandlers::handleReporting(reportingModule);
+                            MenuHandlers::handleReporting(reportingModule, &authManager);
                         } else {
-                            MenuHandlers::handleSalesProcessing(*persistentSalesModule, currentUser);
+                            MenuHandlers::handleSalesProcessing(*persistentSalesModule, currentUser, &authManager);
                         }
                         break;
                         
                     case 5: // Reports (Superadmin/Admin) or Low Stock (Store Manager) or Change Password (Sales Associate)
                         if (role == UserRole::SALES_ASSOCIATE) {
                             MenuHandlers::handleChangePassword(userManager, currentUser);
+                            authManager.updateLastActivity();
                         } else if (role == UserRole::STORE_MANAGER) {
                             invManager.displayLowStockAlerts();
                             Utils::pause();
+                            authManager.updateLastActivity();
                         } else {
-                            MenuHandlers::handleReporting(reportingModule);
+                            MenuHandlers::handleReporting(reportingModule, &authManager);
                         }
                         break;
                         
                     case 6: // Low Stock (Superadmin/Admin) or AI Features (Store Manager)
                         if (role == UserRole::STORE_MANAGER) {
-                            MenuHandlers::handleAIFeatures(currentUser);
+                            MenuHandlers::handleAIFeatures(currentUser, &authManager);
                         } else if (role != UserRole::SALES_ASSOCIATE) {
                             invManager.displayLowStockAlerts();
                             Utils::pause();
+                            authManager.updateLastActivity();
                         }
                         break;
                         
                     case 7: // AI Features (Superadmin/Admin) or Change Password (Manager)
                         if (role == UserRole::SUPERADMIN || role == UserRole::ADMIN) {
-                            MenuHandlers::handleAIFeatures(currentUser);
+                            MenuHandlers::handleAIFeatures(currentUser, &authManager);
                         } else if (role == UserRole::STORE_MANAGER) {
                             MenuHandlers::handleChangePassword(userManager, currentUser);
+                            authManager.updateLastActivity();
                         }
                         break;
                         
                     case 8: // Change My Password (Superadmin/Admin)
                         if (role == UserRole::SUPERADMIN || role == UserRole::ADMIN) {
                             MenuHandlers::handleChangePassword(userManager, currentUser);
+                            authManager.updateLastActivity();
                         }
                         break;
                         

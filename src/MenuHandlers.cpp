@@ -10,7 +10,7 @@
 #include <sstream>
 #include <limits>
 
-void MenuHandlers::handleUserManagement(UserManager& userManager) {
+void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("USER MANAGEMENT", 60);
@@ -25,6 +25,11 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
         UI::printLine('=', 60);
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
+        
+        // Update activity on choice
+        if (authManager) {
+            authManager->updateLastActivity();
+        }
         
         switch (choice) {
             case 0:
@@ -418,7 +423,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
     }
 }
 
-void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
+void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("INVENTORY MANAGEMENT", 60);
@@ -433,6 +438,11 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
         UI::printLine('=', 60);
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
+        
+        // Update activity on choice
+        if (authManager) {
+            authManager->updateLastActivity();
+        }
         
         switch (choice) {
             case 0:
@@ -724,7 +734,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
     }
 }
 
-void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
+void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("CUSTOMER MANAGEMENT", 60);
@@ -741,6 +751,11 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
         UI::printLine('=', 60);
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 9);
+        
+        // Update activity on choice
+        if (authManager) {
+            authManager->updateLastActivity();
+        }
         
         switch (choice) {
             case 0:
@@ -1011,12 +1026,22 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
     }
 }
 
-void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser) {
+void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser, AuthManager* authManager) {
     // Loop to keep user in sales processing until they choose to exit
     bool continueSales = true;
     
     while (continueSales) {
         try {
+            // Check session timeout in nested loop
+            if (authManager && authManager->checkSessionTimeout()) {
+                return; // Session expired, return to main menu
+            }
+            
+            // Update activity time on each loop iteration
+            if (authManager) {
+                authManager->updateLastActivity();
+            }
+            
             Utils::clearScreen();
             UI::printHeader("SALES PROCESSING", 60);
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Add Item to Cart (by Barcode)" << UI::COLOR_RESET << std::endl;
@@ -1034,6 +1059,11 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             std::cout << UI::getLeftPadding(60) << UI::COLOR_BRIGHT_CYAN << "+" << separatorLine << "+" << UI::COLOR_RESET << std::endl;
             
             int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 9);
+            
+            // Update activity on choice
+            if (authManager) {
+                authManager->updateLastActivity();
+            }
             
             switch (choice) {
                 case 0:
@@ -1571,7 +1601,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
     }  // End of while loop
 }
 
-void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
+void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("REPORTING MODULE", 60);
@@ -1588,6 +1618,11 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
         UI::printLine('=', 60);
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 9);
+        
+        // Update activity on choice
+        if (authManager) {
+            authManager->updateLastActivity();
+        }
         
         switch (choice) {
             case 0:
@@ -1897,7 +1932,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
     }
 }
 
-void MenuHandlers::handleAIFeatures(User* currentUser) {
+void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("AI FEATURES", 60);
@@ -1907,6 +1942,11 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
         UI::printLine('=', 60);
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 2);
+        
+        // Update activity on choice
+        if (authManager) {
+            authManager->updateLastActivity();
+        }
         
         switch (choice) {
             case 0:
@@ -1924,6 +1964,14 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
                 
                 int forecChoice = getIntInput("Choice: ", 0, 4);
+                
+                // Update activity and check timeout
+                if (authManager) {
+                    authManager->updateLastActivity();
+                    if (authManager->checkSessionTimeout()) {
+                        return;
+                    }
+                }
                 
                 switch (forecChoice) {
                     case 1: {
@@ -2018,6 +2066,14 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                 
                 int analyticsChoice = getIntInput("Choice: ", 0, 5);
                 
+                // Update activity and check timeout
+                if (authManager) {
+                    authManager->updateLastActivity();
+                    if (authManager->checkSessionTimeout()) {
+                        return;
+                    }
+                }
+                
                 switch (analyticsChoice) {
                     case 1: {
                         Utils::clearScreen();
@@ -2076,6 +2132,14 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
                         
                         int topChoice = getIntInput("Choice: ", 0, 4);
+                        
+                        // Update activity and check timeout
+                        if (authManager) {
+                            authManager->updateLastActivity();
+                            if (authManager->checkSessionTimeout()) {
+                                return;
+                            }
+                        }
                         
                         switch (topChoice) {
                             case 1: {
