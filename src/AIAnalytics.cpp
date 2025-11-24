@@ -68,6 +68,12 @@ std::string AIAnalytics::detectPattern(const std::vector<double>& data) {
     auto [slope, intercept] = calculateLinearRegression(x, data);
     
     double avgValue = std::accumulate(data.begin(), data.end(), 0.0) / data.size();
+    
+    // Avoid division by zero
+    if (std::abs(avgValue) < 1e-10) {
+        return "STABLE"; // No meaningful average, consider stable
+    }
+    
     double relativeSlope = (slope / avgValue) * 100.0; // As percentage
     
     if (relativeSlope > 5.0) return "STRONG GROWTH";
@@ -109,7 +115,8 @@ TrendAnalysis AIAnalytics::analyzeSalesTrend(const std::string& startDate,
         
         std::vector<double> revenues;
         while (result->next()) {
-            revenues.push_back(result->getDouble("daily_revenue"));
+            double revenue = result->isNull("daily_revenue") ? 0.0 : result->getDouble("daily_revenue");
+            revenues.push_back(revenue);
         }
         
         if (!revenues.empty()) {
@@ -217,7 +224,7 @@ std::vector<CustomerSegmentAnalysis> AIAnalytics::analyzeCustomerSegments() {
             
             int transactions = result->isNull("total_transactions") ? 0 : result->getInt("total_transactions");
             seg.avgPurchaseFrequency = seg.customerCount > 0 ? 
-                static_cast<double>(transactions) / static_cast<double>(seg.customerCount) : 0.0;
+                static_cast<int>(std::round(static_cast<double>(transactions) / static_cast<double>(seg.customerCount))) : 0;
             
             totalRevenue += seg.totalRevenue;
             tempSegments.push_back(seg);
@@ -658,7 +665,10 @@ std::map<std::string, double> AIAnalytics::forecastRevenue(int days) {
                 auto [slope, intercept] = calculateLinearRegression(x, dailyRevenues);
                 if (std::abs(slope) > 1e-10 && !dailyRevenues.empty()) {
                     double avgRevenue = std::accumulate(dailyRevenues.begin(), dailyRevenues.end(), 0.0) / dailyRevenues.size();
-                    trendFactor = 1.0 + (slope * i) / avgRevenue * 0.1; // Small trend continuation
+                    // Avoid division by zero
+                    if (std::abs(avgRevenue) > 1e-10) {
+                        trendFactor = 1.0 + (slope * i) / avgRevenue * 0.1; // Small trend continuation
+                    }
                 }
             }
             
