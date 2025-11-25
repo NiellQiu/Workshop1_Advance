@@ -167,11 +167,25 @@ ForecastResult AIForecasting::forecastDemand(int productId, int days) {
             forecast.predictedDemand7Days = static_cast<int>(std::ceil(avgDailyDemand * 7));
             forecast.predictedDemand30Days = static_cast<int>(std::ceil(avgDailyDemand * 30));
             
-            // Confidence based on data availability
-            // We load 90 days of history, so confidence = (days with sales) / 90
-            // Minimum 30% confidence, maximum 95% confidence
-            double dataCoverage = static_cast<double>(dailySales.size()) / 90.0;
-            forecast.confidenceScore = std::max(0.3, std::min(0.95, dataCoverage));
+            // Confidence based on data availability and quality
+            // More data points = higher confidence
+            // If we have at least 30 days of sales data, that's considered good coverage
+            int dataPoints = static_cast<int>(dailySales.size());
+            if (dataPoints >= 60) {
+                // 60+ days of data = excellent (85-95%)
+                forecast.confidenceScore = 0.85 + (std::min(10, dataPoints - 60) / 100.0);
+            } else if (dataPoints >= 30) {
+                // 30-59 days = good (60-85%)
+                forecast.confidenceScore = 0.60 + ((dataPoints - 30) / 100.0);
+            } else if (dataPoints >= 15) {
+                // 15-29 days = moderate (40-60%)
+                forecast.confidenceScore = 0.40 + ((dataPoints - 15) / 100.0);
+            } else {
+                // Less than 15 days = low confidence (30-40%)
+                forecast.confidenceScore = 0.30 + ((dataPoints / 15.0) * 0.10);
+            }
+            // Ensure within bounds
+            forecast.confidenceScore = std::max(0.3, std::min(0.95, forecast.confidenceScore));
         }
         
         // Calculate recommended order quantity
