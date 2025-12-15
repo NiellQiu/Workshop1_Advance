@@ -49,15 +49,8 @@ bool isValidInteger(const std::string& str) {
     if (str.empty()) return false;
     
     try {
-        size_t start = 0;
-        // Disallow leading '+'; allow optional leading '-'
-        if (str[0] == '+') return false;
-        if (str[0] == '-') {
-            if (str.length() == 1) return false;
-            start = 1;
-        }
-        
-        for (size_t i = start; i < str.length(); ++i) {
+        // Disallow any leading sign (+/-)
+        for (size_t i = 0; i < str.length(); ++i) {
             if (!std::isdigit(str[i])) {
                 return false;
             }
