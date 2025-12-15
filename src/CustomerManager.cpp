@@ -131,8 +131,18 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
             return false;
         }
         
+        if (!Utils::isValidLength(name, 1, 100)) {
+            UI::printError("Error: Name must be 1-100 characters!");
+            return false;
+        }
+        
         if (!Utils::isValidEmail(email)) {
             UI::printError("Error: Invalid email format!");
+            return false;
+        }
+        
+        if (!phone.empty() && !Utils::isValidPhoneNumber(phone)) {
+            UI::printError("Error: Invalid phone number format!");
             return false;
         }
         
@@ -185,8 +195,23 @@ bool CustomerManager::updateCustomer(int customerId, const std::string& name,
                                      const std::string& email, const std::string& phone,
                                      const std::string& remarks) {
     try {
+        if (customerId <= 0) {
+            UI::printError("Error: Invalid customer ID!");
+            return false;
+        }
+        
+        if (!Utils::isValidLength(name, 1, 100)) {
+            UI::printError("Error: Name must be 1-100 characters!");
+            return false;
+        }
+        
         if (!Utils::isValidEmail(email)) {
             UI::printError("Error: Invalid email format!");
+            return false;
+        }
+        
+        if (!phone.empty() && !Utils::isValidPhoneNumber(phone)) {
+            UI::printError("Error: Invalid phone number format!");
             return false;
         }
         

@@ -88,6 +88,10 @@ bool CouponManager::createCoupon(const std::string& couponCode,
         }
         
         // Validate dates
+        if (!Utils::isValidDate(validFrom) || !Utils::isValidDate(validUntil)) {
+            UI::printError("Invalid date format. Use YYYY-MM-DD.");
+            return false;
+        }
         if (validFrom > validUntil) {
             UI::printError("Valid until date must be after valid from date");
             return false;
@@ -102,6 +106,21 @@ bool CouponManager::createCoupon(const std::string& couponCode,
         // Validate percentage discount
         if (discountType == "PERCENTAGE" && discountValue > 100) {
             UI::printError("Percentage discount cannot exceed 100%");
+            return false;
+        }
+        
+        if (minPurchase < 0) {
+            UI::printError("Minimum purchase cannot be negative");
+            return false;
+        }
+        
+        if (maxDiscount < 0) {
+            UI::printError("Max discount cannot be negative");
+            return false;
+        }
+        
+        if (usageLimit < 0) {
+            UI::printError("Usage limit cannot be negative");
             return false;
         }
         
@@ -302,4 +321,6 @@ void CouponManager::viewActiveCoupons() {
         std::cerr << "Error viewing active coupons" << std::endl;
     }
 }
+
+
 
