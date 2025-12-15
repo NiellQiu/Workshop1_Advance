@@ -52,7 +52,9 @@ bool isValidInteger(const std::string& str) {
     
     try {
         size_t start = 0;
-        if (str[0] == '-' || str[0] == '+') {
+        // Disallow leading '+'; allow optional leading '-'
+        if (str[0] == '+') return false;
+        if (str[0] == '-') {
             if (str.length() == 1) return false;
             start = 1;
         }
