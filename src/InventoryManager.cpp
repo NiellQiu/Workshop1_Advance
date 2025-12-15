@@ -525,8 +525,18 @@ std::vector<std::unique_ptr<Product>> InventoryManager::getLowStockProducts() {
 bool InventoryManager::updateStock(int productId, int quantityChange,
                                   TransactionType type, const std::string& notes) {
     try {
+        if (!currentUser || !currentUser->hasPermission("manage_inventory")) {
+            UI::printError("Permission denied");
+            return false;
+        }
+        
         if (productId <= 0) {
             UI::printError("Invalid product ID");
+            return false;
+        }
+        
+        if (quantityChange == 0) {
+            UI::printError("Quantity change cannot be zero");
             return false;
         }
         
@@ -618,6 +628,16 @@ bool InventoryManager::updateStock(int productId, int quantityChange,
 
 bool InventoryManager::restockProduct(int productId, int quantity, const std::string& notes) {
     try {
+        if (!currentUser || !currentUser->hasPermission("manage_inventory")) {
+            UI::printError("Permission denied");
+            return false;
+        }
+        
+        if (productId <= 0) {
+            UI::printError("Invalid product ID");
+            return false;
+        }
+        
         if (quantity <= 0) {
             UI::printError("Restock quantity must be positive");
             return false;
@@ -632,8 +652,18 @@ bool InventoryManager::restockProduct(int productId, int quantity, const std::st
 
 bool InventoryManager::adjustStock(int productId, int newQuantity, const std::string& notes) {
     try {
+        if (!currentUser || !currentUser->hasPermission("manage_inventory")) {
+            UI::printError("Permission denied");
+            return false;
+        }
+        
         if (newQuantity < 0) {
             UI::printError("Stock quantity cannot be negative");
+            return false;
+        }
+        
+        if (productId <= 0) {
+            UI::printError("Invalid product ID");
             return false;
         }
         

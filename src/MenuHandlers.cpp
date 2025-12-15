@@ -1021,6 +1021,16 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
             case 1: {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
+                if (!Utils::isValidDate(startDate) || !Utils::isValidDate(endDate)) {
+                    UI::printError("Invalid date format. Use YYYY-MM-DD.");
+                    Utils::pause();
+                    break;
+                }
+                if (startDate > endDate) {
+                    UI::printError("Start date must be before or equal to end date.");
+                    Utils::pause();
+                    break;
+                }
                 reportingModule.generateSalesSummary(startDate, endDate);
                 Utils::pause();
                 break;
@@ -1039,6 +1049,16 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
             case 4: {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
+                if (!Utils::isValidDate(startDate) || !Utils::isValidDate(endDate)) {
+                    UI::printError("Invalid date format. Use YYYY-MM-DD.");
+                    Utils::pause();
+                    break;
+                }
+                if (startDate > endDate) {
+                    UI::printError("Start date must be before or equal to end date.");
+                    Utils::pause();
+                    break;
+                }
                 reportingModule.generateEmployeePerformanceReport(startDate, endDate);
                 Utils::pause();
                 break;
@@ -1046,6 +1066,11 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
             
             case 5: {
                 std::string date = getInput("Date (YYYY-MM-DD): ");
+                if (!Utils::isValidDate(date)) {
+                    UI::printError("Invalid date format. Use YYYY-MM-DD.");
+                    Utils::pause();
+                    break;
+                }
                 reportingModule.generateDailySalesReport(date);
                 Utils::pause();
                 break;
@@ -1062,6 +1087,16 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
             case 7: {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
+                if (!Utils::isValidDate(startDate) || !Utils::isValidDate(endDate)) {
+                    UI::printError("Invalid date format. Use YYYY-MM-DD.");
+                    Utils::pause();
+                    break;
+                }
+                if (startDate > endDate) {
+                    UI::printError("Start date must be before or equal to end date.");
+                    Utils::pause();
+                    break;
+                }
                 reportingModule.generateProductPerformanceReport(startDate, endDate);
                 Utils::pause();
                 break;
