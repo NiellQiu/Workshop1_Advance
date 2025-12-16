@@ -12,6 +12,9 @@
 
 // Menu handlers - moved these out of main.cpp to keep things organized
 class MenuHandlers {
+private:
+    static AuthManager* globalAuthManager;  // Global auth manager for timeout handling
+    
 public:
     // Set global auth manager for input timeout handling
     static void setAuthManager(AuthManager* authManager);

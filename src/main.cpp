@@ -191,6 +191,9 @@ int main() {
                     continue;
                 }
                 
+                // Set global auth manager for timeout-aware input handling
+                MenuHandlers::setAuthManager(&authManager);
+                
                 // Session management handled by checkSessionTimeout()
                 
                 // Display role-specific menu

@@ -8,7 +8,14 @@
 #include <sstream>
 #include <limits>
 
-void MenuHandlers::handleUserManagement(UserManager& userManager) {
+// Static member initialization
+AuthManager* MenuHandlers::globalAuthManager = nullptr;
+
+void MenuHandlers::setAuthManager(AuthManager* authManager) {
+    globalAuthManager = authManager;
+}
+
+void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("USER MANAGEMENT", 60);
@@ -228,7 +235,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
     }
 }
 
-void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
+void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("INVENTORY MANAGEMENT", 60);
@@ -423,7 +430,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
     }
 }
 
-void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
+void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("CUSTOMER MANAGEMENT", 60);
@@ -670,7 +677,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
     }
 }
 
-void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser) {
+void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser, AuthManager* authManager) {
     // Loop to keep user in sales processing until they choose to exit
     bool continueSales = true;
     
@@ -981,7 +988,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
     }  // End of while loop
 }
 
-void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
+void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("REPORTING MODULE", 60);
@@ -1107,7 +1114,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
     }
 }
 
-void MenuHandlers::handleAIFeatures(User* currentUser) {
+void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("AI FEATURES", 60);
