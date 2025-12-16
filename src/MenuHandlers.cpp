@@ -3,89 +3,12 @@
 #include "AIAnalytics.h"
 #include "Utils.h"
 #include "Database.h"
-#include "Config.h"
 #include <iostream>
 #include <iomanip>
 #include <sstream>
 #include <limits>
-#include <chrono>
-#include <thread>
 
-#ifdef _WIN32
-#include <conio.h>
-#include <windows.h>
-#endif
-
-// Global auth manager pointer for timeout-aware input
-static AuthManager* g_authManagerForInput = nullptr;
-static bool g_timeoutTriggered = false;
-
-void MenuHandlers::setAuthManager(AuthManager* authManager) {
-    g_authManagerForInput = authManager;
-}
-
-static int getTimeoutSeconds() {
-    Config* cfg = Config::getInstance();
-    if (cfg && cfg->SESSION_TIMEOUT_SECONDS > 0) return cfg->SESSION_TIMEOUT_SECONDS;
-    return 120;
-}
-
-// Read line with timeout (Windows). On timeout, logs out and returns empty string.
-static std::string readLineWithTimeout(const std::string& prompt) {
-#ifdef _WIN32
-    g_timeoutTriggered = false;
-    const int timeoutSec = getTimeoutSeconds();
-    const int sleepMs = 100;
-    std::cout << prompt;
-    std::cout.flush();
-    
-    std::string buffer;
-    auto start = std::chrono::steady_clock::now();
-    
-    while (true) {
-        auto now = std::chrono::steady_clock::now();
-        int elapsed = static_cast<int>(std::chrono::duration_cast<std::chrono::seconds>(now - start).count());
-        if (elapsed >= timeoutSec) {
-            if (g_authManagerForInput) {
-                UI::printWarning("Session expired due to inactivity.");
-                g_authManagerForInput->logout();
-            }
-            g_timeoutTriggered = true;
-            return "";
-        }
-        
-        if (_kbhit()) {
-            int ch = _getch();
-            // Enter
-            if (ch == '\r' || ch == '\n') {
-                std::cout << "\n";
-                if (g_authManagerForInput) g_authManagerForInput->updateLastActivity();
-                return Utils::trim(buffer);
-            }
-            // Backspace
-            if (ch == 8) {
-                if (!buffer.empty()) {
-                    buffer.pop_back();
-                    std::cout << "\b \b";
-                }
-            } else if (ch >= 32 && ch <= 126) {
-                buffer.push_back(static_cast<char>(ch));
-                std::cout << static_cast<char>(ch);
-            }
-            std::cout.flush();
-        } else {
-            std::this_thread::sleep_for(std::chrono::milliseconds(sleepMs));
-        }
-    }
-#else
-    std::string input;
-    std::getline(std::cin, input);
-    return Utils::trim(input);
-#endif
-}
-
-void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* authManager) {
-    setAuthManager(authManager);
+void MenuHandlers::handleUserManagement(UserManager& userManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("USER MANAGEMENT", 60);
@@ -132,28 +55,6 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 std::cout << std::endl;  // Add newline after password input
                 std::string email = getInput("Email: ");
                 std::string fullName = getInput("Full Name: ");
-                
-                // Client-side validation with clear HCI feedback
-                if (!Utils::isValidUsername(username)) {
-                    UI::printError("Invalid username. Use 3-50 letters/numbers/underscore.");
-                    Utils::pause();
-                    break;
-                }
-                if (!AuthManager::validatePasswordStrength(password)) {
-                    UI::printError("Weak password. Must be 8+ chars with upper, lower, number, special.");
-                    Utils::pause();
-                    break;
-                }
-                if (!Utils::isValidEmail(email)) {
-                    UI::printError("Invalid email format. Example: user@example.com");
-                    Utils::pause();
-                    break;
-                }
-                if (!Utils::isValidLength(fullName, 1, 100)) {
-                    UI::printError("Full Name must be 1-100 characters.");
-                    Utils::pause();
-                    break;
-                }
                 
                 UI::printSectionTitle("=== Select Role ===");
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
@@ -233,7 +134,13 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 std::string confirm = getInput("Are you sure? (yes/no): ");
                 
                 if (Utils::toLowerCase(confirm) == "yes") {
-                    userManager.deleteUser(userId);
+                    if (userManager.hardDeleteUser(userId)) {
+                        UI::printSuccess("User deleted successfully.");
+                    } else {
+                        UI::printError("Failed to delete user. Please check the ID or permissions.");
+                    }
+                } else {
+                    UI::printInfo("Deletion cancelled.");
                 }
                 Utils::pause();
                 break;
@@ -321,8 +228,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
     }
 }
 
-void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthManager* authManager) {
-    setAuthManager(authManager);
+void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("INVENTORY MANAGEMENT", 60);
@@ -517,8 +423,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
     }
 }
 
-void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, AuthManager* authManager) {
-    setAuthManager(authManager);
+void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("CUSTOMER MANAGEMENT", 60);
@@ -765,8 +670,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
     }
 }
 
-void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser, AuthManager* authManager) {
-    setAuthManager(authManager);
+void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser) {
     // Loop to keep user in sales processing until they choose to exit
     bool continueSales = true;
     
@@ -1077,8 +981,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
     }  // End of while loop
 }
 
-void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager* authManager) {
-    setAuthManager(authManager);
+void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
     try {
         Utils::clearScreen();
         UI::printHeader("REPORTING MODULE", 60);
@@ -1102,16 +1005,6 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             case 1: {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
-                if (!Utils::isValidDate(startDate) || !Utils::isValidDate(endDate)) {
-                    UI::printError("Invalid date format. Use YYYY-MM-DD.");
-                    Utils::pause();
-                    break;
-                }
-                if (startDate > endDate) {
-                    UI::printError("Start date must be before or equal to end date.");
-                    Utils::pause();
-                    break;
-                }
                 reportingModule.generateSalesSummary(startDate, endDate);
                 Utils::pause();
                 break;
@@ -1130,16 +1023,6 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             case 4: {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
-                if (!Utils::isValidDate(startDate) || !Utils::isValidDate(endDate)) {
-                    UI::printError("Invalid date format. Use YYYY-MM-DD.");
-                    Utils::pause();
-                    break;
-                }
-                if (startDate > endDate) {
-                    UI::printError("Start date must be before or equal to end date.");
-                    Utils::pause();
-                    break;
-                }
                 reportingModule.generateEmployeePerformanceReport(startDate, endDate);
                 Utils::pause();
                 break;
@@ -1147,11 +1030,6 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             
             case 5: {
                 std::string date = getInput("Date (YYYY-MM-DD): ");
-                if (!Utils::isValidDate(date)) {
-                    UI::printError("Invalid date format. Use YYYY-MM-DD.");
-                    Utils::pause();
-                    break;
-                }
                 reportingModule.generateDailySalesReport(date);
                 Utils::pause();
                 break;
@@ -1168,16 +1046,6 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             case 7: {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
-                if (!Utils::isValidDate(startDate) || !Utils::isValidDate(endDate)) {
-                    UI::printError("Invalid date format. Use YYYY-MM-DD.");
-                    Utils::pause();
-                    break;
-                }
-                if (startDate > endDate) {
-                    UI::printError("Start date must be before or equal to end date.");
-                    Utils::pause();
-                    break;
-                }
                 reportingModule.generateProductPerformanceReport(startDate, endDate);
                 Utils::pause();
                 break;
@@ -1239,8 +1107,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
     }
 }
 
-void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager) {
-    setAuthManager(authManager);
+void MenuHandlers::handleAIFeatures(User* currentUser) {
     try {
         Utils::clearScreen();
         UI::printHeader("AI FEATURES", 60);
@@ -1502,11 +1369,16 @@ std::string MenuHandlers::getInput(const std::string& prompt) {
         // Check if prompt already has escape codes (pre-formatted)
         if (prompt.find("\033[") == std::string::npos) {
             // Add left padding and color for non-formatted prompts
-            input = readLineWithTimeout(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_YELLOW + prompt + UI::COLOR_RESET);
+            std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
         } else {
             // Use prompt as-is if already formatted
-            input = readLineWithTimeout(prompt);
+            std::cout << prompt;
         }
+        // Clear any remaining input
+        if (std::cin.peek() == '\n') {
+            std::cin.ignore();
+        }
+        std::getline(std::cin, input);
         return Utils::trim(input);
     } catch (...) {
         std::cin.clear();
@@ -1523,17 +1395,19 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
             // Check if prompt already has escape codes (pre-formatted)
             if (prompt.find("\033[") == std::string::npos) {
                 // Add left padding and color for non-formatted prompts
-                input = readLineWithTimeout(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_YELLOW + prompt + UI::COLOR_RESET);
+                std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
             } else {
                 // Use prompt as-is if already formatted
-                input = readLineWithTimeout(prompt);
+                std::cout << prompt;
             }
             
+            // Clear input buffer first
+            if (std::cin.peek() == '\n') {
+                std::cin.ignore();
+            }
+            
+            std::getline(std::cin, input);
             input = Utils::trim(input);
-            
-            if (g_timeoutTriggered) {
-                return 0;
-            }
             
             if (input.empty()) {
                 UI::printWarning("Input cannot be empty. Please try again.");
@@ -1600,17 +1474,19 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
             // Check if prompt already has escape codes (pre-formatted)
             if (prompt.find("\033[") == std::string::npos) {
                 // Add left padding and color for non-formatted prompts
-                input = readLineWithTimeout(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_YELLOW + prompt + UI::COLOR_RESET);
+                std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
             } else {
                 // Use prompt as-is if already formatted
-                input = readLineWithTimeout(prompt);
+                std::cout << prompt;
             }
             
+            // Clear input buffer first
+            if (std::cin.peek() == '\n') {
+                std::cin.ignore();
+            }
+            
+            std::getline(std::cin, input);
             input = Utils::trim(input);
-            
-            if (g_timeoutTriggered) {
-                return min;
-            }
             
             if (input.empty()) {
                 UI::printWarning("Input cannot be empty. Please try again.");
