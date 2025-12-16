@@ -903,7 +903,6 @@ bool ReportingModule::hasReportPermission() const {
         return false;
     }
 }
-
 void ReportingModule::printStatisticalSummary(const std::vector<double>& data, const std::string& label) {
     if (data.empty()) return;
     
@@ -948,9 +947,38 @@ void ReportingModule::printStatisticalSummary(const std::vector<double>& data, c
     UI::printCentered("Standard Deviation: " + Utils::formatCurrency(stdDev));
     if (data.size() >= 2) {
         std::string growthColor = growthRate >= 0 ? UI::COLOR_BRIGHT_GREEN : UI::COLOR_BRIGHT_RED;
-                std::ostringstream growthStream;
-                growthStream << std::fixed << std::setprecision(2) << growthRate;
-                UI::printCentered("Growth Rate: " + growthColor + growthStream.str() + "%" + UI::COLOR_RESET);
+        std::ostringstream growthStream;
+        growthStream << std::fixed << std::setprecision(2) << growthRate;
+        UI::printCentered("Growth Rate: " + growthColor + growthStream.str() + "%" + UI::COLOR_RESET);
+        
+        // Explanations for managers/admins (why growth is positive/negative)
+        std::cout << "\n";
+        if (growthRate > 5.0) {
+            UI::printSectionTitle("=== 📈 STRONG POSITIVE GROWTH INSIGHT ===");
+            UI::printCentered("Sales are increasing significantly over this period.", UI::COLOR_BRIGHT_GREEN);
+            UI::printCentered("Possible reasons: successful campaigns, strong product demand, or seasonality.", UI::COLOR_BRIGHT_WHITE);
+            UI::printCentered("Recommendation: Ensure stock is sufficient and maintain current strategy.", UI::COLOR_BRIGHT_CYAN);
+        } else if (growthRate > 0.5) {
+            UI::printSectionTitle("=== 📈 MODERATE GROWTH INSIGHT ===");
+            UI::printCentered("Sales are growing steadily.", UI::COLOR_BRIGHT_GREEN);
+            UI::printCentered("This may indicate healthy, sustainable performance.", UI::COLOR_BRIGHT_WHITE);
+            UI::printCentered("Recommendation: Monitor trends and look for ways to accelerate growth.", UI::COLOR_BRIGHT_CYAN);
+        } else if (growthRate < -5.0) {
+            UI::printSectionTitle("=== ⚠️ STRONG NEGATIVE GROWTH INSIGHT ===");
+            UI::printCentered("Sales are declining sharply over this period.", UI::COLOR_BRIGHT_RED);
+            UI::printCentered("Possible reasons: low stock, weaker demand, competition, or end of season.", UI::COLOR_BRIGHT_WHITE);
+            UI::printCentered("Recommendation: Check stock levels, review pricing, and consider promotions.", UI::COLOR_BRIGHT_CYAN);
+        } else if (growthRate < -0.5) {
+            UI::printSectionTitle("=== ⚠️ SLIGHT NEGATIVE GROWTH INSIGHT ===");
+            UI::printCentered("Sales have decreased slightly.", UI::COLOR_BRIGHT_YELLOW);
+            UI::printCentered("This may be an early warning sign of a slowing trend.", UI::COLOR_BRIGHT_WHITE);
+            UI::printCentered("Recommendation: Monitor closely and investigate potential causes.", UI::COLOR_BRIGHT_CYAN);
+        } else {
+            UI::printSectionTitle("=== ⚖️ STABLE PERFORMANCE INSIGHT ===");
+            UI::printCentered("Sales are relatively stable with minimal change.", UI::COLOR_BRIGHT_WHITE);
+            UI::printCentered("This is normal if the business is in a mature, steady phase.", UI::COLOR_BRIGHT_WHITE);
+            UI::printCentered("Recommendation: Look for opportunities to innovate or grow segments.", UI::COLOR_BRIGHT_CYAN);
+        }
     }
     std::cout << "\n";
 }
@@ -1122,3 +1150,4 @@ bool ReportingModule::generateSalesComparisonReport(int month, int year) {
         return false;
     }
 }
+

@@ -860,6 +860,35 @@ void AIAnalytics::displayTrendAnalysis(const TrendAnalysis& analysis) {
         UI::printInfo(oss.str());
     }
     
+    // AI-style explanation of what the growth means
+    std::cout << "\n";
+    if (analysis.growthRate > 5.0) {
+        UI::printSectionHeader("📈 AI INSIGHT: STRONG GROWTH DETECTED", UI::ICON_TREND_UP);
+        UI::printCentered("Revenue is increasing strongly over this analysis window.", UI::COLOR_BRIGHT_GREEN);
+        UI::printCentered("This often indicates successful campaigns, strong demand, or effective pricing.", UI::COLOR_BRIGHT_WHITE);
+        UI::printCentered("AI Recommendation: Ensure inventory can support this growth and maintain current strategy.", UI::COLOR_BRIGHT_CYAN);
+    } else if (analysis.growthRate > 0.5) {
+        UI::printSectionHeader("📈 AI INSIGHT: MODERATE GROWTH", UI::ICON_TREND_UP);
+        UI::printCentered("Revenue is trending upward at a healthy but moderate rate.", UI::COLOR_BRIGHT_GREEN);
+        UI::printCentered("Performance appears stable with gradual improvement.", UI::COLOR_BRIGHT_WHITE);
+        UI::printCentered("AI Recommendation: Monitor regularly and look for opportunities to accelerate growth.", UI::COLOR_BRIGHT_CYAN);
+    } else if (analysis.growthRate < -5.0) {
+        UI::printSectionHeader("⚠️ AI ALERT: STRONG DECLINE", UI::ICON_WARNING);
+        UI::printCentered("Revenue is declining sharply over this period.", UI::COLOR_BRIGHT_RED);
+        UI::printCentered("Possible drivers: stockouts, weaker demand, competition, or seasonality.", UI::COLOR_BRIGHT_WHITE);
+        UI::printCentered("AI Recommendation: Investigate root causes, review inventory and pricing, and consider promotions.", UI::COLOR_BRIGHT_CYAN);
+    } else if (analysis.growthRate < -0.5) {
+        UI::printSectionHeader("⚠️ AI INSIGHT: SLIGHT DECLINE", UI::ICON_WARNING);
+        UI::printCentered("Revenue has decreased slightly.", UI::COLOR_BRIGHT_YELLOW);
+        UI::printCentered("This may be an early indicator of a softening trend.", UI::COLOR_BRIGHT_WHITE);
+        UI::printCentered("AI Recommendation: Monitor closely and check for early signs of customer or product issues.", UI::COLOR_BRIGHT_CYAN);
+    } else {
+        UI::printSectionHeader("⚖️ AI INSIGHT: STABLE PERFORMANCE", UI::ICON_INFO);
+        UI::printCentered("Revenue is relatively flat with no major change.", UI::COLOR_BRIGHT_WHITE);
+        UI::printCentered("This is common in mature or stable periods.", UI::COLOR_BRIGHT_WHITE);
+        UI::printCentered("AI Recommendation: Explore new campaigns or product initiatives to drive future growth.", UI::COLOR_BRIGHT_CYAN);
+    }
+    
     oss.str("");
     oss << "Volatility: $" << std::fixed << std::setprecision(2) << analysis.volatility;
     UI::printCentered(oss.str(), UI::COLOR_BRIGHT_WHITE);
