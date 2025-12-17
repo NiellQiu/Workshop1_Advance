@@ -86,7 +86,7 @@ public:
     // Export to PDF file using Cairo
     bool exportToPDF(const std::string& query, const std::vector<std::string>& headers,
                      const std::string& filename, const std::string& title = "Report",
-                     bool formatCurrency = false);
+                     bool formatCurrency = false, const std::string& dateRange = "");
     
     // Helper functions for chart generation (always declared, implementation is conditional)
     void drawPieChart(CairoContext* cr, double centerX, double centerY, double radius,

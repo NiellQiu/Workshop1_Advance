@@ -1592,7 +1592,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                                           "AND sale_status = 'COMPLETED' GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
                         std::vector<std::string> headers = {"Date", "Sales Count", "Total Revenue", "Discounts", "Tax", "Avg Sale"};
                         reportingModule.exportToPDF(query, headers, "sales_summary_" + startDate + "_to_" + endDate + ".pdf", 
-                                                    "Sales Summary Report", true);
+                                                    "Sales Summary Report", true, "Report Period: " + startDate + " to " + endDate);
                     }
                 }
                 Utils::pause();
@@ -1690,7 +1690,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                                           "GROUP BY u.user_id, u.username, u.full_name, u.role ORDER BY total_revenue DESC";
                         std::vector<std::string> headers = {"ID", "Name", "Role", "Sales", "Revenue", "Avg Sale"};
                         reportingModule.exportToPDF(query, headers, "employee_performance_" + startDate + "_to_" + endDate + ".pdf", 
-                                                    "Employee Performance Report", true);
+                                                    "Employee Performance Report", true, "Report Period: " + startDate + " to " + endDate);
                     }
                 }
                 Utils::pause();
@@ -1720,7 +1720,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                                           "AND s.sale_status = 'COMPLETED' ORDER BY s.created_at";
                         std::vector<std::string> headers = {"Sale#", "Time", "Cashier", "Subtotal", "Discount", "Tax", "Total", "Payment"};
                         reportingModule.exportToPDF(query, headers, "daily_sales_" + date + ".pdf", 
-                                                    "Daily Sales Report", true);
+                                                    "Daily Sales Report", true, "Report Date: " + date);
                     }
                 }
                 Utils::pause();
@@ -1752,8 +1752,10 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                                           "AND YEAR(created_at) = " + std::to_string(year) + " "
                                           "AND sale_status = 'COMPLETED' GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
                         std::vector<std::string> headers = {"Day", "Sales Count", "Revenue"};
+                        std::string monthNames[] = {"", "January", "February", "March", "April", "May", "June", 
+                                                    "July", "August", "September", "October", "November", "December"};
                         reportingModule.exportToPDF(query, headers, "monthly_sales_" + std::to_string(year) + "_" + monthStr + ".pdf", 
-                                                    "Monthly Sales Report", true);
+                                                    "Monthly Sales Report", true, "Report Period: " + monthNames[month] + " " + std::to_string(year));
                     }
                 }
                 Utils::pause();

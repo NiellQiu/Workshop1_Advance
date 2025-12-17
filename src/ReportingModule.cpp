@@ -874,7 +874,8 @@ bool ReportingModule::exportToText(const std::string& content, const std::string
 }
 
 bool ReportingModule::exportToPDF(const std::string& query, const std::vector<std::string>& headers,
-                                   const std::string& filename, const std::string& title, bool formatCurrency) {
+                                   const std::string& filename, const std::string& title, bool formatCurrency,
+                                   const std::string& dateRange) {
 #ifdef CAIRO_AVAILABLE
     try {
         if (!db || !db->isConnected()) {
@@ -932,8 +933,18 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         cairo_move_to(cr, (pageWidth - extents.width) / 2, yPos);
         cairo_show_text(cr, title.c_str());
         
-        // Draw date/time
-        yPos += 30.0;
+        // Draw date range if provided
+        if (!dateRange.empty()) {
+            yPos += 30.0;
+            cairo_set_font_size(cr, 11);
+            cairo_set_source_rgb(cr, 0.2, 0.2, 0.6); // Darker blue for date range
+            cairo_text_extents(cr, dateRange.c_str(), &extents);
+            cairo_move_to(cr, (pageWidth - extents.width) / 2, yPos);
+            cairo_show_text(cr, dateRange.c_str());
+        }
+        
+        // Draw generation date/time
+        yPos += 25.0;
         cairo_set_font_size(cr, 10);
         cairo_set_source_rgb(cr, 0.3, 0.3, 0.3); // Gray
         std::string dateStr = "Generated: " + Utils::getCurrentDateTime();
@@ -1217,12 +1228,13 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
     if (values.empty()) return;
     cairo_t* cr = reinterpret_cast<cairo_t*>(cr_ptr);
     
-    // Draw chart title above the pie chart
+    // Draw chart title above the pie chart (higher up to avoid overlap)
     cairo_set_font_size(cr, 14);
     cairo_set_source_rgb(cr, 0.0, 0.0, 0.5);
     cairo_text_extents_t titleExtents;
     cairo_text_extents(cr, chartTitle.c_str(), &titleExtents);
-    cairo_move_to(cr, centerX - titleExtents.width / 2, centerY - radius - 30);
+    // Position title higher (radius + 60 instead of radius + 30) to avoid label overlap
+    cairo_move_to(cr, centerX - titleExtents.width / 2, centerY - radius - 60);
     cairo_show_text(cr, chartTitle.c_str());
     
     // Calculate total
