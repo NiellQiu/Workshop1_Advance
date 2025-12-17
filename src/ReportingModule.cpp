@@ -1516,6 +1516,14 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
             double labelTop = labelY - labelExtents.height - 7;
             double labelBottom = labelY + percentExtents.height + 10;
             
+            // Check if label would overlap with title area
+            if (labelBottom > titleY - 5) {
+                // Label too close to title, push it further down
+                labelY = titleY - 15;
+                labelTop = labelY - labelExtents.height - 7;
+                labelBottom = labelY + percentExtents.height + 10;
+            }
+            
             bool hasOverlap = false;
             
             // Check overlap with all previous labels
