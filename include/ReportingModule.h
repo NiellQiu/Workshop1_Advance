@@ -90,7 +90,8 @@ public:
     
     // Helper functions for chart generation (always declared, implementation is conditional)
     void drawPieChart(CairoContext* cr, double centerX, double centerY, double radius,
-                      const std::vector<double>& values, const std::vector<std::string>& labels);
+                      const std::vector<double>& values, const std::vector<std::string>& labels,
+                      const std::string& chartTitle = "");
     void drawBarChart(CairoContext* cr, double x, double y, double width, double height,
                       const std::vector<double>& values, const std::vector<std::string>& labels,
                       const std::string& chartTitle);

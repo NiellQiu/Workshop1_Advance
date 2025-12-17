@@ -8,7 +8,6 @@
 #include <algorithm>
 #include <numeric>
 #include <cmath>
-#include <filesystem>
 
 // Define M_PI if not defined (Windows/MSVC doesn't define it by default)
 #ifndef M_PI
@@ -894,42 +893,19 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         std::string uniqueFilename = Utils::getUniqueFilename(filename);
         std::string fullPath = downloadsPath + uniqueFilename;
         
-        // Ensure Downloads directory exists
-        try {
-            std::filesystem::path dirPath(downloadsPath);
-            if (!std::filesystem::exists(dirPath)) {
-                std::filesystem::create_directories(dirPath);
-            }
-        } catch (const std::exception& e) {
-            UI::printError("Cannot access Downloads folder: " + std::string(e.what()));
-            return false;
-        }
-        
-        // Try native Windows path first (Cairo should handle it)
-        // If that fails, try forward slashes
+        // Convert backslashes to forward slashes for Cairo (works on Windows too)
         std::string cairoPath = fullPath;
+        std::replace(cairoPath.begin(), cairoPath.end(), '\\', '/');
         
         // Create PDF surface (A4 size: 595x842 points, 72 DPI)
         const double pageWidth = 595.0;
         const double pageHeight = 842.0;
         cairo_surface_t* surface = cairo_pdf_surface_create(cairoPath.c_str(), pageWidth, pageHeight);
         
-        // If native path fails, try with forward slashes
-        if (!surface || cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
-            if (surface) {
-                cairo_surface_destroy(surface);
-                surface = nullptr;
-            }
-            cairoPath = fullPath;
-            std::replace(cairoPath.begin(), cairoPath.end(), '\\', '/');
-            surface = cairo_pdf_surface_create(cairoPath.c_str(), pageWidth, pageHeight);
-        }
-        
-        if (!surface || cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
-            cairo_status_t status = surface ? cairo_surface_status(surface) : CAIRO_STATUS_NO_MEMORY;
+        if (cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
+            cairo_status_t status = cairo_surface_status(surface);
             std::string errorMsg = "Failed to create PDF file: " + fullPath;
-            errorMsg += "\nCairo error: " + std::string(cairo_status_to_string(status));
-            errorMsg += "\nPath used: " + cairoPath;
+            errorMsg += " (Cairo error: " + std::string(cairo_status_to_string(status)) + ")";
             UI::printError(errorMsg);
             if (surface) {
                 cairo_surface_destroy(surface);
@@ -1082,20 +1058,6 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
             addChartsToPDF(cr_context, chartRes.get(), title, headers, yPos, pageWidth, pageHeight);
         }
         
-        // Flush and finalize PDF before cleanup
-        cairo_surface_flush(surface);
-        cairo_surface_finish(surface);
-        
-        // Check for errors after finishing
-        cairo_status_t finalStatus = cairo_surface_status(surface);
-        if (finalStatus != CAIRO_STATUS_SUCCESS) {
-            std::string errorMsg = "Error finalizing PDF: " + std::string(cairo_status_to_string(finalStatus));
-            UI::printError(errorMsg);
-            cairo_destroy(cr);
-            cairo_surface_destroy(surface);
-            return false;
-        }
-        
         // Cleanup
         cairo_destroy(cr);
         cairo_surface_destroy(surface);
@@ -1122,9 +1084,18 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
 
 #ifdef CAIRO_AVAILABLE
 void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double centerY, double radius,
-                                    const std::vector<double>& values, const std::vector<std::string>& labels) {
+                                    const std::vector<double>& values, const std::vector<std::string>& labels,
+                                    const std::string& chartTitle) {
     if (values.empty()) return;
     cairo_t* cr = reinterpret_cast<cairo_t*>(cr_ptr);
+    
+    // Draw chart title above the pie chart
+    cairo_set_font_size(cr, 14);
+    cairo_set_source_rgb(cr, 0.0, 0.0, 0.5);
+    cairo_text_extents_t titleExtents;
+    cairo_text_extents(cr, chartTitle.c_str(), &titleExtents);
+    cairo_move_to(cr, centerX - titleExtents.width / 2, centerY - radius - 30);
+    cairo_show_text(cr, chartTitle.c_str());
     
     // Calculate total
     double total = 0.0;
