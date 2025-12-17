@@ -1266,7 +1266,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     // Validate product exists
                     bool productExists = false;
                     for (const auto& prod : products) {
-                        if (prod.getProductId() == productId) {
+                        if (prod->getProductId() == productId) {
                             productExists = true;
                             break;
                         }
@@ -1572,7 +1572,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 if (reportingModule.generateSalesSummary(startDate, endDate)) {
-                    int exportChoice = getExportChoice();
+                    int exportChoice = MenuHandlers::getExportChoice();
                     if (exportChoice == 1) {
                         std::string query = "SELECT DATE(created_at) as sale_date, COUNT(*) as total_sales, "
                                           "SUM(total_amount) as total_revenue, SUM(discount_amount) as total_discounts, "
@@ -1592,7 +1592,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             
             case 2: {
                 if (reportingModule.generateInventoryReport()) {
-                    int exportChoice = getExportChoice();
+                    int exportChoice = MenuHandlers::getExportChoice();
                     if (exportChoice == 1) {
                         std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
                                           "p.price, p.stock_quantity, "
@@ -1613,7 +1613,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                 
             case 3: {
                 if (reportingModule.generateLowStockReport()) {
-                    int exportChoice = getExportChoice();
+                    int exportChoice = MenuHandlers::getExportChoice();
                     if (exportChoice == 1) {
                         std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
                                           "p.stock_quantity, p.reorder_level, s.supplier_name "
@@ -1636,7 +1636,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 if (reportingModule.generateEmployeePerformanceReport(startDate, endDate)) {
-                    int exportChoice = getExportChoice();
+                    int exportChoice = MenuHandlers::getExportChoice();
                     if (exportChoice == 1) {
                         std::string query = "SELECT u.user_id, u.full_name, u.role, "
                                           "COUNT(s.sale_id) as total_sales, COALESCE(SUM(s.total_amount), 0) as total_revenue, "
@@ -1660,7 +1660,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             case 5: {
                 std::string date = getInput("Date (YYYY-MM-DD): ");
                 if (reportingModule.generateDailySalesReport(date)) {
-                    int exportChoice = getExportChoice();
+                    int exportChoice = MenuHandlers::getExportChoice();
                     if (exportChoice == 1) {
                         std::string query = "SELECT sale_number, s.created_at, u.full_name as cashier, "
                                           "subtotal, discount_amount, tax_amount, total_amount, payment_method "
@@ -1682,7 +1682,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                 int month = getIntInput("Month (1-12): ", 1, 12);
                 int year = getIntInput("Year: ", 2000, 2100);
                 if (reportingModule.generateMonthlySalesReport(month, year)) {
-                    int exportChoice = getExportChoice();
+                    int exportChoice = MenuHandlers::getExportChoice();
                     if (exportChoice == 1) {
                         std::string monthStr = (month < 10 ? "0" : "") + std::to_string(month);
                         std::string query = "SELECT DATE(created_at) as sale_date, COUNT(*) as total_sales, "
@@ -1706,7 +1706,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 if (reportingModule.generateProductPerformanceReport(startDate, endDate)) {
-                    int exportChoice = getExportChoice();
+                    int exportChoice = MenuHandlers::getExportChoice();
                     if (exportChoice == 1) {
                         std::string query = "SELECT p.product_id, p.product_name, c.category_name, "
                                           "SUM(si.quantity) as total_sold, SUM(si.total) as total_revenue "
@@ -1836,7 +1836,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                             // Validate product exists
                             bool productExists = false;
                             for (const auto& prod : products) {
-                                if (prod.getProductId() == productId) {
+                                if (prod->getProductId() == productId) {
                                     productExists = true;
                                     break;
                                 }
@@ -1889,7 +1889,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                             // Validate product exists
                             bool productExists = false;
                             for (const auto& prod : products) {
-                                if (prod.getProductId() == productId) {
+                                if (prod->getProductId() == productId) {
                                     productExists = true;
                                     break;
                                 }
@@ -2225,7 +2225,7 @@ int MenuHandlers::getExportChoice() {
     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. No Export" << UI::COLOR_RESET << std::endl;
     UI::printLine('=', 60);
     std::cout << std::endl;
-    return getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 3);
+    return MenuHandlers::getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 3);
 }
 
 double MenuHandlers::getDoubleInput(const std::string& prompt, double min, double max) {
