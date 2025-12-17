@@ -87,6 +87,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. 🔑 Unlock User Account (Clear Failed Logins)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
+        std::cout << std::endl;  // Add spacing before prompt
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
         
@@ -305,6 +306,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. View Low Stock Products" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
+        std::cout << std::endl;  // Add spacing before prompt
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
         
@@ -509,6 +511,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Customers Needing Attention" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
+        std::cout << std::endl;  // Add spacing before prompt
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
         
@@ -760,6 +763,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Clear Cart" << UI::COLOR_RESET << std::endl;
             std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
             UI::printLine('=', 60);
+            std::cout << std::endl;  // Add spacing before prompt
             
             int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
             
@@ -1065,6 +1069,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Business Analytics Dashboard (AI)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
+        std::cout << std::endl;  // Add spacing before prompt
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 8);
         
