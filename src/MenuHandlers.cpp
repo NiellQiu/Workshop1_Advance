@@ -1520,11 +1520,7 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
             
             input = Utils::trim(input);
             
-            // Check for logout signal
             if (input.empty()) {
-                if (globalAuthManager && !globalAuthManager->isLoggedIn()) {
-                    return -999; // Logout occurred
-                }
                 UI::printWarning("Input cannot be empty. Please try again.");
                 continue;
             }
