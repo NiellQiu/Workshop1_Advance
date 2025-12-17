@@ -1190,11 +1190,22 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                                 value = "N/A";
                             } else {
                                 // Try to parse as double and format
+                                // Remove any whitespace first
+                                strValue.erase(std::remove_if(strValue.begin(), strValue.end(), ::isspace), strValue.end());
                                 double numValue = std::stod(strValue);
                                 value = Utils::formatCurrency(numValue);
                             }
                         } catch (...) {
-                            value = res->getString(i);
+                            // If parsing fails, check if it looks like a number string
+                            std::string strValue = res->getString(i);
+                            // Try to clean and parse again
+                            try {
+                                strValue.erase(std::remove_if(strValue.begin(), strValue.end(), ::isspace), strValue.end());
+                                double numValue = std::stod(strValue);
+                                value = Utils::formatCurrency(numValue);
+                            } catch (...) {
+                                value = strValue; // Last resort: use raw string
+                            }
                         }
                     }
                 } else {
@@ -1492,15 +1503,25 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
         }
     }
     
-    // Third pass: Draw labels at adjusted positions
+    // Third pass: Draw labels at adjusted positions with vertical staggering
     cairo_set_font_size(cr, 9);
     cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
     
     for (size_t i = 0; i < labelAngles.size(); ++i) {
         double labelX = centerX + labelDistances[i] * cos(labelAngles[i]);
-        double labelY = centerY + labelDistances[i] * sin(labelAngles[i]);
+        double baseLabelY = centerY + labelDistances[i] * sin(labelAngles[i]);
         
-        // Draw label text (centered horizontally)
+        // Apply same vertical offset as in collision detection
+        int groupSize = 0;
+        for (size_t j = 0; j < i; ++j) {
+            if (labelGroups[j] == labelGroups[i]) {
+                groupSize++;
+            }
+        }
+        double verticalOffset = (groupSize % 2 == 0) ? 0 : 25.0;
+        double labelY = baseLabelY + verticalOffset;
+        
+        // Draw label text (centered horizontally, above)
         cairo_text_extents_t labelExtents;
         cairo_text_extents(cr, processedLabels[i].c_str(), &labelExtents);
         double labelTextY = labelY - 7; // Position label text above center point
