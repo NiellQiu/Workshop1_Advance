@@ -680,6 +680,7 @@ void printCentered(const std::string& text, const std::string& color) {
     
     std::string padding = getLeftPadding(visibleLen);
     std::cout << padding << color << text << COLOR_RESET << std::endl;
+    std::cout.flush();  // Ensure text is displayed immediately
 }
 
 void printHeader(const std::string& title, int width) {
