@@ -57,20 +57,55 @@ static int getCharNonBlocking() {
     #endif
 }
 
-// Timeout-aware input function - simplified to preserve UI formatting
-// Uses standard getline but checks for timeout before blocking
+// Option C: Stable timeout-aware input with true idle detection
+// Uses polling to check timeout while preserving UI formatting
 static std::string getInputWithTimeout(const std::string& prompt, int timeoutSeconds) {
     std::time_t startTime = std::time(nullptr);
+    std::time_t lastActivityTime = std::time(nullptr);
     
     // Display prompt normally (preserves UI formatting)
     std::cout << prompt;
     std::cout.flush();
     
-    // For now, use standard getline to preserve UI
-    // Timeout will be checked in the main loop between inputs
-    // This ensures UI formatting is never broken
+    // Polling loop: Check for timeout every second while waiting for input
+    // This provides true idle detection without breaking UI
+    while (true) {
+        // Check if user is typing (any key pressed)
+        if (hasKeyInput()) {
+            lastActivityTime = std::time(nullptr);  // Reset timeout on any input
+            // User is typing, break out of polling and read input normally
+            break;
+        }
+        
+        // Check timeout (2 minutes of no input)
+        std::time_t currentTime = std::time(nullptr);
+        if (currentTime - lastActivityTime >= timeoutSeconds) {
+            // Timeout expired - logout user
+            if (globalAuthManager && globalAuthManager->isLoggedIn()) {
+                std::cout << "\n\n";
+                UI::printWarning("Session expired due to inactivity. Please login again.");
+                globalAuthManager->logout();
+                return "__TIMEOUT__";  // Special return value to indicate timeout
+            }
+        }
+        
+        // Small delay to avoid CPU spinning (check every 100ms)
+        #ifdef _WIN32
+            Sleep(100);  // Windows: 100ms delay
+        #else
+            usleep(100000);  // Linux/Mac: 100ms delay (100000 microseconds)
+        #endif
+    }
+    
+    // User started typing - use standard getline to preserve UI formatting
     std::string input;
     std::getline(std::cin, input);
+    
+    // Update activity time on successful input
+    if (globalAuthManager && globalAuthManager->isLoggedIn()) {
+        globalAuthManager->updateLastActivity();
+    }
+    
     return input;
 }
 
@@ -1468,15 +1503,18 @@ std::string MenuHandlers::getInput(const std::string& prompt) {
             formattedPrompt = prompt;
         }
         
-        // Use standard input to preserve UI formatting
-        // Timeout is checked in main loop between menu selections
+        // Use timeout-aware input if auth manager is set and user is logged in
+        // This provides true idle detection while preserving UI formatting
         std::string input;
-        std::cout << formattedPrompt;
-        std::getline(std::cin, input);
-        
-        // Update activity if auth manager is set
         if (globalAuthManager && globalAuthManager->isLoggedIn()) {
-            globalAuthManager->updateLastActivity();
+            input = getInputWithTimeout(formattedPrompt, timeoutSeconds);
+            if (input == "__TIMEOUT__") {
+                return "";  // Timeout occurred, return empty to trigger logout
+            }
+        } else {
+            // No timeout checking if not logged in
+            std::cout << formattedPrompt;
+            std::getline(std::cin, input);
         }
         
         return Utils::trim(input);
@@ -1504,13 +1542,16 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
                 formattedPrompt = prompt;
             }
             
-            // Use standard input to preserve UI formatting
-            std::cout << formattedPrompt;
-            std::getline(std::cin, input);
-            
-            // Update activity if auth manager is set
+            // Use timeout-aware input if auth manager is set and user is logged in
             if (globalAuthManager && globalAuthManager->isLoggedIn()) {
-                globalAuthManager->updateLastActivity();
+                input = getInputWithTimeout(formattedPrompt, timeoutSeconds);
+                if (input == "__TIMEOUT__") {
+                    return -999;  // Timeout occurred, return special value
+                }
+            } else {
+                // No timeout checking if not logged in
+                std::cout << formattedPrompt;
+                std::getline(std::cin, input);
             }
             
             input = Utils::trim(input);
@@ -1589,13 +1630,16 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
                 formattedPrompt = prompt;
             }
             
-            // Use standard input to preserve UI formatting
-            std::cout << formattedPrompt;
-            std::getline(std::cin, input);
-            
-            // Update activity if auth manager is set
+            // Use timeout-aware input if auth manager is set and user is logged in
             if (globalAuthManager && globalAuthManager->isLoggedIn()) {
-                globalAuthManager->updateLastActivity();
+                input = getInputWithTimeout(formattedPrompt, timeoutSeconds);
+                if (input == "__TIMEOUT__") {
+                    return -999;  // Timeout occurred, return special value
+                }
+            } else {
+                // No timeout checking if not logged in
+                std::cout << formattedPrompt;
+                std::getline(std::cin, input);
             }
             
             input = Utils::trim(input);
