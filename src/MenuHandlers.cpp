@@ -20,7 +20,105 @@
     #include <fcntl.h>
 #endif
 
-void MenuHandlers::handleUserManagement(UserManager& userManager) {
+// Static member initialization
+AuthManager* MenuHandlers::globalAuthManager = nullptr;
+
+void MenuHandlers::setAuthManager(AuthManager* authManager) {
+    globalAuthManager = authManager;
+}
+
+// Helper function to check if key is available (non-blocking)
+static bool hasKeyInput() {
+    #ifdef _WIN32
+        return _kbhit() != 0;
+    #else
+        fd_set readfds;
+        struct timeval timeout;
+        FD_ZERO(&readfds);
+        FD_SET(STDIN_FILENO, &readfds);
+        timeout.tv_sec = 0;
+        timeout.tv_usec = 0;
+        return select(STDIN_FILENO + 1, &readfds, nullptr, nullptr, &timeout) > 0;
+    #endif
+}
+
+// Helper function to get a character (non-blocking, returns -1 if no input)
+static int getCharNonBlocking() {
+    #ifdef _WIN32
+        if (_kbhit()) {
+            return _getch();
+        }
+        return -1;
+    #else
+        if (hasKeyInput()) {
+            return getchar();
+        }
+        return -1;
+    #endif
+}
+
+// Timeout-aware input function
+static std::string getInputWithTimeout(const std::string& prompt, int timeoutSeconds) {
+    std::string input;
+    std::time_t startTime = std::time(nullptr);
+    
+    // Display prompt
+    std::cout << prompt;
+    std::cout.flush();
+    
+    #ifndef _WIN32
+    // Set terminal to non-canonical mode for character-by-character input
+    struct termios oldTermios, newTermios;
+    tcgetattr(STDIN_FILENO, &oldTermios);
+    newTermios = oldTermios;
+    newTermios.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &newTermios);
+    #endif
+    
+    while (true) {
+        // Check timeout
+        std::time_t currentTime = std::time(nullptr);
+        if (currentTime - startTime >= timeoutSeconds) {
+            #ifndef _WIN32
+            tcsetattr(STDIN_FILENO, TCSANOW, &oldTermios);
+            #endif
+            std::cout << std::endl;
+            return "__TIMEOUT__"; // Special marker for timeout
+        }
+        
+        // Check for input
+        if (hasKeyInput()) {
+            int ch = getCharNonBlocking();
+            
+            if (ch == '\n' || ch == '\r') {
+                #ifndef _WIN32
+                tcsetattr(STDIN_FILENO, TCSANOW, &oldTermios);
+                #endif
+                std::cout << std::endl;
+                return input;
+            } else if (ch == '\b' || ch == 127) { // Backspace
+                if (!input.empty()) {
+                    input.pop_back();
+                    std::cout << "\b \b";
+                    std::cout.flush();
+                }
+            } else if (ch >= 32 && ch < 127) { // Printable character
+                input += static_cast<char>(ch);
+                std::cout << static_cast<char>(ch);
+                std::cout.flush();
+            }
+        } else {
+            // Small sleep to avoid CPU spinning
+            #ifdef _WIN32
+                Sleep(50); // 50ms
+            #else
+                usleep(50000); // 50ms
+            #endif
+        }
+    }
+}
+
+void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("USER MANAGEMENT", 60);
@@ -146,7 +244,11 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
                 std::string confirm = getInput("Are you sure? (yes/no): ");
                 
                 if (Utils::toLowerCase(confirm) == "yes") {
-                    userManager.deleteUser(userId);
+                    if (userManager.hardDeleteUser(userId)) {
+                        UI::printSuccess("User deleted successfully.");
+                    } else {
+                        UI::printError("Failed to delete user.");
+                    }
                 }
                 Utils::pause();
                 break;
@@ -234,7 +336,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager) {
     }
 }
 
-void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
+void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("INVENTORY MANAGEMENT", 60);
@@ -435,7 +537,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
     }
 }
 
-void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
+void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("CUSTOMER MANAGEMENT", 60);
@@ -682,7 +784,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
     }
 }
 
-void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser) {
+void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser, AuthManager* authManager) {
     // Loop to keep user in sales processing until they choose to exit
     bool continueSales = true;
     
@@ -993,7 +1095,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
     }  // End of while loop
 }
 
-void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
+void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("REPORTING MODULE", 60);
@@ -1119,7 +1221,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
     }
 }
 
-void MenuHandlers::handleAIFeatures(User* currentUser) {
+void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("AI FEATURES", 60);
