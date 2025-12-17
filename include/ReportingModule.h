@@ -78,6 +78,11 @@ public:
     // Export to text file
     bool exportToText(const std::string& content, const std::string& filename);
     
+    // Export to PDF file using Cairo
+    bool exportToPDF(const std::string& query, const std::vector<std::string>& headers,
+                     const std::string& filename, const std::string& title = "Report",
+                     bool formatCurrency = false);
+    
     // Compare sales month-over-month (uses some fancy SQL)
     bool generateSalesComparisonReport(int month, int year);
     

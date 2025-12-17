@@ -9,6 +9,20 @@
 #include <numeric>
 #include <cmath>
 
+// Check if Cairo is available
+#if __has_include(<cairo/cairo.h>) && __has_include(<cairo/cairo-pdf.h>)
+    #define CAIRO_AVAILABLE 1
+    #include <cairo/cairo.h>
+    #include <cairo/cairo-pdf.h>
+#elif defined(_WIN32) && defined(_MSC_VER)
+    // Try to include Cairo (vcpkg integration should make it available)
+    #include <cairo/cairo.h>
+    #include <cairo/cairo-pdf.h>
+    #define CAIRO_AVAILABLE 1
+#else
+    #define CAIRO_AVAILABLE 0
+#endif
+
 ReportingModule::ReportingModule(User* user) : db(nullptr), currentUser(user) {
     try {
         db = Database::getInstance();
@@ -852,6 +866,197 @@ bool ReportingModule::exportToText(const std::string& content, const std::string
         std::cerr << "Unknown error exporting to text" << std::endl;
         return false;
     }
+}
+
+bool ReportingModule::exportToPDF(const std::string& query, const std::vector<std::string>& headers,
+                                   const std::string& filename, const std::string& title, bool formatCurrency) {
+#ifdef CAIRO_AVAILABLE
+    try {
+        if (!db || !db->isConnected()) {
+            UI::printError("Database not connected");
+            return false;
+        }
+        
+        auto res = db->executeQuery(query);
+        if (!res) {
+            UI::printError("Query execution failed");
+            return false;
+        }
+        
+        // Auto-save to Downloads folder
+        std::string downloadsPath = Utils::getDownloadsFolder();
+        std::string uniqueFilename = Utils::getUniqueFilename(filename);
+        std::string fullPath = downloadsPath + uniqueFilename;
+        
+        // Create PDF surface (A4 size: 595x842 points, 72 DPI)
+        const double pageWidth = 595.0;
+        const double pageHeight = 842.0;
+        cairo_surface_t* surface = cairo_pdf_surface_create(fullPath.c_str(), pageWidth, pageHeight);
+        
+        if (cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
+            UI::printError("Failed to create PDF file: " + fullPath);
+            return false;
+        }
+        
+        cairo_t* cr = cairo_create(surface);
+        
+        // Set up fonts and colors
+        cairo_select_font_face(cr, "Arial", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+        cairo_set_font_size(cr, 18);
+        cairo_set_source_rgb(cr, 0.0, 0.0, 0.5); // Dark blue for title
+        
+        // Draw title
+        double yPos = 50.0;
+        cairo_text_extents_t extents;
+        cairo_text_extents(cr, title.c_str(), &extents);
+        cairo_move_to(cr, (pageWidth - extents.width) / 2, yPos);
+        cairo_show_text(cr, title.c_str());
+        
+        // Draw date/time
+        yPos += 30.0;
+        cairo_set_font_size(cr, 10);
+        cairo_set_source_rgb(cr, 0.3, 0.3, 0.3); // Gray
+        std::string dateStr = "Generated: " + Utils::getCurrentDateTime();
+        cairo_text_extents(cr, dateStr.c_str(), &extents);
+        cairo_move_to(cr, (pageWidth - extents.width) / 2, yPos);
+        cairo_show_text(cr, dateStr.c_str());
+        
+        // Draw line separator
+        yPos += 20.0;
+        cairo_set_line_width(cr, 1.0);
+        cairo_set_source_rgb(cr, 0.5, 0.5, 0.5);
+        cairo_move_to(cr, 50, yPos);
+        cairo_line_to(cr, pageWidth - 50, yPos);
+        cairo_stroke(cr);
+        
+        // Table setup
+        yPos += 30.0;
+        const double cellPadding = 5.0;
+        const double headerHeight = 25.0;
+        const double rowHeight = 20.0;
+        const double tableWidth = pageWidth - 100.0;
+        const int columnCount = static_cast<int>(headers.size());
+        const double cellWidth = tableWidth / columnCount;
+        
+        // Draw table headers
+        cairo_set_font_size(cr, 11);
+        cairo_set_source_rgb(cr, 1.0, 1.0, 1.0); // White text
+        cairo_rectangle(cr, 50, yPos, tableWidth, headerHeight);
+        cairo_set_source_rgb(cr, 0.2, 0.4, 0.6); // Blue background
+        cairo_fill(cr);
+        
+        cairo_set_source_rgb(cr, 1.0, 1.0, 1.0); // White text
+        double xPos = 50 + cellPadding;
+        for (size_t i = 0; i < headers.size(); ++i) {
+            cairo_move_to(cr, xPos, yPos + 17);
+            cairo_show_text(cr, headers[i].c_str());
+            xPos += cellWidth;
+        }
+        
+        yPos += headerHeight;
+        
+        // Draw table rows
+        cairo_set_font_size(cr, 9);
+        cairo_set_source_rgb(cr, 0.0, 0.0, 0.0); // Black text
+        int rowNum = 0;
+        
+        while (res && res->next()) {
+            // Alternate row colors
+            if (rowNum % 2 == 0) {
+                cairo_rectangle(cr, 50, yPos, tableWidth, rowHeight);
+                cairo_set_source_rgb(cr, 0.95, 0.95, 0.95); // Light gray
+                cairo_fill(cr);
+                cairo_set_source_rgb(cr, 0.0, 0.0, 0.0); // Black text
+            }
+            
+            // Check if we need a new page
+            if (yPos + rowHeight > pageHeight - 50) {
+                cairo_show_page(cr); // Start new page
+                yPos = 50;
+                
+                // Redraw headers on new page
+                cairo_set_source_rgb(cr, 0.2, 0.4, 0.6);
+                cairo_rectangle(cr, 50, yPos, tableWidth, headerHeight);
+                cairo_fill(cr);
+                cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
+                xPos = 50 + cellPadding;
+                for (size_t i = 0; i < headers.size(); ++i) {
+                    cairo_move_to(cr, xPos, yPos + 17);
+                    cairo_show_text(cr, headers[i].c_str());
+                    xPos += cellWidth;
+                }
+                yPos += headerHeight;
+                cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+            }
+            
+            // Draw cell borders
+            cairo_set_line_width(cr, 0.5);
+            cairo_set_source_rgb(cr, 0.7, 0.7, 0.7);
+            cairo_rectangle(cr, 50, yPos, tableWidth, rowHeight);
+            cairo_stroke(cr);
+            
+            // Draw cell content
+            xPos = 50 + cellPadding;
+            sql::ResultSetMetaData* metaData = res->getMetaData();
+            for (int i = 1; i <= columnCount; ++i) {
+                std::string value;
+                std::string columnName = metaData->getColumnName(i);
+                
+                // Format currency columns
+                if (formatCurrency && (columnName.find("revenue") != std::string::npos || 
+                                      columnName.find("amount") != std::string::npos ||
+                                      columnName.find("price") != std::string::npos ||
+                                      columnName.find("total") != std::string::npos ||
+                                      columnName.find("avg") != std::string::npos ||
+                                      columnName.find("discount") != std::string::npos ||
+                                      columnName.find("tax") != std::string::npos)) {
+                    try {
+                        double numValue = res->getDouble(i);
+                        value = Utils::formatCurrency(numValue);
+                    } catch (...) {
+                        value = res->getString(i);
+                    }
+                } else {
+                    value = res->getString(i);
+                }
+                
+                // Truncate long values
+                if (value.length() > 20) {
+                    value = value.substr(0, 17) + "...";
+                }
+                
+                cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+                cairo_move_to(cr, xPos, yPos + 14);
+                cairo_show_text(cr, value.c_str());
+                xPos += cellWidth;
+            }
+            
+            yPos += rowHeight;
+            rowNum++;
+        }
+        
+        // Cleanup
+        cairo_destroy(cr);
+        cairo_surface_destroy(surface);
+        
+        UI::printSuccess("PDF report exported to: " + fullPath);
+        return true;
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+        return false;
+    } catch (const std::exception& e) {
+        std::cerr << "Error exporting to PDF: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Unknown error exporting to PDF" << std::endl;
+        return false;
+    }
+#else
+    UI::printError("PDF export not available. Cairo library not found.");
+    UI::printInfo("Please install Cairo or use CSV/Text export instead.");
+    return false;
+#endif
 }
 
 void ReportingModule::displayReport(const std::string& title,

@@ -1584,6 +1584,15 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                     } else if (exportChoice == 2) {
                         std::string content = "SALES SUMMARY REPORT\nPeriod: " + startDate + " to " + endDate + "\n";
                         reportingModule.exportToText(content, "sales_summary_" + startDate + "_to_" + endDate + ".txt");
+                    } else if (exportChoice == 3) {
+                        std::string query = "SELECT DATE(created_at) as sale_date, COUNT(*) as total_sales, "
+                                          "SUM(total_amount) as total_revenue, SUM(discount_amount) as total_discounts, "
+                                          "SUM(tax_amount) as total_tax, AVG(total_amount) as avg_sale "
+                                          "FROM sales WHERE DATE(created_at) BETWEEN '" + startDate + "' AND '" + endDate + "' "
+                                          "AND sale_status = 'COMPLETED' GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
+                        std::vector<std::string> headers = {"Date", "Sales Count", "Total Revenue", "Discounts", "Tax", "Avg Sale"};
+                        reportingModule.exportToPDF(query, headers, "sales_summary_" + startDate + "_to_" + endDate + ".pdf", 
+                                                    "Sales Summary Report", true);
                     }
                 }
                 Utils::pause();
@@ -1605,6 +1614,16 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                     } else if (exportChoice == 2) {
                         std::string content = "INVENTORY STATUS REPORT\nGenerated: " + Utils::getCurrentDateTime() + "\n";
                         reportingModule.exportToText(content, "inventory_report_" + Utils::getCurrentDate() + ".txt");
+                    } else if (exportChoice == 3) {
+                        std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
+                                          "p.price, p.stock_quantity, "
+                                          "(p.price * p.stock_quantity) as inventory_value, "
+                                          "CASE WHEN p.price > 0 THEN ((p.price - p.cost) / p.price * 100) ELSE 0 END as profit_margin "
+                                          "FROM products p LEFT JOIN categories c ON p.category_id = c.category_id "
+                                          "WHERE p.is_active = TRUE ORDER BY p.product_name";
+                        std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", "Price", "Stock", "Value", "Margin%"};
+                        reportingModule.exportToPDF(query, headers, "inventory_report_" + Utils::getCurrentDate() + ".pdf", 
+                                                    "Inventory Status Report", true);
                     }
                 }
                 Utils::pause();
@@ -1626,6 +1645,16 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                     } else if (exportChoice == 2) {
                         std::string content = "LOW STOCK ALERT REPORT\nGenerated: " + Utils::getCurrentDateTime() + "\n";
                         reportingModule.exportToText(content, "low_stock_report_" + Utils::getCurrentDate() + ".txt");
+                    } else if (exportChoice == 3) {
+                        std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
+                                          "p.stock_quantity, p.reorder_level, COALESCE(s.supplier_name, 'N/A') as supplier_name "
+                                          "FROM products p LEFT JOIN categories c ON p.category_id = c.category_id "
+                                          "LEFT JOIN suppliers s ON p.supplier_id = s.supplier_id "
+                                          "WHERE p.is_active = TRUE AND p.stock_quantity <= p.reorder_level "
+                                          "ORDER BY (p.stock_quantity - p.reorder_level) ASC";
+                        std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", "Stock", "Reorder", "Supplier"};
+                        reportingModule.exportToPDF(query, headers, "low_stock_report_" + Utils::getCurrentDate() + ".pdf", 
+                                                    "Low Stock Alert Report", false);
                     }
                 }
                 Utils::pause();
@@ -1651,6 +1680,19 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                     } else if (exportChoice == 2) {
                         std::string content = "EMPLOYEE PERFORMANCE REPORT\nPeriod: " + startDate + " to " + endDate + "\n";
                         reportingModule.exportToText(content, "employee_performance_" + startDate + "_to_" + endDate + ".txt");
+                    } else if (exportChoice == 3) {
+                        std::string query = "SELECT u.user_id, u.full_name, u.role, "
+                                          "COUNT(DISTINCT s.sale_id) as total_sales, "
+                                          "SUM(s.total_amount) as total_revenue, "
+                                          "AVG(s.total_amount) as avg_sale_amount "
+                                          "FROM users u LEFT JOIN sales s ON u.user_id = s.user_id "
+                                          "AND DATE(s.created_at) BETWEEN '" + startDate + "' AND '" + endDate + "' "
+                                          "AND s.sale_status = 'COMPLETED' "
+                                          "WHERE u.role IN ('Sales Associate', 'Store Manager', 'Admin', 'Superadmin') "
+                                          "GROUP BY u.user_id, u.username, u.full_name, u.role ORDER BY total_revenue DESC";
+                        std::vector<std::string> headers = {"ID", "Name", "Role", "Sales", "Revenue", "Avg Sale"};
+                        reportingModule.exportToPDF(query, headers, "employee_performance_" + startDate + "_to_" + endDate + ".pdf", 
+                                                    "Employee Performance Report", true);
                     }
                 }
                 Utils::pause();
@@ -1672,6 +1714,15 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                     } else if (exportChoice == 2) {
                         std::string content = "DAILY SALES REPORT\nDate: " + date + "\n";
                         reportingModule.exportToText(content, "daily_sales_" + date + ".txt");
+                    } else if (exportChoice == 3) {
+                        std::string query = "SELECT s.sale_number, TIME(s.created_at) as sale_time, u.full_name as cashier, "
+                                          "s.subtotal_amount, s.discount_amount, s.tax_amount, s.total_amount, s.payment_method "
+                                          "FROM sales s JOIN users u ON s.user_id = u.user_id "
+                                          "WHERE DATE(s.created_at) = '" + date + "' "
+                                          "AND s.sale_status = 'COMPLETED' ORDER BY s.created_at";
+                        std::vector<std::string> headers = {"Sale#", "Time", "Cashier", "Subtotal", "Discount", "Tax", "Total", "Payment"};
+                        reportingModule.exportToPDF(query, headers, "daily_sales_" + date + ".pdf", 
+                                                    "Daily Sales Report", true);
                     }
                 }
                 Utils::pause();
@@ -1696,6 +1747,15 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                         std::string monthStr = (month < 10 ? "0" : "") + std::to_string(month);
                         std::string content = "MONTHLY SALES REPORT\nMonth: " + monthStr + "/" + std::to_string(year) + "\n";
                         reportingModule.exportToText(content, "monthly_sales_" + std::to_string(year) + "_" + monthStr + ".txt");
+                    } else if (exportChoice == 3) {
+                        std::string monthStr = (month < 10 ? "0" : "") + std::to_string(month);
+                        std::string query = "SELECT DAY(created_at) as day, COUNT(*) as sales_count, SUM(total_amount) as revenue "
+                                          "FROM sales WHERE MONTH(created_at) = " + std::to_string(month) + " "
+                                          "AND YEAR(created_at) = " + std::to_string(year) + " "
+                                          "AND sale_status = 'COMPLETED' GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
+                        std::vector<std::string> headers = {"Day", "Sales Count", "Revenue"};
+                        reportingModule.exportToPDF(query, headers, "monthly_sales_" + std::to_string(year) + "_" + monthStr + ".pdf", 
+                                                    "Monthly Sales Report", true);
                     }
                 }
                 Utils::pause();
@@ -1722,6 +1782,18 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                     } else if (exportChoice == 2) {
                         std::string content = "PRODUCT PERFORMANCE REPORT\nPeriod: " + startDate + " to " + endDate + "\n";
                         reportingModule.exportToText(content, "product_performance_" + startDate + "_to_" + endDate + ".txt");
+                    } else if (exportChoice == 3) {
+                        std::string query = "SELECT p.product_id, p.product_name, c.category_name, "
+                                          "SUM(si.quantity) as units_sold, SUM(si.quantity * si.unit_price) as total_revenue "
+                                          "FROM products p LEFT JOIN sale_items si ON p.product_id = si.product_id "
+                                          "LEFT JOIN sales s ON si.sale_id = s.sale_id LEFT JOIN categories c ON p.category_id = c.category_id "
+                                          "WHERE DATE(s.created_at) BETWEEN '" + startDate + "' AND '" + endDate + "' "
+                                          "AND s.sale_status = 'COMPLETED' "
+                                          "GROUP BY p.product_id, p.product_name, c.category_name "
+                                          "ORDER BY total_revenue DESC LIMIT 50";
+                        std::vector<std::string> headers = {"Product ID", "Product", "Category", "Units Sold", "Revenue"};
+                        reportingModule.exportToPDF(query, headers, "product_performance_" + startDate + "_to_" + endDate + ".pdf", 
+                                                    "Product Performance Report", true);
                     }
                 }
                 Utils::pause();
@@ -2222,10 +2294,11 @@ int MenuHandlers::getExportChoice() {
     UI::printSectionTitle("=== Export Report ===");
     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Export to CSV (Excel)" << UI::COLOR_RESET << std::endl;
     std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Export to Text (Notepad)" << UI::COLOR_RESET << std::endl;
-    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. No Export" << UI::COLOR_RESET << std::endl;
+    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Export to PDF" << UI::COLOR_RESET << std::endl;
+    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. No Export" << UI::COLOR_RESET << std::endl;
     UI::printLine('=', 60);
     std::cout << std::endl;
-    return MenuHandlers::getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 3);
+    return MenuHandlers::getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 4);
 }
 
 double MenuHandlers::getDoubleInput(const std::string& prompt, double min, double max) {
