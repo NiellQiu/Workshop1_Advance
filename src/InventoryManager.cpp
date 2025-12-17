@@ -858,7 +858,7 @@ void InventoryManager::displayTransactionHistory(int productId, int limit) {
         int count = 0;
         while (res->next()) {
             count++;
-            UI::printSectionHeader("Transaction #" + std::to_string(count), UI::ICON_CLIPBOARD);
+            UI::printSectionHeader("Transaction #" + std::to_string(count), "");
             UI::printCentered("Type: " + std::string(res->getString("transaction_type")), UI::COLOR_BRIGHT_YELLOW);
             UI::printCentered("Quantity Change: " + std::to_string(res->getInt("quantity")), UI::COLOR_BRIGHT_CYAN);
             UI::printCentered("Previous Stock: " + std::to_string(res->getInt("previous_quantity")), UI::COLOR_BRIGHT_WHITE);

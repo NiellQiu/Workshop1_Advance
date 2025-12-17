@@ -763,7 +763,7 @@ void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
         
         customer->display();
         
-        UI::printSectionHeader("Purchase History", UI::ICON_CLIPBOARD);
+        UI::printSectionHeader("Purchase History", "");
         
         std::string query = 
             "SELECT s.sale_number, s.total_amount, s.created_at, "

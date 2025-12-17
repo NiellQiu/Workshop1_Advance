@@ -946,7 +946,7 @@ void AIAnalytics::displayAnalyticsDashboard() {
     // Top 5 Products by Revenue
     auto topProductsRevenue = getTopProducts(5);
     if (!topProductsRevenue.empty()) {
-        UI::printSectionHeader("Top 5 Products (BY REVENUE)", UI::ICON_STAR);
+        UI::printSectionHeader("Top 5 Products (BY REVENUE)", "");
         for (int i = 0; i < static_cast<int>(topProductsRevenue.size()); i++) {
             std::ostringstream oss;
             oss << (i+1) << ". " << topProductsRevenue[i].productName 
@@ -960,7 +960,7 @@ void AIAnalytics::displayAnalyticsDashboard() {
     // Top 5 Products by Units Sold
     auto topProductsUnits = getTopProductsByUnitsSold(5);
     if (!topProductsUnits.empty()) {
-        UI::printSectionHeader("Top 5 Best-Selling Products (BY UNITS SOLD)", UI::ICON_STAR);
+        UI::printSectionHeader("Top 5 Best-Selling Products (BY UNITS SOLD)", "");
         for (int i = 0; i < static_cast<int>(topProductsUnits.size()); i++) {
             std::ostringstream oss;
             oss << (i+1) << ". " << topProductsUnits[i].productName 
@@ -974,7 +974,7 @@ void AIAnalytics::displayAnalyticsDashboard() {
     // Top 5 Products by Profit Margin
     auto topProductsProfit = getTopProductsByProfit(5);
     if (!topProductsProfit.empty()) {
-        UI::printSectionHeader("Top 5 Most Profitable Products (BY PROFIT MARGIN)", UI::ICON_STAR);
+        UI::printSectionHeader("Top 5 Most Profitable Products (BY PROFIT MARGIN)", "");
         for (int i = 0; i < static_cast<int>(topProductsProfit.size()); i++) {
             std::ostringstream oss;
             oss << (i+1) << ". " << topProductsProfit[i].productName 
@@ -988,7 +988,7 @@ void AIAnalytics::displayAnalyticsDashboard() {
     // Customer Segments
     auto segments = analyzeCustomerSegments();
     if (!segments.empty()) {
-        UI::printSectionHeader("Customer Segment Distribution", UI::ICON_USERS);
+        UI::printSectionHeader("Customer Segment Distribution", "");
         for (const auto& seg : segments) {
             std::ostringstream oss;
             oss << seg.segment << ": " << seg.customerCount << " customers ("
@@ -1026,27 +1026,27 @@ void AIAnalytics::displayTrendAnalysis(const TrendAnalysis& analysis) {
     // AI-style explanation of what the growth means
     std::cout << "\n";
     if (analysis.growthRate > 5.0) {
-        UI::printSectionHeader("📈 AI INSIGHT: STRONG GROWTH DETECTED", UI::ICON_CHART);
+        UI::printSectionHeader("AI INSIGHT: STRONG GROWTH DETECTED", "");
         UI::printCentered("Revenue is increasing strongly over this analysis window.", UI::COLOR_BRIGHT_GREEN);
         UI::printCentered("This often indicates successful campaigns, strong demand, or effective pricing.", UI::COLOR_BRIGHT_WHITE);
         UI::printCentered("AI Recommendation: Ensure inventory can support this growth and maintain current strategy.", UI::COLOR_BRIGHT_CYAN);
     } else if (analysis.growthRate > 0.5) {
-        UI::printSectionHeader("📈 AI INSIGHT: MODERATE GROWTH", UI::ICON_CHART);
+        UI::printSectionHeader("AI INSIGHT: MODERATE GROWTH", "");
         UI::printCentered("Revenue is trending upward at a healthy but moderate rate.", UI::COLOR_BRIGHT_GREEN);
         UI::printCentered("Performance appears stable with gradual improvement.", UI::COLOR_BRIGHT_WHITE);
         UI::printCentered("AI Recommendation: Monitor regularly and look for opportunities to accelerate growth.", UI::COLOR_BRIGHT_CYAN);
     } else if (analysis.growthRate < -5.0) {
-        UI::printSectionHeader("⚠️ AI ALERT: STRONG DECLINE", UI::ICON_WARNING);
+        UI::printSectionHeader("AI ALERT: STRONG DECLINE", "");
         UI::printCentered("Revenue is declining sharply over this period.", UI::COLOR_BRIGHT_RED);
         UI::printCentered("Possible drivers: stockouts, weaker demand, competition, or seasonality.", UI::COLOR_BRIGHT_WHITE);
         UI::printCentered("AI Recommendation: Investigate root causes, review inventory and pricing, and consider promotions.", UI::COLOR_BRIGHT_CYAN);
     } else if (analysis.growthRate < -0.5) {
-        UI::printSectionHeader("⚠️ AI INSIGHT: SLIGHT DECLINE", UI::ICON_WARNING);
+        UI::printSectionHeader("AI INSIGHT: SLIGHT DECLINE", "");
         UI::printCentered("Revenue has decreased slightly.", UI::COLOR_BRIGHT_YELLOW);
         UI::printCentered("This may be an early indicator of a softening trend.", UI::COLOR_BRIGHT_WHITE);
         UI::printCentered("AI Recommendation: Monitor closely and check for early signs of customer or product issues.", UI::COLOR_BRIGHT_CYAN);
     } else {
-        UI::printSectionHeader("⚖️ AI INSIGHT: STABLE PERFORMANCE", UI::ICON_INFO);
+        UI::printSectionHeader("AI INSIGHT: STABLE PERFORMANCE", "");
         UI::printCentered("Revenue is relatively flat with no major change.", UI::COLOR_BRIGHT_WHITE);
         UI::printCentered("This is common in mature or stable periods.", UI::COLOR_BRIGHT_WHITE);
         UI::printCentered("AI Recommendation: Explore new campaigns or product initiatives to drive future growth.", UI::COLOR_BRIGHT_CYAN);

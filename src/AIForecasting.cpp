@@ -342,22 +342,22 @@ void AIForecasting::displayForecast(const std::vector<ForecastResult>& forecasts
     
     for (const auto& forecast : forecasts) {
         std::string urgencyColor;
-        std::string urgencyIcon;
+        std::string urgencyPrefix;
         if (forecast.urgency == "CRITICAL") {
-            urgencyIcon = "[!!!]";
+            urgencyPrefix = "CRITICAL: ";
             urgencyColor = UI::COLOR_BRIGHT_RED + UI::COLOR_BOLD;
         } else if (forecast.urgency == "HIGH") {
-            urgencyIcon = "[!!]";
+            urgencyPrefix = "HIGH: ";
             urgencyColor = UI::COLOR_BRIGHT_RED;
         } else if (forecast.urgency == "MEDIUM") {
-            urgencyIcon = "[!]";
+            urgencyPrefix = "MEDIUM: ";
             urgencyColor = UI::COLOR_BRIGHT_YELLOW;
         } else {
-            urgencyIcon = "[OK]";
+            urgencyPrefix = "LOW: ";
             urgencyColor = UI::COLOR_BRIGHT_GREEN;
         }
         
-        UI::printSectionHeader(urgencyIcon + " " + forecast.productName, "");
+        UI::printSectionHeader(urgencyPrefix + forecast.productName, "");
         UI::printCentered("Product ID: " + std::to_string(forecast.productId), UI::COLOR_BRIGHT_CYAN);
         UI::printCentered("Current Stock: " + std::to_string(forecast.currentStock) + " units", UI::COLOR_BRIGHT_WHITE);
         UI::printCentered("Predicted Demand (7 days): " + std::to_string(forecast.predictedDemand7Days) + " units", UI::COLOR_BRIGHT_CYAN);
