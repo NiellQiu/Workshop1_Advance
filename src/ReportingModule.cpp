@@ -1487,15 +1487,26 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
             }
         }
         // Alternate vertical offset for labels in the same group
-        verticalOffset = (groupSize % 2 == 0) ? 0 : 30.0; // Stagger every other label
+        // Use larger offset to prevent overlap with table above
+        verticalOffset = (groupSize % 2 == 0) ? 0 : 35.0; // Increased stagger for better separation
         
         double currentDistance = baseDistance;
         bool adjusted = false;
         
-        // Check for overlaps with previous labels
+        // Get title position to prevent labels from going above it
+        double titleY = centerY - radius - 90; // Same as title position in drawPieChart
+        double minLabelY = titleY - 20; // Minimum Y position for labels (above title)
+        
+        // Check for overlaps with previous labels and ensure labels don't go above chart title
         for (int attempts = 0; attempts < 20; ++attempts) {
             double labelX = centerX + currentDistance * cos(labelAngles[i]);
             double labelY = centerY + currentDistance * sin(labelAngles[i]) + verticalOffset;
+            
+            // Ensure label doesn't go above the minimum Y position (above title)
+            if (labelY < minLabelY) {
+                // Push label down if it would overlap with title area
+                labelY = minLabelY + 10;
+            }
             
             // Get label dimensions
             cairo_text_extents_t labelExtents, percentExtents;
