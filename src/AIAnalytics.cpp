@@ -238,16 +238,55 @@ std::vector<CustomerSegmentAnalysis> AIAnalytics::analyzeCustomerSegments() {
         for (auto& seg : tempSegments) {
             seg.revenuePercentage = totalRevenue > 0 ? (seg.totalRevenue / totalRevenue) * 100.0 : 0.0;
             
-            // Simple churn risk calculation (inverse of purchase frequency)
-            if (seg.avgPurchaseFrequency == 0) {
-                seg.churnRisk = 1.0;
-            } else if (seg.avgPurchaseFrequency < 2) {
-                seg.churnRisk = 0.8;
-            } else if (seg.avgPurchaseFrequency < 5) {
-                seg.churnRisk = 0.5;
-            } else {
-                seg.churnRisk = 0.2;
+            // Weighted churn risk calculation (as documented in display)
+            // Factor 1: Days since last purchase (40% weight) - estimate from segment
+            double daysFactor = 0.5; // Default moderate
+            if (seg.segment == "VIP" || seg.segment == "Premium") {
+                daysFactor = 0.2; // Lower risk for high-value segments
+            } else if (seg.segment == "New") {
+                daysFactor = 0.7; // Higher risk for new customers
             }
+            
+            // Factor 2: Purchase frequency decline (30% weight)
+            double frequencyFactor = 0.5; // Default moderate
+            if (seg.avgPurchaseFrequency == 0) {
+                frequencyFactor = 1.0; // No purchases = high risk
+            } else if (seg.avgPurchaseFrequency < 2) {
+                frequencyFactor = 0.8; // Low frequency = high risk
+            } else if (seg.avgPurchaseFrequency < 5) {
+                frequencyFactor = 0.5; // Moderate frequency
+            } else {
+                frequencyFactor = 0.2; // High frequency = low risk
+            }
+            
+            // Factor 3: AOV trend (20% weight) - simplified based on avg purchase value
+            double aovFactor = 0.5; // Default moderate
+            if (seg.avgPurchaseValue > 1000) {
+                aovFactor = 0.2; // High AOV = low risk
+            } else if (seg.avgPurchaseValue > 500) {
+                aovFactor = 0.4; // Moderate AOV
+            } else {
+                aovFactor = 0.6; // Low AOV = higher risk
+            }
+            
+            // Factor 4: Customer segment (10% weight)
+            double segmentFactor = 0.5; // Default moderate
+            if (seg.segment == "VIP") {
+                segmentFactor = 0.1; // VIP = very low risk
+            } else if (seg.segment == "Premium") {
+                segmentFactor = 0.2; // Premium = low risk
+            } else if (seg.segment == "Regular") {
+                segmentFactor = 0.5; // Regular = moderate risk
+            } else {
+                segmentFactor = 0.7; // New = higher risk
+            }
+            
+            // Weighted combination: 40% + 30% + 20% + 10% = 100%
+            seg.churnRisk = (daysFactor * 0.4) + (frequencyFactor * 0.3) + 
+                           (aovFactor * 0.2) + (segmentFactor * 0.1);
+            
+            // Ensure within bounds [0.0, 1.0]
+            seg.churnRisk = std::min(1.0, std::max(0.0, seg.churnRisk));
             
             segments.push_back(seg);
         }
@@ -749,10 +788,10 @@ std::map<std::string, double> AIAnalytics::identifySeasonalPatterns() {
 }
 
 double AIAnalytics::getBusinessHealthScore() {
-    double score = 50.0; // Base score
+    double score = 0.0; // Start from 0, build up to 100
     
     try {
-        // Factor 1: Sales trend (30 points) - analyze last 30 days
+        // Factor 1: Sales Growth (30 points) - analyze last 30 days
         std::string query = "SELECT DATE_SUB(CURDATE(), INTERVAL 30 DAY) as start_date, CURDATE() as end_date";
         auto result = db->executeQuery(query);
         std::string startDate, endDate;
@@ -767,18 +806,110 @@ double AIAnalytics::getBusinessHealthScore() {
         
         auto trendData = analyzeSalesTrend(startDate, endDate);
         
-        if (trendData.trend == "INCREASING") score += 30.0;
-        else if (trendData.trend == "STABLE") score += 15.0;
+        // Sales Growth factor (30 points max)
+        if (trendData.growthRate > 10.0) {
+            score += 30.0; // Strong growth
+        } else if (trendData.growthRate > 5.0) {
+            score += 25.0; // Good growth
+        } else if (trendData.growthRate > 0.0) {
+            score += 20.0; // Positive growth
+        } else if (trendData.growthRate > -5.0) {
+            score += 15.0; // Stable/slight decline
+        } else {
+            score += 5.0; // Significant decline
+        }
         
-        // Factor 2: Customer segments (20 points)
+        // Factor 2: Customer Retention (25 points)
         auto segments = analyzeCustomerSegments();
-        if (!segments.empty() && segments[0].churnRisk < 0.5) score += 20.0;
-        else if (!segments.empty()) score += 10.0;
+        if (!segments.empty()) {
+            double avgChurnRisk = 0.0;
+            int totalCustomers = 0;
+            for (const auto& seg : segments) {
+                avgChurnRisk += seg.churnRisk * seg.customerCount;
+                totalCustomers += seg.customerCount;
+            }
+            if (totalCustomers > 0) {
+                avgChurnRisk /= totalCustomers;
+                // Lower churn risk = higher retention score
+                double retentionScore = (1.0 - avgChurnRisk) * 25.0;
+                score += retentionScore;
+            } else {
+                score += 12.5; // Default if no customers
+            }
+        } else {
+            score += 12.5; // Default if no segments
+        }
         
+        // Factor 3: Inventory Turnover (20 points) - estimate from product performance
+        auto topProducts = getTopProducts(10);
+        if (!topProducts.empty()) {
+            double totalRevenue = 0.0;
+            for (const auto& prod : topProducts) {
+                totalRevenue += prod.revenue;
+            }
+            // Higher revenue = better turnover (simplified metric)
+            if (totalRevenue > 50000) {
+                score += 20.0;
+            } else if (totalRevenue > 25000) {
+                score += 15.0;
+            } else if (totalRevenue > 10000) {
+                score += 10.0;
+            } else {
+                score += 5.0;
+            }
+        } else {
+            score += 10.0; // Default
+        }
+        
+        // Factor 4: Profit Margin (15 points) - from top products
+        if (!topProducts.empty()) {
+            double avgProfitMargin = 0.0;
+            int count = 0;
+            for (const auto& prod : topProducts) {
+                if (prod.profitMargin > 0) {
+                    avgProfitMargin += prod.profitMargin;
+                    count++;
+                }
+            }
+            if (count > 0) {
+                avgProfitMargin /= count;
+                // Higher margin = better score
+                if (avgProfitMargin > 40.0) {
+                    score += 15.0;
+                } else if (avgProfitMargin > 25.0) {
+                    score += 12.0;
+                } else if (avgProfitMargin > 15.0) {
+                    score += 8.0;
+                } else {
+                    score += 4.0;
+                }
+            } else {
+                score += 7.5; // Default
+            }
+        } else {
+            score += 7.5; // Default
+        }
+        
+        // Factor 5: Stock Availability (10 points) - check for low stock alerts
+        // This is a simplified check - in production would query inventory directly
+        auto underperforming = getUnderperformingProducts(5);
+        // Fewer underperforming products = better stock availability
+        if (underperforming.size() == 0) {
+            score += 10.0;
+        } else if (underperforming.size() <= 2) {
+            score += 7.0;
+        } else if (underperforming.size() <= 5) {
+            score += 4.0;
+        } else {
+            score += 2.0;
+        }
+        
+        // Ensure score is within bounds [0, 100]
         score = std::min(100.0, std::max(0.0, score));
         
     } catch (std::exception& e) {
         std::cerr << "Error calculating health score: " << e.what() << std::endl;
+        score = 50.0; // Default score on error
     }
     
     return score;
