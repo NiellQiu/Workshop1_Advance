@@ -166,7 +166,7 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
         checkStmt->setString(1, email);
         auto result = checkStmt->executeQuery();
         
-        if (result->next()) {
+        if (result && result->next()) {
             UI::printError("Error: Customer with this email already exists!");
             return false;
         }
@@ -352,7 +352,7 @@ std::unique_ptr<Customer> CustomerManager::getCustomer(int customerId) {
         stmt->setInt(1, customerId);
         auto result = stmt->executeQuery();
         
-        if (result->next()) {
+        if (result && result->next()) {
             auto customer = std::make_unique<Customer>();
             customer->customerId = result->getInt("customer_id");
             customer->name = result->getString("name");
@@ -398,7 +398,7 @@ std::vector<Customer> CustomerManager::searchCustomers(const std::string& search
         
         auto result = stmt->executeQuery();
         
-        while (result->next()) {
+        while (result && result->next()) {
             Customer customer;
             customer.customerId = result->getInt("customer_id");
             customer.name = result->getString("name");

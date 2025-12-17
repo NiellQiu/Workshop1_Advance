@@ -197,7 +197,7 @@ bool ReportingModule::generateInventoryReport() {
         double totalValue = 0.0;
         int totalProducts = 0;
         
-        while (res->next()) {
+        while (res && res->next()) {
             totalProducts++;
             double invValue = res->getDouble("inventory_value");
             totalValue += invValue;
@@ -261,7 +261,7 @@ bool ReportingModule::generateLowStockReport() {
         Utils::printTableHeader(headers, widths);
         
         int count = 0;
-        while (res->next()) {
+        while (res && res->next()) {
             count++;
             std::vector<std::string> row = {
                 std::to_string(res->getInt("product_id")),
@@ -688,7 +688,7 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::string& f
         file << "\n";
         
         // Write data
-        while (res->next()) {
+        while (res && res->next()) {
             for (int i = 1; i <= columnCount; ++i) {
                 file << res->getString(i);
                 if (i < columnCount) file << ",";
@@ -757,7 +757,7 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::vector<st
             return false;
         }
         
-        while (res->next()) {
+        while (res && res->next()) {
             for (int i = 1; i <= columnCount; ++i) {
                 std::string value;
                 std::string columnName = metaData->getColumnName(i);

@@ -101,7 +101,7 @@ bool AIForecasting::loadSalesHistory(int days) {
         stmt->setInt(1, days);
         auto result = stmt->executeQuery();
         
-        while (result->next()) {
+        while (result && result->next()) {
             int productId = result->getInt("product_id");
             std::string date = result->isNull("sale_date") ? "" : result->getString("sale_date");
             int quantity = result->isNull("daily_quantity") ? 0 : result->getInt("daily_quantity");

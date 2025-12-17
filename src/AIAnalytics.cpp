@@ -114,7 +114,7 @@ TrendAnalysis AIAnalytics::analyzeSalesTrend(const std::string& startDate,
         auto result = stmt->executeQuery();
         
         std::vector<double> revenues;
-        while (result->next()) {
+        while (result && result->next()) {
             double revenue = result->isNull("daily_revenue") ? 0.0 : result->getDouble("daily_revenue");
             revenues.push_back(revenue);
         }
@@ -174,7 +174,7 @@ double AIAnalytics::predictNextPeriodSales(int daysBack) {
         auto result = stmt->executeQuery();
         
         std::vector<double> revenues;
-        while (result->next()) {
+        while (result && result->next()) {
             double revenue = result->isNull("daily_revenue") ? 0.0 : result->getDouble("daily_revenue");
             revenues.push_back(revenue);
         }
@@ -211,6 +211,10 @@ std::vector<CustomerSegmentAnalysis> AIAnalytics::analyzeCustomerSegments() {
             "ORDER BY total_revenue DESC";
         
         auto result = db->executeQuery(query);
+        
+        if (!result) {
+            return segments;
+        }
         
         double totalRevenue = 0.0;
         std::vector<CustomerSegmentAnalysis> tempSegments;
@@ -276,6 +280,10 @@ std::vector<ProductPerformance> AIAnalytics::getTopProducts(int topN) {
         auto stmt = db->prepareStatement(query);
         stmt->setInt(1, topN);
         auto result = stmt->executeQuery();
+        
+        if (!result) {
+            return products;
+        }
         
         // First pass: collect all products
         std::vector<ProductPerformance> tempProducts;
@@ -352,6 +360,10 @@ std::vector<ProductPerformance> AIAnalytics::getTopProductsByUnitsSold(int topN)
         auto stmt = db->prepareStatement(query);
         stmt->setInt(1, topN);
         auto result = stmt->executeQuery();
+        
+        if (!result) {
+            return products;
+        }
         
         // First pass: collect all products
         std::vector<ProductPerformance> tempProducts;
@@ -430,6 +442,10 @@ std::vector<ProductPerformance> AIAnalytics::getTopProductsByProfit(int topN) {
         stmt->setInt(1, topN);
         auto result = stmt->executeQuery();
         
+        if (!result) {
+            return products;
+        }
+        
         while (result->next()) {
             ProductPerformance prod;
             prod.productId = result->getInt("product_id");
@@ -485,6 +501,10 @@ std::vector<ProductPerformance> AIAnalytics::getUnderperformingProducts(int topN
         stmt->setInt(1, topN);
         auto result = stmt->executeQuery();
         
+        if (!result) {
+            return products;
+        }
+        
         while (result->next()) {
             ProductPerformance prod;
             prod.productId = result->getInt("product_id");
@@ -523,6 +543,10 @@ std::vector<PeakTimeAnalysis> AIAnalytics::analyzePeakTimes() {
             "LIMIT 20";
         
         auto result = db->executeQuery(query);
+        
+        if (!result) {
+            return products;
+        }
         
         while (result->next()) {
             PeakTimeAnalysis peak;
@@ -631,6 +655,10 @@ std::map<std::string, double> AIAnalytics::forecastRevenue(int days) {
             "ORDER BY sale_date";
         
         auto result = db->executeQuery(query);
+        if (!result) {
+            return patterns;
+        }
+        
         std::vector<double> dailyRevenues;
         while (result->next()) {
             double revenue = result->isNull("daily_revenue") ? 0.0 : result->getDouble("daily_revenue");
@@ -702,6 +730,10 @@ std::map<std::string, double> AIAnalytics::identifySeasonalPatterns() {
             "ORDER BY MONTH(created_at)";
         
         auto result = db->executeQuery(query);
+        
+        if (!result) {
+            return products;
+        }
         
         while (result->next()) {
             std::string month = result->getString("month_name");
