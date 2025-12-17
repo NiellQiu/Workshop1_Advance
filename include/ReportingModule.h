@@ -7,6 +7,12 @@
 #include <vector>
 #include <memory>
 
+// Forward declaration for Cairo types (always declare, implementation is conditional)
+struct cairo;
+typedef struct cairo cairo_t;
+struct sql;
+namespace sql { class ResultSet; }
+
 // Types of reports we can generate
 enum class ReportType {
     SALES_SUMMARY,
@@ -83,8 +89,7 @@ public:
                      const std::string& filename, const std::string& title = "Report",
                      bool formatCurrency = false);
     
-#ifdef CAIRO_AVAILABLE
-    // Helper functions for chart generation
+    // Helper functions for chart generation (always declared, implementation is conditional)
     void drawPieChart(cairo_t* cr, double centerX, double centerY, double radius,
                       const std::vector<double>& values, const std::vector<std::string>& labels);
     void drawBarChart(cairo_t* cr, double x, double y, double width, double height,
@@ -96,7 +101,6 @@ public:
     void addChartsToPDF(cairo_t* cr, sql::ResultSet* res, const std::string& title,
                         const std::vector<std::string>& headers, double& yPos,
                         double pageWidth, double pageHeight);
-#endif
     
     // Compare sales month-over-month (uses some fancy SQL)
     bool generateSalesComparisonReport(int month, int year);

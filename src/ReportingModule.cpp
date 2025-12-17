@@ -9,6 +9,11 @@
 #include <numeric>
 #include <cmath>
 
+// Define M_PI if not defined (Windows/MSVC doesn't define it by default)
+#ifndef M_PI
+    #define M_PI 3.14159265358979323846
+#endif
+
 // Check if Cairo is available
 #if __has_include(<cairo/cairo.h>) && __has_include(<cairo/cairo-pdf.h>)
     #define CAIRO_AVAILABLE 1
@@ -1092,6 +1097,7 @@ void ReportingModule::drawPieChart(cairo_t* cr, double centerX, double centerY, 
         cairo_set_source_rgb(cr, colors[i % 8][0], colors[i % 8][1], colors[i % 8][2]);
         cairo_move_to(cr, centerX, centerY);
         cairo_arc(cr, centerX, centerY, radius, startAngle, startAngle + sliceAngle);
+        cairo_line_to(cr, centerX, centerY);
         cairo_close_path(cr);
         cairo_fill(cr);
         
@@ -1100,6 +1106,7 @@ void ReportingModule::drawPieChart(cairo_t* cr, double centerX, double centerY, 
         cairo_set_line_width(cr, 1.0);
         cairo_move_to(cr, centerX, centerY);
         cairo_arc(cr, centerX, centerY, radius, startAngle, startAngle + sliceAngle);
+        cairo_line_to(cr, centerX, centerY);
         cairo_close_path(cr);
         cairo_stroke(cr);
         
