@@ -1305,7 +1305,7 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         }
         
         // Add charts based on report type (need to re-execute query for chart data)
-        yPos += 30.0; // Space before charts
+        yPos += 50.0; // Increased space before charts to prevent label overlap with table
         auto chartRes = db->executeQuery(query);
         if (chartRes) {
             addChartsToPDF(cr_context, chartRes.get(), title, headers, yPos, pageWidth, pageHeight);
@@ -1342,13 +1342,14 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
     if (values.empty()) return;
     cairo_t* cr = reinterpret_cast<cairo_t*>(cr_ptr);
     
-    // Draw chart title above the pie chart (higher up to avoid overlap)
+    // Draw chart title above the pie chart (higher up to avoid overlap with table)
     cairo_set_font_size(cr, 14);
     cairo_set_source_rgb(cr, 0.0, 0.0, 0.5);
     cairo_text_extents_t titleExtents;
     cairo_text_extents(cr, chartTitle.c_str(), &titleExtents);
-    // Position title higher (radius + 60 instead of radius + 30) to avoid label overlap
-    cairo_move_to(cr, centerX - titleExtents.width / 2, centerY - radius - 60);
+    // Position title much higher (radius + 90) to leave room for labels and prevent overlap with table
+    double titleY = centerY - radius - 90;
+    cairo_move_to(cr, centerX - titleExtents.width / 2, titleY);
     cairo_show_text(cr, chartTitle.c_str());
     
     // Calculate total
