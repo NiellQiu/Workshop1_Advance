@@ -1468,16 +1468,10 @@ std::string MenuHandlers::getInput(const std::string& prompt) {
             formattedPrompt = prompt;
         }
         
-        // Clear any remaining input
-        if (std::cin.peek() == '\n') {
-            std::cin.ignore();
-        }
-        
         // Use standard input to preserve UI formatting
         // Timeout is checked in main loop between menu selections
         std::string input;
         std::cout << formattedPrompt;
-        std::cout.flush();  // Force display of prompt immediately
         std::getline(std::cin, input);
         
         // Update activity if auth manager is set
@@ -1510,15 +1504,8 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
                 formattedPrompt = prompt;
             }
             
-            // Clear input buffer first
-            if (std::cin.peek() == '\n') {
-                std::cin.ignore();
-            }
-            
             // Use standard input to preserve UI formatting
-            // Ensure prompt appears and is visible
             std::cout << formattedPrompt;
-            std::cout.flush();  // Force display of prompt immediately
             std::getline(std::cin, input);
             
             // Update activity if auth manager is set
@@ -1602,15 +1589,8 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
                 formattedPrompt = prompt;
             }
             
-            // Clear input buffer first
-            if (std::cin.peek() == '\n') {
-                std::cin.ignore();
-            }
-            
             // Use standard input to preserve UI formatting
-            // Ensure prompt appears and is visible
             std::cout << formattedPrompt;
-            std::cout.flush();  // Force display of prompt immediately
             std::getline(std::cin, input);
             
             // Update activity if auth manager is set

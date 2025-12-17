@@ -473,17 +473,14 @@ void displaySalesAssociateMenu() {
 
 bool handleLogin(AuthManager& authManager) {
     try {
-        Utils::clearScreen();
-        UI::printHeader("LOGIN", UI::MENU_WIDTH);
         std::cout << "\n";
         UI::printCentered("Please enter your credentials", UI::COLOR_BRIGHT_CYAN);
-        std::cout << "\n";
-        
-        std::string username = MenuHandlers::getInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_YELLOW + "Username: " + UI::COLOR_RESET);
+        std::cout << "\n" << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Username: " << UI::COLOR_RESET;
+        std::string username;
+        std::getline(std::cin, username);
         
         std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Password: " << UI::COLOR_RESET;
         std::string password = Utils::getPasswordInput();
-        std::cout << std::endl;
         
         if (authManager.login(username, password)) {
             Utils::pause();

@@ -400,12 +400,7 @@ void clearScreen() {
 void pause() {
     std::cout << "\n";
     UI::printCentered("Press Enter to continue...", UI::COLOR_BRIGHT_GREEN);
-    std::cout.flush();  // Ensure message is displayed immediately
-    // Clear any remaining input first
-    if (std::cin.peek() == '\n') {
-        std::cin.ignore();
-    }
-    // Wait for Enter key
+    // Wait for Enter key - single getline handles everything
     std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
 }
 
@@ -680,7 +675,6 @@ void printCentered(const std::string& text, const std::string& color) {
     
     std::string padding = getLeftPadding(visibleLen);
     std::cout << padding << color << text << COLOR_RESET << std::endl;
-    std::cout.flush();  // Ensure text is displayed immediately
 }
 
 void printHeader(const std::string& title, int width) {
