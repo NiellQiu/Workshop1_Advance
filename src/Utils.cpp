@@ -373,9 +373,21 @@ std::string getCurrentDateTime() {
 
 std::string formatCurrency(double amount) {
     try {
+        // Round to 2 decimal places to avoid floating point precision issues
+        amount = std::round(amount * 100.0) / 100.0;
+        
         std::ostringstream oss;
         oss << "$" << std::fixed << std::setprecision(2) << amount;
-        return oss.str();
+        std::string result = oss.str();
+        
+        // Ensure we don't have trailing zeros beyond 2 decimal places
+        // This handles cases like "0.000000" -> "0.00"
+        size_t dotPos = result.find('.');
+        if (dotPos != std::string::npos && dotPos + 3 < result.length()) {
+            result = result.substr(0, dotPos + 3); // Keep only 2 decimal places
+        }
+        
+        return result;
     } catch (...) {
         return "$0.00";
     }

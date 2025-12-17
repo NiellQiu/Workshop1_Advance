@@ -1681,8 +1681,8 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                     } else if (exportChoice == 3) {
                         std::string query = "SELECT u.user_id, u.full_name, u.role, "
                                           "COUNT(DISTINCT s.sale_id) as total_sales, "
-                                          "SUM(s.total_amount) as total_revenue, "
-                                          "AVG(s.total_amount) as avg_sale_amount "
+                                          "COALESCE(SUM(s.total_amount), 0) as total_revenue, "
+                                          "COALESCE(AVG(s.total_amount), 0) as avg_sale "
                                           "FROM users u LEFT JOIN sales s ON u.user_id = s.user_id "
                                           "AND DATE(s.created_at) BETWEEN '" + startDate + "' AND '" + endDate + "' "
                                           "AND s.sale_status = 'COMPLETED' "
