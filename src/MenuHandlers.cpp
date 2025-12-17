@@ -1793,7 +1793,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                                           "ORDER BY total_revenue DESC LIMIT 50";
                         std::vector<std::string> headers = {"Product ID", "Product", "Category", "Units Sold", "Revenue"};
                         reportingModule.exportToPDF(query, headers, "product_performance_" + startDate + "_to_" + endDate + ".pdf", 
-                                                    "Product Performance Report", true);
+                                                    "Product Performance Report", true, "Report Period: " + startDate + " to " + endDate);
                     }
                 }
                 Utils::pause();
