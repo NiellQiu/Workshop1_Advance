@@ -1399,92 +1399,104 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
         startAngle += sliceAngle;
     }
     
-    // Second pass: Adjust label positions to avoid overlaps
+    // Second pass: Adjust label positions to avoid overlaps using vertical staggering
     cairo_set_font_size(cr, 9);
-    const double minLabelSpacing = 30.0; // Increased minimum spacing
-    const double maxLabelDistance = radius + 100.0; // Increased maximum distance
-    const double minAngleSeparation = 0.15; // Minimum angular separation in radians (about 8.6 degrees)
+    const double minLabelSpacing = 35.0; // Increased minimum spacing
+    const double maxLabelDistance = radius + 120.0; // Increased maximum distance
+    const double minAngleSeparation = 0.2; // Minimum angular separation in radians (about 11.5 degrees)
+    
+    // Group labels by angle to stagger them vertically
+    std::vector<int> labelGroups(labelAngles.size(), 0);
+    int currentGroup = 0;
+    
+    for (size_t i = 0; i < labelAngles.size(); ++i) {
+        bool foundGroup = false;
+        for (size_t j = 0; j < i; ++j) {
+            double angleDiff = fabs(labelAngles[i] - labelAngles[j]);
+            if (angleDiff > M_PI) angleDiff = 2 * M_PI - angleDiff;
+            
+            if (angleDiff < minAngleSeparation) {
+                labelGroups[i] = labelGroups[j];
+                foundGroup = true;
+                break;
+            }
+        }
+        if (!foundGroup) {
+            labelGroups[i] = currentGroup++;
+        }
+    }
     
     for (size_t i = 0; i < labelAngles.size(); ++i) {
         double baseDistance = radius + 30;
-        double currentDistance = baseDistance;
-        bool adjusted = false;
+        double verticalOffset = 0.0;
         
         // Check if this is a 0% slice - these need more spacing
         bool isZeroPercent = (percentStrings[i] == "0%");
         if (isZeroPercent) {
-            baseDistance = radius + 50; // Start further out for 0% slices
-            currentDistance = baseDistance;
+            baseDistance = radius + 55; // Start further out for 0% slices
         }
         
+        // Stagger labels vertically based on their group
+        int groupSize = 0;
+        for (size_t j = 0; j < i; ++j) {
+            if (labelGroups[j] == labelGroups[i]) {
+                groupSize++;
+            }
+        }
+        // Alternate vertical offset for labels in the same group
+        verticalOffset = (groupSize % 2 == 0) ? 0 : 30.0; // Stagger every other label
+        
+        double currentDistance = baseDistance;
+        bool adjusted = false;
+        
         // Check for overlaps with previous labels
-        for (int attempts = 0; attempts < 15; ++attempts) {
+        for (int attempts = 0; attempts < 20; ++attempts) {
             double labelX = centerX + currentDistance * cos(labelAngles[i]);
-            double labelY = centerY + currentDistance * sin(labelAngles[i]);
+            double labelY = centerY + currentDistance * sin(labelAngles[i]) + verticalOffset;
             
             // Get label dimensions
             cairo_text_extents_t labelExtents, percentExtents;
             cairo_text_extents(cr, processedLabels[i].c_str(), &labelExtents);
             cairo_text_extents(cr, percentStrings[i].c_str(), &percentExtents);
             
-            double labelHeight = labelExtents.height + percentExtents.height + 20; // Increased spacing
             double labelTop = labelY - labelExtents.height - 7;
             double labelBottom = labelY + percentExtents.height + 10;
             
             bool hasOverlap = false;
             
-            // Check angular separation first (for labels with similar angles)
+            // Check overlap with all previous labels
             for (size_t j = 0; j < i; ++j) {
-                double angleDiff = fabs(labelAngles[i] - labelAngles[j]);
-                // Normalize angle difference to [0, PI]
-                if (angleDiff > M_PI) angleDiff = 2 * M_PI - angleDiff;
+                double prevLabelX = centerX + labelDistances[j] * cos(labelAngles[j]);
+                double prevLabelY = centerY + labelDistances[j] * sin(labelAngles[j]);
                 
-                // If angles are very close, we need more vertical separation
-                if (angleDiff < minAngleSeparation) {
-                    double prevLabelX = centerX + labelDistances[j] * cos(labelAngles[j]);
-                    double prevLabelY = centerY + labelDistances[j] * sin(labelAngles[j]);
-                    
-                    cairo_text_extents_t prevLabelExtents, prevPercentExtents;
-                    cairo_text_extents(cr, processedLabels[j].c_str(), &prevLabelExtents);
-                    cairo_text_extents(cr, percentStrings[j].c_str(), &prevPercentExtents);
-                    
-                    double prevLabelTop = prevLabelY - prevLabelExtents.height - 7;
-                    double prevLabelBottom = prevLabelY + prevPercentExtents.height + 10;
-                    
-                    // Check vertical overlap - need more space for similar angles
-                    double verticalGap = std::min(fabs(labelBottom - prevLabelTop), fabs(labelTop - prevLabelBottom));
-                    if (verticalGap < minLabelSpacing + 10) { // Extra spacing for similar angles
-                        hasOverlap = true;
-                        break;
+                // Apply vertical offset if in same group
+                int prevGroupSize = 0;
+                for (size_t k = 0; k < j; ++k) {
+                    if (labelGroups[k] == labelGroups[j]) {
+                        prevGroupSize++;
                     }
                 }
-            }
-            
-            // Check overlap with all previous labels (distance-based)
-            if (!hasOverlap) {
-                for (size_t j = 0; j < i; ++j) {
-                    double prevLabelX = centerX + labelDistances[j] * cos(labelAngles[j]);
-                    double prevLabelY = centerY + labelDistances[j] * sin(labelAngles[j]);
-                    
-                    cairo_text_extents_t prevLabelExtents, prevPercentExtents;
-                    cairo_text_extents(cr, processedLabels[j].c_str(), &prevLabelExtents);
-                    cairo_text_extents(cr, percentStrings[j].c_str(), &prevPercentExtents);
-                    
-                    double prevLabelTop = prevLabelY - prevLabelExtents.height - 7;
-                    double prevLabelBottom = prevLabelY + prevPercentExtents.height + 10;
-                    
-                    // Check if labels overlap (bounding box check)
-                    double distance = sqrt(pow(labelX - prevLabelX, 2) + pow(labelY - prevLabelY, 2));
-                    double minDistance = std::max(labelExtents.width, prevLabelExtents.width) / 2 + minLabelSpacing;
-                    
-                    // Check vertical overlap
-                    bool verticalOverlap = !(labelBottom < prevLabelTop || labelTop > prevLabelBottom);
-                    bool horizontalOverlap = distance < minDistance;
-                    
-                    if (verticalOverlap && horizontalOverlap) {
-                        hasOverlap = true;
-                        break;
-                    }
+                double prevVerticalOffset = (prevGroupSize % 2 == 0) ? 0 : 30.0;
+                prevLabelY += prevVerticalOffset;
+                
+                cairo_text_extents_t prevLabelExtents, prevPercentExtents;
+                cairo_text_extents(cr, processedLabels[j].c_str(), &prevLabelExtents);
+                cairo_text_extents(cr, percentStrings[j].c_str(), &prevPercentExtents);
+                
+                double prevLabelTop = prevLabelY - prevLabelExtents.height - 7;
+                double prevLabelBottom = prevLabelY + prevPercentExtents.height + 10;
+                
+                // Check if labels overlap (bounding box check)
+                double distance = sqrt(pow(labelX - prevLabelX, 2) + pow(labelY - prevLabelY, 2));
+                double minDistance = std::max(labelExtents.width, prevLabelExtents.width) / 2 + minLabelSpacing;
+                
+                // Check vertical overlap
+                bool verticalOverlap = !(labelBottom < prevLabelTop || labelTop > prevLabelBottom);
+                bool horizontalOverlap = distance < minDistance;
+                
+                if (verticalOverlap && horizontalOverlap) {
+                    hasOverlap = true;
+                    break;
                 }
             }
             
@@ -1495,7 +1507,7 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
             }
             
             // Increase distance more aggressively for 0% slices
-            currentDistance += (isZeroPercent ? 15.0 : 10.0);
+            currentDistance += (isZeroPercent ? 18.0 : 12.0);
         }
         
         if (!adjusted) {
