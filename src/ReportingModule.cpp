@@ -1032,15 +1032,52 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 cairo_show_page(cr); // Start new page
                 yPos = 50;
                 
-                // Redraw headers on new page
+                // Redraw headers on new page (with truncation)
                 cairo_set_source_rgb(cr, 0.2, 0.4, 0.6);
                 cairo_rectangle(cr, 50, yPos, tableWidth, headerHeight);
                 cairo_fill(cr);
                 cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
                 xPos = 50 + cellPadding;
                 for (size_t i = 0; i < headers.size(); ++i) {
+                    std::string headerText = headers[i];
+                    
+                    // Truncate header if too long
+                    cairo_text_extents_t headerExtents;
+                    cairo_text_extents(cr, headerText.c_str(), &headerExtents);
+                    double maxHeaderWidth = cellWidth - (cellPadding * 2);
+                    
+                    if (headerExtents.width > maxHeaderWidth) {
+                        int len = static_cast<int>(headerText.length());
+                        int low = 0, high = len;
+                        std::string truncated = headerText;
+                        
+                        while (low < high) {
+                            int mid = (low + high + 1) / 2;
+                            truncated = headerText.substr(0, mid);
+                            cairo_text_extents(cr, truncated.c_str(), &headerExtents);
+                            if (headerExtents.width <= maxHeaderWidth) {
+                                low = mid;
+                            } else {
+                                high = mid - 1;
+                            }
+                        }
+                        
+                        if (low < len && low > 3) {
+                            headerText = headerText.substr(0, low - 3) + "...";
+                        } else {
+                            headerText = headerText.substr(0, low);
+                        }
+                    }
+                    
+                    // Clip header to cell
+                    cairo_save(cr);
+                    cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, headerHeight);
+                    cairo_clip(cr);
+                    
                     cairo_move_to(cr, xPos, yPos + 17);
-                    cairo_show_text(cr, headers[i].c_str());
+                    cairo_show_text(cr, headerText.c_str());
+                    
+                    cairo_restore(cr);
                     xPos += cellWidth;
                 }
                 yPos += headerHeight;
