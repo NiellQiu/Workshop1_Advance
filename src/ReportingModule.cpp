@@ -1298,43 +1298,50 @@ void ReportingModule::addChartsToPDF(CairoContext* cr_ptr, sql::ResultSet* res, 
     bool isPieChart = false;
     bool isBarChart = false;
     bool isLineChart = false;
+    std::string chartTitleText = "";
     
     if (title.find("Sales Summary") != std::string::npos) {
-        // Pie chart: Top 5 days by revenue
+        // Pie chart: Top days by revenue
         needsChart = true;
         isPieChart = true;
         valueColumn = "total_revenue";
         labelColumn = "sale_date";
+        chartTitleText = "Revenue Distribution by Date";
     } else if (title.find("Product Performance") != std::string::npos) {
-        // Pie chart: Top 5 products by revenue
+        // Pie chart: Top products by revenue
         needsChart = true;
         isPieChart = true;
         valueColumn = "total_revenue";
         labelColumn = "product_name";
+        chartTitleText = "Top Products by Revenue";
     } else if (title.find("Employee Performance") != std::string::npos) {
         // Pie chart: Sales distribution by employee
         needsChart = true;
         isPieChart = true;
         valueColumn = "total_revenue";
         labelColumn = "full_name";
+        chartTitleText = "Sales Distribution by Employee";
     } else if (title.find("Monthly Sales") != std::string::npos) {
         // Bar chart: Daily revenue
         needsChart = true;
         isBarChart = true;
         valueColumn = "revenue";
         labelColumn = "day";
+        chartTitleText = "Daily Revenue Breakdown";
     } else if (title.find("Daily Sales") != std::string::npos) {
         // Line chart: Sales trend throughout the day
         needsChart = true;
         isLineChart = true;
         valueColumn = "total_amount";
         labelColumn = "sale_time";
+        chartTitleText = "Sales Trend Throughout the Day";
     } else if (title.find("Inventory") != std::string::npos) {
         // Pie chart: Inventory value by category
         needsChart = true;
         isPieChart = true;
         valueColumn = "inventory_value";
         labelColumn = "category_name";
+        chartTitleText = "Inventory Value Distribution by Category";
     }
     
     if (!needsChart) return;
@@ -1378,13 +1385,13 @@ void ReportingModule::addChartsToPDF(CairoContext* cr_ptr, sql::ResultSet* res, 
     
     if (isPieChart) {
         double centerX = chartX + chartWidth / 2;
-        double centerY = yPos + chartHeight / 2;
-        double radius = std::min(chartWidth, chartHeight) / 3;
-        drawPieChart(cr_ptr, centerX, centerY, radius, chartValues, chartLabels);
+        double centerY = yPos + chartHeight / 2 + 20; // Move down to make room for title
+        double radius = std::min(chartWidth, chartHeight) / 3.5; // Slightly smaller to fit title
+        drawPieChart(cr_ptr, centerX, centerY, radius, chartValues, chartLabels, chartTitleText);
     } else if (isBarChart) {
-        drawBarChart(cr_ptr, chartX, yPos, chartWidth, chartHeight, chartValues, chartLabels, title + " - Chart");
+        drawBarChart(cr_ptr, chartX, yPos, chartWidth, chartHeight, chartValues, chartLabels, chartTitleText);
     } else if (isLineChart) {
-        drawLineChart(cr_ptr, chartX, yPos, chartWidth, chartHeight, chartValues, chartLabels, title + " - Trend");
+        drawLineChart(cr_ptr, chartX, yPos, chartWidth, chartHeight, chartValues, chartLabels, chartTitleText);
     }
     
     yPos += chartHeight + 20;
