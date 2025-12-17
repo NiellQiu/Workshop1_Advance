@@ -135,7 +135,7 @@ ForecastResult AIForecasting::forecastDemand(int productId, int days) {
         stmt->setInt(1, productId);
         auto result = stmt->executeQuery();
         
-        if (result->next()) {
+        if (result && result->next()) {
             forecast.productName = result->isNull("product_name") ? "Unknown Product" : result->getString("product_name");
             forecast.currentStock = result->isNull("stock_quantity") ? 0 : result->getInt("stock_quantity");
         } else {
@@ -220,13 +220,15 @@ std::vector<ForecastResult> AIForecasting::getReorderRecommendations() {
         std::string query = "SELECT product_id FROM products WHERE is_active = TRUE";
         auto result = db->executeQuery(query);
         
-        while (result->next()) {
-            int productId = result->getInt("product_id");
-            ForecastResult forecast = forecastDemand(productId, 30);
-            
-            // Only include if reorder is needed
-            if (forecast.recommendedOrderQuantity > 0) {
-                recommendations.push_back(forecast);
+        if (result) {
+            while (result->next()) {
+                int productId = result->getInt("product_id");
+                ForecastResult forecast = forecastDemand(productId, 30);
+                
+                // Only include if reorder is needed
+                if (forecast.recommendedOrderQuantity > 0) {
+                    recommendations.push_back(forecast);
+                }
             }
         }
         
