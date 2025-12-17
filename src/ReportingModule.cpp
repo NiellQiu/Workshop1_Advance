@@ -890,8 +890,12 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         
         // Auto-save to Downloads folder
         std::string downloadsPath = Utils::getDownloadsFolder();
-        std::string uniqueFilename = Utils::getUniqueFilename(filename);
-        std::string fullPath = downloadsPath + uniqueFilename;
+        std::string fullPath = downloadsPath + filename;
+        // Get unique filename by checking the full path
+        std::string uniqueFullPath = Utils::getUniqueFilename(fullPath);
+        // Extract just the filename part for display
+        std::string uniqueFilename = uniqueFullPath.substr(downloadsPath.length());
+        fullPath = uniqueFullPath; // Use the unique full path
         
         // Convert backslashes to forward slashes for Cairo (works on Windows too)
         std::string cairoPath = fullPath;
@@ -1018,19 +1022,31 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 std::string value;
                 std::string columnName = metaData->getColumnName(i);
                 
-                // Format currency columns
-                if (formatCurrency && (columnName.find("revenue") != std::string::npos || 
-                                      columnName.find("amount") != std::string::npos ||
-                                      columnName.find("price") != std::string::npos ||
-                                      columnName.find("total") != std::string::npos ||
-                                      columnName.find("avg") != std::string::npos ||
-                                      columnName.find("discount") != std::string::npos ||
-                                      columnName.find("tax") != std::string::npos)) {
+                // Format currency columns (check both lowercase and case-insensitive)
+                std::string columnNameLower = columnName;
+                std::transform(columnNameLower.begin(), columnNameLower.end(), columnNameLower.begin(), ::tolower);
+                
+                if (formatCurrency && (columnNameLower.find("revenue") != std::string::npos || 
+                                      columnNameLower.find("amount") != std::string::npos ||
+                                      columnNameLower.find("price") != std::string::npos ||
+                                      columnNameLower.find("total") != std::string::npos ||
+                                      columnNameLower.find("avg") != std::string::npos ||
+                                      columnNameLower.find("discount") != std::string::npos ||
+                                      columnNameLower.find("tax") != std::string::npos)) {
                     try {
+                        // Always use getDouble to ensure decimal precision
                         double numValue = res->getDouble(i);
                         value = Utils::formatCurrency(numValue);
                     } catch (...) {
-                        value = res->getString(i);
+                        // If getDouble fails, try getString
+                        try {
+                            std::string strValue = res->getString(i);
+                            // Try to parse as double and format
+                            double numValue = std::stod(strValue);
+                            value = Utils::formatCurrency(numValue);
+                        } catch (...) {
+                            value = res->getString(i);
+                        }
                     }
                 } else {
                     value = res->getString(i);
