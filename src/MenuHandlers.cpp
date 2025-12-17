@@ -614,7 +614,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 // Validate product exists
                 bool productExists = false;
                 for (const auto& prod : products) {
-                    if (prod.getProductId() == productId) {
+                    if (prod->getProductId() == productId) {
                         productExists = true;
                         break;
                     }
@@ -750,7 +750,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 // Validate product exists
                 bool productExists = false;
                 for (const auto& prod : products) {
-                    if (prod.getProductId() == productId) {
+                    if (prod->getProductId() == productId) {
                         productExists = true;
                         break;
                     }
@@ -803,7 +803,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 // Validate product exists
                 bool productExists = false;
                 for (const auto& prod : products) {
-                    if (prod.getProductId() == productId) {
+                    if (prod->getProductId() == productId) {
                         productExists = true;
                         break;
                     }
