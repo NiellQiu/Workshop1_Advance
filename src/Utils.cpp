@@ -15,13 +15,13 @@
 #ifdef _WIN32
     #include <windows.h>
     #include <conio.h>
-    #include <shlobj.h>
-    #include <knownfolders.h>
+    #include <stdlib.h>
 #else
     #include <termios.h>
     #include <unistd.h>
     #include <pwd.h>
     #include <sys/types.h>
+    #include <cstdlib>
 #endif
 
 namespace Utils {
@@ -602,37 +602,19 @@ std::string formatDateTime(const std::chrono::system_clock::time_point& timePoin
 std::string getDownloadsFolder() {
     try {
         #ifdef _WIN32
-            // Try using SHGetKnownFolderPath (Windows Vista+)
-            PWSTR path = nullptr;
-            HRESULT hr = SHGetKnownFolderPath(FOLDERID_Downloads, 0, nullptr, &path);
-            
-            if (SUCCEEDED(hr) && path) {
-                // Convert wide string to narrow string
-                int size_needed = WideCharToMultiByte(CP_UTF8, 0, path, -1, nullptr, 0, nullptr, nullptr);
-                std::string result(size_needed, 0);
-                WideCharToMultiByte(CP_UTF8, 0, path, -1, &result[0], size_needed, nullptr, nullptr);
-                CoTaskMemFree(path);
-                
-                // Remove null terminator if present
-                if (!result.empty() && result.back() == '\0') {
-                    result.pop_back();
-                }
-                
-                // Ensure path ends with backslash
-                if (!result.empty() && result.back() != '\\') {
-                    result += "\\";
-                }
-                
-                return result;
-            }
-            
-            // Fallback: Use USERPROFILE environment variable
+            // Use USERPROFILE environment variable (works on all Windows versions)
             char* userProfile = nullptr;
             size_t len = 0;
             if (_dupenv_s(&userProfile, &len, "USERPROFILE") == 0 && userProfile != nullptr) {
                 std::string downloadsPath = std::string(userProfile) + "\\Downloads\\";
                 free(userProfile);
                 return downloadsPath;
+            }
+            
+            // Fallback: Try getenv (for older compilers)
+            const char* home = getenv("USERPROFILE");
+            if (home != nullptr) {
+                return std::string(home) + "\\Downloads\\";
             }
             
             // Last resort: Default to current directory
