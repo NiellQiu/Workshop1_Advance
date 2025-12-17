@@ -1217,9 +1217,8 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                         std::string colNameLower = colName;
                         std::transform(colNameLower.begin(), colNameLower.end(), colNameLower.begin(), ::tolower);
                         
-                        // If it's a numeric type (DOUBLE, DECIMAL, FLOAT, REAL) or column name suggests numeric
-                        if (colType == sql::DataType::DOUBLE || colType == sql::DataType::DECIMAL || 
-                            colType == sql::DataType::FLOAT || colType == sql::DataType::REAL ||
+                        // If it's a numeric type (DOUBLE, DECIMAL) or column name suggests numeric (revenue, avg_sale, etc.)
+                        if (colType == sql::DataType::DOUBLE || colType == sql::DataType::DECIMAL ||
                             colNameLower.find("avg") != std::string::npos || 
                             colNameLower.find("sale") != std::string::npos ||
                             colNameLower.find("revenue") != std::string::npos ||
