@@ -669,7 +669,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. New (First-time buyers)" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. At-Risk (Inactive 90+ days)" << UI::COLOR_RESET << std::endl;
                 
-                int segChoice = getIntInput("Choice: ", 1, 5);
+                int segChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 5);
                 
                 CustomerSegment seg;
                 switch(segChoice) {
@@ -1204,7 +1204,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Predict Stockout Date" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
                 
-                int forecChoice = getIntInput("Choice: ", 0, 4);
+                int forecChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 4);
                 
                 switch (forecChoice) {
                     case 1: {
@@ -1279,7 +1279,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Underperforming Products" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
                 
-                int analyticsChoice = getIntInput("Choice: ", 0, 5);
+                int analyticsChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 5);
                 
                 switch (analyticsChoice) {
                     case 1: {
@@ -1315,7 +1315,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Custom Top N by Revenue" << UI::COLOR_RESET << std::endl;
                         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
                         
-                        int topChoice = getIntInput("Choice: ", 0, 4);
+                        int topChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 4);
                         
                         switch (topChoice) {
                             case 1: {
