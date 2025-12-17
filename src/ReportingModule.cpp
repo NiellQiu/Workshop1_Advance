@@ -893,13 +893,23 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         std::string uniqueFilename = Utils::getUniqueFilename(filename);
         std::string fullPath = downloadsPath + uniqueFilename;
         
+        // Convert backslashes to forward slashes for Cairo (works on Windows too)
+        std::string cairoPath = fullPath;
+        std::replace(cairoPath.begin(), cairoPath.end(), '\\', '/');
+        
         // Create PDF surface (A4 size: 595x842 points, 72 DPI)
         const double pageWidth = 595.0;
         const double pageHeight = 842.0;
-        cairo_surface_t* surface = cairo_pdf_surface_create(fullPath.c_str(), pageWidth, pageHeight);
+        cairo_surface_t* surface = cairo_pdf_surface_create(cairoPath.c_str(), pageWidth, pageHeight);
         
         if (cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
-            UI::printError("Failed to create PDF file: " + fullPath);
+            cairo_status_t status = cairo_surface_status(surface);
+            std::string errorMsg = "Failed to create PDF file: " + fullPath;
+            errorMsg += " (Cairo error: " + std::string(cairo_status_to_string(status)) + ")";
+            UI::printError(errorMsg);
+            if (surface) {
+                cairo_surface_destroy(surface);
+            }
             return false;
         }
         
