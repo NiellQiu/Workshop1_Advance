@@ -1635,9 +1635,8 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                     int exportChoice = MenuHandlers::getExportChoice();
                     if (exportChoice == 1) {
                         std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
-                                          "p.stock_quantity, p.reorder_level, s.supplier_name "
+                                          "p.stock_quantity, p.reorder_level, COALESCE(p.supplier, 'N/A') as supplier "
                                           "FROM products p LEFT JOIN categories c ON p.category_id = c.category_id "
-                                          "LEFT JOIN suppliers s ON p.supplier_id = s.supplier_id "
                                           "WHERE p.is_active = TRUE AND p.stock_quantity <= p.reorder_level "
                                           "ORDER BY (p.stock_quantity - p.reorder_level) ASC";
                         std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", "Stock", "Reorder", "Supplier"};
@@ -1647,9 +1646,8 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                         reportingModule.exportToText(content, "low_stock_report_" + Utils::getCurrentDate() + ".txt");
                     } else if (exportChoice == 3) {
                         std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
-                                          "p.stock_quantity, p.reorder_level, COALESCE(s.supplier_name, 'N/A') as supplier_name "
+                                          "p.stock_quantity, p.reorder_level, COALESCE(p.supplier, 'N/A') as supplier "
                                           "FROM products p LEFT JOIN categories c ON p.category_id = c.category_id "
-                                          "LEFT JOIN suppliers s ON p.supplier_id = s.supplier_id "
                                           "WHERE p.is_active = TRUE AND p.stock_quantity <= p.reorder_level "
                                           "ORDER BY (p.stock_quantity - p.reorder_level) ASC";
                         std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", "Stock", "Reorder", "Supplier"};
@@ -1716,7 +1714,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                         reportingModule.exportToText(content, "daily_sales_" + date + ".txt");
                     } else if (exportChoice == 3) {
                         std::string query = "SELECT s.sale_number, TIME(s.created_at) as sale_time, u.full_name as cashier, "
-                                          "s.subtotal_amount, s.discount_amount, s.tax_amount, s.total_amount, s.payment_method "
+                                          "s.subtotal, s.discount_amount, s.tax_amount, s.total_amount, s.payment_method "
                                           "FROM sales s JOIN users u ON s.user_id = u.user_id "
                                           "WHERE DATE(s.created_at) = '" + date + "' "
                                           "AND s.sale_status = 'COMPLETED' ORDER BY s.created_at";
