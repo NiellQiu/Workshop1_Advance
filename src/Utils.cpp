@@ -376,18 +376,32 @@ std::string formatCurrency(double amount) {
         // Round to 2 decimal places to avoid floating point precision issues
         amount = std::round(amount * 100.0) / 100.0;
         
+        // Format with exactly 2 decimal places
         std::ostringstream oss;
-        oss << "$" << std::fixed << std::setprecision(2) << amount;
-        std::string result = oss.str();
+        oss << std::fixed << std::setprecision(2) << amount;
+        std::string numStr = oss.str();
         
-        // Ensure we don't have trailing zeros beyond 2 decimal places
-        // This handles cases like "0.000000" -> "0.00"
-        size_t dotPos = result.find('.');
-        if (dotPos != std::string::npos && dotPos + 3 < result.length()) {
-            result = result.substr(0, dotPos + 3); // Keep only 2 decimal places
+        // Remove any trailing zeros after decimal point, but keep at least .00
+        size_t dotPos = numStr.find('.');
+        if (dotPos != std::string::npos) {
+            // Find the last non-zero digit after decimal point
+            size_t lastNonZero = numStr.find_last_not_of('0');
+            if (lastNonZero != std::string::npos && lastNonZero > dotPos) {
+                // If last non-zero is the decimal point itself, keep .00
+                if (lastNonZero == dotPos) {
+                    numStr = numStr.substr(0, dotPos + 3); // Keep .00
+                } else {
+                    // Keep up to last non-zero digit, but ensure at least 2 decimal places
+                    size_t keepPos = std::max(lastNonZero + 1, dotPos + 3);
+                    numStr = numStr.substr(0, keepPos);
+                }
+            } else {
+                // All zeros after decimal, keep .00
+                numStr = numStr.substr(0, dotPos + 3);
+            }
         }
         
-        return result;
+        return "$" + numStr;
     } catch (...) {
         return "$0.00";
     }
