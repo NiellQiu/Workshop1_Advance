@@ -81,10 +81,10 @@ static std::string getInputWithTimeout(const std::string& prompt, int timeoutSec
         std::time_t currentTime = std::time(nullptr);
         if (currentTime - lastActivityTime >= timeoutSeconds) {
             // Timeout expired - logout user
-            if (globalAuthManager && globalAuthManager->isLoggedIn()) {
+            if (MenuHandlers::globalAuthManager && MenuHandlers::globalAuthManager->isLoggedIn()) {
                 std::cout << "\n\n";
                 UI::printWarning("Session expired due to inactivity. Please login again.");
-                globalAuthManager->logout();
+                MenuHandlers::globalAuthManager->logout();
                 return "__TIMEOUT__";  // Special return value to indicate timeout
             }
         }
@@ -102,8 +102,8 @@ static std::string getInputWithTimeout(const std::string& prompt, int timeoutSec
     std::getline(std::cin, input);
     
     // Update activity time on successful input
-    if (globalAuthManager && globalAuthManager->isLoggedIn()) {
-        globalAuthManager->updateLastActivity();
+    if (MenuHandlers::globalAuthManager && MenuHandlers::globalAuthManager->isLoggedIn()) {
+        MenuHandlers::globalAuthManager->updateLastActivity();
     }
     
     return input;
