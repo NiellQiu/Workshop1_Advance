@@ -1209,7 +1209,54 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                         }
                     }
                 } else {
-                    value = res->getString(i);
+                    // Check if column is numeric type - format it even if not explicitly currency
+                    try {
+                        sql::ResultSetMetaData* metaData = res->getMetaData();
+                        int colType = metaData->getColumnType(i);
+                        std::string colName = metaData->getColumnName(i);
+                        std::string colNameLower = colName;
+                        std::transform(colNameLower.begin(), colNameLower.end(), colNameLower.begin(), ::tolower);
+                        
+                        // If it's a numeric type (DOUBLE, DECIMAL, FLOAT, REAL) or column name suggests numeric
+                        if (colType == sql::DataType::DOUBLE || colType == sql::DataType::DECIMAL || 
+                            colType == sql::DataType::FLOAT || colType == sql::DataType::REAL ||
+                            colNameLower.find("avg") != std::string::npos || 
+                            colNameLower.find("sale") != std::string::npos ||
+                            colNameLower.find("revenue") != std::string::npos ||
+                            colNameLower.find("amount") != std::string::npos ||
+                            colNameLower.find("price") != std::string::npos ||
+                            colNameLower.find("cost") != std::string::npos ||
+                            colNameLower.find("value") != std::string::npos ||
+                            colNameLower.find("total") != std::string::npos) {
+                            // Try to parse as double and format
+                            try {
+                                if (res->isNull(i)) {
+                                    value = "N/A";
+                                } else {
+                                    double numValue = res->getDouble(i);
+                                    value = Utils::formatCurrency(numValue);
+                                }
+                            } catch (...) {
+                                // If getDouble fails, try getString and parse
+                                try {
+                                    std::string strValue = res->getString(i);
+                                    strValue.erase(std::remove_if(strValue.begin(), strValue.end(), ::isspace), strValue.end());
+                                    if (!strValue.empty() && strValue != "NULL") {
+                                        double numValue = std::stod(strValue);
+                                        value = Utils::formatCurrency(numValue);
+                                    } else {
+                                        value = "N/A";
+                                    }
+                                } catch (...) {
+                                    value = res->getString(i); // Fallback to raw string
+                                }
+                            }
+                        } else {
+                            value = res->getString(i);
+                        }
+                    } catch (...) {
+                        value = res->getString(i); // Fallback to raw string on error
+                    }
                 }
                 
                 // Calculate text width and truncate if necessary to fit cell
