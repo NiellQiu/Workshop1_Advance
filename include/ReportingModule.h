@@ -83,6 +83,21 @@ public:
                      const std::string& filename, const std::string& title = "Report",
                      bool formatCurrency = false);
     
+#ifdef CAIRO_AVAILABLE
+    // Helper functions for chart generation
+    void drawPieChart(cairo_t* cr, double centerX, double centerY, double radius,
+                      const std::vector<double>& values, const std::vector<std::string>& labels);
+    void drawBarChart(cairo_t* cr, double x, double y, double width, double height,
+                      const std::vector<double>& values, const std::vector<std::string>& labels,
+                      const std::string& chartTitle);
+    void drawLineChart(cairo_t* cr, double x, double y, double width, double height,
+                       const std::vector<double>& values, const std::vector<std::string>& labels,
+                       const std::string& chartTitle);
+    void addChartsToPDF(cairo_t* cr, sql::ResultSet* res, const std::string& title,
+                        const std::vector<std::string>& headers, double& yPos,
+                        double pageWidth, double pageHeight);
+#endif
+    
     // Compare sales month-over-month (uses some fancy SQL)
     bool generateSalesComparisonReport(int month, int year);
     

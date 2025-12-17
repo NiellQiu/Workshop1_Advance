@@ -1035,6 +1035,13 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
             rowNum++;
         }
         
+        // Add charts based on report type (need to re-execute query for chart data)
+        yPos += 30.0; // Space before charts
+        auto chartRes = db->executeQuery(query);
+        if (chartRes) {
+            addChartsToPDF(cr, chartRes.get(), title, headers, yPos, pageWidth, pageHeight);
+        }
+        
         // Cleanup
         cairo_destroy(cr);
         cairo_surface_destroy(surface);
@@ -1058,6 +1065,299 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
     return false;
 #endif
 }
+
+#ifdef CAIRO_AVAILABLE
+void ReportingModule::drawPieChart(cairo_t* cr, double centerX, double centerY, double radius,
+                                    const std::vector<double>& values, const std::vector<std::string>& labels) {
+    if (values.empty()) return;
+    
+    // Calculate total
+    double total = 0.0;
+    for (double v : values) {
+        total += v;
+    }
+    if (total == 0.0) return;
+    
+    // Color palette
+    double colors[][3] = {
+        {0.2, 0.4, 0.8}, {0.8, 0.2, 0.2}, {0.2, 0.8, 0.4}, {0.8, 0.6, 0.2},
+        {0.6, 0.2, 0.8}, {0.2, 0.8, 0.8}, {0.8, 0.4, 0.6}, {0.4, 0.6, 0.8}
+    };
+    
+    double startAngle = 0.0;
+    for (size_t i = 0; i < values.size() && i < 8; ++i) {
+        double sliceAngle = (values[i] / total) * 2.0 * M_PI;
+        
+        // Draw slice
+        cairo_set_source_rgb(cr, colors[i % 8][0], colors[i % 8][1], colors[i % 8][2]);
+        cairo_move_to(cr, centerX, centerY);
+        cairo_arc(cr, centerX, centerY, radius, startAngle, startAngle + sliceAngle);
+        cairo_close_path(cr);
+        cairo_fill(cr);
+        
+        // Draw border
+        cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+        cairo_set_line_width(cr, 1.0);
+        cairo_move_to(cr, centerX, centerY);
+        cairo_arc(cr, centerX, centerY, radius, startAngle, startAngle + sliceAngle);
+        cairo_close_path(cr);
+        cairo_stroke(cr);
+        
+        // Draw label
+        double labelAngle = startAngle + sliceAngle / 2.0;
+        double labelX = centerX + (radius + 20) * cos(labelAngle);
+        double labelY = centerY + (radius + 20) * sin(labelAngle);
+        
+        cairo_set_font_size(cr, 8);
+        cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+        cairo_text_extents_t extents;
+        std::string label = labels[i].length() > 15 ? labels[i].substr(0, 12) + "..." : labels[i];
+        cairo_text_extents(cr, label.c_str(), &extents);
+        cairo_move_to(cr, labelX - extents.width / 2, labelY);
+        cairo_show_text(cr, label.c_str());
+        
+        // Percentage
+        double percent = (values[i] / total) * 100.0;
+        std::string percentStr = std::to_string(static_cast<int>(percent)) + "%";
+        cairo_text_extents(cr, percentStr.c_str(), &extents);
+        cairo_move_to(cr, labelX - extents.width / 2, labelY + 12);
+        cairo_show_text(cr, percentStr.c_str());
+        
+        startAngle += sliceAngle;
+    }
+}
+
+void ReportingModule::drawBarChart(cairo_t* cr, double x, double y, double width, double height,
+                                    const std::vector<double>& values, const std::vector<std::string>& labels,
+                                    const std::string& chartTitle) {
+    if (values.empty()) return;
+    
+    // Find max value for scaling
+    double maxVal = *std::max_element(values.begin(), values.end());
+    if (maxVal == 0.0) return;
+    
+    // Draw title
+    cairo_set_font_size(cr, 12);
+    cairo_set_source_rgb(cr, 0.0, 0.0, 0.5);
+    cairo_text_extents_t extents;
+    cairo_text_extents(cr, chartTitle.c_str(), &extents);
+    cairo_move_to(cr, x + (width - extents.width) / 2, y - 10);
+    cairo_show_text(cr, chartTitle.c_str());
+    
+    // Chart area
+    double chartX = x + 40;
+    double chartY = y;
+    double chartWidth = width - 80;
+    double chartHeight = height - 40;
+    double barWidth = chartWidth / values.size();
+    
+    // Draw bars
+    for (size_t i = 0; i < values.size(); ++i) {
+        double barHeight = (values[i] / maxVal) * chartHeight;
+        double barX = chartX + i * barWidth + barWidth * 0.1;
+        double barY = chartY + chartHeight - barHeight;
+        
+        // Bar color (gradient)
+        cairo_pattern_t* pattern = cairo_pattern_create_linear(barX, barY, barX, barY + barHeight);
+        cairo_pattern_add_color_stop_rgb(pattern, 0.0, 0.2, 0.4, 0.8);
+        cairo_pattern_add_color_stop_rgb(pattern, 1.0, 0.1, 0.2, 0.6);
+        cairo_set_source(cr, pattern);
+        cairo_rectangle(cr, barX, barY, barWidth * 0.8, barHeight);
+        cairo_fill(cr);
+        cairo_pattern_destroy(pattern);
+        
+        // Bar border
+        cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+        cairo_set_line_width(cr, 0.5);
+        cairo_rectangle(cr, barX, barY, barWidth * 0.8, barHeight);
+        cairo_stroke(cr);
+        
+        // Label
+        cairo_set_font_size(cr, 7);
+        std::string label = labels[i].length() > 8 ? labels[i].substr(0, 5) + "..." : labels[i];
+        cairo_text_extents(cr, label.c_str(), &extents);
+        cairo_move_to(cr, barX + (barWidth * 0.8 - extents.width) / 2, chartY + chartHeight + 12);
+        cairo_show_text(cr, label.c_str());
+    }
+    
+    // Y-axis labels
+    cairo_set_font_size(cr, 8);
+    cairo_set_source_rgb(cr, 0.3, 0.3, 0.3);
+    for (int i = 0; i <= 5; ++i) {
+        double val = maxVal * (1.0 - i / 5.0);
+        std::string valStr = Utils::formatCurrency(val);
+        cairo_text_extents(cr, valStr.c_str(), &extents);
+        cairo_move_to(cr, chartX - extents.width - 5, chartY + i * chartHeight / 5.0 + extents.height / 2);
+        cairo_show_text(cr, valStr.c_str());
+    }
+}
+
+void ReportingModule::drawLineChart(cairo_t* cr, double x, double y, double width, double height,
+                                     const std::vector<double>& values, const std::vector<std::string>& labels,
+                                     const std::string& chartTitle) {
+    if (values.size() < 2) return;
+    
+    // Find max/min for scaling
+    double maxVal = *std::max_element(values.begin(), values.end());
+    double minVal = *std::min_element(values.begin(), values.end());
+    double range = maxVal - minVal;
+    if (range == 0.0) range = 1.0;
+    
+    // Draw title
+    cairo_set_font_size(cr, 12);
+    cairo_set_source_rgb(cr, 0.0, 0.0, 0.5);
+    cairo_text_extents_t extents;
+    cairo_text_extents(cr, chartTitle.c_str(), &extents);
+    cairo_move_to(cr, x + (width - extents.width) / 2, y - 10);
+    cairo_show_text(cr, chartTitle.c_str());
+    
+    // Chart area
+    double chartX = x + 40;
+    double chartY = y;
+    double chartWidth = width - 80;
+    double chartHeight = height - 40;
+    
+    // Draw grid lines
+    cairo_set_source_rgb(cr, 0.9, 0.9, 0.9);
+    cairo_set_line_width(cr, 0.5);
+    for (int i = 0; i <= 5; ++i) {
+        double gridY = chartY + i * chartHeight / 5.0;
+        cairo_move_to(cr, chartX, gridY);
+        cairo_line_to(cr, chartX + chartWidth, gridY);
+        cairo_stroke(cr);
+    }
+    
+    // Draw line
+    cairo_set_source_rgb(cr, 0.2, 0.4, 0.8);
+    cairo_set_line_width(cr, 2.0);
+    for (size_t i = 0; i < values.size(); ++i) {
+        double pointX = chartX + (i * chartWidth / (values.size() - 1));
+        double pointY = chartY + chartHeight - ((values[i] - minVal) / range) * chartHeight;
+        
+        if (i == 0) {
+            cairo_move_to(cr, pointX, pointY);
+        } else {
+            cairo_line_to(cr, pointX, pointY);
+        }
+    }
+    cairo_stroke(cr);
+    
+    // Draw points
+    cairo_set_source_rgb(cr, 0.2, 0.4, 0.8);
+    for (size_t i = 0; i < values.size(); ++i) {
+        double pointX = chartX + (i * chartWidth / (values.size() - 1));
+        double pointY = chartY + chartHeight - ((values[i] - minVal) / range) * chartHeight;
+        cairo_arc(cr, pointX, pointY, 3, 0, 2 * M_PI);
+        cairo_fill(cr);
+    }
+}
+
+void ReportingModule::addChartsToPDF(cairo_t* cr, sql::ResultSet* res, const std::string& title,
+                                      const std::vector<std::string>& headers, double& yPos,
+                                      double pageWidth, double pageHeight) {
+    if (!res) return;
+    
+    // Collect data for charts
+    std::vector<double> chartValues;
+    std::vector<std::string> chartLabels;
+    std::string valueColumn, labelColumn;
+    
+    // Determine chart type based on report title
+    bool needsChart = false;
+    bool isPieChart = false;
+    bool isBarChart = false;
+    bool isLineChart = false;
+    
+    if (title.find("Sales Summary") != std::string::npos) {
+        // Pie chart: Top 5 days by revenue
+        needsChart = true;
+        isPieChart = true;
+        valueColumn = "total_revenue";
+        labelColumn = "sale_date";
+    } else if (title.find("Product Performance") != std::string::npos) {
+        // Pie chart: Top 5 products by revenue
+        needsChart = true;
+        isPieChart = true;
+        valueColumn = "total_revenue";
+        labelColumn = "product_name";
+    } else if (title.find("Employee Performance") != std::string::npos) {
+        // Pie chart: Sales distribution by employee
+        needsChart = true;
+        isPieChart = true;
+        valueColumn = "total_revenue";
+        labelColumn = "full_name";
+    } else if (title.find("Monthly Sales") != std::string::npos) {
+        // Bar chart: Daily revenue
+        needsChart = true;
+        isBarChart = true;
+        valueColumn = "revenue";
+        labelColumn = "day";
+    } else if (title.find("Daily Sales") != std::string::npos) {
+        // Line chart: Sales trend throughout the day
+        needsChart = true;
+        isLineChart = true;
+        valueColumn = "total_amount";
+        labelColumn = "sale_time";
+    } else if (title.find("Inventory") != std::string::npos) {
+        // Pie chart: Inventory value by category
+        needsChart = true;
+        isPieChart = true;
+        valueColumn = "inventory_value";
+        labelColumn = "category_name";
+    }
+    
+    if (!needsChart) return;
+    
+    // Collect data (limit to top 8 for pie charts)
+    int maxItems = isPieChart ? 8 : 15;
+    int count = 0;
+    
+    while (res->next() && count < maxItems) {
+        try {
+            double value = res->getDouble(valueColumn);
+            std::string label = res->getString(labelColumn);
+            
+            // Truncate label for display
+            if (label.length() > 20) {
+                label = label.substr(0, 17) + "...";
+            }
+            
+            chartValues.push_back(value);
+            chartLabels.push_back(label);
+            count++;
+        } catch (...) {
+            // Skip invalid rows
+            continue;
+        }
+    }
+    
+    if (chartValues.empty()) return;
+    
+    // Check if we need a new page
+    double chartHeight = 250.0;
+    if (yPos + chartHeight > pageHeight - 50) {
+        cairo_show_page(cr);
+        yPos = 50;
+    }
+    
+    // Draw chart
+    double chartWidth = pageWidth - 100.0;
+    double chartX = 50.0;
+    
+    if (isPieChart) {
+        double centerX = chartX + chartWidth / 2;
+        double centerY = yPos + chartHeight / 2;
+        double radius = std::min(chartWidth, chartHeight) / 3;
+        drawPieChart(cr, centerX, centerY, radius, chartValues, chartLabels);
+    } else if (isBarChart) {
+        drawBarChart(cr, chartX, yPos, chartWidth, chartHeight, chartValues, chartLabels, title + " - Chart");
+    } else if (isLineChart) {
+        drawLineChart(cr, chartX, yPos, chartWidth, chartHeight, chartValues, chartLabels, title + " - Trend");
+    }
+    
+    yPos += chartHeight + 20;
+}
+#endif
 
 void ReportingModule::displayReport(const std::string& title,
                                    std::unique_ptr<sql::ResultSet> resultSet) {
