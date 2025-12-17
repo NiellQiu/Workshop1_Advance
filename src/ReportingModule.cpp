@@ -1407,15 +1407,18 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
         double labelX = centerX + labelDistances[i] * cos(labelAngles[i]);
         double labelY = centerY + labelDistances[i] * sin(labelAngles[i]);
         
-        // Draw label
-        cairo_text_extents_t extents;
-        cairo_text_extents(cr, processedLabels[i].c_str(), &extents);
-        cairo_move_to(cr, labelX - extents.width / 2, labelY);
+        // Draw label text (centered horizontally)
+        cairo_text_extents_t labelExtents;
+        cairo_text_extents(cr, processedLabels[i].c_str(), &labelExtents);
+        double labelTextY = labelY - 7; // Position label text above center point
+        cairo_move_to(cr, labelX - labelExtents.width / 2, labelTextY);
         cairo_show_text(cr, processedLabels[i].c_str());
         
-        // Draw percentage below label
-        cairo_text_extents(cr, percentStrings[i].c_str(), &extents);
-        cairo_move_to(cr, labelX - extents.width / 2, labelY + 14);
+        // Draw percentage below label (on separate line)
+        cairo_text_extents_t percentExtents;
+        cairo_text_extents(cr, percentStrings[i].c_str(), &percentExtents);
+        double percentTextY = labelY + 10; // Position percentage below center point (separate line)
+        cairo_move_to(cr, labelX - percentExtents.width / 2, percentTextY);
         cairo_show_text(cr, percentStrings[i].c_str());
     }
 }
