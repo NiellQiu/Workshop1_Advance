@@ -1048,7 +1048,7 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         }
         
         // Cleanup
-        cairo_destroy(cr);
+        cairo_destroy(reinterpret_cast<cairo_t*>(cr));
         cairo_surface_destroy(surface);
         
         UI::printSuccess("PDF report exported to: " + fullPath);
@@ -1072,7 +1072,7 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
 }
 
 #ifdef CAIRO_AVAILABLE
-void ReportingModule::drawPieChart(cairo_t* cr, double centerX, double centerY, double radius,
+void ReportingModule::drawPieChart(CairoContext* cr, double centerX, double centerY, double radius,
                                     const std::vector<double>& values, const std::vector<std::string>& labels) {
     if (values.empty()) return;
     
@@ -1134,10 +1134,11 @@ void ReportingModule::drawPieChart(cairo_t* cr, double centerX, double centerY, 
     }
 }
 
-void ReportingModule::drawBarChart(cairo_t* cr, double x, double y, double width, double height,
+void ReportingModule::drawBarChart(CairoContext* cr_ptr, double x, double y, double width, double height,
                                     const std::vector<double>& values, const std::vector<std::string>& labels,
                                     const std::string& chartTitle) {
     if (values.empty()) return;
+    cairo_t* cr = reinterpret_cast<cairo_t*>(cr_ptr);
     
     // Find max value for scaling
     double maxVal = *std::max_element(values.begin(), values.end());
@@ -1199,10 +1200,11 @@ void ReportingModule::drawBarChart(cairo_t* cr, double x, double y, double width
     }
 }
 
-void ReportingModule::drawLineChart(cairo_t* cr, double x, double y, double width, double height,
+void ReportingModule::drawLineChart(CairoContext* cr_ptr, double x, double y, double width, double height,
                                      const std::vector<double>& values, const std::vector<std::string>& labels,
                                      const std::string& chartTitle) {
     if (values.size() < 2) return;
+    cairo_t* cr = reinterpret_cast<cairo_t*>(cr_ptr);
     
     // Find max/min for scaling
     double maxVal = *std::max_element(values.begin(), values.end());
@@ -1259,10 +1261,11 @@ void ReportingModule::drawLineChart(cairo_t* cr, double x, double y, double widt
     }
 }
 
-void ReportingModule::addChartsToPDF(cairo_t* cr, sql::ResultSet* res, const std::string& title,
+void ReportingModule::addChartsToPDF(CairoContext* cr_ptr, sql::ResultSet* res, const std::string& title,
                                       const std::vector<std::string>& headers, double& yPos,
                                       double pageWidth, double pageHeight) {
     if (!res) return;
+    cairo_t* cr = reinterpret_cast<cairo_t*>(cr_ptr);
     
     // Collect data for charts
     std::vector<double> chartValues;

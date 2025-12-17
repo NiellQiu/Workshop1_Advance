@@ -9,7 +9,15 @@
 
 // Forward declarations (Cairo types will be defined when Cairo is included)
 // Note: sql namespace is already defined by MySQL Connector headers included via Database.h
-struct cairo_t;
+// Use void* for cairo_t to avoid conflicts - will be cast in implementation when Cairo is available
+#ifdef CAIRO_AVAILABLE
+    // Cairo is available, include proper types
+    #include <cairo/cairo.h>
+    typedef cairo_t CairoContext;
+#else
+    // Cairo not available, use void pointer
+    typedef void CairoContext;
+#endif
 
 // Types of reports we can generate
 enum class ReportType {
@@ -88,15 +96,15 @@ public:
                      bool formatCurrency = false);
     
     // Helper functions for chart generation (always declared, implementation is conditional)
-    void drawPieChart(cairo_t* cr, double centerX, double centerY, double radius,
+    void drawPieChart(CairoContext* cr, double centerX, double centerY, double radius,
                       const std::vector<double>& values, const std::vector<std::string>& labels);
-    void drawBarChart(cairo_t* cr, double x, double y, double width, double height,
+    void drawBarChart(CairoContext* cr, double x, double y, double width, double height,
                       const std::vector<double>& values, const std::vector<std::string>& labels,
                       const std::string& chartTitle);
-    void drawLineChart(cairo_t* cr, double x, double y, double width, double height,
+    void drawLineChart(CairoContext* cr, double x, double y, double width, double height,
                        const std::vector<double>& values, const std::vector<std::string>& labels,
                        const std::string& chartTitle);
-    void addChartsToPDF(cairo_t* cr, sql::ResultSet* res, const std::string& title,
+    void addChartsToPDF(CairoContext* cr, sql::ResultSet* res, const std::string& title,
                         const std::vector<std::string>& headers, double& yPos,
                         double pageWidth, double pageHeight);
     
@@ -108,7 +116,7 @@ public:
     
     // Show report on screen
     void displayReport(const std::string& title, 
-                      std::unique_ptr<sql::ResultSet> resultSet);
+                      sql::ResultSet* resultSet);
     
     // Check if user can view reports
     bool hasReportPermission() const;
