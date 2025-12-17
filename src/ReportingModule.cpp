@@ -1530,7 +1530,7 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
                 groupSize++;
             }
         }
-        double verticalOffset = (groupSize % 2 == 0) ? 0 : 25.0;
+        double verticalOffset = (groupSize % 2 == 0) ? 0 : 30.0;
         double labelY = baseLabelY + verticalOffset;
         
         // Draw label text (centered horizontally, above)
