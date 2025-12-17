@@ -968,8 +968,46 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         cairo_set_source_rgb(cr, 1.0, 1.0, 1.0); // White text
         double xPos = 50 + cellPadding;
         for (size_t i = 0; i < headers.size(); ++i) {
+            std::string headerText = headers[i];
+            
+            // Truncate header if too long to fit cell
+            cairo_text_extents_t headerExtents;
+            cairo_text_extents(cr, headerText.c_str(), &headerExtents);
+            double maxHeaderWidth = cellWidth - (cellPadding * 2);
+            
+            if (headerExtents.width > maxHeaderWidth) {
+                // Find truncation point
+                int len = static_cast<int>(headerText.length());
+                int low = 0, high = len;
+                std::string truncated = headerText;
+                
+                while (low < high) {
+                    int mid = (low + high + 1) / 2;
+                    truncated = headerText.substr(0, mid);
+                    cairo_text_extents(cr, truncated.c_str(), &headerExtents);
+                    if (headerExtents.width <= maxHeaderWidth) {
+                        low = mid;
+                    } else {
+                        high = mid - 1;
+                    }
+                }
+                
+                if (low < len && low > 3) {
+                    headerText = headerText.substr(0, low - 3) + "...";
+                } else {
+                    headerText = headerText.substr(0, low);
+                }
+            }
+            
+            // Clip header to cell
+            cairo_save(cr);
+            cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, headerHeight);
+            cairo_clip(cr);
+            
             cairo_move_to(cr, xPos, yPos + 17);
-            cairo_show_text(cr, headers[i].c_str());
+            cairo_show_text(cr, headerText.c_str());
+            
+            cairo_restore(cr);
             xPos += cellWidth;
         }
         
@@ -1032,7 +1070,9 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                                       columnNameLower.find("total") != std::string::npos ||
                                       columnNameLower.find("avg") != std::string::npos ||
                                       columnNameLower.find("discount") != std::string::npos ||
-                                      columnNameLower.find("tax") != std::string::npos)) {
+                                      columnNameLower.find("tax") != std::string::npos ||
+                                      columnNameLower.find("value") != std::string::npos ||
+                                      columnNameLower.find("margin") != std::string::npos)) {
                     try {
                         // Always use getDouble to ensure decimal precision
                         double numValue = res->getDouble(i);
@@ -1052,14 +1092,49 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                     value = res->getString(i);
                 }
                 
-                // Truncate long values
-                if (value.length() > 20) {
-                    value = value.substr(0, 17) + "...";
+                // Calculate text width and truncate if necessary to fit cell
+                cairo_text_extents_t textExtents;
+                cairo_text_extents(cr, value.c_str(), &textExtents);
+                double maxWidth = cellWidth - (cellPadding * 2);
+                
+                // If text is too wide, truncate it intelligently
+                if (textExtents.width > maxWidth) {
+                    // Binary search for the right truncation point
+                    int len = static_cast<int>(value.length());
+                    int low = 0, high = len;
+                    std::string truncated = value;
+                    
+                    while (low < high) {
+                        int mid = (low + high + 1) / 2;
+                        truncated = value.substr(0, mid);
+                        cairo_text_extents(cr, truncated.c_str(), &textExtents);
+                        if (textExtents.width <= maxWidth) {
+                            low = mid;
+                        } else {
+                            high = mid - 1;
+                        }
+                    }
+                    
+                    if (low < len) {
+                        // Truncate and add ellipsis if there's room
+                        truncated = value.substr(0, low);
+                        if (low > 3) {
+                            truncated = truncated.substr(0, truncated.length() - 3) + "...";
+                        }
+                        value = truncated;
+                    }
                 }
+                
+                // Clip to cell boundaries
+                cairo_save(cr);
+                cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, rowHeight);
+                cairo_clip(cr);
                 
                 cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
                 cairo_move_to(cr, xPos, yPos + 14);
                 cairo_show_text(cr, value.c_str());
+                
+                cairo_restore(cr);
                 xPos += cellWidth;
             }
             
@@ -1147,24 +1222,62 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
         cairo_close_path(cr);
         cairo_stroke(cr);
         
-        // Draw label
+        // Draw label with better positioning
         double labelAngle = startAngle + sliceAngle / 2.0;
-        double labelX = centerX + (radius + 20) * cos(labelAngle);
-        double labelY = centerY + (radius + 20) * sin(labelAngle);
+        // Position labels further out for better readability
+        double labelDistance = radius + 35;
+        double labelX = centerX + labelDistance * cos(labelAngle);
+        double labelY = centerY + labelDistance * sin(labelAngle);
         
-        cairo_set_font_size(cr, 8);
+        cairo_set_font_size(cr, 9);
         cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
         cairo_text_extents_t extents;
-        std::string label = labels[i].length() > 15 ? labels[i].substr(0, 12) + "..." : labels[i];
+        
+        // Use full label, don't truncate - let Cairo handle it
+        std::string label = labels[i];
+        
+        // Calculate if label fits, if not wrap to multiple lines
+        cairo_text_extents(cr, label.c_str(), &extents);
+        double maxLabelWidth = 80.0; // Maximum width for label
+        
+        if (extents.width > maxLabelWidth) {
+            // Try to find a good break point (space or dash)
+            size_t breakPos = label.length();
+            for (size_t pos = static_cast<size_t>(label.length() * 0.7); pos < label.length(); ++pos) {
+                if (label[pos] == ' ' || label[pos] == '-' || label[pos] == '_') {
+                    breakPos = pos;
+                    break;
+                }
+            }
+            if (breakPos < label.length()) {
+                label = label.substr(0, breakPos);
+            } else {
+                // Force truncate if no break point found
+                int maxChars = static_cast<int>(maxLabelWidth / 5.0); // Approximate chars
+                label = label.substr(0, maxChars);
+            }
+        }
+        
+        // Draw label centered
         cairo_text_extents(cr, label.c_str(), &extents);
         cairo_move_to(cr, labelX - extents.width / 2, labelY);
         cairo_show_text(cr, label.c_str());
         
-        // Percentage
+        // Percentage below label
         double percent = (values[i] / total) * 100.0;
-        std::string percentStr = std::to_string(static_cast<int>(percent)) + "%";
+        std::string percentStr = std::to_string(static_cast<int>(percent * 10) / 10.0); // One decimal place
+        if (percentStr.find('.') != std::string::npos) {
+            // Remove trailing zeros
+            while (percentStr.back() == '0') {
+                percentStr.pop_back();
+            }
+            if (percentStr.back() == '.') {
+                percentStr.pop_back();
+            }
+        }
+        percentStr += "%";
         cairo_text_extents(cr, percentStr.c_str(), &extents);
-        cairo_move_to(cr, labelX - extents.width / 2, labelY + 12);
+        cairo_move_to(cr, labelX - extents.width / 2, labelY + 14);
         cairo_show_text(cr, percentStr.c_str());
         
         startAngle += sliceAngle;
