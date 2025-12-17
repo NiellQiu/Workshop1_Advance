@@ -82,6 +82,9 @@ namespace Utils {
     // Generate random string
     std::string generateRandomString(int length);
     
+    // Get user's Downloads folder path (works on Windows, Linux, Mac)
+    std::string getDownloadsFolder();
+    
     // Safe memory allocation (returns false if fails)
     template<typename T>
     bool safeAllocate(T*& ptr, size_t size) {

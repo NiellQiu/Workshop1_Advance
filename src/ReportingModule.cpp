@@ -667,9 +667,13 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::string& f
             return false;
         }
         
-        std::ofstream file(filename);
+        // Auto-save to Downloads folder
+        std::string downloadsPath = Utils::getDownloadsFolder();
+        std::string fullPath = downloadsPath + filename;
+        
+        std::ofstream file(fullPath);
         if (!file.is_open()) {
-            UI::printError("Cannot create file: " + filename);
+            UI::printError("Cannot create file: " + fullPath);
             return false;
         }
         
@@ -724,9 +728,13 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::vector<st
             return false;
         }
         
-        std::ofstream file(filename);
+        // Auto-save to Downloads folder
+        std::string downloadsPath = Utils::getDownloadsFolder();
+        std::string fullPath = downloadsPath + filename;
+        
+        std::ofstream file(fullPath);
         if (!file.is_open()) {
-            UI::printError("Cannot create file: " + filename);
+            UI::printError("Cannot create file: " + fullPath);
             return false;
         }
         
@@ -798,7 +806,7 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::vector<st
         
         file.close();
         
-        UI::printSuccess("Report exported to: " + filename);
+        UI::printSuccess("Report exported to: " + fullPath);
         return true;
         
     } catch (sql::SQLException& e) {
@@ -815,16 +823,20 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::vector<st
 
 bool ReportingModule::exportToText(const std::string& content, const std::string& filename) {
     try {
-        std::ofstream file(filename);
+        // Auto-save to Downloads folder
+        std::string downloadsPath = Utils::getDownloadsFolder();
+        std::string fullPath = downloadsPath + filename;
+        
+        std::ofstream file(fullPath);
         if (!file.is_open()) {
-            UI::printError("Cannot create file: " + filename);
+            UI::printError("Cannot create file: " + fullPath);
             return false;
         }
         
         file << content;
         file.close();
         
-        UI::printSuccess("Report exported to: " + filename);
+        UI::printSuccess("Report exported to: " + fullPath);
         return true;
         
     } catch (const std::exception& e) {
