@@ -548,6 +548,10 @@ std::vector<PeakTimeAnalysis> AIAnalytics::analyzePeakTimes() {
             return products;
         }
         
+        if (!result) {
+            return peakTimes;
+        }
+        
         while (result->next()) {
             PeakTimeAnalysis peak;
             peak.dayOfWeek = result->getString("day_of_week");
@@ -579,7 +583,7 @@ double AIAnalytics::calculateCustomerLTV(int customerId) {
         stmt->setInt(1, customerId);
         auto result = stmt->executeQuery();
         
-        if (result->next()) {
+        if (result && result->next()) {
             // Check for NULL values
             double totalSpent = result->isNull("total_spent") ? 0.0 : result->getDouble("total_spent");
             int purchaseCount = result->isNull("purchase_count") ? 0 : result->getInt("purchase_count");
@@ -614,7 +618,7 @@ double AIAnalytics::predictChurnRisk(int customerId) {
         stmt->setInt(1, customerId);
         auto result = stmt->executeQuery();
         
-        if (result->next()) {
+        if (result && result->next()) {
             // Handle NULL values (customer with no purchases)
             if (result->isNull("days_since_last_purchase") || result->isNull("purchase_count")) {
                 return 0.8; // High risk if no purchase history
@@ -756,7 +760,7 @@ double AIAnalytics::getBusinessHealthScore() {
         std::string query = "SELECT DATE_SUB(CURDATE(), INTERVAL 30 DAY) as start_date, CURDATE() as end_date";
         auto result = db->executeQuery(query);
         std::string startDate, endDate;
-        if (result->next()) {
+        if (result && result->next()) {
             startDate = result->getString("start_date");
             endDate = result->getString("end_date");
         } else {
