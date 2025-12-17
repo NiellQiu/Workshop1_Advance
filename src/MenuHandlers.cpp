@@ -599,45 +599,101 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 UI::printInfo("Enter 0 to cancel");
                 int productId = getIntInput("Enter Product ID to update: ", 0);
                 if (productId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
                 
-                // Show available categories
-                invManager.displayCategories();
-                std::cout << std::endl;
+                // Validate product exists
+                bool productExists = false;
+                for (const auto& prod : products) {
+                    if (prod.getProductId() == productId) {
+                        productExists = true;
+                        break;
+                    }
+                }
                 
-                std::string name = getInput("Product Name (or 0 to cancel): ");
-                if (name == "0") {
-                    std::cout << "Operation cancelled." << std::endl;
+                if (!productExists) {
+                    UI::printError("Product ID not found. Please enter a valid Product ID from the list above.");
                     Utils::pause();
                     break;
                 }
                 
-                std::string description = getInput("Description: ");
-                int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
-                if (categoryId == 0) {
-                    std::cout << "Operation cancelled." << std::endl;
-                    Utils::pause();
-                    break;
+                bool success = false;
+                while (!success) {
+                    // Show available categories
+                    invManager.displayCategories();
+                    std::cout << std::endl;
+                    
+                    std::string name = getInput("Product Name (or 0 to cancel): ");
+                    if (name == "0") {
+                        UI::printInfo("Operation cancelled.");
+                        Utils::pause();
+                        break;
+                    }
+                    
+                    // Validate name length
+                    if (name.empty() || name.length() > 200) {
+                        UI::printError("Product name must be 1-200 characters. Please try again.");
+                        continue;
+                    }
+                    
+                    std::string description = getInput("Description: ");
+                    
+                    int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
+                    if (categoryId == 0) {
+                        UI::printInfo("Operation cancelled.");
+                        Utils::pause();
+                        break;
+                    }
+                    
+                    // Validate category ID
+                    if (categoryId <= 0) {
+                        UI::printError("Invalid category ID. Please try again.");
+                        continue;
+                    }
+                    
+                    double price = getDoubleInput("Price: ");
+                    // Validate price
+                    if (price <= 0.0 || price > 999999.99) {
+                        UI::printError("Price must be between 0.01 and 999999.99. Please try again.");
+                        continue;
+                    }
+                    
+                    double cost = getDoubleInput("Cost: ");
+                    // Validate cost
+                    if (cost < 0.0 || cost > price) {
+                        UI::printError("Cost cannot be negative or greater than price. Please try again.");
+                        continue;
+                    }
+                    
+                    int reorderLevel = getIntInput("Reorder Level: ", 0);
+                    // Validate reorder level
+                    if (reorderLevel < 0) {
+                        UI::printError("Reorder level cannot be negative. Please try again.");
+                        continue;
+                    }
+                    
+                    // Supplier selection with common DIOR suppliers
+                    std::string supplier = selectSupplier();
+                    if (supplier == "0") {
+                        UI::printInfo("Operation cancelled.");
+                        Utils::pause();
+                        break;
+                    }
+                    
+                    // Attempt to update product - loop continues if it fails
+                    success = invManager.updateProduct(productId, name, description, categoryId,
+                                                      price, cost, reorderLevel, supplier);
+                    if (!success) {
+                        UI::printWarning("Please correct the errors above and try again.");
+                        std::cout << std::endl;
+                    }
                 }
                 
-                double price = getDoubleInput("Price: ");
-                double cost = getDoubleInput("Cost: ");
-                int reorderLevel = getIntInput("Reorder Level: ", 0);
-                
-                // Supplier selection with common DIOR suppliers
-                std::string supplier = selectSupplier();
-                if (supplier == "0") {
-                    std::cout << "Operation cancelled." << std::endl;
+                if (success) {
                     Utils::pause();
-                    break;
                 }
-                
-                invManager.updateProduct(productId, name, description, categoryId,
-                                        price, cost, reorderLevel, supplier);
-                Utils::pause();
                 break;
             }
             
@@ -932,9 +988,18 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                     
                     std::string remarks = getInput("Remarks [current: " + customer->remarks.substr(0, 30) + "...]: ");
                     if (remarks.empty()) remarks = customer->remarks;
+                    
+                    // Attempt to update customer - loop continues if it fails
+                    success = customerManager.updateCustomer(customerId, name, email, phone, remarks);
+                    if (!success) {
+                        UI::printWarning("Please correct the errors above and try again.");
+                        std::cout << std::endl;
+                    }
+                }
                 
-                customerManager.updateCustomer(customerId, name, email, phone, remarks);
-                Utils::pause();
+                if (success) {
+                    Utils::pause();
+                }
                 break;
             }
             
