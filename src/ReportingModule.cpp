@@ -1217,16 +1217,12 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                         std::string colNameLower = colName;
                         std::transform(colNameLower.begin(), colNameLower.end(), colNameLower.begin(), ::tolower);
                         
-                        // If it's a numeric type (DOUBLE, DECIMAL) or column name suggests numeric (revenue, avg_sale, etc.)
+                        // Focus on revenue and avg_sale columns specifically (as user mentioned these are the only ones with many zeros)
+                        // Also check numeric types (DOUBLE, DECIMAL)
                         if (colType == sql::DataType::DOUBLE || colType == sql::DataType::DECIMAL ||
-                            colNameLower.find("avg") != std::string::npos || 
-                            colNameLower.find("sale") != std::string::npos ||
                             colNameLower.find("revenue") != std::string::npos ||
-                            colNameLower.find("amount") != std::string::npos ||
-                            colNameLower.find("price") != std::string::npos ||
-                            colNameLower.find("cost") != std::string::npos ||
-                            colNameLower.find("value") != std::string::npos ||
-                            colNameLower.find("total") != std::string::npos) {
+                            (colNameLower.find("avg") != std::string::npos && colNameLower.find("sale") != std::string::npos) ||
+                            colNameLower == "avg_sale") {
                             // Try to parse as double and format
                             try {
                                 if (res->isNull(i)) {
