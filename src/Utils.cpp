@@ -611,12 +611,6 @@ std::string getDownloadsFolder() {
                 return downloadsPath;
             }
             
-            // Fallback: Try getenv (for older compilers)
-            const char* home = getenv("USERPROFILE");
-            if (home != nullptr) {
-                return std::string(home) + "\\Downloads\\";
-            }
-            
             // Last resort: Default to current directory
             return ".\\";
             

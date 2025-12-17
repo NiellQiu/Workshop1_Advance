@@ -863,12 +863,12 @@ void AIAnalytics::displayTrendAnalysis(const TrendAnalysis& analysis) {
     // AI-style explanation of what the growth means
     std::cout << "\n";
     if (analysis.growthRate > 5.0) {
-        UI::printSectionHeader("📈 AI INSIGHT: STRONG GROWTH DETECTED", UI::ICON_TREND_UP);
+        UI::printSectionHeader("📈 AI INSIGHT: STRONG GROWTH DETECTED", UI::ICON_CHART);
         UI::printCentered("Revenue is increasing strongly over this analysis window.", UI::COLOR_BRIGHT_GREEN);
         UI::printCentered("This often indicates successful campaigns, strong demand, or effective pricing.", UI::COLOR_BRIGHT_WHITE);
         UI::printCentered("AI Recommendation: Ensure inventory can support this growth and maintain current strategy.", UI::COLOR_BRIGHT_CYAN);
     } else if (analysis.growthRate > 0.5) {
-        UI::printSectionHeader("📈 AI INSIGHT: MODERATE GROWTH", UI::ICON_TREND_UP);
+        UI::printSectionHeader("📈 AI INSIGHT: MODERATE GROWTH", UI::ICON_CHART);
         UI::printCentered("Revenue is trending upward at a healthy but moderate rate.", UI::COLOR_BRIGHT_GREEN);
         UI::printCentered("Performance appears stable with gradual improvement.", UI::COLOR_BRIGHT_WHITE);
         UI::printCentered("AI Recommendation: Monitor regularly and look for opportunities to accelerate growth.", UI::COLOR_BRIGHT_CYAN);
