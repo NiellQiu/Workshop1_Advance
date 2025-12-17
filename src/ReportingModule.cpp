@@ -1563,7 +1563,8 @@ void ReportingModule::addChartsToPDF(CairoContext* cr_ptr, sql::ResultSet* res, 
     
     if (isPieChart) {
         double centerX = chartX + chartWidth / 2;
-        double centerY = yPos + chartHeight / 2 + 20; // Move down to make room for title
+        // Move chart down more to make room for title (title is now at radius + 60 above center)
+        double centerY = yPos + chartHeight / 2 + 40; // More space for title
         double radius = std::min(chartWidth, chartHeight) / 3.5; // Slightly smaller to fit title
         drawPieChart(cr_ptr, centerX, centerY, radius, chartValues, chartLabels, chartTitleText);
     } else if (isBarChart) {
