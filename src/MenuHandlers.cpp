@@ -1757,17 +1757,6 @@ int MenuHandlers::getExportChoice() {
     return getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 3);
 }
 
-int MenuHandlers::getExportChoice() {
-    std::cout << "\n";
-    UI::printSectionTitle("=== Export Report ===");
-    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Export to CSV (Excel)" << UI::COLOR_RESET << std::endl;
-    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Export to Text (Notepad)" << UI::COLOR_RESET << std::endl;
-    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. No Export" << UI::COLOR_RESET << std::endl;
-    UI::printLine('=', 60);
-    std::cout << std::endl;
-    return getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 3);
-}
-
 double MenuHandlers::getDoubleInput(const std::string& prompt, double min, double max) {
     std::string input;
     double result;
