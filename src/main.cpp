@@ -292,11 +292,33 @@ int main() {
                             // Quick customer lookup for Sales Associates
                             Utils::clearScreen();
                             UI::printHeader("CHECK CUSTOMER INFO", 60);
-                            std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Enter customer name, phone, or email: " << UI::COLOR_RESET;
+                            
+                            // Display all customers first for reference
+                            UI::printSectionTitle("=== All Customers ===");
+                            auto allCustomers = customerManager.getAllCustomers();
+                            customerManager.displayCustomers(allCustomers);
+                            std::cout << "\n";
+                            
+                            UI::printSectionTitle("=== Search Customer ===");
+                            UI::printInfo("Search by name, phone, or email");
+                            UI::printInfo("Enter search term to filter the list above, or press Enter to see all");
+                            std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Enter customer name, phone, or email (or press Enter for all): " << UI::COLOR_RESET;
                             std::string searchTerm;
                             std::getline(std::cin, searchTerm);
-                            auto customers = customerManager.searchCustomers(searchTerm);
-                            customerManager.displayCustomers(customers);
+                            
+                            if (searchTerm.empty()) {
+                                // Show all customers if no search term
+                                UI::printInfo("Showing all customers:");
+                                customerManager.displayCustomers(allCustomers);
+                            } else {
+                                auto customers = customerManager.searchCustomers(searchTerm);
+                                if (customers.empty()) {
+                                    UI::printWarning("No customers found matching: " + searchTerm);
+                                } else {
+                                    UI::printSuccess("Found " + std::to_string(customers.size()) + " customer(s) matching: " + searchTerm);
+                                    customerManager.displayCustomers(customers);
+                                }
+                            }
                             Utils::pause();
                             authManager.updateLastActivity();
                         } else if (role == UserRole::STORE_MANAGER) {

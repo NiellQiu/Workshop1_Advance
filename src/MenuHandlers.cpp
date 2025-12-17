@@ -139,22 +139,29 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
             }
             
             case 2: {
+                // Display all users first for reference
+                UI::printSectionTitle("=== All Users ===");
+                auto allUsers = userManager.getAllUsers();
+                userManager.displayUsers(allUsers);
+                std::cout << "\n";
+                
                 UI::printSectionTitle("=== Search Users ===");
                 UI::printInfo("Search by username, email, or full name");
-                std::string searchTerm = getInput("Search term: ");
+                UI::printInfo("Enter search term to filter the list above, or press Enter to see all");
+                std::string searchTerm = getInput("Search term (or press Enter for all): ");
                 
                 if (searchTerm.empty()) {
-                    UI::printWarning("Search term cannot be empty.");
-                    Utils::pause();
-                    break;
-                }
-                
-                auto users = userManager.searchUsers(searchTerm);
-                if (users.empty()) {
-                    UI::printWarning("No users found matching: " + searchTerm);
+                    // Show all users if no search term
+                    UI::printInfo("Showing all users:");
+                    userManager.displayUsers(allUsers);
                 } else {
-                    UI::printSuccess("Found " + std::to_string(users.size()) + " user(s) matching: " + searchTerm);
-                    userManager.displayUsers(users);
+                    auto users = userManager.searchUsers(searchTerm);
+                    if (users.empty()) {
+                        UI::printWarning("No users found matching: " + searchTerm);
+                    } else {
+                        UI::printSuccess("Found " + std::to_string(users.size()) + " user(s) matching: " + searchTerm);
+                        userManager.displayUsers(users);
+                    }
                 }
                 Utils::pause();
                 break;
@@ -698,9 +705,30 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
             }
             
             case 4: {
-                std::string searchTerm = getInput("Search (name or barcode): ");
-                auto products = invManager.searchProducts(searchTerm);
-                invManager.displayProducts(products);
+                // Display all products first for reference
+                UI::printSectionTitle("=== All Products ===");
+                auto allProducts = invManager.getAllProducts();
+                invManager.displayProducts(allProducts);
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== Search Products ===");
+                UI::printInfo("Search by name or barcode");
+                UI::printInfo("Enter search term to filter the list above, or press Enter to see all");
+                std::string searchTerm = getInput("Search (name or barcode, or press Enter for all): ");
+                
+                if (searchTerm.empty()) {
+                    // Show all products if no search term
+                    UI::printInfo("Showing all products:");
+                    invManager.displayProducts(allProducts);
+                } else {
+                    auto products = invManager.searchProducts(searchTerm);
+                    if (products.empty()) {
+                        UI::printWarning("No products found matching: " + searchTerm);
+                    } else {
+                        UI::printSuccess("Found " + std::to_string(products.size()) + " product(s) matching: " + searchTerm);
+                        invManager.displayProducts(products);
+                    }
+                }
                 Utils::pause();
                 break;
             }
@@ -860,9 +888,30 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
             }
             
             case 2: {
-                std::string searchTerm = getInput("Search (name/email/phone): ");
-                auto customers = customerManager.searchCustomers(searchTerm);
-                customerManager.displayCustomers(customers);
+                // Display all customers first for reference
+                UI::printSectionTitle("=== All Customers ===");
+                auto allCustomers = customerManager.getAllCustomers();
+                customerManager.displayCustomers(allCustomers);
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== Search Customer ===");
+                UI::printInfo("Search by name, email, or phone");
+                UI::printInfo("Enter search term to filter the list above, or press Enter to see all");
+                std::string searchTerm = getInput("Search (name/email/phone, or press Enter for all): ");
+                
+                if (searchTerm.empty()) {
+                    // Show all customers if no search term
+                    UI::printInfo("Showing all customers:");
+                    customerManager.displayCustomers(allCustomers);
+                } else {
+                    auto customers = customerManager.searchCustomers(searchTerm);
+                    if (customers.empty()) {
+                        UI::printWarning("No customers found matching: " + searchTerm);
+                    } else {
+                        UI::printSuccess("Found " + std::to_string(customers.size()) + " customer(s) matching: " + searchTerm);
+                        customerManager.displayCustomers(customers);
+                    }
+                }
                 Utils::pause();
                 break;
             }
