@@ -16,11 +16,13 @@
     #include <windows.h>
     #include <conio.h>
     #include <stdlib.h>
+    #include <io.h>  // For _access
 #else
     #include <termios.h>
     #include <unistd.h>
     #include <pwd.h>
     #include <sys/types.h>
+    #include <sys/stat.h>  // For stat
     #include <cstdlib>
 #endif
 
@@ -637,6 +639,90 @@ std::string getDownloadsFolder() {
         #else
             return "./";
         #endif
+    }
+}
+
+std::string getUniqueFilename(const std::string& filepath) {
+    try {
+        // Check if file exists
+        #ifdef _WIN32
+            if (_access(filepath.c_str(), 0) != 0) {
+                // File doesn't exist, return original
+                return filepath;
+            }
+        #else
+            struct stat buffer;
+            if (stat(filepath.c_str(), &buffer) != 0) {
+                // File doesn't exist, return original
+                return filepath;
+            }
+        #endif
+        
+        // File exists, need to generate unique name
+        // Split filename into name and extension
+        size_t lastDot = filepath.find_last_of('.');
+        size_t lastSlash = filepath.find_last_of("/\\");
+        
+        std::string directory;
+        std::string name;
+        std::string extension;
+        
+        if (lastSlash != std::string::npos) {
+            directory = filepath.substr(0, lastSlash + 1);
+            std::string fullName = filepath.substr(lastSlash + 1);
+            
+            if (lastDot != std::string::npos && lastDot > lastSlash) {
+                name = fullName.substr(0, lastDot - lastSlash - 1);
+                extension = fullName.substr(lastDot - lastSlash - 1);
+            } else {
+                name = fullName;
+                extension = "";
+            }
+        } else {
+            directory = "";
+            if (lastDot != std::string::npos) {
+                name = filepath.substr(0, lastDot);
+                extension = filepath.substr(lastDot);
+            } else {
+                name = filepath;
+                extension = "";
+            }
+        }
+        
+        // Try (2), (3), (4), ... until we find a unique filename
+        int counter = 2;
+        std::string newPath;
+        
+        while (counter < 1000) {  // Safety limit
+            std::ostringstream oss;
+            oss << directory << name << "(" << counter << ")" << extension;
+            newPath = oss.str();
+            
+            #ifdef _WIN32
+                if (_access(newPath.c_str(), 0) != 0) {
+                    // File doesn't exist, this is unique
+                    return newPath;
+                }
+            #else
+                struct stat buffer;
+                if (stat(newPath.c_str(), &buffer) != 0) {
+                    // File doesn't exist, this is unique
+                    return newPath;
+                }
+            #endif
+            
+            counter++;
+        }
+        
+        // If we reach here, couldn't find unique name (very unlikely)
+        // Return original with timestamp appended
+        std::ostringstream oss;
+        oss << directory << name << "_" << std::time(nullptr) << extension;
+        return oss.str();
+        
+    } catch (...) {
+        // On error, return original filename
+        return filepath;
     }
 }
 
