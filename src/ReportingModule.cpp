@@ -1867,8 +1867,7 @@ void ReportingModule::displayReport(const std::string& title,
                 
                 // Check if column is numeric (DECIMAL, DOUBLE, FLOAT)
                 if (colType == sql::DataType::DECIMAL || 
-                    colType == sql::DataType::DOUBLE || 
-                    colType == sql::DataType::REAL) {
+                    colType == sql::DataType::DOUBLE) {
                     // Format numbers to 2 decimal places
                     double value = resultSet->getDouble(i);
                     std::cout << std::left << std::setw(20) << value;
