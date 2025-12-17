@@ -59,7 +59,7 @@ static int getCharNonBlocking() {
 
 // Option C: Stable timeout-aware input with true idle detection
 // Uses polling to check timeout while preserving UI formatting
-static std::string getInputWithTimeout(const std::string& prompt, int timeoutSeconds) {
+static std::string getInputWithTimeout(const std::string& prompt, int timeoutSeconds, AuthManager* authManager) {
     std::time_t startTime = std::time(nullptr);
     std::time_t lastActivityTime = std::time(nullptr);
     
@@ -81,10 +81,10 @@ static std::string getInputWithTimeout(const std::string& prompt, int timeoutSec
         std::time_t currentTime = std::time(nullptr);
         if (currentTime - lastActivityTime >= timeoutSeconds) {
             // Timeout expired - logout user
-            if (MenuHandlers::globalAuthManager && MenuHandlers::globalAuthManager->isLoggedIn()) {
+            if (authManager && authManager->isLoggedIn()) {
                 std::cout << "\n\n";
                 UI::printWarning("Session expired due to inactivity. Please login again.");
-                MenuHandlers::globalAuthManager->logout();
+                authManager->logout();
                 return "__TIMEOUT__";  // Special return value to indicate timeout
             }
         }
@@ -102,8 +102,8 @@ static std::string getInputWithTimeout(const std::string& prompt, int timeoutSec
     std::getline(std::cin, input);
     
     // Update activity time on successful input
-    if (MenuHandlers::globalAuthManager && MenuHandlers::globalAuthManager->isLoggedIn()) {
-        MenuHandlers::globalAuthManager->updateLastActivity();
+    if (authManager && authManager->isLoggedIn()) {
+        authManager->updateLastActivity();
     }
     
     return input;
@@ -1507,7 +1507,7 @@ std::string MenuHandlers::getInput(const std::string& prompt) {
         // This provides true idle detection while preserving UI formatting
         std::string input;
         if (globalAuthManager && globalAuthManager->isLoggedIn()) {
-            input = getInputWithTimeout(formattedPrompt, timeoutSeconds);
+            input = getInputWithTimeout(formattedPrompt, timeoutSeconds, globalAuthManager);
             if (input == "__TIMEOUT__") {
                 return "";  // Timeout occurred, return empty to trigger logout
             }
@@ -1544,7 +1544,7 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
             
             // Use timeout-aware input if auth manager is set and user is logged in
             if (globalAuthManager && globalAuthManager->isLoggedIn()) {
-                input = getInputWithTimeout(formattedPrompt, timeoutSeconds);
+                input = getInputWithTimeout(formattedPrompt, timeoutSeconds, globalAuthManager);
                 if (input == "__TIMEOUT__") {
                     return -999;  // Timeout occurred, return special value
                 }
@@ -1632,7 +1632,7 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
             
             // Use timeout-aware input if auth manager is set and user is logged in
             if (globalAuthManager && globalAuthManager->isLoggedIn()) {
-                input = getInputWithTimeout(formattedPrompt, timeoutSeconds);
+                input = getInputWithTimeout(formattedPrompt, timeoutSeconds, globalAuthManager);
                 if (input == "__TIMEOUT__") {
                     return -999;  // Timeout occurred, return special value
                 }
