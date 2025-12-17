@@ -85,6 +85,10 @@ namespace Utils {
     // Get user's Downloads folder path (works on Windows, Linux, Mac)
     std::string getDownloadsFolder();
     
+    // Generate unique filename by appending (2), (3), etc. if file exists
+    // Example: "report.csv" -> "report(2).csv" -> "report(3).csv"
+    std::string getUniqueFilename(const std::string& filepath);
+    
     // Safe memory allocation (returns false if fails)
     template<typename T>
     bool safeAllocate(T*& ptr, size_t size) {

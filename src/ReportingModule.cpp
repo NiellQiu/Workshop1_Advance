@@ -732,6 +732,9 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::vector<st
         std::string downloadsPath = Utils::getDownloadsFolder();
         std::string fullPath = downloadsPath + filename;
         
+        // Generate unique filename if file already exists
+        fullPath = Utils::getUniqueFilename(fullPath);
+        
         std::ofstream file(fullPath);
         if (!file.is_open()) {
             UI::printError("Cannot create file: " + fullPath);
@@ -826,6 +829,9 @@ bool ReportingModule::exportToText(const std::string& content, const std::string
         // Auto-save to Downloads folder
         std::string downloadsPath = Utils::getDownloadsFolder();
         std::string fullPath = downloadsPath + filename;
+        
+        // Generate unique filename if file already exists
+        fullPath = Utils::getUniqueFilename(fullPath);
         
         std::ofstream file(fullPath);
         if (!file.is_open()) {
