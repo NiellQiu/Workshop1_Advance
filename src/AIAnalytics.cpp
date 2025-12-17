@@ -545,10 +545,6 @@ std::vector<PeakTimeAnalysis> AIAnalytics::analyzePeakTimes() {
         auto result = db->executeQuery(query);
         
         if (!result) {
-            return products;
-        }
-        
-        if (!result) {
             return peakTimes;
         }
         
@@ -660,7 +656,7 @@ std::map<std::string, double> AIAnalytics::forecastRevenue(int days) {
         
         auto result = db->executeQuery(query);
         if (!result) {
-            return patterns;
+            return forecast;
         }
         
         std::vector<double> dailyRevenues;
@@ -736,7 +732,7 @@ std::map<std::string, double> AIAnalytics::identifySeasonalPatterns() {
         auto result = db->executeQuery(query);
         
         if (!result) {
-            return products;
+            return patterns;
         }
         
         while (result->next()) {
