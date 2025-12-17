@@ -9,15 +9,8 @@
 
 // Forward declarations (Cairo types will be defined when Cairo is included)
 // Note: sql namespace is already defined by MySQL Connector headers included via Database.h
-// Use void* for cairo_t to avoid conflicts - will be cast in implementation when Cairo is available
-#ifdef CAIRO_AVAILABLE
-    // Cairo is available, include proper types
-    #include <cairo/cairo.h>
-    typedef cairo_t CairoContext;
-#else
-    // Cairo not available, use void pointer
-    typedef void CairoContext;
-#endif
+// Use opaque pointer type to avoid cairo_t redefinition conflicts
+typedef void* CairoContext;
 
 // Types of reports we can generate
 enum class ReportType {
