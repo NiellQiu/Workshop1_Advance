@@ -1815,3 +1815,69 @@ void MenuHandlers::printSectionTitle(const std::string& title) {
     std::cout << "\n" << leftPad << UI::COLOR_BRIGHT_YELLOW << UI::COLOR_BOLD
               << "=== " << title << " ===" << UI::COLOR_RESET << std::endl;
 }
+
+void MenuHandlers::handleChangePassword(UserManager& userManager, User* currentUser) {
+    try {
+        if (!currentUser) {
+            UI::printError("No user logged in");
+            Utils::pause();
+            return;
+        }
+        
+        Utils::clearScreen();
+        UI::printHeader("CHANGE PASSWORD", 60);
+        UI::printSectionTitle("=== Change My Password ===");
+        UI::printInfo("Enter 0 at any prompt to cancel");
+        
+        std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Current Password: " << UI::COLOR_RESET;
+        std::string oldPassword = Utils::getPasswordInput();
+        std::cout << std::endl;
+        
+        if (oldPassword == "0") {
+            UI::printInfo("Operation cancelled.");
+            Utils::pause();
+            return;
+        }
+        
+        std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "New Password: " << UI::COLOR_RESET;
+        std::string newPassword = Utils::getPasswordInput();
+        std::cout << std::endl;
+        
+        if (newPassword == "0") {
+            UI::printInfo("Operation cancelled.");
+            Utils::pause();
+            return;
+        }
+        
+        std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Confirm New Password: " << UI::COLOR_RESET;
+        std::string confirmPassword = Utils::getPasswordInput();
+        std::cout << std::endl;
+        
+        if (confirmPassword == "0") {
+            UI::printInfo("Operation cancelled.");
+            Utils::pause();
+            return;
+        }
+        
+        if (newPassword != confirmPassword) {
+            UI::printError("New passwords do not match. Please try again.");
+            Utils::pause();
+            return;
+        }
+        
+        if (userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword)) {
+            UI::printSuccess("Password changed successfully!");
+        } else {
+            UI::printError("Failed to change password. Please check your current password and try again.");
+        }
+        
+        Utils::pause();
+        
+    } catch (const std::exception& e) {
+        std::cerr << "Error changing password: " << e.what() << std::endl;
+        Utils::pause();
+    } catch (...) {
+        std::cerr << "Unknown error changing password" << std::endl;
+        Utils::pause();
+    }
+}
