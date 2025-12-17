@@ -230,6 +230,12 @@ int main() {
                 
                 int choice = MenuHandlers::getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, maxChoice);
                 
+                // Check if logout occurred due to timeout
+                if (choice == -999 || !authManager.isLoggedIn()) {
+                    persistentSalesModule.reset();
+                    continue;
+                }
+                
                 // Update activity time on every menu interaction
                 authManager.updateLastActivity();
                 

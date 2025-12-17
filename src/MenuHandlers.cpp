@@ -3,10 +3,22 @@
 #include "AIAnalytics.h"
 #include "Utils.h"
 #include "Database.h"
+#include "Config.h"
 #include <iostream>
 #include <iomanip>
 #include <sstream>
 #include <limits>
+#include <ctime>
+
+#ifdef _WIN32
+    #include <conio.h>
+    #include <windows.h>
+#else
+    #include <sys/select.h>
+    #include <termios.h>
+    #include <unistd.h>
+    #include <fcntl.h>
+#endif
 
 void MenuHandlers::handleUserManagement(UserManager& userManager) {
     try {
@@ -1380,22 +1392,51 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
 }
 
 std::string MenuHandlers::getInput(const std::string& prompt) {
-    std::string input;
     try {
-        // Check if prompt already has escape codes (pre-formatted)
+        // Get timeout from config
+        Config* config = Config::getInstance();
+        int timeoutSeconds = config ? config->SESSION_TIMEOUT_SECONDS : 120;
+        
+        // Format prompt
+        std::string formattedPrompt;
         if (prompt.find("\033[") == std::string::npos) {
-            // Add left padding and color for non-formatted prompts
-            std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
+            formattedPrompt = std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_YELLOW + prompt + UI::COLOR_RESET;
         } else {
-            // Use prompt as-is if already formatted
-            std::cout << prompt;
+            formattedPrompt = prompt;
         }
+        
         // Clear any remaining input
         if (std::cin.peek() == '\n') {
             std::cin.ignore();
         }
-        std::getline(std::cin, input);
-        return Utils::trim(input);
+        
+        // Use timeout-aware input if auth manager is set
+        if (globalAuthManager && globalAuthManager->isLoggedIn()) {
+            // Update activity before starting input
+            globalAuthManager->updateLastActivity();
+            
+            std::string input = getInputWithTimeout(formattedPrompt, timeoutSeconds);
+            
+            if (input == "__TIMEOUT__") {
+                // Timeout occurred - check and handle
+                if (globalAuthManager->checkSessionTimeout()) {
+                    // User was logged out
+                    return ""; // Return empty to signal logout
+                }
+                // Shouldn't reach here, but just in case
+                return "";
+            }
+            
+            // Update activity after successful input
+            globalAuthManager->updateLastActivity();
+            return Utils::trim(input);
+        } else {
+            // Fallback to normal input if no auth manager
+            std::string input;
+            std::cout << formattedPrompt;
+            std::getline(std::cin, input);
+            return Utils::trim(input);
+        }
     } catch (...) {
         std::cin.clear();
         return "";
@@ -1406,15 +1447,18 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
     std::string input;
     int result;
     
+    // Get timeout from config
+    Config* config = Config::getInstance();
+    int timeoutSeconds = config ? config->SESSION_TIMEOUT_SECONDS : 120;
+    
     while (true) {
         try {
-            // Check if prompt already has escape codes (pre-formatted)
+            // Format prompt
+            std::string formattedPrompt;
             if (prompt.find("\033[") == std::string::npos) {
-                // Add left padding and color for non-formatted prompts
-                std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
+                formattedPrompt = std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_YELLOW + prompt + UI::COLOR_RESET;
             } else {
-                // Use prompt as-is if already formatted
-                std::cout << prompt;
+                formattedPrompt = prompt;
             }
             
             // Clear input buffer first
@@ -1422,7 +1466,25 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
                 std::cin.ignore();
             }
             
-            std::getline(std::cin, input);
+            // Use timeout-aware input if auth manager is set
+            if (globalAuthManager && globalAuthManager->isLoggedIn()) {
+                globalAuthManager->updateLastActivity();
+                input = getInputWithTimeout(formattedPrompt, timeoutSeconds);
+                
+                if (input == "__TIMEOUT__") {
+                    if (globalAuthManager->checkSessionTimeout()) {
+                        return -999; // Special value to signal logout
+                    }
+                    return -999;
+                }
+                
+                globalAuthManager->updateLastActivity();
+            } else {
+                // Fallback to normal input
+                std::cout << formattedPrompt;
+                std::getline(std::cin, input);
+            }
+            
             input = Utils::trim(input);
             
             if (input.empty()) {
@@ -1485,15 +1547,18 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
     std::string input;
     double result;
     
+    // Get timeout from config
+    Config* config = Config::getInstance();
+    int timeoutSeconds = config ? config->SESSION_TIMEOUT_SECONDS : 120;
+    
     while (true) {
         try {
-            // Check if prompt already has escape codes (pre-formatted)
+            // Format prompt
+            std::string formattedPrompt;
             if (prompt.find("\033[") == std::string::npos) {
-                // Add left padding and color for non-formatted prompts
-                std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
+                formattedPrompt = std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_YELLOW + prompt + UI::COLOR_RESET;
             } else {
-                // Use prompt as-is if already formatted
-                std::cout << prompt;
+                formattedPrompt = prompt;
             }
             
             // Clear input buffer first
@@ -1501,7 +1566,25 @@ double MenuHandlers::getDoubleInput(const std::string& prompt, double min, doubl
                 std::cin.ignore();
             }
             
-            std::getline(std::cin, input);
+            // Use timeout-aware input if auth manager is set
+            if (globalAuthManager && globalAuthManager->isLoggedIn()) {
+                globalAuthManager->updateLastActivity();
+                input = getInputWithTimeout(formattedPrompt, timeoutSeconds);
+                
+                if (input == "__TIMEOUT__") {
+                    if (globalAuthManager->checkSessionTimeout()) {
+                        return -999.0; // Special value to signal logout
+                    }
+                    return -999.0;
+                }
+                
+                globalAuthManager->updateLastActivity();
+            } else {
+                // Fallback to normal input
+                std::cout << formattedPrompt;
+                std::getline(std::cin, input);
+            }
+            
             input = Utils::trim(input);
             
             if (input.empty()) {
