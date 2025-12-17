@@ -98,7 +98,6 @@ int main() {
             try {
                 if (!authManager.isLoggedIn()) {
                     displayMainMenu();
-                    
                     int choice = MenuHandlers::getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 2);
                     
                     if (choice == 1) {

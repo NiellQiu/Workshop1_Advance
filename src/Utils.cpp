@@ -773,7 +773,7 @@ void printMenuBox(const std::string& title, const std::vector<std::string>& opti
     }
     
     printDoubleLine(MENU_WIDTH);
-    std::cout << "\n";  // Add spacing for the prompt
+    std::cout << std::endl;  // Ensure newline for prompt to appear on next line
 }
 
 void printSuccess(const std::string& message) {
