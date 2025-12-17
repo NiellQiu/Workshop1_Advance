@@ -1267,7 +1267,7 @@ void ReportingModule::addChartsToPDF(CairoContext* cr_ptr, sql::ResultSet* res, 
                                       const std::vector<std::string>& headers, double& yPos,
                                       double pageWidth, double pageHeight) {
     if (!res) return;
-    cairo_t* cr = reinterpret_cast<cairo_t*>(cr_ptr);
+    // Note: cr_ptr is already CairoContext*, chart functions will cast internally
     
     // Collect data for charts
     std::vector<double> chartValues;
@@ -1347,6 +1347,7 @@ void ReportingModule::addChartsToPDF(CairoContext* cr_ptr, sql::ResultSet* res, 
     
     // Check if we need a new page
     double chartHeight = 250.0;
+    cairo_t* cr = reinterpret_cast<cairo_t*>(cr_ptr);
     if (yPos + chartHeight > pageHeight - 50) {
         cairo_show_page(cr);
         yPos = 50;
@@ -1360,11 +1361,11 @@ void ReportingModule::addChartsToPDF(CairoContext* cr_ptr, sql::ResultSet* res, 
         double centerX = chartX + chartWidth / 2;
         double centerY = yPos + chartHeight / 2;
         double radius = std::min(chartWidth, chartHeight) / 3;
-        drawPieChart(cr, centerX, centerY, radius, chartValues, chartLabels);
+        drawPieChart(cr_ptr, centerX, centerY, radius, chartValues, chartLabels);
     } else if (isBarChart) {
-        drawBarChart(cr, chartX, yPos, chartWidth, chartHeight, chartValues, chartLabels, title + " - Chart");
+        drawBarChart(cr_ptr, chartX, yPos, chartWidth, chartHeight, chartValues, chartLabels, title + " - Chart");
     } else if (isLineChart) {
-        drawLineChart(cr, chartX, yPos, chartWidth, chartHeight, chartValues, chartLabels, title + " - Trend");
+        drawLineChart(cr_ptr, chartX, yPos, chartWidth, chartHeight, chartValues, chartLabels, title + " - Trend");
     }
     
     yPos += chartHeight + 20;
