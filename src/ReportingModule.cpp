@@ -904,6 +904,7 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         }
         
         cairo_t* cr = cairo_create(surface);
+        CairoContext* cr_context = reinterpret_cast<CairoContext*>(cr);
         
         // Set up fonts and colors
         cairo_select_font_face(cr, "Arial", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
@@ -1044,11 +1045,11 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         yPos += 30.0; // Space before charts
         auto chartRes = db->executeQuery(query);
         if (chartRes) {
-            addChartsToPDF(cr, chartRes.get(), title, headers, yPos, pageWidth, pageHeight);
+            addChartsToPDF(cr_context, chartRes.get(), title, headers, yPos, pageWidth, pageHeight);
         }
         
         // Cleanup
-        cairo_destroy(reinterpret_cast<cairo_t*>(cr));
+        cairo_destroy(cr);
         cairo_surface_destroy(surface);
         
         UI::printSuccess("PDF report exported to: " + fullPath);
