@@ -1791,6 +1791,12 @@ void ReportingModule::addChartsToPDF(CairoContext* cr_ptr, sql::ResultSet* res, 
             double value = res->getDouble(valueColumn);
             std::string label = res->getString(labelColumn);
             
+            // Skip 0% values - they clutter the pie chart and cause overlapping labels
+            // The table above already shows all data including 0% values
+            if (value <= 0.0) {
+                continue;
+            }
+            
             // Truncate label for display
             if (label.length() > 20) {
                 label = label.substr(0, 17) + "...";
