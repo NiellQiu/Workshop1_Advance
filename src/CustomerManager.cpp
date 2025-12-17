@@ -107,11 +107,23 @@ std::string CustomerManager::generateAutoRemark(const Customer& customer) {
 
 void CustomerManager::logActivity(const std::string& activityType, const std::string& description) {
     try {
+        if (!currentUser) {
+            return;  // Cannot log activity without current user
+        }
+        
+        if (!db || !db->isConnected()) {
+            return;  // Cannot log if database not connected
+        }
+        
         std::string query = 
             "INSERT INTO activity_logs (user_id, activity_type, description) "
             "VALUES (?, ?, ?)";
         
         auto stmt = db->prepareStatement(query);
+        if (!stmt) {
+            return;  // Failed to prepare statement
+        }
+        
         stmt->setInt(1, currentUser->getUserId());
         stmt->setString(2, activityType);
         stmt->setString(3, description);
@@ -119,6 +131,8 @@ void CustomerManager::logActivity(const std::string& activityType, const std::st
         
     } catch (sql::SQLException& e) {
         std::cerr << "Error logging activity: " << e.what() << std::endl;
+    } catch (...) {
+        // Silently fail - logging shouldn't break operations
     }
 }
 

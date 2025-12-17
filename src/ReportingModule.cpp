@@ -698,7 +698,7 @@ bool ReportingModule::exportToCSV(const std::string& query, const std::string& f
         
         file.close();
         
-        UI::printSuccess("Report exported to: " + filename);
+        UI::printSuccess("Report exported to: " + fullPath);
         return true;
         
     } catch (sql::SQLException& e) {
