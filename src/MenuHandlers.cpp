@@ -1845,12 +1845,12 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                 
                 Utils::clearScreen();
                 UI::printSectionTitle("=== Sales Analytics ===");
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Sales Trend Analysis" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Predict Next Period Sales" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Customer Segment Analysis" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Top Products" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Underperforming Products" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_CHART << " Sales Trend Analysis" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_AI << " Predict Next Period Sales" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_CUSTOMER << " Customer Segment Analysis" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_PACKAGE << " Top Products" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_ALERTS << " Underperforming Products" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back" << UI::COLOR_RESET << std::endl;
                 
                 int analyticsChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 5);
                 
