@@ -400,6 +400,7 @@ void clearScreen() {
 void pause() {
     std::cout << "\n";
     UI::printCentered("Press Enter to continue...", UI::COLOR_BRIGHT_GREEN);
+    std::cout.flush();  // Ensure message is displayed immediately
     // Clear any remaining input first
     if (std::cin.peek() == '\n') {
         std::cin.ignore();
