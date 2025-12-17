@@ -49,6 +49,9 @@ public:
     // Get users filtered by role
     std::vector<std::unique_ptr<User>> getUsersByRole(UserRole role);
     
+    // Search users by username, email, or full name
+    std::vector<std::unique_ptr<User>> searchUsers(const std::string& searchTerm);
+    
     // User changes their own password (requires old password)
     bool changePassword(int userId, const std::string& oldPassword, 
                        const std::string& newPassword);

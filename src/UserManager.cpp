@@ -520,6 +520,56 @@ std::vector<std::unique_ptr<User>> UserManager::getAllUsers() {
     return users;
 }
 
+std::vector<std::unique_ptr<User>> UserManager::searchUsers(const std::string& searchTerm) {
+    std::vector<std::unique_ptr<User>> users;
+    
+    try {
+        if (!db || !db->isConnected()) {
+            UI::printError("Database not connected");
+            return users;
+        }
+        
+        std::string query = "SELECT user_id, username, email, full_name, role, is_active "
+                          "FROM users "
+                          "WHERE username LIKE ? OR email LIKE ? OR full_name LIKE ? "
+                          "ORDER BY user_id ASC";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            return users;
+        }
+        
+        std::string searchPattern = "%" + Utils::sanitizeInput(searchTerm) + "%";
+        pstmt->setString(1, searchPattern);
+        pstmt->setString(2, searchPattern);
+        pstmt->setString(3, searchPattern);
+        
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        
+        while (res && res->next()) {
+            auto user = std::make_unique<User>();
+            user->setUserId(res->getInt("user_id"));
+            user->setUsername(res->getString("username"));
+            user->setEmail(res->getString("email"));
+            user->setFullName(res->getString("full_name"));
+            user->setRole(User::stringToRole(res->getString("role")));
+            user->setIsActive(res->getBoolean("is_active"));
+            
+            users.push_back(std::move(user));
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error: " << e.what() << std::endl;
+        users.clear();
+    } catch (...) {
+        std::cerr << "Error searching users" << std::endl;
+    }
+    
+    return users;
+}
+
 std::vector<std::unique_ptr<User>> UserManager::getUsersByRole(UserRole role) {
     std::vector<std::unique_ptr<User>> users;
     

@@ -114,17 +114,18 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
         Utils::clearScreen();
         UI::printHeader("USER MANAGEMENT", 60);
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. View All Users" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Create New User" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Update User" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Delete User" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Reset User Password" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. 🔓 Activate/Deactivate User Account" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. 🔑 Unlock User Account (Clear Failed Logins)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Search Users" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Create New User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Update User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Delete User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Reset User Password" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. 🔓 Activate/Deactivate User Account" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. 🔑 Unlock User Account (Clear Failed Logins)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         std::cout << std::endl;  // Add spacing before prompt
         
-        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 8);
         
         switch (choice) {
             case 0:
@@ -138,6 +139,28 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
             }
             
             case 2: {
+                UI::printSectionTitle("=== Search Users ===");
+                UI::printInfo("Search by username, email, or full name");
+                std::string searchTerm = getInput("Search term: ");
+                
+                if (searchTerm.empty()) {
+                    UI::printWarning("Search term cannot be empty.");
+                    Utils::pause();
+                    break;
+                }
+                
+                auto users = userManager.searchUsers(searchTerm);
+                if (users.empty()) {
+                    UI::printWarning("No users found matching: " + searchTerm);
+                } else {
+                    UI::printSuccess("Found " + std::to_string(users.size()) + " user(s) matching: " + searchTerm);
+                    userManager.displayUsers(users);
+                }
+                Utils::pause();
+                break;
+            }
+            
+            case 3: {
                 // Display all users first for reference
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -180,7 +203,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 break;
             }
             
-            case 3: {
+            case 4: {
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -219,7 +242,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 break;
             }
             
-            case 4: {
+            case 5: {
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -246,7 +269,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 break;
             }
             
-            case 5: {
+            case 6: {
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -268,7 +291,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 break;
             }
             
-            case 6: {
+            case 7: {
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -296,7 +319,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 break;
             }
             
-            case 7: {
+            case 8: {
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -1115,32 +1138,110 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             case 1: {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
-                reportingModule.generateSalesSummary(startDate, endDate);
+                if (reportingModule.generateSalesSummary(startDate, endDate)) {
+                    std::cout << "\n";
+                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
+                    if (exportChoice == "csv" || exportChoice == "CSV") {
+                        std::string query = "SELECT DATE(created_at) as sale_date, COUNT(*) as total_sales, "
+                                          "SUM(total_amount) as total_revenue, SUM(discount_amount) as total_discounts, "
+                                          "SUM(tax_amount) as total_tax, AVG(total_amount) as avg_sale "
+                                          "FROM sales WHERE DATE(created_at) BETWEEN '" + startDate + "' AND '" + endDate + "' "
+                                          "AND sale_status = 'COMPLETED' GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
+                        reportingModule.exportToCSV(query, "sales_summary_" + startDate + "_to_" + endDate + ".csv");
+                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::string content = "SALES SUMMARY REPORT\nPeriod: " + startDate + " to " + endDate + "\n";
+                        reportingModule.exportToText(content, "sales_summary_" + startDate + "_to_" + endDate + ".txt");
+                    }
+                }
                 Utils::pause();
                 break;
             }
             
-            case 2:
-                reportingModule.generateInventoryReport();
+            case 2: {
+                if (reportingModule.generateInventoryReport()) {
+                    std::cout << "\n";
+                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
+                    if (exportChoice == "csv" || exportChoice == "CSV") {
+                        std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
+                                          "p.price, p.cost, p.stock_quantity, p.reorder_level, "
+                                          "(p.price * p.stock_quantity) as inventory_value, "
+                                          "CASE WHEN p.price > 0 THEN ((p.price - p.cost) / p.price * 100) ELSE 0 END as profit_margin "
+                                          "FROM products p LEFT JOIN categories c ON p.category_id = c.category_id "
+                                          "WHERE p.is_active = TRUE ORDER BY p.product_name";
+                        reportingModule.exportToCSV(query, "inventory_report_" + Utils::getCurrentDate() + ".csv");
+                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::string content = "INVENTORY STATUS REPORT\nGenerated: " + Utils::getCurrentDateTime() + "\n";
+                        reportingModule.exportToText(content, "inventory_report_" + Utils::getCurrentDate() + ".txt");
+                    }
+                }
                 Utils::pause();
                 break;
+            }
                 
-            case 3:
-                reportingModule.generateLowStockReport();
+            case 3: {
+                if (reportingModule.generateLowStockReport()) {
+                    std::cout << "\n";
+                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
+                    if (exportChoice == "csv" || exportChoice == "CSV") {
+                        std::string query = "SELECT p.product_id, p.product_name, c.category_name, "
+                                          "p.stock_quantity, p.reorder_level, "
+                                          "(p.reorder_level - p.stock_quantity) as units_needed, "
+                                          "(p.cost * (p.reorder_level - p.stock_quantity)) as reorder_cost "
+                                          "FROM products p LEFT JOIN categories c ON p.category_id = c.category_id "
+                                          "WHERE p.is_active = TRUE AND p.stock_quantity <= p.reorder_level "
+                                          "ORDER BY (p.stock_quantity - p.reorder_level) ASC";
+                        reportingModule.exportToCSV(query, "low_stock_report_" + Utils::getCurrentDate() + ".csv");
+                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::string content = "LOW STOCK ALERT REPORT\nGenerated: " + Utils::getCurrentDateTime() + "\n";
+                        reportingModule.exportToText(content, "low_stock_report_" + Utils::getCurrentDate() + ".txt");
+                    }
+                }
                 Utils::pause();
                 break;
+            }
                 
             case 4: {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
-                reportingModule.generateEmployeePerformanceReport(startDate, endDate);
+                if (reportingModule.generateEmployeePerformanceReport(startDate, endDate)) {
+                    std::cout << "\n";
+                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
+                    if (exportChoice == "csv" || exportChoice == "CSV") {
+                        std::string query = "SELECT u.user_id, u.username, u.full_name, u.role, "
+                                          "COUNT(s.sale_id) as total_sales, COALESCE(SUM(s.total_amount), 0) as total_revenue, "
+                                          "COALESCE(AVG(s.total_amount), 0) as avg_sale_value "
+                                          "FROM users u LEFT JOIN sales s ON u.user_id = s.user_id "
+                                          "AND DATE(s.created_at) BETWEEN '" + startDate + "' AND '" + endDate + "' "
+                                          "AND s.sale_status = 'COMPLETED' "
+                                          "WHERE u.role IN ('Sales Associate', 'Store Manager', 'Admin', 'Superadmin') "
+                                          "GROUP BY u.user_id, u.username, u.full_name, u.role ORDER BY total_revenue DESC";
+                        reportingModule.exportToCSV(query, "employee_performance_" + startDate + "_to_" + endDate + ".csv");
+                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::string content = "EMPLOYEE PERFORMANCE REPORT\nPeriod: " + startDate + " to " + endDate + "\n";
+                        reportingModule.exportToText(content, "employee_performance_" + startDate + "_to_" + endDate + ".txt");
+                    }
+                }
                 Utils::pause();
                 break;
             }
             
             case 5: {
                 std::string date = getInput("Date (YYYY-MM-DD): ");
-                reportingModule.generateDailySalesReport(date);
+                if (reportingModule.generateDailySalesReport(date)) {
+                    std::cout << "\n";
+                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
+                    if (exportChoice == "csv" || exportChoice == "CSV") {
+                        std::string query = "SELECT sale_number, s.created_at, u.full_name as cashier, "
+                                          "subtotal, discount_amount, tax_amount, total_amount, payment_method "
+                                          "FROM sales s JOIN users u ON s.user_id = u.user_id "
+                                          "WHERE DATE(s.created_at) = '" + date + "' "
+                                          "AND s.sale_status = 'COMPLETED' ORDER BY s.created_at";
+                        reportingModule.exportToCSV(query, "daily_sales_" + date + ".csv");
+                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::string content = "DAILY SALES REPORT\nDate: " + date + "\n";
+                        reportingModule.exportToText(content, "daily_sales_" + date + ".txt");
+                    }
+                }
                 Utils::pause();
                 break;
             }
@@ -1148,7 +1249,23 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             case 6: {
                 int month = getIntInput("Month (1-12): ", 1, 12);
                 int year = getIntInput("Year: ", 2000, 2100);
-                reportingModule.generateMonthlySalesReport(month, year);
+                if (reportingModule.generateMonthlySalesReport(month, year)) {
+                    std::cout << "\n";
+                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
+                    if (exportChoice == "csv" || exportChoice == "CSV") {
+                        std::string monthStr = (month < 10 ? "0" : "") + std::to_string(month);
+                        std::string query = "SELECT DATE(created_at) as sale_date, COUNT(*) as total_sales, "
+                                          "SUM(total_amount) as total_revenue FROM sales "
+                                          "WHERE MONTH(created_at) = " + std::to_string(month) + " "
+                                          "AND YEAR(created_at) = " + std::to_string(year) + " "
+                                          "AND sale_status = 'COMPLETED' GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
+                        reportingModule.exportToCSV(query, "monthly_sales_" + std::to_string(year) + "_" + monthStr + ".csv");
+                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::string monthStr = (month < 10 ? "0" : "") + std::to_string(month);
+                        std::string content = "MONTHLY SALES REPORT\nMonth: " + monthStr + "/" + std::to_string(year) + "\n";
+                        reportingModule.exportToText(content, "monthly_sales_" + std::to_string(year) + "_" + monthStr + ".txt");
+                    }
+                }
                 Utils::pause();
                 break;
             }
@@ -1156,7 +1273,25 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             case 7: {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
-                reportingModule.generateProductPerformanceReport(startDate, endDate);
+                if (reportingModule.generateProductPerformanceReport(startDate, endDate)) {
+                    std::cout << "\n";
+                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
+                    if (exportChoice == "csv" || exportChoice == "CSV") {
+                        std::string query = "SELECT p.product_id, p.product_name, c.category_name, "
+                                          "SUM(si.quantity) as total_sold, SUM(si.total) as total_revenue "
+                                          "FROM sale_items si JOIN sales s ON si.sale_id = s.sale_id "
+                                          "JOIN products p ON si.product_id = p.product_id "
+                                          "LEFT JOIN categories c ON p.category_id = c.category_id "
+                                          "WHERE DATE(s.created_at) BETWEEN '" + startDate + "' AND '" + endDate + "' "
+                                          "AND s.sale_status = 'COMPLETED' "
+                                          "GROUP BY p.product_id, p.product_name, c.category_name "
+                                          "ORDER BY total_revenue DESC LIMIT 50";
+                        reportingModule.exportToCSV(query, "product_performance_" + startDate + "_to_" + endDate + ".csv");
+                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::string content = "PRODUCT PERFORMANCE REPORT\nPeriod: " + startDate + " to " + endDate + "\n";
+                        reportingModule.exportToText(content, "product_performance_" + startDate + "_to_" + endDate + ".txt");
+                    }
+                }
                 Utils::pause();
                 break;
             }
