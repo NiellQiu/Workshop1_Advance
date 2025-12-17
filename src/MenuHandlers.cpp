@@ -8,14 +8,7 @@
 #include <sstream>
 #include <limits>
 
-// Static member initialization
-AuthManager* MenuHandlers::globalAuthManager = nullptr;
-
-void MenuHandlers::setAuthManager(AuthManager* authManager) {
-    globalAuthManager = authManager;
-}
-
-void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* authManager) {
+void MenuHandlers::handleUserManagement(UserManager& userManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("USER MANAGEMENT", 60);
@@ -141,13 +134,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 std::string confirm = getInput("Are you sure? (yes/no): ");
                 
                 if (Utils::toLowerCase(confirm) == "yes") {
-                    if (userManager.hardDeleteUser(userId)) {
-                        UI::printSuccess("User deleted successfully.");
-                    } else {
-                        UI::printError("Failed to delete user. Please check the ID or permissions.");
-                    }
-                } else {
-                    UI::printInfo("Deletion cancelled.");
+                    userManager.deleteUser(userId);
                 }
                 Utils::pause();
                 break;
@@ -235,7 +222,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
     }
 }
 
-void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthManager* authManager) {
+void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("INVENTORY MANAGEMENT", 60);
@@ -430,7 +417,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
     }
 }
 
-void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, AuthManager* authManager) {
+void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("CUSTOMER MANAGEMENT", 60);
@@ -677,7 +664,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
     }
 }
 
-void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser, AuthManager* authManager) {
+void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser) {
     // Loop to keep user in sales processing until they choose to exit
     bool continueSales = true;
     
@@ -988,7 +975,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
     }  // End of while loop
 }
 
-void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager* authManager) {
+void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
     try {
         Utils::clearScreen();
         UI::printHeader("REPORTING MODULE", 60);
@@ -1114,7 +1101,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
     }
 }
 
-void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager) {
+void MenuHandlers::handleAIFeatures(User* currentUser) {
     try {
         Utils::clearScreen();
         UI::printHeader("AI FEATURES", 60);
@@ -1145,6 +1132,14 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                 
                 switch (forecChoice) {
                     case 1: {
+                        // Show products table first
+                        Utils::clearScreen();
+                        UI::printHeader("AVAILABLE PRODUCTS", 60);
+                        InventoryManager invManager(currentUser);
+                        auto products = invManager.getAllProducts();
+                        invManager.displayProducts(products);
+                        std::cout << "\n";
+                        
                         UI::printInfo("Enter 0 to cancel");
                         int productId = getIntInput("Product ID: ", 0);
                         if (productId == 0) {
@@ -1171,6 +1166,14 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                         break;
                     }
                     case 4: {
+                        // Show products table first
+                        Utils::clearScreen();
+                        UI::printHeader("AVAILABLE PRODUCTS", 60);
+                        InventoryManager invManager(currentUser);
+                        auto products = invManager.getAllProducts();
+                        invManager.displayProducts(products);
+                        std::cout << "\n";
+                        
                         UI::printInfo("Enter 0 to cancel");
                         int productId = getIntInput("Product ID: ", 0);
                         if (productId == 0) {
@@ -1612,70 +1615,4 @@ void MenuHandlers::printSectionTitle(const std::string& title) {
     std::string leftPad = UI::getLeftPadding(static_cast<int>(title.length()));
     std::cout << "\n" << leftPad << UI::COLOR_BRIGHT_YELLOW << UI::COLOR_BOLD
               << "=== " << title << " ===" << UI::COLOR_RESET << std::endl;
-}
-
-void MenuHandlers::handleChangePassword(UserManager& userManager, User* currentUser) {
-    try {
-        if (!currentUser) {
-            UI::printError("No user logged in");
-            Utils::pause();
-            return;
-        }
-        
-        Utils::clearScreen();
-        UI::printHeader("CHANGE PASSWORD", 60);
-        UI::printSectionTitle("=== Change My Password ===");
-        UI::printInfo("Enter 0 at any prompt to cancel");
-        
-        std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Current Password: " << UI::COLOR_RESET;
-        std::string oldPassword = Utils::getPasswordInput();
-        std::cout << std::endl;
-        
-        if (oldPassword == "0") {
-            UI::printInfo("Operation cancelled.");
-            Utils::pause();
-            return;
-        }
-        
-        std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "New Password: " << UI::COLOR_RESET;
-        std::string newPassword = Utils::getPasswordInput();
-        std::cout << std::endl;
-        
-        if (newPassword == "0") {
-            UI::printInfo("Operation cancelled.");
-            Utils::pause();
-            return;
-        }
-        
-        std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Confirm New Password: " << UI::COLOR_RESET;
-        std::string confirmPassword = Utils::getPasswordInput();
-        std::cout << std::endl;
-        
-        if (confirmPassword == "0") {
-            UI::printInfo("Operation cancelled.");
-            Utils::pause();
-            return;
-        }
-        
-        if (newPassword != confirmPassword) {
-            UI::printError("New passwords do not match. Please try again.");
-            Utils::pause();
-            return;
-        }
-        
-        if (userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword)) {
-            UI::printSuccess("Password changed successfully!");
-        } else {
-            UI::printError("Failed to change password. Please check your current password and try again.");
-        }
-        
-        Utils::pause();
-        
-    } catch (const std::exception& e) {
-        std::cerr << "Error changing password: " << e.what() << std::endl;
-        Utils::pause();
-    } catch (...) {
-        std::cerr << "Unknown error changing password" << std::endl;
-        Utils::pause();
-    }
 }

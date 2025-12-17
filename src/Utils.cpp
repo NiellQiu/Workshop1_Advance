@@ -400,8 +400,12 @@ void clearScreen() {
 void pause() {
     std::cout << "\n";
     UI::printCentered("Press Enter to continue...", UI::COLOR_BRIGHT_GREEN);
+    // Clear any remaining input first
+    if (std::cin.peek() == '\n') {
+        std::cin.ignore();
+    }
+    // Wait for Enter key
     std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
-    std::cin.get();
 }
 
 std::string getPasswordInput() {
