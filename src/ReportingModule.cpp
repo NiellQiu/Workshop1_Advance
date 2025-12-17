@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <numeric>
 #include <cmath>
+#include <filesystem>
 
 // Define M_PI if not defined (Windows/MSVC doesn't define it by default)
 #ifndef M_PI
@@ -893,6 +894,17 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         std::string uniqueFilename = Utils::getUniqueFilename(filename);
         std::string fullPath = downloadsPath + uniqueFilename;
         
+        // Ensure Downloads directory exists
+        try {
+            std::filesystem::path dirPath(downloadsPath);
+            if (!std::filesystem::exists(dirPath)) {
+                std::filesystem::create_directories(dirPath);
+            }
+        } catch (const std::exception& e) {
+            UI::printError("Cannot access Downloads folder: " + std::string(e.what()));
+            return false;
+        }
+        
         // Convert backslashes to forward slashes for Cairo (works on Windows too)
         std::string cairoPath = fullPath;
         std::replace(cairoPath.begin(), cairoPath.end(), '\\', '/');
@@ -902,10 +914,11 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         const double pageHeight = 842.0;
         cairo_surface_t* surface = cairo_pdf_surface_create(cairoPath.c_str(), pageWidth, pageHeight);
         
-        if (cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
-            cairo_status_t status = cairo_surface_status(surface);
+        if (!surface || cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
+            cairo_status_t status = surface ? cairo_surface_status(surface) : CAIRO_STATUS_NO_MEMORY;
             std::string errorMsg = "Failed to create PDF file: " + fullPath;
-            errorMsg += " (Cairo error: " + std::string(cairo_status_to_string(status)) + ")";
+            errorMsg += "\nCairo error: " + std::string(cairo_status_to_string(status));
+            errorMsg += "\nPath used: " + cairoPath;
             UI::printError(errorMsg);
             if (surface) {
                 cairo_surface_destroy(surface);
