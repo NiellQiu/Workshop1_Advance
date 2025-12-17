@@ -1082,6 +1082,20 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
             addChartsToPDF(cr_context, chartRes.get(), title, headers, yPos, pageWidth, pageHeight);
         }
         
+        // Flush and finalize PDF before cleanup
+        cairo_surface_flush(surface);
+        cairo_surface_finish(surface);
+        
+        // Check for errors after finishing
+        cairo_status_t finalStatus = cairo_surface_status(surface);
+        if (finalStatus != CAIRO_STATUS_SUCCESS) {
+            std::string errorMsg = "Error finalizing PDF: " + std::string(cairo_status_to_string(finalStatus));
+            UI::printError(errorMsg);
+            cairo_destroy(cr);
+            cairo_surface_destroy(surface);
+            return false;
+        }
+        
         // Cleanup
         cairo_destroy(cr);
         cairo_surface_destroy(surface);
