@@ -905,14 +905,25 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
             return false;
         }
         
-        // Convert backslashes to forward slashes for Cairo (works on Windows too)
+        // Try native Windows path first (Cairo should handle it)
+        // If that fails, try forward slashes
         std::string cairoPath = fullPath;
-        std::replace(cairoPath.begin(), cairoPath.end(), '\\', '/');
         
         // Create PDF surface (A4 size: 595x842 points, 72 DPI)
         const double pageWidth = 595.0;
         const double pageHeight = 842.0;
         cairo_surface_t* surface = cairo_pdf_surface_create(cairoPath.c_str(), pageWidth, pageHeight);
+        
+        // If native path fails, try with forward slashes
+        if (!surface || cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
+            if (surface) {
+                cairo_surface_destroy(surface);
+                surface = nullptr;
+            }
+            cairoPath = fullPath;
+            std::replace(cairoPath.begin(), cairoPath.end(), '\\', '/');
+            surface = cairo_pdf_surface_create(cairoPath.c_str(), pageWidth, pageHeight);
+        }
         
         if (!surface || cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
             cairo_status_t status = surface ? cairo_surface_status(surface) : CAIRO_STATUS_NO_MEMORY;
