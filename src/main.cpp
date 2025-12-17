@@ -398,8 +398,8 @@ void displayMainMenu() {
     UI::printHeader("DESIGNER RETAIL MANAGEMENT SYSTEM", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. " + UI::ICON_KEY + " Login",
-        "2. " + UI::ICON_USER + " Exit"
+        "1. Login",
+        "2. Exit"
     };
     
     UI::printMenuBox("", options);
@@ -417,8 +417,8 @@ void displaySuperadminMenu() {
         "5. Reports",
         "6. Low Stock Alerts",
         "7. AI Features",
-        "8. " + UI::ICON_KEY + " Change My Password",
-        "0. " + UI::ICON_USER + " Logout"
+        "8. Change My Password",
+        "0. Logout"
     };
     
     UI::printMenuBox("", options);
@@ -436,8 +436,8 @@ void displayAdminMenu() {
         "5. Reports",
         "6. Low Stock Alerts",
         "7. AI Features",
-        "8. " + UI::ICON_KEY + " Change My Password",
-        "0. " + UI::ICON_USER + " Logout"
+        "8. Change My Password",
+        "0. Logout"
     };
     
     UI::printMenuBox("", options);
@@ -454,8 +454,8 @@ void displayStoreManagerMenu() {
         "4. Reports",
         "5. Low Stock Alerts",
         "6. AI Features",
-        "7. " + UI::ICON_KEY + " Change My Password",
-        "0. " + UI::ICON_USER + " Logout"
+        "7. Change My Password",
+        "0. Logout"
     };
     
     UI::printMenuBox("", options);
@@ -466,12 +466,12 @@ void displaySalesAssociateMenu() {
     UI::printHeader("SALES ASSOCIATE DASHBOARD", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. " + UI::ICON_CART + " Sales Processing",
-        "2. " + UI::ICON_SEARCH + " View Products",
-        "3. " + UI::ICON_USERS + " Check Customer Points & Segment",
-        "4. " + UI::ICON_ROBOT + " AI Product Recommendations",
-        "5. " + UI::ICON_KEY + " Change My Password",
-        "0. " + UI::ICON_USER + " Logout"
+        "1. Sales Processing",
+        "2. View Products",
+        "3. Check Customer Points & Segment",
+        "4. AI Product Recommendations",
+        "5. Change My Password",
+        "0. Logout"
     };
     
     UI::printMenuBox("", options);
