@@ -619,12 +619,12 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                     break;
                 }
                 
+                // Show available categories before starting input loop
+                invManager.displayCategories();
+                std::cout << std::endl;
+                
                 bool success = false;
                 while (!success) {
-                    // Show available categories
-                    invManager.displayCategories();
-                    std::cout << std::endl;
-                    
                     std::string name = getInput("Product Name (or 0 to cancel): ");
                     if (name == "0") {
                         UI::printInfo("Operation cancelled.");
