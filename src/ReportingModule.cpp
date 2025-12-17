@@ -1255,6 +1255,12 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
         {0.6, 0.2, 0.8}, {0.2, 0.8, 0.8}, {0.8, 0.4, 0.6}, {0.4, 0.6, 0.8}
     };
     
+    // First pass: Draw all slices
+    std::vector<double> labelAngles;
+    std::vector<double> labelDistances;
+    std::vector<std::string> processedLabels;
+    std::vector<std::string> percentStrings;
+    
     double startAngle = 0.0;
     for (size_t i = 0; i < values.size() && i < 8; ++i) {
         double sliceAngle = (values[i] / total) * 2.0 * M_PI;
@@ -1276,28 +1282,21 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
         cairo_close_path(cr);
         cairo_stroke(cr);
         
-        // Draw label with better positioning
+        // Prepare label data
         double labelAngle = startAngle + sliceAngle / 2.0;
-        // Position labels further out for better readability
-        double labelDistance = radius + 35;
-        double labelX = centerX + labelDistance * cos(labelAngle);
-        double labelY = centerY + labelDistance * sin(labelAngle);
+        labelAngles.push_back(labelAngle);
         
-        cairo_set_font_size(cr, 9);
-        cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
-        cairo_text_extents_t extents;
-        
-        // Use full label, don't truncate - let Cairo handle it
+        // Process label text
         std::string label = labels[i];
-        
-        // Calculate if label fits, if not wrap to multiple lines
+        cairo_set_font_size(cr, 9);
+        cairo_text_extents_t extents;
         cairo_text_extents(cr, label.c_str(), &extents);
-        double maxLabelWidth = 80.0; // Maximum width for label
+        double maxLabelWidth = 70.0; // Maximum width for label
         
         if (extents.width > maxLabelWidth) {
             // Try to find a good break point (space or dash)
             size_t breakPos = label.length();
-            for (size_t pos = static_cast<size_t>(label.length() * 0.7); pos < label.length(); ++pos) {
+            for (size_t pos = static_cast<size_t>(label.length() * 0.6); pos < label.length(); ++pos) {
                 if (label[pos] == ' ' || label[pos] == '-' || label[pos] == '_') {
                     breakPos = pos;
                     break;
@@ -1307,21 +1306,16 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
                 label = label.substr(0, breakPos);
             } else {
                 // Force truncate if no break point found
-                int maxChars = static_cast<int>(maxLabelWidth / 5.0); // Approximate chars
+                int maxChars = static_cast<int>(maxLabelWidth / 5.0);
                 label = label.substr(0, maxChars);
             }
         }
+        processedLabels.push_back(label);
         
-        // Draw label centered
-        cairo_text_extents(cr, label.c_str(), &extents);
-        cairo_move_to(cr, labelX - extents.width / 2, labelY);
-        cairo_show_text(cr, label.c_str());
-        
-        // Percentage below label
+        // Calculate percentage
         double percent = (values[i] / total) * 100.0;
-        std::string percentStr = std::to_string(static_cast<int>(percent * 10) / 10.0); // One decimal place
+        std::string percentStr = std::to_string(static_cast<int>(percent * 10) / 10.0);
         if (percentStr.find('.') != std::string::npos) {
-            // Remove trailing zeros
             while (percentStr.back() == '0') {
                 percentStr.pop_back();
             }
@@ -1330,11 +1324,99 @@ void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double 
             }
         }
         percentStr += "%";
-        cairo_text_extents(cr, percentStr.c_str(), &extents);
-        cairo_move_to(cr, labelX - extents.width / 2, labelY + 14);
-        cairo_show_text(cr, percentStr.c_str());
+        percentStrings.push_back(percentStr);
+        
+        // Initial label distance
+        labelDistances.push_back(radius + 30);
         
         startAngle += sliceAngle;
+    }
+    
+    // Second pass: Adjust label positions to avoid overlaps
+    cairo_set_font_size(cr, 9);
+    const double minLabelSpacing = 25.0; // Minimum vertical spacing between labels
+    const double maxLabelDistance = radius + 80.0; // Maximum distance to push labels
+    
+    for (size_t i = 0; i < labelAngles.size(); ++i) {
+        double baseDistance = radius + 30;
+        double currentDistance = baseDistance;
+        bool adjusted = false;
+        
+        // Check for overlaps with previous labels
+        for (int attempts = 0; attempts < 10; ++attempts) {
+            double labelX = centerX + currentDistance * cos(labelAngles[i]);
+            double labelY = centerY + currentDistance * sin(labelAngles[i]);
+            
+            // Get label dimensions
+            cairo_text_extents_t labelExtents, percentExtents;
+            cairo_text_extents(cr, processedLabels[i].c_str(), &labelExtents);
+            cairo_text_extents(cr, percentStrings[i].c_str(), &percentExtents);
+            
+            double labelHeight = labelExtents.height + percentExtents.height + 14;
+            double labelTop = labelY - labelExtents.height;
+            double labelBottom = labelY + percentExtents.height + 14;
+            
+            bool hasOverlap = false;
+            
+            // Check overlap with all previous labels
+            for (size_t j = 0; j < i; ++j) {
+                double prevLabelX = centerX + labelDistances[j] * cos(labelAngles[j]);
+                double prevLabelY = centerY + labelDistances[j] * sin(labelAngles[j]);
+                
+                cairo_text_extents_t prevLabelExtents, prevPercentExtents;
+                cairo_text_extents(cr, processedLabels[j].c_str(), &prevLabelExtents);
+                cairo_text_extents(cr, percentStrings[j].c_str(), &prevPercentExtents);
+                
+                double prevLabelTop = prevLabelY - prevLabelExtents.height;
+                double prevLabelBottom = prevLabelY + prevPercentExtents.height + 14;
+                
+                // Check if labels overlap (simple bounding box check)
+                double distance = sqrt(pow(labelX - prevLabelX, 2) + pow(labelY - prevLabelY, 2));
+                double minDistance = std::max(labelExtents.width, prevLabelExtents.width) / 2 + minLabelSpacing;
+                
+                // Also check vertical overlap
+                bool verticalOverlap = !(labelBottom < prevLabelTop || labelTop > prevLabelBottom);
+                bool horizontalOverlap = distance < minDistance;
+                
+                if (verticalOverlap && horizontalOverlap) {
+                    hasOverlap = true;
+                    break;
+                }
+            }
+            
+            if (!hasOverlap || currentDistance >= maxLabelDistance) {
+                labelDistances[i] = currentDistance;
+                adjusted = true;
+                break;
+            }
+            
+            // Increase distance and try again
+            currentDistance += 10.0;
+        }
+        
+        if (!adjusted) {
+            labelDistances[i] = baseDistance; // Fallback to base distance
+        }
+    }
+    
+    // Third pass: Draw labels at adjusted positions
+    cairo_set_font_size(cr, 9);
+    cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+    
+    for (size_t i = 0; i < labelAngles.size(); ++i) {
+        double labelX = centerX + labelDistances[i] * cos(labelAngles[i]);
+        double labelY = centerY + labelDistances[i] * sin(labelAngles[i]);
+        
+        // Draw label
+        cairo_text_extents_t extents;
+        cairo_text_extents(cr, processedLabels[i].c_str(), &extents);
+        cairo_move_to(cr, labelX - extents.width / 2, labelY);
+        cairo_show_text(cr, processedLabels[i].c_str());
+        
+        // Draw percentage below label
+        cairo_text_extents(cr, percentStrings[i].c_str(), &extents);
+        cairo_move_to(cr, labelX - extents.width / 2, labelY + 14);
+        cairo_show_text(cr, percentStrings[i].c_str());
     }
 }
 
