@@ -1112,15 +1112,20 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 std::string columnNameLower = columnName;
                 std::transform(columnNameLower.begin(), columnNameLower.end(), columnNameLower.begin(), ::tolower);
                 
-                if (formatCurrency && (columnNameLower.find("revenue") != std::string::npos || 
-                                      columnNameLower.find("amount") != std::string::npos ||
-                                      columnNameLower.find("price") != std::string::npos ||
-                                      columnNameLower.find("total") != std::string::npos ||
-                                      columnNameLower.find("avg") != std::string::npos ||
-                                      columnNameLower.find("discount") != std::string::npos ||
-                                      columnNameLower.find("tax") != std::string::npos ||
-                                      columnNameLower.find("value") != std::string::npos ||
-                                      columnNameLower.find("margin") != std::string::npos)) {
+                // Check if this column should be formatted as currency
+                // Note: "margin" is excluded as it's a percentage, not currency
+                bool shouldFormatAsCurrency = formatCurrency && (
+                    columnNameLower.find("revenue") != std::string::npos || 
+                    columnNameLower.find("amount") != std::string::npos ||
+                    columnNameLower.find("price") != std::string::npos ||
+                    columnNameLower.find("total") != std::string::npos ||
+                    columnNameLower.find("avg") != std::string::npos ||
+                    columnNameLower.find("discount") != std::string::npos ||
+                    columnNameLower.find("tax") != std::string::npos ||
+                    columnNameLower.find("value") != std::string::npos
+                ) && columnNameLower.find("margin") == std::string::npos; // Exclude margin (it's a percentage)
+                
+                if (shouldFormatAsCurrency) {
                     try {
                         // Always use getDouble to ensure decimal precision
                         double numValue = res->getDouble(i);
