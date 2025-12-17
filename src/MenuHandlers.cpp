@@ -1165,9 +1165,32 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     break;
                 
             case 1: {
+                // Show products table first for reference (barcode lookup)
+                Utils::clearScreen();
+                UI::printHeader("AVAILABLE PRODUCTS", 60);
+                InventoryManager invManager(currentUser);
+                auto products = invManager.getAllProducts();
+                invManager.displayProducts(products);
+                std::cout << "\n";
+                
+                UI::printInfo("Scan barcode or enter barcode from the list above");
                 std::string barcode = getInput("Scan/Enter Barcode: ");
+                if (barcode == "0") {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
+                
                 int quantity = getIntInput("Quantity: ", 1, 10000);
-                salesModule.addToCart(barcode, quantity);
+                if (quantity <= 0) {
+                    UI::printError("Quantity must be greater than 0.");
+                    Utils::pause();
+                    break;
+                }
+                
+                if (!salesModule.addToCart(barcode, quantity)) {
+                    UI::printError("Failed to add product to cart. Please check barcode and stock availability.");
+                }
                 Utils::pause();
                 break;
             }
