@@ -1104,6 +1104,20 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
             // Draw cell content
             xPos = 50 + cellPadding;
             sql::ResultSetMetaData* metaData = res->getMetaData();
+            
+            // Pre-check for total_sales column (for avg_sale N/A logic)
+            int totalSalesColIndex = -1;
+            for (int j = 1; j <= columnCount; ++j) {
+                std::string colName = metaData->getColumnName(j);
+                std::string colNameLower = colName;
+                std::transform(colNameLower.begin(), colNameLower.end(), colNameLower.begin(), ::tolower);
+                if (colNameLower.find("total_sales") != std::string::npos || 
+                    (colNameLower.find("sales") != std::string::npos && colNameLower.find("total") != std::string::npos)) {
+                    totalSalesColIndex = j;
+                    break;
+                }
+            }
+            
             for (int i = 1; i <= columnCount; ++i) {
                 std::string value;
                 std::string columnName = metaData->getColumnName(i);
@@ -1127,16 +1141,42 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 
                 if (shouldFormatAsCurrency) {
                     try {
-                        // Always use getDouble to ensure decimal precision
-                        double numValue = res->getDouble(i);
-                        value = Utils::formatCurrency(numValue);
+                        // Check if this is avg_sale and employee has no sales
+                        bool isAvgSale = columnNameLower.find("avg") != std::string::npos;
+                        bool hasNoSales = false;
+                        
+                        if (isAvgSale && totalSalesColIndex > 0) {
+                            try {
+                                int salesCount = res->getInt(totalSalesColIndex);
+                                hasNoSales = (salesCount == 0);
+                            } catch (...) {
+                                // If can't get sales count, proceed normally
+                            }
+                        }
+                        
+                        if (hasNoSales) {
+                            value = "N/A";
+                        } else {
+                            // Check if value is NULL first
+                            if (res->isNull(i)) {
+                                value = "N/A";
+                            } else {
+                                // Always use getDouble to ensure decimal precision
+                                double numValue = res->getDouble(i);
+                                value = Utils::formatCurrency(numValue);
+                            }
+                        }
                     } catch (...) {
                         // If getDouble fails, try getString
                         try {
                             std::string strValue = res->getString(i);
-                            // Try to parse as double and format
-                            double numValue = std::stod(strValue);
-                            value = Utils::formatCurrency(numValue);
+                            if (strValue.empty() || strValue == "NULL") {
+                                value = "N/A";
+                            } else {
+                                // Try to parse as double and format
+                                double numValue = std::stod(strValue);
+                                value = Utils::formatCurrency(numValue);
+                            }
                         } catch (...) {
                             value = res->getString(i);
                         }
