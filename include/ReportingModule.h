@@ -7,11 +7,9 @@
 #include <vector>
 #include <memory>
 
-// Forward declaration for Cairo types (always declare, implementation is conditional)
-struct cairo;
-typedef struct cairo cairo_t;
-struct sql;
-namespace sql { class ResultSet; }
+// Forward declarations (Cairo types will be defined when Cairo is included)
+// Note: sql namespace is already defined by MySQL Connector headers included via Database.h
+struct cairo_t;
 
 // Types of reports we can generate
 enum class ReportType {

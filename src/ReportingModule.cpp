@@ -15,15 +15,15 @@
 #endif
 
 // Check if Cairo is available
-#if __has_include(<cairo/cairo.h>) && __has_include(<cairo/cairo-pdf.h>)
-    #define CAIRO_AVAILABLE 1
-    #include <cairo/cairo.h>
-    #include <cairo/cairo-pdf.h>
-#elif defined(_WIN32) && defined(_MSC_VER)
-    // Try to include Cairo (vcpkg integration should make it available)
+#if defined(_WIN32) && defined(_MSC_VER)
+    // Windows/MSVC - try to include Cairo (vcpkg integration should make it available)
     #include <cairo/cairo.h>
     #include <cairo/cairo-pdf.h>
     #define CAIRO_AVAILABLE 1
+#elif __has_include(<cairo/cairo.h>) && __has_include(<cairo/cairo-pdf.h>)
+    #define CAIRO_AVAILABLE 1
+    #include <cairo/cairo.h>
+    #include <cairo/cairo-pdf.h>
 #else
     #define CAIRO_AVAILABLE 0
 #endif
@@ -1367,7 +1367,7 @@ void ReportingModule::addChartsToPDF(cairo_t* cr, sql::ResultSet* res, const std
 #endif
 
 void ReportingModule::displayReport(const std::string& title,
-                                   std::unique_ptr<sql::ResultSet> resultSet) {
+                                   sql::ResultSet* resultSet) {
     try {
         if (!resultSet) {
             UI::printWarning("No data to display.");
