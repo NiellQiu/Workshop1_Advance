@@ -1073,9 +1073,10 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
 }
 
 #ifdef CAIRO_AVAILABLE
-void ReportingModule::drawPieChart(CairoContext* cr, double centerX, double centerY, double radius,
+void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double centerY, double radius,
                                     const std::vector<double>& values, const std::vector<std::string>& labels) {
     if (values.empty()) return;
+    cairo_t* cr = reinterpret_cast<cairo_t*>(cr_ptr);
     
     // Calculate total
     double total = 0.0;
