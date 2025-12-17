@@ -46,6 +46,9 @@ public:
     // Get decimal input with range check
     static double getDoubleInput(const std::string& prompt, double min = 0.0, double max = 999999.99);
     
+    // Show export menu and get user choice (1=CSV, 2=Text, 3=No)
+    static int getExportChoice();
+    
     // Let user pick from common suppliers or type custom
     static std::string selectSupplier();
     

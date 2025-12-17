@@ -1139,16 +1139,16 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 if (reportingModule.generateSalesSummary(startDate, endDate)) {
-                    std::cout << "\n";
-                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
-                    if (exportChoice == "csv" || exportChoice == "CSV") {
+                    int exportChoice = getExportChoice();
+                    if (exportChoice == 1) {
                         std::string query = "SELECT DATE(created_at) as sale_date, COUNT(*) as total_sales, "
                                           "SUM(total_amount) as total_revenue, SUM(discount_amount) as total_discounts, "
                                           "SUM(tax_amount) as total_tax, AVG(total_amount) as avg_sale "
                                           "FROM sales WHERE DATE(created_at) BETWEEN '" + startDate + "' AND '" + endDate + "' "
                                           "AND sale_status = 'COMPLETED' GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
-                        reportingModule.exportToCSV(query, "sales_summary_" + startDate + "_to_" + endDate + ".csv");
-                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::vector<std::string> headers = {"Date", "Sales Count", "Total Revenue", "Discounts", "Tax", "Avg Sale"};
+                        reportingModule.exportToCSV(query, headers, "sales_summary_" + startDate + "_to_" + endDate + ".csv", true);
+                    } else if (exportChoice == 2) {
                         std::string content = "SALES SUMMARY REPORT\nPeriod: " + startDate + " to " + endDate + "\n";
                         reportingModule.exportToText(content, "sales_summary_" + startDate + "_to_" + endDate + ".txt");
                     }
@@ -1159,17 +1159,17 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             
             case 2: {
                 if (reportingModule.generateInventoryReport()) {
-                    std::cout << "\n";
-                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
-                    if (exportChoice == "csv" || exportChoice == "CSV") {
+                    int exportChoice = getExportChoice();
+                    if (exportChoice == 1) {
                         std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
-                                          "p.price, p.cost, p.stock_quantity, p.reorder_level, "
+                                          "p.price, p.stock_quantity, "
                                           "(p.price * p.stock_quantity) as inventory_value, "
                                           "CASE WHEN p.price > 0 THEN ((p.price - p.cost) / p.price * 100) ELSE 0 END as profit_margin "
                                           "FROM products p LEFT JOIN categories c ON p.category_id = c.category_id "
                                           "WHERE p.is_active = TRUE ORDER BY p.product_name";
-                        reportingModule.exportToCSV(query, "inventory_report_" + Utils::getCurrentDate() + ".csv");
-                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", "Price", "Stock", "Value", "Margin%"};
+                        reportingModule.exportToCSV(query, headers, "inventory_report_" + Utils::getCurrentDate() + ".csv", true);
+                    } else if (exportChoice == 2) {
                         std::string content = "INVENTORY STATUS REPORT\nGenerated: " + Utils::getCurrentDateTime() + "\n";
                         reportingModule.exportToText(content, "inventory_report_" + Utils::getCurrentDate() + ".txt");
                     }
@@ -1180,18 +1180,17 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                 
             case 3: {
                 if (reportingModule.generateLowStockReport()) {
-                    std::cout << "\n";
-                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
-                    if (exportChoice == "csv" || exportChoice == "CSV") {
-                        std::string query = "SELECT p.product_id, p.product_name, c.category_name, "
-                                          "p.stock_quantity, p.reorder_level, "
-                                          "(p.reorder_level - p.stock_quantity) as units_needed, "
-                                          "(p.cost * (p.reorder_level - p.stock_quantity)) as reorder_cost "
+                    int exportChoice = getExportChoice();
+                    if (exportChoice == 1) {
+                        std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
+                                          "p.stock_quantity, p.reorder_level, s.supplier_name "
                                           "FROM products p LEFT JOIN categories c ON p.category_id = c.category_id "
+                                          "LEFT JOIN suppliers s ON p.supplier_id = s.supplier_id "
                                           "WHERE p.is_active = TRUE AND p.stock_quantity <= p.reorder_level "
                                           "ORDER BY (p.stock_quantity - p.reorder_level) ASC";
-                        reportingModule.exportToCSV(query, "low_stock_report_" + Utils::getCurrentDate() + ".csv");
-                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", "Stock", "Reorder", "Supplier"};
+                        reportingModule.exportToCSV(query, headers, "low_stock_report_" + Utils::getCurrentDate() + ".csv", false);
+                    } else if (exportChoice == 2) {
                         std::string content = "LOW STOCK ALERT REPORT\nGenerated: " + Utils::getCurrentDateTime() + "\n";
                         reportingModule.exportToText(content, "low_stock_report_" + Utils::getCurrentDate() + ".txt");
                     }
@@ -1204,10 +1203,9 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 if (reportingModule.generateEmployeePerformanceReport(startDate, endDate)) {
-                    std::cout << "\n";
-                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
-                    if (exportChoice == "csv" || exportChoice == "CSV") {
-                        std::string query = "SELECT u.user_id, u.username, u.full_name, u.role, "
+                    int exportChoice = getExportChoice();
+                    if (exportChoice == 1) {
+                        std::string query = "SELECT u.user_id, u.full_name, u.role, "
                                           "COUNT(s.sale_id) as total_sales, COALESCE(SUM(s.total_amount), 0) as total_revenue, "
                                           "COALESCE(AVG(s.total_amount), 0) as avg_sale_value "
                                           "FROM users u LEFT JOIN sales s ON u.user_id = s.user_id "
@@ -1215,8 +1213,9 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                                           "AND s.sale_status = 'COMPLETED' "
                                           "WHERE u.role IN ('Sales Associate', 'Store Manager', 'Admin', 'Superadmin') "
                                           "GROUP BY u.user_id, u.username, u.full_name, u.role ORDER BY total_revenue DESC";
-                        reportingModule.exportToCSV(query, "employee_performance_" + startDate + "_to_" + endDate + ".csv");
-                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::vector<std::string> headers = {"ID", "Name", "Role", "Sales", "Revenue", "Avg Sale"};
+                        reportingModule.exportToCSV(query, headers, "employee_performance_" + startDate + "_to_" + endDate + ".csv", true);
+                    } else if (exportChoice == 2) {
                         std::string content = "EMPLOYEE PERFORMANCE REPORT\nPeriod: " + startDate + " to " + endDate + "\n";
                         reportingModule.exportToText(content, "employee_performance_" + startDate + "_to_" + endDate + ".txt");
                     }
@@ -1228,16 +1227,16 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             case 5: {
                 std::string date = getInput("Date (YYYY-MM-DD): ");
                 if (reportingModule.generateDailySalesReport(date)) {
-                    std::cout << "\n";
-                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
-                    if (exportChoice == "csv" || exportChoice == "CSV") {
+                    int exportChoice = getExportChoice();
+                    if (exportChoice == 1) {
                         std::string query = "SELECT sale_number, s.created_at, u.full_name as cashier, "
                                           "subtotal, discount_amount, tax_amount, total_amount, payment_method "
                                           "FROM sales s JOIN users u ON s.user_id = u.user_id "
                                           "WHERE DATE(s.created_at) = '" + date + "' "
                                           "AND s.sale_status = 'COMPLETED' ORDER BY s.created_at";
-                        reportingModule.exportToCSV(query, "daily_sales_" + date + ".csv");
-                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::vector<std::string> headers = {"Sale#", "Time", "Cashier", "Subtotal", "Discount", "Tax", "Total", "Payment"};
+                        reportingModule.exportToCSV(query, headers, "daily_sales_" + date + ".csv", true);
+                    } else if (exportChoice == 2) {
                         std::string content = "DAILY SALES REPORT\nDate: " + date + "\n";
                         reportingModule.exportToText(content, "daily_sales_" + date + ".txt");
                     }
@@ -1250,17 +1249,17 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                 int month = getIntInput("Month (1-12): ", 1, 12);
                 int year = getIntInput("Year: ", 2000, 2100);
                 if (reportingModule.generateMonthlySalesReport(month, year)) {
-                    std::cout << "\n";
-                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
-                    if (exportChoice == "csv" || exportChoice == "CSV") {
+                    int exportChoice = getExportChoice();
+                    if (exportChoice == 1) {
                         std::string monthStr = (month < 10 ? "0" : "") + std::to_string(month);
                         std::string query = "SELECT DATE(created_at) as sale_date, COUNT(*) as total_sales, "
                                           "SUM(total_amount) as total_revenue FROM sales "
                                           "WHERE MONTH(created_at) = " + std::to_string(month) + " "
                                           "AND YEAR(created_at) = " + std::to_string(year) + " "
                                           "AND sale_status = 'COMPLETED' GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
-                        reportingModule.exportToCSV(query, "monthly_sales_" + std::to_string(year) + "_" + monthStr + ".csv");
-                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::vector<std::string> headers = {"Day", "Sales Count", "Revenue"};
+                        reportingModule.exportToCSV(query, headers, "monthly_sales_" + std::to_string(year) + "_" + monthStr + ".csv", true);
+                    } else if (exportChoice == 2) {
                         std::string monthStr = (month < 10 ? "0" : "") + std::to_string(month);
                         std::string content = "MONTHLY SALES REPORT\nMonth: " + monthStr + "/" + std::to_string(year) + "\n";
                         reportingModule.exportToText(content, "monthly_sales_" + std::to_string(year) + "_" + monthStr + ".txt");
@@ -1274,9 +1273,8 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
                 if (reportingModule.generateProductPerformanceReport(startDate, endDate)) {
-                    std::cout << "\n";
-                    std::string exportChoice = getInput("Export report? (csv/text/no): ");
-                    if (exportChoice == "csv" || exportChoice == "CSV") {
+                    int exportChoice = getExportChoice();
+                    if (exportChoice == 1) {
                         std::string query = "SELECT p.product_id, p.product_name, c.category_name, "
                                           "SUM(si.quantity) as total_sold, SUM(si.total) as total_revenue "
                                           "FROM sale_items si JOIN sales s ON si.sale_id = s.sale_id "
@@ -1286,8 +1284,9 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                                           "AND s.sale_status = 'COMPLETED' "
                                           "GROUP BY p.product_id, p.product_name, c.category_name "
                                           "ORDER BY total_revenue DESC LIMIT 50";
-                        reportingModule.exportToCSV(query, "product_performance_" + startDate + "_to_" + endDate + ".csv");
-                    } else if (exportChoice == "text" || exportChoice == "TEXT") {
+                        std::vector<std::string> headers = {"Product ID", "Product", "Category", "Units Sold", "Revenue"};
+                        reportingModule.exportToCSV(query, headers, "product_performance_" + startDate + "_to_" + endDate + ".csv", true);
+                    } else if (exportChoice == 2) {
                         std::string content = "PRODUCT PERFORMANCE REPORT\nPeriod: " + startDate + " to " + endDate + "\n";
                         reportingModule.exportToText(content, "product_performance_" + startDate + "_to_" + endDate + ".txt");
                     }
@@ -1745,6 +1744,28 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
             std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
         }
     }
+}
+
+int MenuHandlers::getExportChoice() {
+    std::cout << "\n";
+    UI::printSectionTitle("=== Export Report ===");
+    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Export to CSV (Excel)" << UI::COLOR_RESET << std::endl;
+    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Export to Text (Notepad)" << UI::COLOR_RESET << std::endl;
+    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. No Export" << UI::COLOR_RESET << std::endl;
+    UI::printLine('=', 60);
+    std::cout << std::endl;
+    return getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 3);
+}
+
+int MenuHandlers::getExportChoice() {
+    std::cout << "\n";
+    UI::printSectionTitle("=== Export Report ===");
+    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Export to CSV (Excel)" << UI::COLOR_RESET << std::endl;
+    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Export to Text (Notepad)" << UI::COLOR_RESET << std::endl;
+    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. No Export" << UI::COLOR_RESET << std::endl;
+    UI::printLine('=', 60);
+    std::cout << std::endl;
+    return getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 3);
 }
 
 double MenuHandlers::getDoubleInput(const std::string& prompt, double min, double max) {
