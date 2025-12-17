@@ -376,28 +376,18 @@ std::string formatCurrency(double amount) {
         // Round to 2 decimal places to avoid floating point precision issues
         amount = std::round(amount * 100.0) / 100.0;
         
-        // Format with exactly 2 decimal places
+        // Format with exactly 2 decimal places (no more, no less)
         std::ostringstream oss;
         oss << std::fixed << std::setprecision(2) << amount;
         std::string numStr = oss.str();
         
-        // Remove any trailing zeros after decimal point, but keep at least .00
+        // std::setprecision(2) with std::fixed should give exactly 2 decimal places
+        // But ensure we don't have more than 2 decimal places (safety check)
         size_t dotPos = numStr.find('.');
         if (dotPos != std::string::npos) {
-            // Find the last non-zero digit after decimal point
-            size_t lastNonZero = numStr.find_last_not_of('0');
-            if (lastNonZero != std::string::npos && lastNonZero > dotPos) {
-                // If last non-zero is the decimal point itself, keep .00
-                if (lastNonZero == dotPos) {
-                    numStr = numStr.substr(0, dotPos + 3); // Keep .00
-                } else {
-                    // Keep up to last non-zero digit, but ensure at least 2 decimal places
-                    size_t keepPos = std::max(lastNonZero + 1, dotPos + 3);
-                    numStr = numStr.substr(0, keepPos);
-                }
-            } else {
-                // All zeros after decimal, keep .00
-                numStr = numStr.substr(0, dotPos + 3);
+            // Truncate to exactly 2 decimal places
+            if (numStr.length() > dotPos + 3) {
+                numStr = numStr.substr(0, dotPos + 3); // Keep exactly 2 decimal places
             }
         }
         
