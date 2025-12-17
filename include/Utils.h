@@ -169,27 +169,35 @@ namespace UI {
     const std::string LINE_SINGLE = "-";
     const std::string LINE_HEAVY = "=";
     
-    // Icons (no emojis - VS Studio compatible)
+    // Icons - Clear and understandable symbols
     const std::string ICON_SUCCESS = "[OK]";
     const std::string ICON_ERROR = "[X]";
     const std::string ICON_WARNING = "[!]";
     const std::string ICON_INFO = "[i]";
     const std::string ICON_TIP = "[*]";
     const std::string ICON_STAR = "[*]";
-    const std::string ICON_SPARKLES = "[*]";
-    const std::string ICON_USER = "[U]";
-    const std::string ICON_USERS = "[UU]";
-    const std::string ICON_KEY = "[K]";
-    const std::string ICON_BOX = "[B]";
-    const std::string ICON_CART = "[$]";
-    const std::string ICON_MONEY = "[$]";
-    const std::string ICON_CHART = "[#]";
-    const std::string ICON_ROBOT = "[AI]";
-    const std::string ICON_SEARCH = "[?]";
-    const std::string ICON_SETTINGS = "[S]";
-    const std::string ICON_CLIPBOARD = "[C]";
-    const std::string ICON_PACKAGE = "[P]";
-    const std::string ICON_TAG = "[T]";
+    
+    // Menu Icons - Clear and relevant
+    const std::string ICON_LOGIN = "->";      // Arrow indicates action/entry
+    const std::string ICON_LOGOUT = "<-";     // Arrow indicates exit
+    const std::string ICON_EXIT = "[X]";      // X for exit
+    const std::string ICON_USERS = "[Users]"; // Clear text
+    const std::string ICON_USER = "[User]";   // Clear text
+    const std::string ICON_CUSTOMER = "[Customer]"; // Clear text
+    const std::string ICON_INVENTORY = "[Inventory]"; // Clear text
+    const std::string ICON_SALES = "[Sales]"; // Clear text
+    const std::string ICON_REPORTS = "[Reports]"; // Clear text
+    const std::string ICON_ALERTS = "[!]";    // Exclamation for alerts
+    const std::string ICON_AI = "[AI]";       // AI label
+    const std::string ICON_PASSWORD = "[Password]"; // Clear text
+    const std::string ICON_SEARCH = "[Search]"; // Clear text
+    const std::string ICON_VIEW = "[View]";    // Clear text
+    const std::string ICON_CREATE = "[+]";     // Plus for create/add
+    const std::string ICON_UPDATE = "[Edit]";  // Edit label
+    const std::string ICON_DELETE = "[-]";    // Minus for delete
+    const std::string ICON_CHART = "[Chart]";  // Clear text
+    const std::string ICON_CLIPBOARD = "[History]"; // Clear text
+    const std::string ICON_PACKAGE = "[Product]"; // Clear text
     
     // Standard Widths
     const int STANDARD_WIDTH = 80;

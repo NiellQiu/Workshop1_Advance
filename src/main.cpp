@@ -398,8 +398,8 @@ void displayMainMenu() {
     UI::printHeader("DESIGNER RETAIL MANAGEMENT SYSTEM", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. Login",
-        "2. Exit"
+        "1. " + UI::ICON_LOGIN + " Login",
+        "2. " + UI::ICON_EXIT + " Exit"
     };
     
     UI::printMenuBox("", options);
@@ -410,15 +410,15 @@ void displaySuperadminMenu() {
     UI::printHeader("SUPERADMIN DASHBOARD", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. User Management",
-        "2. Customer Management",
-        "3. Inventory Management",
-        "4. Sales Processing",
-        "5. Reports",
-        "6. Low Stock Alerts",
-        "7. AI Features",
-        "8. Change My Password",
-        "0. Logout"
+        "1. " + UI::ICON_USERS + " User Management",
+        "2. " + UI::ICON_CUSTOMER + " Customer Management",
+        "3. " + UI::ICON_INVENTORY + " Inventory Management",
+        "4. " + UI::ICON_SALES + " Sales Processing",
+        "5. " + UI::ICON_REPORTS + " Reports",
+        "6. " + UI::ICON_ALERTS + " Low Stock Alerts",
+        "7. " + UI::ICON_AI + " AI Features",
+        "8. " + UI::ICON_PASSWORD + " Change My Password",
+        "0. " + UI::ICON_LOGOUT + " Logout"
     };
     
     UI::printMenuBox("", options);
@@ -429,15 +429,15 @@ void displayAdminMenu() {
     UI::printHeader("ADMIN DASHBOARD", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. User Management",
-        "2. Customer Management",
-        "3. Inventory Management",
-        "4. Sales Processing",
-        "5. Reports",
-        "6. Low Stock Alerts",
-        "7. AI Features",
-        "8. Change My Password",
-        "0. Logout"
+        "1. " + UI::ICON_USERS + " User Management",
+        "2. " + UI::ICON_CUSTOMER + " Customer Management",
+        "3. " + UI::ICON_INVENTORY + " Inventory Management",
+        "4. " + UI::ICON_SALES + " Sales Processing",
+        "5. " + UI::ICON_REPORTS + " Reports",
+        "6. " + UI::ICON_ALERTS + " Low Stock Alerts",
+        "7. " + UI::ICON_AI + " AI Features",
+        "8. " + UI::ICON_PASSWORD + " Change My Password",
+        "0. " + UI::ICON_LOGOUT + " Logout"
     };
     
     UI::printMenuBox("", options);
@@ -448,14 +448,14 @@ void displayStoreManagerMenu() {
     UI::printHeader("STORE MANAGER DASHBOARD", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. Customer Management",
-        "2. Inventory Management",
-        "3. Sales Processing",
-        "4. Reports",
-        "5. Low Stock Alerts",
-        "6. AI Features",
-        "7. Change My Password",
-        "0. Logout"
+        "1. " + UI::ICON_CUSTOMER + " Customer Management",
+        "2. " + UI::ICON_INVENTORY + " Inventory Management",
+        "3. " + UI::ICON_SALES + " Sales Processing",
+        "4. " + UI::ICON_REPORTS + " Reports",
+        "5. " + UI::ICON_ALERTS + " Low Stock Alerts",
+        "6. " + UI::ICON_AI + " AI Features",
+        "7. " + UI::ICON_PASSWORD + " Change My Password",
+        "0. " + UI::ICON_LOGOUT + " Logout"
     };
     
     UI::printMenuBox("", options);
@@ -466,12 +466,12 @@ void displaySalesAssociateMenu() {
     UI::printHeader("SALES ASSOCIATE DASHBOARD", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. Sales Processing",
-        "2. View Products",
-        "3. Check Customer Points & Segment",
-        "4. AI Product Recommendations",
-        "5. Change My Password",
-        "0. Logout"
+        "1. " + UI::ICON_SALES + " Sales Processing",
+        "2. " + UI::ICON_VIEW + " View Products",
+        "3. " + UI::ICON_CUSTOMER + " Check Customer Points & Segment",
+        "4. " + UI::ICON_AI + " AI Product Recommendations",
+        "5. " + UI::ICON_PASSWORD + " Change My Password",
+        "0. " + UI::ICON_LOGOUT + " Logout"
     };
     
     UI::printMenuBox("", options);

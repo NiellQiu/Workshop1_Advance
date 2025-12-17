@@ -113,15 +113,15 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
     try {
         Utils::clearScreen();
         UI::printHeader("USER MANAGEMENT", 60);
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. View All Users" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Search Users" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Create New User" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Update User" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Delete User" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Reset User Password" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Activate/Deactivate User Account" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Unlock User Account (Clear Failed Logins)" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_VIEW << " View All Users" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_SEARCH << " Search Users" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_CREATE << " Create New User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_UPDATE << " Update User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_DELETE << " Delete User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_PASSWORD << " Reset User Password" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_UPDATE << " Activate/Deactivate User Account" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. " << UI::ICON_UPDATE << " Unlock User Account (Clear Failed Logins)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         std::cout << std::endl;  // Add spacing before prompt
         
@@ -456,14 +456,14 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
     try {
         Utils::clearScreen();
         UI::printHeader("INVENTORY MANAGEMENT", 60);
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. View All Products" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Add New Product" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Update Product" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Search Products" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Restock Product" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Adjust Stock" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. View Low Stock Products" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_VIEW << " View All Products" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_CREATE << " Add New Product" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_UPDATE << " Update Product" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_SEARCH << " Search Products" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_UPDATE << " Restock Product" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_UPDATE << " Adjust Stock" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_ALERTS << " View Low Stock Products" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         std::cout << std::endl;  // Add spacing before prompt
         
@@ -832,17 +832,17 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
     try {
         Utils::clearScreen();
         UI::printHeader("CUSTOMER MANAGEMENT", 60);
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. View All Customers" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Search Customer" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Add New Customer" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Update Customer" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. View Customer Details & History" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Add Customer Remark/Note" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. View by Segment (VIP, Premium, etc.)" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Auto-Update All Segments" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. View Segment Statistics" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Customers Needing Attention" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_VIEW << " View All Customers" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_SEARCH << " Search Customer" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_CREATE << " Add New Customer" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_UPDATE << " Update Customer" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_CLIPBOARD << " View Customer Details & History" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_UPDATE << " Add Customer Remark/Note" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_VIEW << " View by Segment (VIP, Premium, etc.)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. " << UI::ICON_UPDATE << " Auto-Update All Segments" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. " << UI::ICON_CHART << " View Segment Statistics" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. " << UI::ICON_ALERTS << " Customers Needing Attention" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         std::cout << std::endl;  // Add spacing before prompt
         
@@ -1143,17 +1143,17 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
         try {
             Utils::clearScreen();
             UI::printHeader("SALES PROCESSING", 60);
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Add Item to Cart (by Barcode)" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Add Item to Cart (by ID)" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. View Cart" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Remove Item from Cart" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Update Item Quantity" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Apply Percentage Discount" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Apply Fixed Discount" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Apply Coupon" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. Checkout" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Clear Cart" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_CREATE << " Add Item to Cart (by Barcode)" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_CREATE << " Add Item to Cart (by ID)" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_VIEW << " View Cart" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_DELETE << " Remove Item from Cart" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_UPDATE << " Update Item Quantity" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_UPDATE << " Apply Percentage Discount" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_UPDATE << " Apply Fixed Discount" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. " << UI::ICON_UPDATE << " Apply Coupon" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. " << UI::ICON_SALES << " Checkout" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. " << UI::ICON_DELETE << " Clear Cart" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
             UI::printLine('=', 60);
             std::cout << std::endl;  // Add spacing before prompt
             
@@ -1478,15 +1478,15 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
     try {
         Utils::clearScreen();
         UI::printHeader("REPORTING MODULE", 60);
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Sales Summary Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Inventory Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Low Stock Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Employee Performance Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Daily Sales Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Monthly Sales Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Product Performance Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Business Analytics Dashboard (AI)" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_CHART << " Sales Summary Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_INVENTORY << " Inventory Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_ALERTS << " Low Stock Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_USERS << " Employee Performance Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_CHART << " Daily Sales Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_CHART << " Monthly Sales Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_PACKAGE << " Product Performance Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. " << UI::ICON_AI << " Business Analytics Dashboard (AI)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         std::cout << std::endl;  // Add spacing before prompt
         
@@ -1716,9 +1716,9 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
     try {
         Utils::clearScreen();
         UI::printHeader("AI FEATURES", 60);
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Inventory Forecasting & Demand Prediction" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Sales Analytics & Trends" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_AI << " Inventory Forecasting & Demand Prediction" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_AI << " Sales Analytics & Trends" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 2);
@@ -1733,11 +1733,11 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                 
                 Utils::clearScreen();
                 UI::printSectionTitle("=== Inventory Forecasting ===");
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Forecast Single Product" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Reorder Recommendations" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Critical Stock Alerts" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Predict Stockout Date" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_CHART << " Forecast Single Product" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_ALERTS << " Reorder Recommendations" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_ALERTS << " Critical Stock Alerts" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_AI << " Predict Stockout Date" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back" << UI::COLOR_RESET << std::endl;
                 
                 int forecChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 4);
                 
