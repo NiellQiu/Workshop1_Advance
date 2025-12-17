@@ -1147,14 +1147,25 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                         
                         if (isAvgSale && totalSalesColIndex > 0) {
                             try {
-                                int salesCount = res->getInt(totalSalesColIndex);
-                                hasNoSales = (salesCount == 0);
+                                // Get sales count - check both NULL and 0
+                                if (res->isNull(totalSalesColIndex)) {
+                                    hasNoSales = true;
+                                } else {
+                                    int salesCount = res->getInt(totalSalesColIndex);
+                                    hasNoSales = (salesCount == 0);
+                                }
                             } catch (...) {
-                                // If can't get sales count, proceed normally
+                                // If can't get sales count, check if value is 0
+                                try {
+                                    double numValue = res->getDouble(i);
+                                    hasNoSales = (numValue == 0.0);
+                                } catch (...) {
+                                    // If all else fails, proceed normally
+                                }
                             }
                         }
                         
-                        if (hasNoSales) {
+                        if (hasNoSales && isAvgSale) {
                             value = "N/A";
                         } else {
                             // Check if value is NULL first
@@ -1163,7 +1174,12 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                             } else {
                                 // Always use getDouble to ensure decimal precision
                                 double numValue = res->getDouble(i);
-                                value = Utils::formatCurrency(numValue);
+                                // Double-check: if avg_sale is 0 and we haven't checked sales count, show N/A
+                                if (isAvgSale && numValue == 0.0 && totalSalesColIndex <= 0) {
+                                    value = "N/A";
+                                } else {
+                                    value = Utils::formatCurrency(numValue);
+                                }
                             }
                         }
                     } catch (...) {
