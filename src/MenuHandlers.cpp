@@ -304,6 +304,12 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
                 invManager.displayProducts(products);
                 std::cout << "\n";
                 
+                // Show products table first
+                Utils::clearScreen();
+                UI::printHeader("AVAILABLE PRODUCTS", 60);
+                invManager.displayProducts(products);
+                std::cout << "\n";
+                
                 UI::printSectionTitle("=== Update Product ===");
                 UI::printInfo("Enter 0 to cancel");
                 int productId = getIntInput("Enter Product ID to update: ", 0);
