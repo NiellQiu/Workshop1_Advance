@@ -1268,12 +1268,18 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                                 if (res->isNull(i)) {
                                     value = "N/A";
                                 } else {
-                                    int intValue = res->getInt(i);
-                                    value = std::to_string(intValue);
+                                    // SUM() can return DECIMAL, so use getDouble and convert to int
+                                    double numValue = res->getDouble(i);
+                                    value = std::to_string(static_cast<int>(numValue));
                                 }
                             } catch (...) {
-                                // If getInt fails, try getString
-                                value = res->getString(i);
+                                // If getDouble fails, try getInt, then getString
+                                try {
+                                    int intValue = res->getInt(i);
+                                    value = std::to_string(intValue);
+                                } catch (...) {
+                                    value = res->getString(i);
+                                }
                             }
                         } else {
                             value = res->getString(i);
