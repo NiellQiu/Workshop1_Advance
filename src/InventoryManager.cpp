@@ -525,8 +525,18 @@ std::vector<std::unique_ptr<Product>> InventoryManager::getLowStockProducts() {
 bool InventoryManager::updateStock(int productId, int quantityChange,
                                   TransactionType type, const std::string& notes) {
     try {
+        if (!currentUser || !currentUser->hasPermission("manage_inventory")) {
+            UI::printError("Permission denied");
+            return false;
+        }
+        
         if (productId <= 0) {
             UI::printError("Invalid product ID");
+            return false;
+        }
+        
+        if (quantityChange == 0) {
+            UI::printError("Quantity change cannot be zero");
             return false;
         }
         
@@ -618,6 +628,16 @@ bool InventoryManager::updateStock(int productId, int quantityChange,
 
 bool InventoryManager::restockProduct(int productId, int quantity, const std::string& notes) {
     try {
+        if (!currentUser || !currentUser->hasPermission("manage_inventory")) {
+            UI::printError("Permission denied");
+            return false;
+        }
+        
+        if (productId <= 0) {
+            UI::printError("Invalid product ID");
+            return false;
+        }
+        
         if (quantity <= 0) {
             UI::printError("Restock quantity must be positive");
             return false;
@@ -632,8 +652,18 @@ bool InventoryManager::restockProduct(int productId, int quantity, const std::st
 
 bool InventoryManager::adjustStock(int productId, int newQuantity, const std::string& notes) {
     try {
+        if (!currentUser || !currentUser->hasPermission("manage_inventory")) {
+            UI::printError("Permission denied");
+            return false;
+        }
+        
         if (newQuantity < 0) {
             UI::printError("Stock quantity cannot be negative");
+            return false;
+        }
+        
+        if (productId <= 0) {
+            UI::printError("Invalid product ID");
             return false;
         }
         
@@ -714,15 +744,17 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
         std::vector<std::string> headers = {"ID", "Barcode", "Name", "Category", "Price", "Stock", "Status"};
         std::vector<int> widths = {6, 15, 30, 15, 10, 10, 12};
         
+        UI::printHeaderForTable("PRODUCT LIST", widths);
         Utils::printTableHeader(headers, widths);
         
+        int rowNumber = 1;
         for (const auto& product : products) {
             if (!product) continue;
             
             int stock = product->getStockQuantity();
             std::string status;
             
-            // Enhanced stock status display
+            // Show stock status
             if (stock < 0) {
                 status = "[ERROR]";  // Should NEVER happen with validation
             } else if (stock == 0) {
@@ -734,7 +766,7 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
             }
             
             std::vector<std::string> row = {
-                std::to_string(product->getProductId()),
+                std::to_string(rowNumber++),
                 product->getBarcode(),
                 product->getProductName(),
                 product->getCategoryName(),
@@ -826,7 +858,7 @@ void InventoryManager::displayTransactionHistory(int productId, int limit) {
         int count = 0;
         while (res->next()) {
             count++;
-            UI::printSectionHeader("Transaction #" + std::to_string(count), UI::ICON_CLIPBOARD);
+            UI::printSectionHeader("Transaction #" + std::to_string(count), "");
             UI::printCentered("Type: " + std::string(res->getString("transaction_type")), UI::COLOR_BRIGHT_YELLOW);
             UI::printCentered("Quantity Change: " + std::to_string(res->getInt("quantity")), UI::COLOR_BRIGHT_CYAN);
             UI::printCentered("Previous Stock: " + std::to_string(res->getInt("previous_quantity")), UI::COLOR_BRIGHT_WHITE);

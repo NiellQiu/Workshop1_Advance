@@ -8,10 +8,7 @@
 #include <memory>
 #include <string>
 
-/**
- * AI-Powered Sales Trend Analysis and Prediction
- * Pattern Recognition and Business Intelligence
- */
+// AI analytics - sales trends, customer segments, product performance
 
 struct TrendAnalysis {
     std::string period; // "Daily", "Weekly", "Monthly"
@@ -69,111 +66,71 @@ private:
     Database* db;
     User* currentUser;
     
-    /**
-     * Calculate linear regression for trend prediction
-     */
+    // Calculate linear regression coefficients (slope, intercept)
     std::pair<double, double> calculateLinearRegression(
         const std::vector<double>& x, const std::vector<double>& y);
     
-    /**
-     * Calculate standard deviation
-     */
+    // Calculate standard deviation of data set
     double calculateStdDev(const std::vector<double>& data);
     
-    /**
-     * Detect patterns in time series data
-     */
+    // Detect trend pattern in time series data
     std::string detectPattern(const std::vector<double>& data);
     
-    /**
-     * Calculate growth rate
-     */
+    // Calculate percentage growth rate between two values
     double calculateGrowthRate(double oldValue, double newValue);
     
 public:
     AIAnalytics(User* user);
     ~AIAnalytics();
     
-    /**
-     * Analyze sales trends over period
-     */
+    // Analyze sales trends over specified time period
     TrendAnalysis analyzeSalesTrend(const std::string& startDate, 
                                     const std::string& endDate,
                                     const std::string& period = "Daily");
     
-    /**
-     * Predict next period's sales
-     */
+    // Predict sales for next period based on historical data
     double predictNextPeriodSales(int daysBack = 30);
     
-    /**
-     * Analyze customer segments
-     */
+    // Analyze customer segments and their characteristics
     std::vector<CustomerSegmentAnalysis> analyzeCustomerSegments();
     
-    /**
-     * Get top performing products (by revenue)
-     */
+    // Get top performing products ranked by revenue
     std::vector<ProductPerformance> getTopProducts(int topN = 10);
     
-    /**
-     * Get top selling products (by units sold)
-     */
+    // Get top selling products ranked by units sold
     std::vector<ProductPerformance> getTopProductsByUnitsSold(int topN = 10);
     
-    /**
-     * Get most profitable products (by profit margin)
-     */
+    // Get most profitable products ranked by profit margin
     std::vector<ProductPerformance> getTopProductsByProfit(int topN = 10);
     
-    /**
-     * Get underperforming products (candidates for discount/removal)
-     */
+    // Get underperforming products (candidates for discount or removal)
     std::vector<ProductPerformance> getUnderperformingProducts(int topN = 10);
     
-    /**
-     * Analyze peak shopping times
-     */
+    // Analyze peak shopping times and patterns
     std::vector<PeakTimeAnalysis> analyzePeakTimes();
     
-    /**
-     * Calculate customer lifetime value
-     */
+    // Calculate customer lifetime value
     double calculateCustomerLTV(int customerId);
     
-    /**
-     * Predict customer churn risk
-     */
+    // Predict customer churn risk (0.0 to 1.0)
     double predictChurnRisk(int customerId);
     
-    /**
-     * Get revenue forecast for next N days
-     */
+    // Generate revenue forecast for next N days
     std::map<std::string, double> forecastRevenue(int days = 30);
     
-    /**
-     * Identify seasonal patterns
-     */
+    // Identify seasonal patterns in sales data
     std::map<std::string, double> identifySeasonalPatterns();
     
-    /**
-     * Get business health score (0-100)
-     */
+    // Calculate overall business health score (0-100)
     double getBusinessHealthScore();
     
-    /**
-     * Display analytics dashboard
-     */
+    // Display comprehensive analytics dashboard
     void displayAnalyticsDashboard();
     
-    /**
-     * Display trend analysis
-     */
+    // Display trend analysis results
     void displayTrendAnalysis(const TrendAnalysis& analysis);
     
-    /**
-     * Display segment analysis
-     */
+    // Display customer segment analysis results
     void displaySegmentAnalysis(const std::vector<CustomerSegmentAnalysis>& segments);
 };
 

@@ -24,7 +24,7 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
                             const std::string& email, const std::string& fullName,
                             UserRole role) {
     try {
-        // Permission check
+        // Check if user has permission
         if (!currentUser) {
             UI::printError("No user logged in");
             return false;
@@ -35,7 +35,7 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
             return false;
         }
         
-        // Input validation
+        // Validate inputs
         if (!Utils::isValidUsername(username)) {
             UI::printError("Invalid username format (3-50 alphanumeric characters)");
             return false;
@@ -60,7 +60,7 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
             return false;
         }
         
-        // Check if username already exists
+        // See if username is taken
         std::string checkQuery = "SELECT COUNT(*) as count FROM users WHERE username = ?";
         auto checkStmt = db->prepareStatement(checkQuery);
         if (!checkStmt) {
@@ -76,14 +76,14 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
             return false;
         }
         
-        // Hash password
+        // Hash the password
         std::string passwordHash = AuthManager::hashPassword(password);
         if (passwordHash.empty()) {
             UI::printError("Failed to hash password");
             return false;
         }
         
-        // Insert new user
+        // Save to database
         std::string query = "INSERT INTO users (username, password_hash, email, full_name, role) "
                           "VALUES (?, ?, ?, ?, ?)";
         
@@ -130,7 +130,7 @@ bool UserManager::createUser(const std::string& username, const std::string& pas
 bool UserManager::updateUser(int userId, const std::string& email,
                             const std::string& fullName, UserRole role) {
     try {
-        if (!currentUser || !hasManagementPermission(role)) {
+        if (!currentUser) {
             UI::printError("Permission denied");
             return false;
         }
@@ -152,6 +152,25 @@ bool UserManager::updateUser(int userId, const std::string& email,
         
         if (!db || !db->isConnected()) {
             UI::printError("Database not connected");
+            return false;
+        }
+        
+        // Get the user we're trying to update
+        auto targetUser = getUserById(userId);
+        if (!targetUser) {
+            UI::printError("User not found");
+            return false;
+        }
+        
+        // Check if current user has permission to manage the target user's current role
+        if (!hasManagementPermission(targetUser->getRoleEnum())) {
+            UI::printError("Permission denied: You cannot modify users with this role");
+            return false;
+        }
+        
+        // Check if current user has permission to assign the new role
+        if (!hasManagementPermission(role)) {
+            UI::printError("Permission denied: You cannot assign this role");
             return false;
         }
         
@@ -191,7 +210,7 @@ bool UserManager::updateUser(int userId, const std::string& email,
     }
 }
 
-bool UserManager::deleteUser(int userId) {
+bool UserManager::deactivateUser(int userId) {
     try {
         if (!currentUser) {
             UI::printError("No user logged in");
@@ -204,7 +223,7 @@ bool UserManager::deleteUser(int userId) {
         }
         
         if (userId == currentUser->getUserId()) {
-            UI::printError("Cannot delete your own account");
+            UI::printError("Cannot deactivate your own account");
             return false;
         }
         
@@ -213,7 +232,20 @@ bool UserManager::deleteUser(int userId) {
             return false;
         }
         
-        // Soft delete - set is_active to FALSE
+        // Get target user's role to check permissions
+        auto targetUser = getUserById(userId);
+        if (!targetUser) {
+            UI::printError("User not found");
+            return false;
+        }
+        
+        // Check if current user has permission to manage this role
+        if (!hasManagementPermission(targetUser->getRoleEnum())) {
+            UI::printError("Permission denied: You cannot deactivate users with this role");
+            return false;
+        }
+        
+        // Soft delete (just mark as inactive)
         std::string query = "UPDATE users SET is_active = FALSE WHERE user_id = ?";
         
         auto pstmt = db->prepareStatement(query);
@@ -235,12 +267,83 @@ bool UserManager::deleteUser(int userId) {
         return false;
         
     } catch (sql::SQLException& e) {
+        std::cerr << "Database error deactivating user: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Error deactivating user" << std::endl;
+        return false;
+    }
+}
+
+bool UserManager::hardDeleteUser(int userId) {
+    try {
+        if (!currentUser) {
+            UI::printError("No user logged in");
+            return false;
+        }
+        
+        if (userId <= 0) {
+            UI::printError("Invalid user ID");
+            return false;
+        }
+        
+        if (userId == currentUser->getUserId()) {
+            UI::printError("Cannot delete your own account");
+            return false;
+        }
+        
+        if (!db || !db->isConnected()) {
+            UI::printError("Database not connected");
+            return false;
+        }
+        
+        // Get target user's role to check permissions
+        auto targetUser = getUserById(userId);
+        if (!targetUser) {
+            UI::printError("User not found");
+            return false;
+        }
+        
+        // Check if current user has permission to manage this role
+        if (!hasManagementPermission(targetUser->getRoleEnum())) {
+            UI::printError("Permission denied: You cannot delete users with this role");
+            return false;
+        }
+        
+        // Hard delete - permanently removes user and related data
+        // WARNING: This permanently deletes sales, transactions, and logs
+        std::string query = "DELETE FROM users WHERE user_id = ?";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            UI::printError("Failed to prepare statement");
+            return false;
+        }
+        
+        pstmt->setInt(1, userId);
+        
+        int result = pstmt->executeUpdate();
+        
+        if (result > 0) {
+            UI::printSuccess("User permanently deleted! All related data has been removed.");
+            return true;
+        }
+        
+        UI::printError("User not found");
+        return false;
+        
+    } catch (sql::SQLException& e) {
         std::cerr << "Database error deleting user: " << e.what() << std::endl;
+        UI::printError("Failed to delete user. Check if user has related records.");
         return false;
     } catch (...) {
         std::cerr << "Error deleting user" << std::endl;
         return false;
     }
+}
+
+User* UserManager::getCurrentUser() const {
+    return currentUser;
 }
 
 std::unique_ptr<User> UserManager::getUserById(int userId) {
@@ -290,6 +393,40 @@ std::unique_ptr<User> UserManager::getUserById(int userId) {
     } catch (...) {
         std::cerr << "Error getting user" << std::endl;
         return nullptr;
+    }
+}
+
+std::string UserManager::getUserPasswordHash(int userId) {
+    try {
+        if (userId <= 0) {
+            return "";
+        }
+        
+        if (!db || !db->isConnected()) {
+            return "";
+        }
+        
+        std::string query = "SELECT password_hash FROM users WHERE user_id = ?";
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            return "";
+        }
+        
+        pstmt->setInt(1, userId);
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        
+        if (!res || !res->next()) {
+            return "";
+        }
+        
+        return res->getString("password_hash");
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error getting password hash: " << e.what() << std::endl;
+        return "";
+    } catch (...) {
+        std::cerr << "Error getting password hash" << std::endl;
+        return "";
     }
 }
 
@@ -378,6 +515,56 @@ std::vector<std::unique_ptr<User>> UserManager::getAllUsers() {
         users.clear();
     } catch (...) {
         std::cerr << "Error getting users" << std::endl;
+    }
+    
+    return users;
+}
+
+std::vector<std::unique_ptr<User>> UserManager::searchUsers(const std::string& searchTerm) {
+    std::vector<std::unique_ptr<User>> users;
+    
+    try {
+        if (!db || !db->isConnected()) {
+            UI::printError("Database not connected");
+            return users;
+        }
+        
+        std::string query = "SELECT user_id, username, email, full_name, role, is_active "
+                          "FROM users "
+                          "WHERE username LIKE ? OR email LIKE ? OR full_name LIKE ? "
+                          "ORDER BY user_id ASC";
+        
+        auto pstmt = db->prepareStatement(query);
+        if (!pstmt) {
+            return users;
+        }
+        
+        std::string searchPattern = "%" + Utils::sanitizeInput(searchTerm) + "%";
+        pstmt->setString(1, searchPattern);
+        pstmt->setString(2, searchPattern);
+        pstmt->setString(3, searchPattern);
+        
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        
+        while (res && res->next()) {
+            auto user = std::make_unique<User>();
+            user->setUserId(res->getInt("user_id"));
+            user->setUsername(res->getString("username"));
+            user->setEmail(res->getString("email"));
+            user->setFullName(res->getString("full_name"));
+            user->setRole(User::stringToRole(res->getString("role")));
+            user->setIsActive(res->getBoolean("is_active"));
+            
+            users.push_back(std::move(user));
+        }
+        
+    } catch (sql::SQLException& e) {
+        std::cerr << "Database error: " << e.what() << std::endl;
+    } catch (const std::bad_alloc& e) {
+        std::cerr << "Memory allocation error: " << e.what() << std::endl;
+        users.clear();
+    } catch (...) {
+        std::cerr << "Error searching users" << std::endl;
     }
     
     return users;
@@ -532,6 +719,19 @@ bool UserManager::resetPassword(int userId, const std::string& newPassword) {
             return false;
         }
         
+        // Get target user's role to check permissions
+        auto targetUser = getUserById(userId);
+        if (!targetUser) {
+            UI::printError("User not found");
+            return false;
+        }
+        
+        // Check if current user has permission to manage this role
+        if (!hasManagementPermission(targetUser->getRoleEnum())) {
+            UI::printError("Permission denied: You cannot reset password for users with this role");
+            return false;
+        }
+        
         std::string newHash = AuthManager::hashPassword(newPassword);
         
         std::string query = "UPDATE users SET password_hash = ? WHERE user_id = ?";
@@ -578,8 +778,8 @@ bool UserManager::toggle2FA(int userId, bool enable) {
             return false;
         }
         
-        // TODO: Implement proper TOTP 2FA in future
-        // Current 2FA implementation was insecure - disabled
+        // TODO: Add proper 2FA later
+        // Old 2FA was insecure so it's disabled
         UI::printWarning("2FA feature not available (security reasons)");
         return false;
         
@@ -612,6 +812,19 @@ bool UserManager::toggleUserStatus(int userId, bool active) {
         
         if (!db || !db->isConnected()) {
             UI::printError("Database not connected");
+            return false;
+        }
+        
+        // Get target user's role to check permissions
+        auto targetUser = getUserById(userId);
+        if (!targetUser) {
+            UI::printError("User not found");
+            return false;
+        }
+        
+        // Check if current user has permission to manage this role
+        if (!hasManagementPermission(targetUser->getRoleEnum())) {
+            UI::printError("Permission denied: You cannot change status of users with this role");
             return false;
         }
         
@@ -657,6 +870,19 @@ bool UserManager::unlockUserAccount(int userId) {
         
         if (!db || !db->isConnected()) {
             UI::printError("Database not connected");
+            return false;
+        }
+        
+        // Get target user's role to check permissions
+        auto targetUser = getUserById(userId);
+        if (!targetUser) {
+            UI::printError("User not found");
+            return false;
+        }
+        
+        // Check if current user has permission to manage this role
+        if (!hasManagementPermission(targetUser->getRoleEnum())) {
+            UI::printError("Permission denied: You cannot unlock accounts with this role");
             return false;
         }
         
@@ -726,13 +952,15 @@ void UserManager::displayUsers(const std::vector<std::unique_ptr<User>>& users) 
         std::vector<std::string> headers = {"ID", "Username", "Full Name", "Email", "Role", "Status"};
         std::vector<int> widths = {5, 20, 25, 30, 18, 10};
         
+        UI::printHeaderForTable("USER LIST", widths);
         Utils::printTableHeader(headers, widths);
         
+        int rowNumber = 1;
         for (const auto& user : users) {
             if (!user) continue;
             
             std::vector<std::string> row = {
-                std::to_string(user->getUserId()),
+                std::to_string(rowNumber++),
                 user->getUsername(),
                 user->getFullName(),
                 user->getEmail(),
@@ -744,7 +972,7 @@ void UserManager::displayUsers(const std::vector<std::unique_ptr<User>>& users) 
         }
         
         Utils::printSeparator(widths);
-        std::cout << "Total users: " << users.size() << std::endl;
+        UI::printCentered("Total users: " + std::to_string(users.size()));
         
     } catch (...) {
         std::cerr << "Error displaying users" << std::endl;

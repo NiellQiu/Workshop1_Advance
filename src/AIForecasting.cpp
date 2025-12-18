@@ -12,7 +12,7 @@ AIForecasting::AIForecasting(User* user) : currentUser(user) {
 }
 
 AIForecasting::~AIForecasting() {
-    // No dynamic allocation to clean up
+    // Nothing to delete
 }
 
 double AIForecasting::calculateMovingAverage(const std::vector<int>& data, int window) {
@@ -44,8 +44,8 @@ std::string AIForecasting::detectTrend(const std::vector<int>& data) {
     if (data.size() < 2) return "STABLE";
     
     // Calculate linear trend
-    double sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;        
-        size_t n = data.size();
+    double sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+    size_t n = data.size();
     
     for (int i = 0; i < n; i++) {
         sumX += i;
@@ -54,7 +54,13 @@ std::string AIForecasting::detectTrend(const std::vector<int>& data) {
         sumX2 += i * i;
     }
     
-    double slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+    double denominator = (n * sumX2 - sumX * sumX);
+    if (std::abs(denominator) < 1e-10) {
+        // All x values are the same, trend is stable
+        return "STABLE";
+    }
+    
+    double slope = (n * sumXY - sumX * sumY) / denominator;
     
     if (slope > 0.1) return "INCREASING";
     if (slope < -0.1) return "DECREASING";
@@ -62,14 +68,19 @@ std::string AIForecasting::detectTrend(const std::vector<int>& data) {
 }
 
 double AIForecasting::calculateSeasonalIndex(int productId, int month) {
-    // Simplified seasonal index (in real implementation, this would use historical data)
-    // Luxury retail typically sees higher sales in Nov-Dec (holiday season)
+    // Basic seasonal factors (would use real data in production)
+    // Holiday season (Nov-Dec) usually higher for retail
     
     std::map<int, double> seasonalFactors = {
         {1, 0.9}, {2, 0.85}, {3, 0.95}, {4, 1.0},
         {5, 0.95}, {6, 0.9}, {7, 0.85}, {8, 0.9},
         {9, 1.0}, {10, 1.1}, {11, 1.3}, {12, 1.4}
     };
+    
+    // Validate month range
+    if (month < 1 || month > 12) {
+        return 1.0; // Default neutral factor for invalid months
+    }
     
     return seasonalFactors[month];
 }
@@ -90,12 +101,14 @@ bool AIForecasting::loadSalesHistory(int days) {
         stmt->setInt(1, days);
         auto result = stmt->executeQuery();
         
-        while (result->next()) {
+        while (result && result->next()) {
             int productId = result->getInt("product_id");
-            std::string date = result->getString("sale_date");
-            int quantity = result->getInt("daily_quantity");
+            std::string date = result->isNull("sale_date") ? "" : result->getString("sale_date");
+            int quantity = result->isNull("daily_quantity") ? 0 : result->getInt("daily_quantity");
             
-            salesHistory[productId].push_back({date, quantity});
+            if (!date.empty() && quantity >= 0) {
+                salesHistory[productId].push_back({date, quantity});
+            }
         }
         
         return !salesHistory.empty();
@@ -107,8 +120,7 @@ bool AIForecasting::loadSalesHistory(int days) {
 }
 
 bool AIForecasting::detectSeasonality(int productId) {
-    // Simplified seasonality detection
-    // In real implementation, this would use FFT or autocorrelation
+    // Basic seasonality check (would use FFT in real system)
     return true; // Assume seasonality exists
 }
 
@@ -123,9 +135,13 @@ ForecastResult AIForecasting::forecastDemand(int productId, int days) {
         stmt->setInt(1, productId);
         auto result = stmt->executeQuery();
         
-        if (result->next()) {
-            forecast.productName = result->getString("product_name");
-            forecast.currentStock = result->getInt("stock_quantity");
+        if (result && result->next()) {
+            forecast.productName = result->isNull("product_name") ? "Unknown Product" : result->getString("product_name");
+            forecast.currentStock = result->isNull("stock_quantity") ? 0 : result->getInt("stock_quantity");
+        } else {
+            // Product not found
+            forecast.productName = "Product Not Found";
+            forecast.currentStock = 0;
         }
         
         // Get sales history from AI view
@@ -151,8 +167,25 @@ ForecastResult AIForecasting::forecastDemand(int productId, int days) {
             forecast.predictedDemand7Days = static_cast<int>(std::ceil(avgDailyDemand * 7));
             forecast.predictedDemand30Days = static_cast<int>(std::ceil(avgDailyDemand * 30));
             
-            // Confidence based on data availability
-            forecast.confidenceScore = std::min(0.95, dailySales.size() / 30.0);
+            // Confidence based on data availability and quality
+            // More data points = higher confidence
+            // If we have at least 30 days of sales data, that's considered good coverage
+            int dataPoints = static_cast<int>(dailySales.size());
+            if (dataPoints >= 60) {
+                // 60+ days of data = excellent (85-95%)
+                forecast.confidenceScore = 0.85 + (std::min(10, dataPoints - 60) / 100.0);
+            } else if (dataPoints >= 30) {
+                // 30-59 days = good (60-85%)
+                forecast.confidenceScore = 0.60 + ((dataPoints - 30) / 100.0);
+            } else if (dataPoints >= 15) {
+                // 15-29 days = moderate (40-60%)
+                forecast.confidenceScore = 0.40 + ((dataPoints - 15) / 100.0);
+            } else {
+                // Less than 15 days = low confidence (30-40%)
+                forecast.confidenceScore = 0.30 + ((dataPoints / 15.0) * 0.10);
+            }
+            // Ensure within bounds
+            forecast.confidenceScore = std::max(0.3, std::min(0.95, forecast.confidenceScore));
         }
         
         // Calculate recommended order quantity
@@ -187,13 +220,15 @@ std::vector<ForecastResult> AIForecasting::getReorderRecommendations() {
         std::string query = "SELECT product_id FROM products WHERE is_active = TRUE";
         auto result = db->executeQuery(query);
         
-        while (result->next()) {
-            int productId = result->getInt("product_id");
-            ForecastResult forecast = forecastDemand(productId, 30);
-            
-            // Only include if reorder is needed
-            if (forecast.recommendedOrderQuantity > 0) {
-                recommendations.push_back(forecast);
+        if (result) {
+            while (result->next()) {
+                int productId = result->getInt("product_id");
+                ForecastResult forecast = forecastDemand(productId, 30);
+                
+                // Only include if reorder is needed
+                if (forecast.recommendedOrderQuantity > 0) {
+                    recommendations.push_back(forecast);
+                }
             }
         }
         
@@ -243,6 +278,9 @@ std::string AIForecasting::predictStockoutDate(int productId) {
         }
         
         double avgDailyDemand = forecast.predictedDemand7Days / 7.0;
+        if (avgDailyDemand <= 0) {
+            return "No stockout predicted (no demand)";
+        }
         int daysUntilStockout = static_cast<int>(forecast.currentStock / avgDailyDemand);
         
         if (daysUntilStockout <= 0) {
@@ -304,22 +342,22 @@ void AIForecasting::displayForecast(const std::vector<ForecastResult>& forecasts
     
     for (const auto& forecast : forecasts) {
         std::string urgencyColor;
-        std::string urgencyIcon;
+        std::string urgencyPrefix;
         if (forecast.urgency == "CRITICAL") {
-            urgencyIcon = "[!!!]";
+            urgencyPrefix = "CRITICAL: ";
             urgencyColor = UI::COLOR_BRIGHT_RED + UI::COLOR_BOLD;
         } else if (forecast.urgency == "HIGH") {
-            urgencyIcon = "[!!]";
+            urgencyPrefix = "HIGH: ";
             urgencyColor = UI::COLOR_BRIGHT_RED;
         } else if (forecast.urgency == "MEDIUM") {
-            urgencyIcon = "[!]";
+            urgencyPrefix = "MEDIUM: ";
             urgencyColor = UI::COLOR_BRIGHT_YELLOW;
         } else {
-            urgencyIcon = "[OK]";
+            urgencyPrefix = "LOW: ";
             urgencyColor = UI::COLOR_BRIGHT_GREEN;
         }
         
-        UI::printSectionHeader(urgencyIcon + " " + forecast.productName, "");
+        UI::printSectionHeader(urgencyPrefix + forecast.productName, "");
         UI::printCentered("Product ID: " + std::to_string(forecast.productId), UI::COLOR_BRIGHT_CYAN);
         UI::printCentered("Current Stock: " + std::to_string(forecast.currentStock) + " units", UI::COLOR_BRIGHT_WHITE);
         UI::printCentered("Predicted Demand (7 days): " + std::to_string(forecast.predictedDemand7Days) + " units", UI::COLOR_BRIGHT_CYAN);
@@ -340,6 +378,17 @@ void AIForecasting::displayForecast(const std::vector<ForecastResult>& forecasts
         oss.str("");
         oss << "Confidence: " << std::fixed << std::setprecision(1) << (forecast.confidenceScore * 100.0) << "%";
         UI::printCentered(oss.str(), UI::COLOR_BRIGHT_WHITE);
+        
+        // Add formula remarks
+        std::cout << "\n";
+        UI::printInfo("CALCULATION METHOD:");
+        UI::printCentered("Formula: avgDailyDemand = (MA7 + EMA) / 2");
+        UI::printCentered("MA7 = 7-day Moving Average, EMA = Exponential Moving Average (α=0.3)");
+        UI::printCentered("7-day Demand = avgDailyDemand × 7");
+        UI::printCentered("30-day Demand = avgDailyDemand × 30");
+        UI::printCentered("Recommended Order = (7-day Demand + Safety Stock) - Current Stock");
+        UI::printCentered("Safety Stock = 7-day Demand × 50% (assumes 7-day lead time)");
+        UI::printInfo("DATA SOURCE: Last 90 days of sales history from ai_sales_history view");
         std::cout << "\n";
     }
     

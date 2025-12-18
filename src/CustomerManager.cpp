@@ -107,11 +107,23 @@ std::string CustomerManager::generateAutoRemark(const Customer& customer) {
 
 void CustomerManager::logActivity(const std::string& activityType, const std::string& description) {
     try {
+        if (!currentUser) {
+            return;  // Cannot log activity without current user
+        }
+        
+        if (!db || !db->isConnected()) {
+            return;  // Cannot log if database not connected
+        }
+        
         std::string query = 
             "INSERT INTO activity_logs (user_id, activity_type, description) "
             "VALUES (?, ?, ?)";
         
         auto stmt = db->prepareStatement(query);
+        if (!stmt) {
+            return;  // Failed to prepare statement
+        }
+        
         stmt->setInt(1, currentUser->getUserId());
         stmt->setString(2, activityType);
         stmt->setString(3, description);
@@ -119,6 +131,8 @@ void CustomerManager::logActivity(const std::string& activityType, const std::st
         
     } catch (sql::SQLException& e) {
         std::cerr << "Error logging activity: " << e.what() << std::endl;
+    } catch (...) {
+        // Silently fail - logging shouldn't break operations
     }
 }
 
@@ -131,8 +145,18 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
             return false;
         }
         
+        if (!Utils::isValidLength(name, 1, 100)) {
+            UI::printError("Error: Name must be 1-100 characters!");
+            return false;
+        }
+        
         if (!Utils::isValidEmail(email)) {
             UI::printError("Error: Invalid email format!");
+            return false;
+        }
+        
+        if (!phone.empty() && !Utils::isValidPhoneNumber(phone)) {
+            UI::printError("Error: Invalid phone number format!");
             return false;
         }
         
@@ -142,12 +166,12 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
         checkStmt->setString(1, email);
         auto result = checkStmt->executeQuery();
         
-        if (result->next()) {
+        if (result && result->next()) {
             UI::printError("Error: Customer with this email already exists!");
             return false;
         }
         
-        // New customers start with "New" segment
+        // All new customers start as "New" segment
         std::string autoRemark = "New Customer - Welcome! | First purchase bonus eligible";
         std::string finalRemark = remarks.empty() ? autoRemark : remarks + " | " + autoRemark;
         
@@ -163,9 +187,10 @@ bool CustomerManager::createCustomer(const std::string& name, const std::string&
         
         stmt->executeUpdate();
         
-        std::cout << "\n"; UI::printSuccess("Customer created successfully!");
-        std::cout << "Segment: New Customer" << std::endl;
-        std::cout << "Note: Segment will auto-update after purchases" << std::endl;
+        std::cout << "\n";
+        UI::printSuccess("Customer created successfully!");
+        UI::printCentered("Segment: New Customer");
+        UI::printCentered("Note: Segment will auto-update after purchases");
         
         logActivity("CREATE_CUSTOMER", "Created customer: " + name + " (" + email + ")");
         
@@ -184,8 +209,23 @@ bool CustomerManager::updateCustomer(int customerId, const std::string& name,
                                      const std::string& email, const std::string& phone,
                                      const std::string& remarks) {
     try {
+        if (customerId <= 0) {
+            UI::printError("Error: Invalid customer ID!");
+            return false;
+        }
+        
+        if (!Utils::isValidLength(name, 1, 100)) {
+            UI::printError("Error: Name must be 1-100 characters!");
+            return false;
+        }
+        
         if (!Utils::isValidEmail(email)) {
             UI::printError("Error: Invalid email format!");
+            return false;
+        }
+        
+        if (!phone.empty() && !Utils::isValidPhoneNumber(phone)) {
+            UI::printError("Error: Invalid phone number format!");
             return false;
         }
         
@@ -253,8 +293,9 @@ bool CustomerManager::setCustomerSegment(int customerId, CustomerSegment segment
         
         stmt->executeUpdate();
         
-        std::cout << "\n[OK] Customer segment updated to: " << segmentStr << std::endl;
-        std::cout << "Reason: " << reason << std::endl;
+        std::cout << "\n";
+        UI::printSuccess("Customer segment updated to: " + segmentStr);
+        UI::printCentered("Reason: " + reason);
         
         logActivity("UPDATE_SEGMENT", 
                    "Changed customer " + std::to_string(customerId) + 
@@ -311,7 +352,7 @@ std::unique_ptr<Customer> CustomerManager::getCustomer(int customerId) {
         stmt->setInt(1, customerId);
         auto result = stmt->executeQuery();
         
-        if (result->next()) {
+        if (result && result->next()) {
             auto customer = std::make_unique<Customer>();
             customer->customerId = result->getInt("customer_id");
             customer->name = result->getString("name");
@@ -357,7 +398,7 @@ std::vector<Customer> CustomerManager::searchCustomers(const std::string& search
         
         auto result = stmt->executeQuery();
         
-        while (result->next()) {
+        while (result && result->next()) {
             Customer customer;
             customer.customerId = result->getInt("customer_id");
             customer.name = result->getString("name");
@@ -465,9 +506,8 @@ int CustomerManager::autoUpdateAllSegments() {
     int updatedCount = 0;
     
     try {
-        std::cout << "\n[*] Auto-updating all customer segments..." << std::endl;
-        
-        // Get all customers with their purchase data
+        // Auto-update runs quietly in background
+        // Get all customers and their purchase history
         std::string query = 
             "SELECT c.customer_id, c.name, "
             "       COALESCE(c.total_purchases, 0) as total_purchases, "
@@ -479,7 +519,6 @@ int CustomerManager::autoUpdateAllSegments() {
         
         while (result->next()) {
             int customerId = result->getInt("customer_id");
-            std::string name = result->getString("name");
             double totalPurchases = result->getDouble("total_purchases");
             int daysSince = result->getInt("days_since_purchase");
             std::string currentSegment = result->getString("customer_segment");
@@ -494,7 +533,6 @@ int CustomerManager::autoUpdateAllSegments() {
             
             // Update if changed
             if (currentSegment != newSegmentStr) {
-                std::string autoRemark = generateAutoRemark(tempCustomer);
                 std::string updateRemark = currentRemarks;
                 if (!updateRemark.empty()) {
                     updateRemark += " | ";
@@ -506,19 +544,18 @@ int CustomerManager::autoUpdateAllSegments() {
                     "UPDATE customers SET customer_segment = ?, remarks = ? WHERE customer_id = ?";
                 auto updateStmt = db->prepareStatement(updateQuery);
                 updateStmt->setString(1, newSegmentStr);
-                updateStmt->setString(2, autoRemark);
+                updateStmt->setString(2, updateRemark);
                 updateStmt->setInt(3, customerId);
                 updateStmt->executeUpdate();
                 
-                std::cout << "[OK] Updated: " << name << " -> " << newSegmentStr << std::endl;
                 updatedCount++;
             }
         }
         
-        std::cout << "\n"; UI::printSuccess("Auto-update complete! " + std::to_string(updatedCount) + " customers updated.");
-        
+        if (updatedCount > 0) {
         logActivity("AUTO_UPDATE_SEGMENTS", 
                    "Auto-updated " + std::to_string(updatedCount) + " customer segments");
+        }
         
         return updatedCount;
         
@@ -575,7 +612,7 @@ std::vector<Customer> CustomerManager::getCustomersNeedingAttention() {
     std::vector<Customer> customers;
     
     try {
-        // Get At-Risk customers and New customers with no 2nd purchase
+        // Get customers that need attention (at-risk or new with no repeat purchase)
         std::string query = 
             "SELECT customer_id, name, email, phone, customer_segment, "
             "       COALESCE(total_purchases, 0) as total_purchases, "
@@ -615,7 +652,11 @@ std::vector<Customer> CustomerManager::getCustomersNeedingAttention() {
 
 void CustomerManager::displaySegmentStatistics() {
     try {
+        // Update segments first, then show stats
+        autoUpdateAllSegments();
+        
         UI::printHeader("CUSTOMER SEGMENT STATISTICS", 60);
+        std::cout << "\n";
         
         std::string query = 
             "SELECT customer_segment, "
@@ -643,19 +684,20 @@ void CustomerManager::displaySegmentStatistics() {
             else if (segment == "At-Risk") icon = "[!]";
             else icon = "  ";
             
-            std::cout << "\n" << icon << " " << segment << " Segment:" << std::endl;
-            std::cout << "   Customers: " << count << std::endl;
-            std::cout << "   Total Revenue: $" << std::fixed << std::setprecision(2) << revenue << std::endl;
-            std::cout << "   Avg per Customer: $" << std::fixed << std::setprecision(2) << avg << std::endl;
+            UI::printCentered(icon + " " + segment + " Segment:");
+            UI::printCentered("Customers: " + std::to_string(count));
+            UI::printCentered("Total Revenue: " + Utils::formatCurrency(revenue));
+            UI::printCentered("Avg per Customer: " + Utils::formatCurrency(avg));
+            std::cout << "\n";
             
             grandTotal += revenue;
             grandCount += count;
         }
         
-        std::cout << "\n" << std::string(50, '=') << std::endl;
-        std::cout << "TOTAL: " << grandCount << " customers | $" 
-                  << std::fixed << std::setprecision(2) << grandTotal << " revenue" << std::endl;
-        std::cout << std::string(50, '=') << "\n" << std::endl;
+        UI::printLine('=', 60);
+        UI::printCentered("TOTAL: " + std::to_string(grandCount) + " customers | " + Utils::formatCurrency(grandTotal) + " revenue");
+        UI::printLine('=', 60);
+        std::cout << "\n";
         
     } catch (sql::SQLException& e) {
         std::cerr << "Error displaying statistics: " << e.what() << std::endl;
@@ -668,50 +710,47 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
         return;
     }
     
-    // Center the table
-    std::string pad = "";  // Left-aligned for wide tables
+    std::vector<std::string> headers = {"ID", "Name", "Email", "Segment", "Total Spent", "Points", "Last Purchase"};
+    std::vector<int> widths = {5, 25, 30, 15, 15, 15, 15};
     
-    std::cout << "\n" << UI::COLOR_BRIGHT_CYAN << std::string(140, '=') << UI::COLOR_RESET << std::endl;
-    std::cout << UI::COLOR_BRIGHT_YELLOW << std::left 
-              << std::setw(5) << "ID"
-              << std::setw(25) << "Name"
-              << std::setw(30) << "Email"
-              << std::setw(15) << "Segment"
-              << std::setw(15) << "Total Spent"
-              << std::setw(15) << "Points"
-              << std::setw(15) << "Last Purchase" << UI::COLOR_RESET << std::endl;
-    std::cout << UI::COLOR_BRIGHT_CYAN << std::string(140, '=') << UI::COLOR_RESET << std::endl;
+    UI::printHeaderForTable("CUSTOMER LIST", widths);
+    Utils::printTableHeader(headers, widths);
     
+    int rowNumber = 1;
     for (const auto& customer : customers) {
         std::string icon;
-        std::string color = UI::COLOR_WHITE;
+        std::string segmentStr;
         if (customer.segment == CustomerSegment::VIP) {
             icon = "[VIP] ";
-            color = UI::COLOR_BRIGHT_MAGENTA;
+            segmentStr = icon + customer.getSegmentString();
         }
         else if (customer.segment == CustomerSegment::PREMIUM) {
             icon = "[PREM] ";
-            color = UI::COLOR_BRIGHT_CYAN;
+            segmentStr = icon + customer.getSegmentString();
         }
         else if (customer.segment == CustomerSegment::AT_RISK) {
             icon = "[!] ";
-            color = UI::COLOR_BRIGHT_RED;
+            segmentStr = icon + customer.getSegmentString();
         }
-        else icon = "   ";
+        else {
+            segmentStr = customer.getSegmentString();
+        }
         
-        std::cout << color << std::left
-                  << std::setw(5) << customer.customerId
-                  << std::setw(25) << customer.name.substr(0, 24)
-                  << std::setw(30) << customer.email.substr(0, 29)
-                  << std::setw(15) << (icon + customer.getSegmentString())
-                  << "$" << std::fixed << std::setprecision(2) << std::setw(14) << customer.totalPurchases
-                  << std::setw(15) << (std::to_string(customer.loyaltyPoints) + " pts")
-                  << std::setw(15) << (customer.lastPurchaseDate.empty() ? "Never" : customer.lastPurchaseDate.substr(0, 10))
-                  << UI::COLOR_RESET << std::endl;
+        std::vector<std::string> row = {
+            std::to_string(rowNumber++),
+            customer.name.substr(0, 24),
+            customer.email.substr(0, 29),
+            segmentStr,
+            Utils::formatCurrency(customer.totalPurchases),
+            std::to_string(customer.loyaltyPoints) + " pts",
+            customer.lastPurchaseDate.empty() ? "Never" : customer.lastPurchaseDate.substr(0, 10)
+        };
+        
+        Utils::printTableRow(row, widths);
     }
     
-    std::cout << UI::COLOR_BRIGHT_CYAN << std::string(140, '=') << UI::COLOR_RESET << std::endl;
-    UI::printSuccess("Total: " + std::to_string(customers.size()) + " customers");
+    Utils::printSeparator(widths);
+    UI::printCentered("Total: " + std::to_string(customers.size()) + " customers");
 }
 
 void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
@@ -724,7 +763,7 @@ void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
         
         customer->display();
         
-        UI::printSectionHeader("Purchase History", UI::ICON_CLIPBOARD);
+        UI::printSectionHeader("Purchase History", "");
         
         std::string query = 
             "SELECT s.sale_number, s.total_amount, s.created_at, "
@@ -753,7 +792,7 @@ void CustomerManager::viewCustomerPurchaseHistory(int customerId) {
         if (count == 0) {
             UI::printWarning("No purchases yet.");
         } else {
-            std::cout << "\nShowing last " << count << " purchases." << std::endl;
+            UI::printInfo("Showing last " + std::to_string(count) + " purchases.");
         }
         
     } catch (sql::SQLException& e) {
@@ -808,15 +847,16 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
         // Get customer info first
         auto customer = getCustomer(customerId);
         if (!customer) {
-            std::cout << "Customer not found!" << std::endl;
+            UI::printError("Customer not found!");
             return;
         }
         
         UI::printHeader("LOYALTY POINTS HISTORY", 60);
-        std::cout << "Customer: " << customer->name << std::endl;
-        std::cout << "Email: " << customer->email << std::endl;
-        std::cout << "Current Total Points: " << customer->loyaltyPoints << " pts" << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << UI::COLOR_RESET << "\n" << std::endl;
+        UI::printCentered("Customer: " + customer->name);
+        UI::printCentered("Email: " + customer->email);
+        UI::printCentered("Current Total Points: " + std::to_string(customer->loyaltyPoints) + " pts");
+        UI::printLine('=', 60);
+        std::cout << "\n";
         
         // Query loyalty points history
         std::string query = 
@@ -846,12 +886,9 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
         int totalRedeemed = 0;
         int count = 0;
         
-        std::cout << std::left << std::setw(12) << "Date"
-                  << std::setw(10) << "Type"
-                  << std::setw(10) << "Points"
-                  << std::setw(20) << "Sale Number"
-                  << "Notes" << std::endl;
-        std::cout << UI::COLOR_CYAN << std::string(80, '-') << UI::COLOR_RESET << std::endl;
+        std::vector<std::string> headers = {"Date", "Type", "Points", "Sale Number", "Notes"};
+        std::vector<int> widths = {12, 10, 10, 20, 26};
+        Utils::printTableHeader(headers, widths);
         
         while (result->next()) {
             count++;
@@ -876,31 +913,34 @@ void CustomerManager::displayLoyaltyPointsHistory(int customerId) {
             else if (type == "ADJUSTED") typeDisplay = "[*] ADJUSTED";
             else typeDisplay = type;
             
-            std::cout << std::left << std::setw(12) << date
-                      << std::setw(10) << typeDisplay
-                      << std::right << std::setw(8) << points << "  "
-                      << std::left << std::setw(20) << saleNum
-                      << notes << std::endl;
+            std::vector<std::string> row = {
+                date,
+                typeDisplay,
+                std::to_string(points),
+                saleNum,
+                notes
+            };
+            Utils::printTableRow(row, widths);
         }
         
         if (count == 0) {
             UI::printWarning("No transactions yet. Make a purchase to earn points!");
         } else {
-            std::cout << UI::COLOR_CYAN << std::string(80, '-') << UI::COLOR_RESET << std::endl;
+            Utils::printSeparator(widths);
             UI::printSectionTitle("=== SUMMARY ===");
-            std::cout << "Total Transactions: " << count << std::endl;
-            std::cout << "Total Earned: " << totalEarned << " points [+]" << std::endl;
+            UI::printCentered("Total Transactions: " + std::to_string(count));
+            UI::printCentered("Total Earned: " + std::to_string(totalEarned) + " points [+]");
             if (totalRedeemed > 0) {
-                std::cout << "Total Redeemed: " << totalRedeemed << " points [-]" << std::endl;
+                UI::printCentered("Total Redeemed: " + std::to_string(totalRedeemed) + " points [-]");
             }
-            std::cout << "Current Balance: " << customer->loyaltyPoints << " pts" << std::endl;
+            UI::printCentered("Current Balance: " + std::to_string(customer->loyaltyPoints) + " pts");
             
             if (count >= 50) {
-                std::cout << "\n(Showing last 50 transactions)" << std::endl;
+                UI::printInfo("(Showing last 50 transactions)");
             }
         }
         
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << UI::COLOR_RESET << "\n" << std::endl;
+        std::cout << "\n";
         
     } catch (const std::exception& e) {
         std::cerr << "Error displaying loyalty points history: " << e.what() << std::endl;

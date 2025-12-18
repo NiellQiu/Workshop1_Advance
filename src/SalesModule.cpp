@@ -200,10 +200,27 @@ bool SalesModule::updateCartItemQuantity(int index, int newQuantity) {
             return false;
         }
         
-        if (newQuantity > item->product->getStockQuantity()) {
-            UI::printError("Insufficient stock");
+        // Re-fetch product from database to get current stock (prevents stale data)
+        InventoryManager invManager(currentUser);
+        auto currentProduct = invManager.getProductById(item->product->getProductId());
+        if (!currentProduct) {
+            UI::printError("Product no longer exists");
             return false;
         }
+        
+        if (!currentProduct->getIsActive()) {
+            UI::printError("Product is no longer active");
+            return false;
+        }
+        
+        if (newQuantity > currentProduct->getStockQuantity()) {
+            UI::printError("Insufficient stock. Available: " + 
+                      std::to_string(currentProduct->getStockQuantity()));
+            return false;
+        }
+        
+            // Refresh cart item with latest product data
+        item->product = std::move(currentProduct);
         
         item->quantity = newQuantity;
         item->calculateTotals();
@@ -230,15 +247,15 @@ void SalesModule::clearCart() {
 void SalesModule::displayCart() {
     try {
         if (cart.empty()) {
-            std::cout << "\nCart is empty." << std::endl;
+            std::cout << "\n";
+            UI::printCentered("Cart is empty.");
             return;
         }
-        
-        UI::printHeader("SHOPPING CART", 60);
         
         std::vector<std::string> headers = {"#", "Product", "Price", "Qty", "Subtotal", "Tax", "Total"};
         std::vector<int> widths = {3, 30, 10, 5, 12, 10, 12};
         
+        UI::printHeaderForTable("SHOPPING CART", widths);
         Utils::printTableHeader(headers, widths);
         
         for (int i = 0; i < static_cast<int>(cart.size()); ++i) {
@@ -261,25 +278,28 @@ void SalesModule::displayCart() {
         Utils::printSeparator(widths);
         
         std::cout << "\n";
-        std::cout << UI::COLOR_BRIGHT_YELLOW << std::right << std::setw(75) << "Subtotal: " 
-                  << Utils::formatCurrency(currentSale.getSubtotal()) << UI::COLOR_RESET << std::endl;
+        std::string subtotalText = "Subtotal: " + Utils::formatCurrency(currentSale.getSubtotal());
+        UI::printCentered(subtotalText, UI::COLOR_BRIGHT_YELLOW);
         
         if (currentSale.getDiscountAmount() > 0) {
-            std::cout << UI::COLOR_BRIGHT_GREEN << std::right << std::setw(75) << "Discount: -"
-                      << Utils::formatCurrency(currentSale.getDiscountAmount()) << UI::COLOR_RESET << std::endl;
+            std::string discountText = "Discount: -" + Utils::formatCurrency(currentSale.getDiscountAmount());
+            UI::printCentered(discountText, UI::COLOR_BRIGHT_GREEN);
         }
         
-        std::cout << UI::COLOR_BRIGHT_YELLOW << std::right << std::setw(75) << "Tax: "
-                  << Utils::formatCurrency(currentSale.getTaxAmount()) << UI::COLOR_RESET << std::endl;
+        std::string taxText = "Tax: " + Utils::formatCurrency(currentSale.getTaxAmount());
+        UI::printCentered(taxText, UI::COLOR_BRIGHT_YELLOW);
         
         std::cout << "\n";
-        std::cout << UI::COLOR_BRIGHT_GREEN << UI::COLOR_BOLD << std::right << std::setw(75) << "╔═══════════════════════════════════╗" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::COLOR_BRIGHT_GREEN << UI::COLOR_BOLD << std::right << std::setw(60) << "║  💰 TOTAL TO PAY: " 
-                  << Utils::formatCurrency(currentSale.getTotalAmount()) << "  ║" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::COLOR_BRIGHT_GREEN << UI::COLOR_BOLD << std::right << std::setw(75) << "╚═══════════════════════════════════╝" << UI::COLOR_RESET << std::endl;
+        std::string totalBox = "╔═══════════════════════════════════╗";
+        UI::printCentered(totalBox, UI::COLOR_BRIGHT_GREEN + UI::COLOR_BOLD);
+        std::string totalText = "║  TOTAL TO PAY: " + Utils::formatCurrency(currentSale.getTotalAmount()) + "  ║";
+        UI::printCentered(totalText, UI::COLOR_BRIGHT_GREEN + UI::COLOR_BOLD);
+        std::string totalBoxBottom = "╚═══════════════════════════════════╝";
+        UI::printCentered(totalBoxBottom, UI::COLOR_BRIGHT_GREEN + UI::COLOR_BOLD);
         
-        std::cout << "\n" << UI::COLOR_BRIGHT_CYAN << std::right << std::setw(75) << "👉 Enter this amount to proceed with checkout" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::COLOR_CYAN << std::right << std::setw(75) << "=====================================" << UI::COLOR_RESET << std::endl;
+        std::cout << "\n";
+        UI::printCentered("Enter this amount to proceed with checkout", UI::COLOR_BRIGHT_CYAN);
+        UI::printLine('=', 40);
         
     } catch (...) {
         std::cerr << "Error displaying cart" << std::endl;
@@ -529,13 +549,11 @@ void SalesModule::displayAvailableCoupons() {
             return;
         }
         
-        UI::printHeader("AVAILABLE COUPONS/VOUCHERS", 60);
-        std::cout << std::left << std::setw(15) << "Code"
-                  << std::setw(30) << "Description"
-                  << std::setw(12) << "Discount"
-                  << std::setw(15) << "Min Purchase"
-                  << std::setw(12) << "Valid Until" << std::endl;
-        std::cout << std::string(84, '=') << std::endl;
+        std::vector<std::string> headers = {"Code", "Description", "Discount", "Min Purchase", "Valid Until"};
+        std::vector<int> widths = {15, 30, 12, 15, 12};
+        
+        UI::printHeaderForTable("AVAILABLE COUPONS/VOUCHERS", widths);
+        Utils::printTableHeader(headers, widths);
         
         int count = 0;
         while (res->next()) {
@@ -549,7 +567,7 @@ void SalesModule::displayAvailableCoupons() {
             int usageLimit = res->getInt("usage_limit");
             int timesUsed = res->getInt("times_used");
             
-            // Check if usage limit reached
+            // See if coupon hit its usage limit
             if (usageLimit > 0 && timesUsed >= usageLimit) {
                 continue;  // Skip this coupon
             }
@@ -566,18 +584,20 @@ void SalesModule::displayAvailableCoupons() {
                 discountStr = Utils::formatCurrency(discountValue);
             }
             
-            std::cout << std::left << std::setw(15) << couponCode
-                      << std::setw(30) << description.substr(0, 28)
-                      << std::setw(12) << discountStr
-                      << std::setw(15) << Utils::formatCurrency(minPurchase)
-                      << std::setw(12) << validUntil << std::endl;
+            std::vector<std::string> row = {
+                couponCode,
+                description.substr(0, 28),
+                discountStr,
+                Utils::formatCurrency(minPurchase),
+                validUntil
+            };
+            Utils::printTableRow(row, widths);
         }
         
-        std::cout << std::string(84, '=') << std::endl;
-        std::cout << "Total: " << count << " active coupons" << std::endl;
-        
         if (count == 0) {
-            std::cout << "\n[!] No active coupons available at this time." << std::endl;
+            UI::printWarning("No active coupons available at this time.");
+        } else {
+            UI::printCentered("Total: " + std::to_string(count) + " active coupons");
         }
         
     } catch (sql::SQLException& e) {
@@ -611,11 +631,70 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             return false;
         }
         
-        // Begin transaction
+        // Re-validate stock before checkout to prevent race conditions
+        // Stock may have changed while items were sitting in cart
+        InventoryManager invManager(currentUser);
+        for (const auto& item : cart) {
+            if (!item || !item->product) {
+                UI::printError("Invalid cart item detected");
+                return false;
+            }
+            
+            if (item->quantity <= 0) {
+                UI::printError("Invalid quantity in cart item");
+                return false;
+            }
+            
+            // Fetch current stock from database
+            auto currentProduct = invManager.getProductById(item->product->getProductId());
+            if (!currentProduct) {
+                UI::printError("Product no longer exists: " + item->product->getProductName());
+                return false;
+            }
+            
+            if (!currentProduct->getIsActive()) {
+                UI::printError("Product is no longer active: " + item->product->getProductName());
+                return false;
+            }
+            
+            if (currentProduct->getStockQuantity() < item->quantity) {
+                UI::printError("Insufficient stock for: " + item->product->getProductName() + 
+                          " (Available: " + std::to_string(currentProduct->getStockQuantity()) + 
+                          ", Requested: " + std::to_string(item->quantity) + ")");
+                return false;
+            }
+            
+            // Refresh cart item with latest product data
+            item->product = std::move(currentProduct);
+            item->calculateTotals();
+        }
+        
+        // Recalculate totals with updated product prices
+        calculateCartTotals();
+        
+        // Validate payment amount matches recalculated total
+        if (paymentAmount < currentSale.getTotalAmount()) {
+            UI::printError("Insufficient payment. Required: " +
+                      Utils::formatCurrency(currentSale.getTotalAmount()) +
+                      ", Provided: " + Utils::formatCurrency(paymentAmount));
+            return false;
+        }
+        
+        // Re-validate coupon if one was applied
+        if (currentSale.getDiscountType() == DiscountType::COUPON) {
+            double dummyValue;
+            DiscountType dummyType;
+            if (!validateCoupon(currentSale.getDiscountValue(), dummyValue, dummyType)) {
+                UI::printError("Coupon is no longer valid. Please remove it and try again.");
+                return false;
+            }
+        }
+        
+        // Start database transaction
         try {
             db->beginTransaction();
             
-            // Generate sale number
+            // Create unique sale number
             std::string saleNumber = generateSaleNumber();
             currentSale.setSaleNumber(saleNumber);
             currentSale.setUserId(currentUser->getUserId());
@@ -623,7 +702,7 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             currentSale.setPaymentAmount(paymentAmount);
             currentSale.setChangeAmount(paymentAmount - currentSale.getTotalAmount());
             
-            // Calculate loyalty points (1 point per $10 spent - luxury brand standard)
+            // Calculate loyalty points (1 point per $10 spent)
             int loyaltyPoints = static_cast<int>(currentSale.getTotalAmount() / 10.0);
             currentSale.setLoyaltyPoints(loyaltyPoints);
             
@@ -683,11 +762,16 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
                 throw std::runtime_error("Failed to get sale ID");
             }
             
-            // Insert sale items and update inventory
-            InventoryManager invManager(currentUser);
-            
+            // Save sale items and update inventory
+            // Stock was already checked, but check again just to be safe
             for (const auto& item : cart) {
-                if (!item || !item->product) continue;
+                if (!item || !item->product) {
+                    throw std::runtime_error("Invalid cart item during checkout");
+                }
+                
+                if (item->quantity <= 0) {
+                    throw std::runtime_error("Invalid quantity in cart item");
+                }
                 
                 // Insert sale item
                 std::string itemQuery = "INSERT INTO sale_items (sale_id, product_id, quantity, "
@@ -765,10 +849,11 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             // Commit transaction
             db->commit();
             
-            std::cout << "\n"; UI::printSuccess("SALE COMPLETED SUCCESSFULLY!");
-            std::cout << "Sale Number: " << saleNumber << std::endl;
-            std::cout << "Change: " << Utils::formatCurrency(currentSale.getChangeAmount()) << std::endl;
-            std::cout << "Loyalty Points Earned: " << loyaltyPoints << std::endl;
+            std::cout << "\n";
+            UI::printSuccess("SALE COMPLETED SUCCESSFULLY!");
+            UI::printCentered("Sale Number: " + saleNumber);
+            UI::printCentered("Change: " + Utils::formatCurrency(currentSale.getChangeAmount()));
+            UI::printCentered("Loyalty Points Earned: " + std::to_string(loyaltyPoints));
             
             // Print receipt
             printReceipt(saleId);
@@ -780,15 +865,18 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             
         } catch (const std::exception& e) {
             db->rollback();
-            std::cerr << "Transaction failed: " << e.what() << std::endl;
+            UI::printError("Transaction failed: " + std::string(e.what()));
+            std::cerr << "Transaction rollback: " << e.what() << std::endl; // Log for debugging
             return false;
         }
         
     } catch (const std::exception& e) {
-        std::cerr << "Error during checkout: " << e.what() << std::endl;
+        UI::printError("Error during checkout: " + std::string(e.what()));
+        std::cerr << "Checkout error: " << e.what() << std::endl; // Log for debugging
         return false;
     } catch (...) {
-        std::cerr << "Unknown error during checkout" << std::endl;
+        UI::printError("Unknown error during checkout. Please try again.");
+        std::cerr << "Unknown checkout error" << std::endl; // Log for debugging
         return false;
     }
 }
@@ -799,44 +887,46 @@ void SalesModule::printReceipt(int saleId) {
         if (!config) return;
         
         std::cout << "\n";
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
-        std::cout << "      " << config->COMPANY_NAME << std::endl;
-        std::cout << "           SALES RECEIPT" << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
-        std::cout << "Sale Number: " << currentSale.getSaleNumber() << std::endl;
-        std::cout << "Date: " << Utils::getCurrentDateTime() << std::endl;
-        std::cout << "Cashier: " << currentUser->getFullName() << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
+        UI::printLine('=', 40);
+        UI::printCentered(config->COMPANY_NAME, UI::COLOR_BRIGHT_CYAN);
+        UI::printCentered("SALES RECEIPT", UI::COLOR_BRIGHT_CYAN);
+        UI::printLine('=', 40);
+        UI::printCentered("Sale Number: " + currentSale.getSaleNumber(), UI::COLOR_BRIGHT_CYAN);
+        UI::printCentered("Date: " + Utils::getCurrentDateTime(), UI::COLOR_BRIGHT_CYAN);
+        UI::printCentered("Cashier: " + currentUser->getFullName(), UI::COLOR_BRIGHT_CYAN);
+        UI::printLine('=', 40);
         
         for (const auto& item : cart) {
             if (!item || !item->product) continue;
             
-            std::cout << item->product->getProductName() << std::endl;
-            std::cout << "  " << item->quantity << " x " 
-                      << Utils::formatCurrency(item->product->getPrice())
-                      << " = " << Utils::formatCurrency(item->total) << std::endl;
+            UI::printCentered(item->product->getProductName());
+            std::string itemLine = std::to_string(item->quantity) + " x " 
+                      + Utils::formatCurrency(item->product->getPrice())
+                      + " = " + Utils::formatCurrency(item->total);
+            UI::printCentered(itemLine);
         }
         
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
-        std::cout << "Subtotal:     " << std::right << std::setw(20) 
-                  << Utils::formatCurrency(currentSale.getSubtotal()) << std::endl;
+        UI::printLine('=', 40);
+        std::string subtotalLine = "Subtotal: " + Utils::formatCurrency(currentSale.getSubtotal());
+        UI::printCentered(subtotalLine);
         
         if (currentSale.getDiscountAmount() > 0) {
-            std::cout << "Discount:     " << std::right << std::setw(20)
-                      << "-" << Utils::formatCurrency(currentSale.getDiscountAmount()) << std::endl;
+            std::string discountLine = "Discount: -" + Utils::formatCurrency(currentSale.getDiscountAmount());
+            UI::printCentered(discountLine);
         }
         
-        std::cout << "Tax:          " << std::right << std::setw(20)
-                  << Utils::formatCurrency(currentSale.getTaxAmount()) << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
-        std::cout << "TOTAL:        " << std::right << std::setw(20)
-                  << Utils::formatCurrency(currentSale.getTotalAmount()) << std::endl;
-        std::cout << "Payment:      " << std::right << std::setw(20)
-                  << Utils::formatCurrency(currentSale.getPaymentAmount()) << std::endl;
-        std::cout << "Change:       " << std::right << std::setw(20)
-                  << Utils::formatCurrency(currentSale.getChangeAmount()) << std::endl;
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
-        std::cout << "Loyalty Points Earned: " << currentSale.getLoyaltyPoints() << std::endl;
+        std::string taxLine = "Tax: " + Utils::formatCurrency(currentSale.getTaxAmount());
+        UI::printCentered(taxLine);
+        UI::printLine('=', 40);
+        std::string totalLine = "TOTAL: " + Utils::formatCurrency(currentSale.getTotalAmount());
+        UI::printCentered(totalLine, UI::COLOR_BRIGHT_GREEN + UI::COLOR_BOLD);
+        std::string paymentLine = "Payment: " + Utils::formatCurrency(currentSale.getPaymentAmount());
+        UI::printCentered(paymentLine);
+        std::string changeLine = "Change: " + Utils::formatCurrency(currentSale.getChangeAmount());
+        UI::printCentered(changeLine);
+        UI::printLine('=', 40);
+        std::string pointsLine = "Loyalty Points Earned: " + std::to_string(currentSale.getLoyaltyPoints());
+        UI::printCentered(pointsLine);
         
         // Show total loyalty points if customer is registered
         if (currentSale.getCustomerId() > 0) {
@@ -849,16 +939,18 @@ void SalesModule::printReceipt(int saleId) {
                 
                 if (result && result->next()) {
                     int totalPoints = result->getInt("loyalty_points");
-                    std::cout << "Total Loyalty Points:  " << totalPoints << " pts" << std::endl;
+                    std::string totalPointsLine = "Total Loyalty Points: " + std::to_string(totalPoints) + " pts";
+                    UI::printCentered(totalPointsLine);
                 }
             } catch (const std::exception&) {
                 // Silently fail if can't fetch points (unused variable removed)
             }
         }
         
-        std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << std::endl;
-        std::cout << "     Thank you for shopping with us!" << std::endl;
-        std::cout << "========================================\n" << std::endl;
+        UI::printLine('=', 40);
+        UI::printCentered("Thank you for shopping with us!", UI::COLOR_BRIGHT_CYAN);
+        UI::printLine('=', 40);
+        std::cout << "\n";
         
         // Save receipt to file
         // Create receipts directory if it doesn't exist
