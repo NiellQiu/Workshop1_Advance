@@ -1382,7 +1382,7 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 }
                 
                 // Clip to cell boundaries
-                // Center the text in the cell
+                // Center the text in the cell (all columns same style)
                 cairo_text_extents_t finalExtents;
                 cairo_text_extents(cr, value.c_str(), &finalExtents);
                 double xCentered = xPos + (cellWidth - finalExtents.width) / 2.0 - cellPadding;
@@ -1391,7 +1391,9 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, rowHeight);
                 cairo_clip(cr);
                 
+                // Ensure black bold text for all columns
                 cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+                cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
                 cairo_move_to(cr, xCentered, yPos + 14);
                 cairo_show_text(cr, value.c_str());
                 
