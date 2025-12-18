@@ -1375,13 +1375,21 @@ void MenuHandlers::handleAIFeatures(User* currentUser) {
                             Utils::pause();
                             break;
                         }
+                        // Verify customer exists and is active before calculating AI metrics
+                        CustomerManager customerManager(currentUser);
+                        auto customer = customerManager.getCustomer(customerId);
+                        if (!customer) {
+                            UI::printError("Customer not found or inactive. Please check the ID and try again.");
+                            Utils::pause();
+                            break;
+                        }
                         
                         // Calculate LTV and churn risk
                         double ltv = aiAnalytics.calculateCustomerLTV(customerId);
                         double churnRisk = aiAnalytics.predictChurnRisk(customerId);
                         
                         std::cout << "\n";
-                        std::cout << "Customer ID: " << customerId << std::endl;
+                        std::cout << "Customer ID: " << customerId << " | Name: " << customer->name << std::endl;
                         std::cout << "Estimated Lifetime Value (LTV): " 
                                   << Utils::formatCurrency(ltv) << std::endl;
                         
