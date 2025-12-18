@@ -1126,6 +1126,51 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 std::string columnNameLower = columnName;
                 std::transform(columnNameLower.begin(), columnNameLower.end(), columnNameLower.begin(), ::tolower);
                 
+                // Check if column is a count/quantity column (same as Sales Count in Monthly Sales Report)
+                if (columnNameLower == "total_sales" || columnNameLower == "units_sold" || 
+                    columnNameLower == "total_sold" || columnNameLower == "quantity" ||
+                    columnNameLower == "sales_count") {
+                    // Display as integer with no currency formatting (same as Sales Count)
+                    try {
+                        if (res->isNull(i)) {
+                            value = "0";
+                        } else {
+                            double numValue = res->getDouble(i);
+                            value = std::to_string(static_cast<int>(numValue));
+                        }
+                    } catch (...) {
+                        value = res->getString(i);
+                    }
+                    
+                    // Write value to PDF
+                    cairo_text_extents_t textExtents;
+                    cairo_text_extents(cr, value.c_str(), &textExtents);
+                    double maxWidth = cellWidth - (cellPadding * 2);
+                    
+                    if (textExtents.width > maxWidth) {
+                        std::string truncated = value;
+                        int len = static_cast<int>(value.length());
+                        for (int j = len - 1; j > 0; --j) {
+                            truncated = value.substr(0, j) + "...";
+                            cairo_text_extents(cr, truncated.c_str(), &textExtents);
+                            if (textExtents.width <= maxWidth) {
+                                value = truncated;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    cairo_save(cr);
+                    cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, rowHeight);
+                    cairo_clip(cr);
+                    cairo_move_to(cr, xPos, yPos + 14);
+                    cairo_show_text(cr, value.c_str());
+                    cairo_restore(cr);
+                    
+                    xPos += cellWidth;
+                    continue;
+                }
+                
                 // Check if this column should be formatted as currency
                 // Note: "margin", "sold", "units", "quantity", "count" are excluded as they're not currency
                 bool shouldFormatAsCurrency = formatCurrency && (
