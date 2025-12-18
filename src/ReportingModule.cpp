@@ -1122,14 +1122,21 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 std::string value;
                 std::string columnName = metaData->getColumnName(i);
                 
+                // Use header name if column name is empty (MySQL doesn't return aliases properly)
+                std::string effectiveName = columnName;
+                if (effectiveName.empty() && (size_t)i <= headers.size()) {
+                    effectiveName = headers[i - 1]; // headers is 0-based, columns are 1-based
+                }
+                
                 // Format currency columns (check both lowercase and case-insensitive)
-                std::string columnNameLower = columnName;
+                std::string columnNameLower = effectiveName;
                 std::transform(columnNameLower.begin(), columnNameLower.end(), columnNameLower.begin(), ::tolower);
                 
                 // Check if column is a count/quantity column (same as Sales Count in Monthly Sales Report)
                 if (columnNameLower == "total_sales" || columnNameLower == "units_sold" || 
                     columnNameLower == "total_sold" || columnNameLower == "quantity" ||
-                    columnNameLower == "sales_count") {
+                    columnNameLower == "sales_count" || columnNameLower == "units sold" || 
+                    columnNameLower == "sales count") {
                     // Display as integer with no currency formatting (same as Sales Count)
                     try {
                         if (res->isNull(i)) {
