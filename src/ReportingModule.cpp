@@ -1234,10 +1234,11 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                                              colNameLower.find("quantity") != std::string::npos ||
                                              colNameLower.find("count") != std::string::npos);
                         
-                        if ((colType == sql::DataType::DOUBLE || colType == sql::DataType::DECIMAL) && !isCountColumn ||
-                            colNameLower.find("revenue") != std::string::npos ||
-                            (colNameLower.find("avg") != std::string::npos && colNameLower.find("sale") != std::string::npos) ||
-                            colNameLower == "avg_sale") {
+                        if (!isCountColumn && 
+                            (((colType == sql::DataType::DOUBLE || colType == sql::DataType::DECIMAL)) ||
+                             colNameLower.find("revenue") != std::string::npos ||
+                             (colNameLower.find("avg") != std::string::npos && colNameLower.find("sale") != std::string::npos) ||
+                             colNameLower == "avg_sale")) {
                             // Try to parse as double and format
                             try {
                                 if (res->isNull(i)) {
