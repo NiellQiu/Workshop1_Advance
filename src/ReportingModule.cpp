@@ -1010,12 +1010,17 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 }
             }
             
-            // Clip header to cell
+            // Clip header to cell and CENTER the text
             cairo_save(cr);
             cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, headerHeight);
             cairo_clip(cr);
             
-            cairo_move_to(cr, xPos, yPos + 17);
+            // Center header text in cell
+            cairo_text_extents_t finalHeaderExtents;
+            cairo_text_extents(cr, headerText.c_str(), &finalHeaderExtents);
+            double xHeaderCentered = xPos + (cellWidth - finalHeaderExtents.width) / 2.0 - cellPadding;
+            
+            cairo_move_to(cr, xHeaderCentered, yPos + 17);
             cairo_show_text(cr, headerText.c_str());
             
             cairo_restore(cr);
@@ -1024,7 +1029,7 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         
         yPos += headerHeight;
         
-        // Draw table rows
+        // Draw table rows - all text bold and centered
         cairo_set_font_size(cr, 9);
         cairo_set_source_rgb(cr, 0.0, 0.0, 0.0); // Black text
         int rowNum = 0;
@@ -1080,18 +1085,24 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                         }
                     }
                     
-                    // Clip header to cell
+                    // Clip header to cell and CENTER the text
                     cairo_save(cr);
                     cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, headerHeight);
                     cairo_clip(cr);
                     
-                    cairo_move_to(cr, xPos, yPos + 17);
+                    // Center header text in cell
+                    cairo_text_extents_t finalHeaderExtents;
+                    cairo_text_extents(cr, headerText.c_str(), &finalHeaderExtents);
+                    double xHeaderCentered = xPos + (cellWidth - finalHeaderExtents.width) / 2.0 - cellPadding;
+                    
+                    cairo_move_to(cr, xHeaderCentered, yPos + 17);
                     cairo_show_text(cr, headerText.c_str());
                     
                     cairo_restore(cr);
                     xPos += cellWidth;
                 }
                 yPos += headerHeight;
+                cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
                 cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
             }
             
