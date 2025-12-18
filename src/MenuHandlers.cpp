@@ -2126,9 +2126,10 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_CUSTOMER << " Customer Segment Analysis" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_PACKAGE << " Top Products" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_ALERTS << " Underperforming Products" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_AI << " Customer LTV & Churn Insights" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back" << UI::COLOR_RESET << std::endl;
                 
-                int analyticsChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 5);
+                int analyticsChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 6);
                 
                 switch (analyticsChoice) {
                     case 1: {
@@ -2281,6 +2282,60 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                                       << " ($" << std::fixed << std::setprecision(2) 
                                       << products[i].revenue << ")" << std::endl;
                         }
+                        Utils::pause();
+                        break;
+                    }
+                    case 6: {
+                        // Customer Lifetime Value & Churn Insights
+                        UI::printSectionTitle("=== [AI] Customer LTV & Churn Insights ===");
+                        UI::printInfo("This tool estimates how valuable a customer is over time and how likely they are to stop buying.");
+                        std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN
+                                  << "- Lifetime Value (LTV): Estimated total spending over the next few years" 
+                                  << UI::COLOR_RESET << std::endl;
+                        std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN
+                                  << "- Churn Risk: Chance this customer will become inactive soon" 
+                                  << UI::COLOR_RESET << std::endl;
+                        UI::printInfo("Tip: Use high-LTV + high-risk customers for special retention offers.");
+                        UI::printInfo("Enter 0 to cancel.");
+                        
+                        int customerId = getIntInput("Customer ID: ", 0);
+                        if (customerId == 0) {
+                            UI::printInfo("Operation cancelled.");
+                            Utils::pause();
+                            break;
+                        }
+                        
+                        // Strict validation: Check if customer exists and is active
+                        CustomerManager customerManager(currentUser);
+                        auto customer = customerManager.getCustomer(customerId);
+                        if (!customer) {
+                            UI::printError("Customer not found or inactive. Please check the ID and try again.");
+                            Utils::pause();
+                            break;
+                        }
+                        
+                        // Calculate LTV and churn risk
+                        double ltv = aiAnalytics.calculateCustomerLTV(customerId);
+                        double churnRisk = aiAnalytics.predictChurnRisk(customerId);
+                        
+                        std::cout << "\n" << UI::COLOR_BRIGHT_CYAN << "Customer ID: " << customerId 
+                                  << " | Name: " << customer->name << UI::COLOR_RESET << std::endl;
+                        std::cout << "Estimated Lifetime Value (LTV): " 
+                                  << Utils::formatCurrency(ltv) << std::endl;
+                        
+                        double churnPercent = churnRisk * 100.0;
+                        std::ostringstream oss;
+                        oss << "Predicted Churn Risk: " << std::fixed << std::setprecision(1)
+                            << churnPercent << "%";
+                        
+                        if (churnRisk >= 0.7) {
+                            UI::printError(oss.str() + " [HIGH RISK] - Consider win-back campaigns.");
+                        } else if (churnRisk >= 0.4) {
+                            UI::printWarning(oss.str() + " [MEDIUM RISK] - Monitor and engage.");
+                        } else {
+                            UI::printSuccess(oss.str() + " [LOW RISK] - Customer is stable.");
+                        }
+                        
                         Utils::pause();
                         break;
                     }

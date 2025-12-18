@@ -1127,17 +1127,26 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 std::transform(columnNameLower.begin(), columnNameLower.end(), columnNameLower.begin(), ::tolower);
                 
                 // Check if this column should be formatted as currency
-                // Note: "margin" is excluded as it's a percentage, not currency
+                // Note: "margin", "sold", "units", "quantity", "count" are excluded as they're not currency
                 bool shouldFormatAsCurrency = formatCurrency && (
                     columnNameLower.find("revenue") != std::string::npos || 
                     columnNameLower.find("amount") != std::string::npos ||
                     columnNameLower.find("price") != std::string::npos ||
-                    columnNameLower.find("total") != std::string::npos ||
+                    (columnNameLower.find("total") != std::string::npos && 
+                     columnNameLower.find("sold") == std::string::npos && 
+                     columnNameLower.find("units") == std::string::npos &&
+                     columnNameLower.find("quantity") == std::string::npos &&
+                     columnNameLower.find("count") == std::string::npos) ||
                     columnNameLower.find("avg") != std::string::npos ||
                     columnNameLower.find("discount") != std::string::npos ||
                     columnNameLower.find("tax") != std::string::npos ||
-                    columnNameLower.find("value") != std::string::npos
-                ) && columnNameLower.find("margin") == std::string::npos; // Exclude margin (it's a percentage)
+                    (columnNameLower.find("value") != std::string::npos &&
+                     columnNameLower.find("units") == std::string::npos)
+                ) && columnNameLower.find("margin") == std::string::npos && // Exclude margin (it's a percentage)
+                   columnNameLower.find("sold") == std::string::npos && // Exclude sold (it's a count)
+                   columnNameLower.find("units") == std::string::npos && // Exclude units (it's a count)
+                   columnNameLower.find("quantity") == std::string::npos && // Exclude quantity (it's a count)
+                   columnNameLower.find("count") == std::string::npos; // Exclude count (it's a count)
                 
                 if (shouldFormatAsCurrency) {
                     try {
