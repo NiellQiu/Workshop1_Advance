@@ -3,129 +3,26 @@
 #include "AIAnalytics.h"
 #include "Utils.h"
 #include "Database.h"
-#include "Config.h"
 #include <iostream>
 #include <iomanip>
 #include <sstream>
 #include <limits>
-#include <ctime>
 
-#ifdef _WIN32
-    #include <conio.h>
-    #include <windows.h>
-#else
-    #include <sys/select.h>
-    #include <termios.h>
-    #include <unistd.h>
-    #include <fcntl.h>
-#endif
-
-// Static member initialization
-AuthManager* MenuHandlers::globalAuthManager = nullptr;
-
-void MenuHandlers::setAuthManager(AuthManager* authManager) {
-    globalAuthManager = authManager;
-}
-
-// Helper function to check if key is available (non-blocking)
-static bool hasKeyInput() {
-    #ifdef _WIN32
-        return _kbhit() != 0;
-    #else
-        fd_set readfds;
-        struct timeval timeout;
-        FD_ZERO(&readfds);
-        FD_SET(STDIN_FILENO, &readfds);
-        timeout.tv_sec = 0;
-        timeout.tv_usec = 0;
-        return select(STDIN_FILENO + 1, &readfds, nullptr, nullptr, &timeout) > 0;
-    #endif
-}
-
-// Helper function to get a character (non-blocking, returns -1 if no input)
-static int getCharNonBlocking() {
-    #ifdef _WIN32
-        if (_kbhit()) {
-            return _getch();
-        }
-        return -1;
-    #else
-        if (hasKeyInput()) {
-            return getchar();
-        }
-        return -1;
-    #endif
-}
-
-// Option C: Stable timeout-aware input with true idle detection
-// Uses polling to check timeout while preserving UI formatting
-static std::string getInputWithTimeout(const std::string& prompt, int timeoutSeconds, AuthManager* authManager) {
-    std::time_t startTime = std::time(nullptr);
-    std::time_t lastActivityTime = std::time(nullptr);
-    
-    // Display prompt normally (preserves UI formatting)
-    std::cout << prompt;
-    std::cout.flush();
-    
-    // Polling loop: Check for timeout every second while waiting for input
-    // This provides true idle detection without breaking UI
-    while (true) {
-        // Check if user is typing (any key pressed)
-        if (hasKeyInput()) {
-            lastActivityTime = std::time(nullptr);  // Reset timeout on any input
-            // User is typing, break out of polling and read input normally
-            break;
-        }
-        
-        // Check timeout (2 minutes of no input)
-        std::time_t currentTime = std::time(nullptr);
-        if (currentTime - lastActivityTime >= timeoutSeconds) {
-            // Timeout expired - logout user
-            if (authManager && authManager->isLoggedIn()) {
-                std::cout << "\n\n";
-                UI::printWarning("Session expired due to inactivity. Please login again.");
-                authManager->logout();
-                return "__TIMEOUT__";  // Special return value to indicate timeout
-            }
-        }
-        
-        // Small delay to avoid CPU spinning (check every 100ms)
-        #ifdef _WIN32
-            Sleep(100);  // Windows: 100ms delay
-        #else
-            usleep(100000);  // Linux/Mac: 100ms delay (100000 microseconds)
-        #endif
-    }
-    
-    // User started typing - use standard getline to preserve UI formatting
-    std::string input;
-    std::getline(std::cin, input);
-    
-    // Update activity time on successful input
-    if (authManager && authManager->isLoggedIn()) {
-        authManager->updateLastActivity();
-    }
-    
-    return input;
-}
-
-void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* authManager) {
+void MenuHandlers::handleUserManagement(UserManager& userManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("USER MANAGEMENT", 60);
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_VIEW << " View All Users" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_SEARCH << " Search Users" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_CREATE << " Create New User" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_UPDATE << " Update User" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_DELETE << " Delete User" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_PASSWORD << " Reset User Password" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_UPDATE << " Activate/Deactivate User Account" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. " << UI::ICON_UPDATE << " Unlock User Account (Clear Failed Logins)" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. View All Users" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Create New User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Update User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Delete User" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Reset User Password" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. 🔓 Activate/Deactivate User Account" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. 🔑 Unlock User Account (Clear Failed Logins)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
-        std::cout << std::endl;  // Add spacing before prompt
         
-        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 8);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
         
         switch (choice) {
             case 0:
@@ -140,35 +37,6 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
             
             case 2: {
                 // Display all users first for reference
-                UI::printSectionTitle("=== All Users ===");
-                auto allUsers = userManager.getAllUsers();
-                userManager.displayUsers(allUsers);
-                std::cout << "\n";
-                
-                UI::printSectionTitle("=== Search Users ===");
-                UI::printInfo("Search by username, email, or full name");
-                UI::printInfo("Enter search term to filter the list above, or press Enter to see all");
-                std::string searchTerm = getInput("Search term (or press Enter for all): ");
-                
-                if (searchTerm.empty()) {
-                    // Show all users if no search term
-                    UI::printInfo("Showing all users:");
-                    userManager.displayUsers(allUsers);
-                } else {
-                    auto users = userManager.searchUsers(searchTerm);
-                    if (users.empty()) {
-                        UI::printWarning("No users found matching: " + searchTerm);
-                    } else {
-                        UI::printSuccess("Found " + std::to_string(users.size()) + " user(s) matching: " + searchTerm);
-                        userManager.displayUsers(users);
-                    }
-                }
-                Utils::pause();
-                break;
-            }
-            
-            case 3: {
-                // Display all users first for reference
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
                 std::cout << "\n";
@@ -176,101 +44,41 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 UI::printSectionTitle("=== Create New User ===");
                 UI::printInfo("Enter 0 at any prompt to cancel");
                 
-                bool success = false;
-                while (!success) {
-                    std::string username = getInput("Username: ");
-                    if (username == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate username length
-                    if (username.length() < 3 || username.length() > 50) {
-                        UI::printError("Username must be 3-50 characters. Please try again.");
-                        continue;
-                    }
-                    
-                    // Validate username format
-                    if (!Utils::isValidUsername(username)) {
-                        UI::printError("Invalid username format. Use only letters, numbers, and underscores. Please try again.");
-                        continue;
-                    }
-                    
-                    std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_YELLOW << "Password: " << UI::COLOR_RESET;
-                    std::string password = Utils::getPasswordInput();
-                    std::cout << std::endl;
-                    
-                    // Validate password strength
-                    if (password.length() < 8) {
-                        UI::printError("Password must be at least 8 characters. Please try again.");
-                        continue;
-                    }
-                    
-                    std::string email = getInput("Email: ");
-                    if (email == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate email format
-                    if (!Utils::isValidEmail(email)) {
-                        UI::printError("Invalid email format. Please try again.");
-                        UI::printTip("Example: user@example.com");
-                        continue;
-                    }
-                    
-                    std::string fullName = getInput("Full Name: ");
-                    if (fullName == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate full name length
-                    if (fullName.empty() || fullName.length() > 100) {
-                        UI::printError("Full name must be 1-100 characters. Please try again.");
-                        continue;
-                    }
-                    
-                    UI::printSectionTitle("=== Select Role ===");
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Store Manager" << UI::COLOR_RESET << std::endl;
-                    
-                    int roleChoice = getIntInput("Role: ", 1, 4);
-                    if (roleChoice == 0) {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    UserRole role;
-                    switch (roleChoice) {
-                        case 1: role = UserRole::SUPERADMIN; break;
-                        case 2: role = UserRole::ADMIN; break;
-                        case 3: role = UserRole::SALES_ASSOCIATE; break;
-                        case 4: role = UserRole::STORE_MANAGER; break;
-                        default: role = UserRole::SALES_ASSOCIATE; break;
-                    }
-                    
-                    // Attempt to create user - loop continues if it fails
-                    success = userManager.createUser(username, password, email, fullName, role);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    }
+                std::string username = getInput("Username: ");
+                if (username == "0") {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
+                std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_YELLOW << "Password: " << UI::COLOR_RESET;
+                std::string password = Utils::getPasswordInput();
+                std::cout << std::endl;  // Add newline after password input
+                std::string email = getInput("Email: ");
+                std::string fullName = getInput("Full Name: ");
+                
+                UI::printSectionTitle("=== Select Role ===");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Store Manager" << UI::COLOR_RESET << std::endl;
+                
+                int roleChoice = getIntInput("Role: ", 1, 4);
+                UserRole role;
+                
+                switch (roleChoice) {
+                    case 1: role = UserRole::SUPERADMIN; break;
+                    case 2: role = UserRole::ADMIN; break;
+                    case 3: role = UserRole::SALES_ASSOCIATE; break;
+                    case 4: role = UserRole::STORE_MANAGER; break;
+                    default: role = UserRole::SALES_ASSOCIATE; break;
                 }
                 
-                if (success) {
-                    Utils::pause();
-                }
+                userManager.createUser(username, password, email, fullName, role);
+                Utils::pause();
                 break;
             }
             
-            case 4: {
+            case 3: {
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -284,73 +92,32 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                     Utils::pause();
                     break;
                 }
+                std::string email = getInput("New Email: ");
+                std::string fullName = getInput("New Full Name: ");
                 
-                bool success = false;
-                while (!success) {
-                    std::string email = getInput("New Email: ");
-                    if (email == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate email format
-                    if (!Utils::isValidEmail(email)) {
-                        UI::printError("Invalid email format. Please try again.");
-                        UI::printTip("Example: user@example.com");
-                        continue;
-                    }
-                    
-                    std::string fullName = getInput("New Full Name: ");
-                    if (fullName == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate full name length
-                    if (fullName.empty() || fullName.length() > 100) {
-                        UI::printError("Full name must be 1-100 characters. Please try again.");
-                        continue;
-                    }
-                    
-                    UI::printSectionTitle("=== Select New Role ===");
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Store Manager" << UI::COLOR_RESET << std::endl;
-                    
-                    int roleChoice = getIntInput("Role: ", 1, 4);
-                    if (roleChoice == 0) {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    UserRole role;
-                    switch (roleChoice) {
-                        case 1: role = UserRole::SUPERADMIN; break;
-                        case 2: role = UserRole::ADMIN; break;
-                        case 3: role = UserRole::SALES_ASSOCIATE; break;
-                        case 4: role = UserRole::STORE_MANAGER; break;
-                        default: role = UserRole::SALES_ASSOCIATE; break;
-                    }
-                    
-                    // Attempt to update user - loop continues if it fails
-                    success = userManager.updateUser(userId, email, fullName, role);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    }
+                UI::printSectionTitle("=== Select New Role ===");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Store Manager" << UI::COLOR_RESET << std::endl;
+                
+                int roleChoice = getIntInput("Role: ", 1, 4);
+                UserRole role;
+                
+                switch (roleChoice) {
+                    case 1: role = UserRole::SUPERADMIN; break;
+                    case 2: role = UserRole::ADMIN; break;
+                    case 3: role = UserRole::SALES_ASSOCIATE; break;
+                    case 4: role = UserRole::STORE_MANAGER; break;
+                    default: role = UserRole::SALES_ASSOCIATE; break;
                 }
                 
-                if (success) {
-                    Utils::pause();
-                }
+                userManager.updateUser(userId, email, fullName, role);
+                Utils::pause();
                 break;
             }
             
-            case 5: {
+            case 4: {
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -367,17 +134,13 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 std::string confirm = getInput("Are you sure? (yes/no): ");
                 
                 if (Utils::toLowerCase(confirm) == "yes") {
-                    if (userManager.hardDeleteUser(userId)) {
-                        UI::printSuccess("User deleted successfully.");
-                    } else {
-                        UI::printError("Failed to delete user.");
-                    }
+                    userManager.deleteUser(userId);
                 }
                 Utils::pause();
                 break;
             }
             
-            case 6: {
+            case 5: {
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -399,7 +162,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 break;
             }
             
-            case 7: {
+            case 6: {
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -413,8 +176,8 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                     break;
                 }
                 UI::printSectionTitle("=== Select Action ===");
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Activate Account" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Deactivate Account" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. [OK] Activate Account" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. [X] Deactivate Account" << UI::COLOR_RESET << std::endl;
                 
                 int action = getIntInput("Action: ", 1, 2);
                 bool activate = (action == 1);
@@ -427,7 +190,7 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 break;
             }
             
-            case 8: {
+            case 7: {
                 // Display all users first
                 auto users = userManager.getAllUsers();
                 userManager.displayUsers(users);
@@ -459,20 +222,19 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
     }
 }
 
-void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthManager* authManager) {
+void MenuHandlers::handleInventoryManagement(InventoryManager& invManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("INVENTORY MANAGEMENT", 60);
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_VIEW << " View All Products" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_CREATE << " Add New Product" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_UPDATE << " Update Product" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_SEARCH << " Search Products" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_UPDATE << " Restock Product" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_UPDATE << " Adjust Stock" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_ALERTS << " View Low Stock Products" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. View All Products" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Add New Product" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Update Product" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Search Products" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Restock Product" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Adjust Stock" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. View Low Stock Products" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
-        std::cout << std::endl;  // Add spacing before prompt
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
         
@@ -495,98 +257,44 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 invManager.displayCategories();
                 std::cout << std::endl;
                 
-                bool success = false;
-                while (!success) {
-                    std::string barcode = getInput("Barcode (or 0 to cancel): ");
-                    if (barcode == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate barcode format
-                    if (!Utils::isValidBarcode(barcode)) {
-                        UI::printError("Invalid barcode format. Please try again.");
-                        UI::printTip("Barcode must be 8-20 alphanumeric characters");
-                        continue;
-                    }
-                    
-                    std::string name = getInput("Product Name (or 0 to cancel): ");
-                    if (name == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate name length
-                    if (name.empty() || name.length() > 200) {
-                        UI::printError("Product name must be 1-200 characters. Please try again.");
-                        continue;
-                    }
-                    
-                    std::string description = getInput("Description: ");
-                    
-                    int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
-                    if (categoryId == 0) {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate category ID
-                    if (categoryId <= 0) {
-                        UI::printError("Invalid category ID. Please try again.");
-                        continue;
-                    }
-                    
-                    double price = getDoubleInput("Price: ");
-                    // Validate price
-                    if (price <= 0.0 || price > 999999.99) {
-                        UI::printError("Price must be between 0.01 and 999999.99. Please try again.");
-                        continue;
-                    }
-                    
-                    double cost = getDoubleInput("Cost: ");
-                    // Validate cost
-                    if (cost < 0.0 || cost > price) {
-                        UI::printError("Cost cannot be negative or greater than price. Please try again.");
-                        continue;
-                    }
-                    
-                    int stock = getIntInput("Initial Stock: ", 0);
-                    // Validate stock
-                    if (stock < 0) {
-                        UI::printError("Initial stock cannot be negative. Please try again.");
-                        continue;
-                    }
-                    
-                    int reorderLevel = getIntInput("Reorder Level: ", 0);
-                    // Validate reorder level
-                    if (reorderLevel < 0) {
-                        UI::printError("Reorder level cannot be negative. Please try again.");
-                        continue;
-                    }
-                    
-                    // Supplier selection with common DIOR suppliers
-                    std::string supplier = selectSupplier();
-                    if (supplier == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Attempt to add product - loop continues if it fails
-                    success = invManager.addProduct(barcode, name, description, categoryId,
-                                                   price, cost, stock, reorderLevel, supplier);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    }
+                std::string barcode = getInput("Barcode (or 0 to cancel): ");
+                if (barcode == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
                 }
                 
-                if (success) {
+                std::string name = getInput("Product Name (or 0 to cancel): ");
+                if (name == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
                     Utils::pause();
+                    break;
                 }
+                
+                std::string description = getInput("Description: ");
+                int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
+                if (categoryId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
+                double price = getDoubleInput("Price: ");
+                double cost = getDoubleInput("Cost: ");
+                int stock = getIntInput("Initial Stock: ", 0);
+                int reorderLevel = getIntInput("Reorder Level: ", 0);
+                
+                // Supplier selection with common DIOR suppliers
+                std::string supplier = selectSupplier();
+                if (supplier == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
+                invManager.addProduct(barcode, name, description, categoryId,
+                                     price, cost, stock, reorderLevel, supplier);
+                Utils::pause();
                 break;
             }
             
@@ -596,139 +304,56 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 invManager.displayProducts(products);
                 std::cout << "\n";
                 
-                // Show products table first
-                Utils::clearScreen();
-                UI::printHeader("AVAILABLE PRODUCTS", 60);
-                invManager.displayProducts(products);
-                std::cout << "\n";
-                
                 UI::printSectionTitle("=== Update Product ===");
                 UI::printInfo("Enter 0 to cancel");
                 int productId = getIntInput("Enter Product ID to update: ", 0);
                 if (productId == 0) {
-                    UI::printInfo("Operation cancelled.");
+                    std::cout << "Operation cancelled." << std::endl;
                     Utils::pause();
                     break;
                 }
                 
-                // Validate product exists
-                bool productExists = false;
-                for (const auto& prod : products) {
-                    if (prod->getProductId() == productId) {
-                        productExists = true;
-                        break;
-                    }
-                }
-                
-                if (!productExists) {
-                    UI::printError("Product ID not found. Please enter a valid Product ID from the list above.");
-                    Utils::pause();
-                    break;
-                }
-                
-                // Show available categories before starting input loop
+                // Show available categories
                 invManager.displayCategories();
                 std::cout << std::endl;
                 
-                bool success = false;
-                while (!success) {
-                    std::string name = getInput("Product Name (or 0 to cancel): ");
-                    if (name == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate name length
-                    if (name.empty() || name.length() > 200) {
-                        UI::printError("Product name must be 1-200 characters. Please try again.");
-                        continue;
-                    }
-                    
-                    std::string description = getInput("Description: ");
-                    
-                    int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
-                    if (categoryId == 0) {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate category ID
-                    if (categoryId <= 0) {
-                        UI::printError("Invalid category ID. Please try again.");
-                        continue;
-                    }
-                    
-                    double price = getDoubleInput("Price: ");
-                    // Validate price
-                    if (price <= 0.0 || price > 999999.99) {
-                        UI::printError("Price must be between 0.01 and 999999.99. Please try again.");
-                        continue;
-                    }
-                    
-                    double cost = getDoubleInput("Cost: ");
-                    // Validate cost
-                    if (cost < 0.0 || cost > price) {
-                        UI::printError("Cost cannot be negative or greater than price. Please try again.");
-                        continue;
-                    }
-                    
-                    int reorderLevel = getIntInput("Reorder Level: ", 0);
-                    // Validate reorder level
-                    if (reorderLevel < 0) {
-                        UI::printError("Reorder level cannot be negative. Please try again.");
-                        continue;
-                    }
-                    
-                    // Supplier selection with common DIOR suppliers
-                    std::string supplier = selectSupplier();
-                    if (supplier == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Attempt to update product - loop continues if it fails
-                    success = invManager.updateProduct(productId, name, description, categoryId,
-                                                      price, cost, reorderLevel, supplier);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    }
+                std::string name = getInput("Product Name (or 0 to cancel): ");
+                if (name == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
                 }
                 
-                if (success) {
+                std::string description = getInput("Description: ");
+                int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
+                if (categoryId == 0) {
+                    std::cout << "Operation cancelled." << std::endl;
                     Utils::pause();
+                    break;
                 }
+                
+                double price = getDoubleInput("Price: ");
+                double cost = getDoubleInput("Cost: ");
+                int reorderLevel = getIntInput("Reorder Level: ", 0);
+                
+                // Supplier selection with common DIOR suppliers
+                std::string supplier = selectSupplier();
+                if (supplier == "0") {
+                    std::cout << "Operation cancelled." << std::endl;
+                    Utils::pause();
+                    break;
+                }
+                
+                invManager.updateProduct(productId, name, description, categoryId,
+                                        price, cost, reorderLevel, supplier);
+                Utils::pause();
                 break;
             }
             
             case 4: {
-                // Display all products first for reference
-                UI::printSectionTitle("=== All Products ===");
-                auto allProducts = invManager.getAllProducts();
-                invManager.displayProducts(allProducts);
-                std::cout << "\n";
-                
-                UI::printSectionTitle("=== Search Products ===");
-                UI::printInfo("Search by name or barcode");
-                UI::printInfo("Enter search term to filter the list above, or press Enter to see all");
-                std::string searchTerm = getInput("Search (name or barcode, or press Enter for all): ");
-                
-                if (searchTerm.empty()) {
-                    // Show all products if no search term
-                    UI::printInfo("Showing all products:");
-                    invManager.displayProducts(allProducts);
-                } else {
-                    auto products = invManager.searchProducts(searchTerm);
-                    if (products.empty()) {
-                        UI::printWarning("No products found matching: " + searchTerm);
-                    } else {
-                        UI::printSuccess("Found " + std::to_string(products.size()) + " product(s) matching: " + searchTerm);
-                        invManager.displayProducts(products);
-                    }
-                }
+                std::string searchTerm = getInput("Search (name or barcode): ");
+                auto products = invManager.searchProducts(searchTerm);
+                invManager.displayProducts(products);
                 Utils::pause();
                 break;
             }
@@ -742,47 +367,15 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 UI::printInfo("Enter 0 to cancel");
                 int productId = getIntInput("Enter Product ID: ", 0);
                 if (productId == 0) {
-                    UI::printInfo("Operation cancelled.");
+                    std::cout << "Operation cancelled." << std::endl;
                     Utils::pause();
                     break;
                 }
+                int quantity = getIntInput("Quantity to add: ", 1);
+                std::string notes = getInput("Notes: ");
                 
-                // Validate product exists
-                bool productExists = false;
-                for (const auto& prod : products) {
-                    if (prod->getProductId() == productId) {
-                        productExists = true;
-                        break;
-                    }
-                }
-                
-                if (!productExists) {
-                    UI::printError("Product ID not found. Please enter a valid Product ID from the list above.");
-                    Utils::pause();
-                    break;
-                }
-                
-                bool success = false;
-                while (!success) {
-                    int quantity = getIntInput("Quantity to add: ", 1);
-                    if (quantity <= 0) {
-                        UI::printError("Quantity must be greater than 0. Please try again.");
-                        continue;
-                    }
-                    
-                    std::string notes = getInput("Notes: ");
-                    
-                    // Attempt to restock - loop continues if it fails
-                    success = invManager.restockProduct(productId, quantity, notes);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    }
-                }
-                
-                if (success) {
-                    Utils::pause();
-                }
+                invManager.restockProduct(productId, quantity, notes);
+                Utils::pause();
                 break;
             }
             
@@ -795,47 +388,15 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 UI::printInfo("Enter 0 to cancel");
                 int productId = getIntInput("Enter Product ID: ", 0);
                 if (productId == 0) {
-                    UI::printInfo("Operation cancelled.");
+                    std::cout << "Operation cancelled." << std::endl;
                     Utils::pause();
                     break;
                 }
+                int newQuantity = getIntInput("New Stock Quantity: ", 0);
+                std::string notes = getInput("Notes: ");
                 
-                // Validate product exists
-                bool productExists = false;
-                for (const auto& prod : products) {
-                    if (prod->getProductId() == productId) {
-                        productExists = true;
-                        break;
-                    }
-                }
-                
-                if (!productExists) {
-                    UI::printError("Product ID not found. Please enter a valid Product ID from the list above.");
-                    Utils::pause();
-                    break;
-                }
-                
-                bool success = false;
-                while (!success) {
-                    int newQuantity = getIntInput("New Stock Quantity: ", 0);
-                    if (newQuantity < 0) {
-                        UI::printError("Stock quantity cannot be negative. Please try again.");
-                        continue;
-                    }
-                    
-                    std::string notes = getInput("Notes: ");
-                    
-                    // Attempt to adjust stock - loop continues if it fails
-                    success = invManager.adjustStock(productId, newQuantity, notes);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    }
-                }
-                
-                if (success) {
-                    Utils::pause();
-                }
+                invManager.adjustStock(productId, newQuantity, notes);
+                Utils::pause();
                 break;
             }
             
@@ -856,23 +417,22 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
     }
 }
 
-void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, AuthManager* authManager) {
+void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager) {
     try {
         Utils::clearScreen();
         UI::printHeader("CUSTOMER MANAGEMENT", 60);
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_VIEW << " View All Customers" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_SEARCH << " Search Customer" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_CREATE << " Add New Customer" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_UPDATE << " Update Customer" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_CLIPBOARD << " View Customer Details & History" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_UPDATE << " Add Customer Remark/Note" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_VIEW << " View by Segment (VIP, Premium, etc.)" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. " << UI::ICON_UPDATE << " Auto-Update All Segments" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. " << UI::ICON_CHART << " View Segment Statistics" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. " << UI::ICON_ALERTS << " Customers Needing Attention" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. View All Customers" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Search Customer" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Add New Customer" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Update Customer" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. View Customer Details & History" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Add Customer Remark/Note" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. View by Segment (VIP, Premium, etc.)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Auto-Update All Segments" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. View Segment Statistics" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Customers Needing Attention" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
-        std::cout << std::endl;  // Add spacing before prompt
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
         
@@ -888,30 +448,9 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
             }
             
             case 2: {
-                // Display all customers first for reference
-                UI::printSectionTitle("=== All Customers ===");
-                auto allCustomers = customerManager.getAllCustomers();
-                customerManager.displayCustomers(allCustomers);
-                std::cout << "\n";
-                
-                UI::printSectionTitle("=== Search Customer ===");
-                UI::printInfo("Search by name, email, or phone");
-                UI::printInfo("Enter search term to filter the list above, or press Enter to see all");
-                std::string searchTerm = getInput("Search (name/email/phone, or press Enter for all): ");
-                
-                if (searchTerm.empty()) {
-                    // Show all customers if no search term
-                    UI::printInfo("Showing all customers:");
-                    customerManager.displayCustomers(allCustomers);
-                } else {
-                    auto customers = customerManager.searchCustomers(searchTerm);
-                    if (customers.empty()) {
-                        UI::printWarning("No customers found matching: " + searchTerm);
-                    } else {
-                        UI::printSuccess("Found " + std::to_string(customers.size()) + " customer(s) matching: " + searchTerm);
-                        customerManager.displayCustomers(customers);
-                    }
-                }
+                std::string searchTerm = getInput("Search (name/email/phone): ");
+                auto customers = customerManager.searchCustomers(searchTerm);
+                customerManager.displayCustomers(customers);
                 Utils::pause();
                 break;
             }
@@ -920,58 +459,30 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                 UI::printSectionTitle("=== Add New Customer ===");
                 UI::printInfo("Enter 0 to cancel");
                 
-                bool success = false;
-                while (!success) {
-                    std::string name = getInput("Full Name (or 0 to cancel): ");
-                    if (name == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate name length
-                    if (name.empty() || name.length() > 100) {
-                        UI::printError("Name must be 1-100 characters. Please try again.");
-                        continue;
-                    }
-                    
-                    std::string email = getInput("Email (or 0 to cancel): ");
-                    if (email == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate email format
-                    if (!Utils::isValidEmail(email)) {
-                        UI::printError("Invalid email format. Please try again.");
-                        UI::printTip("Example: user@example.com");
-                        continue;
-                    }
-                    
-                    std::string phone = getInput("Phone (optional): ");
-                    // Validate phone format if provided
-                    if (!phone.empty() && !Utils::isValidPhoneNumber(phone)) {
-                        UI::printError("Invalid phone number format. Please try again.");
-                        UI::printTip("Example: +1234567890 or 123-456-7890");
-                        continue;
-                    }
-                    
-                    std::string remarks = getInput("Initial Remarks (optional): ");
-                    
-                    // Attempt to create customer - loop continues if it fails
-                    success = customerManager.createCustomer(name, email, phone, remarks);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    } else {
-                        UI::printInfo("Note: Customer starts as 'New' and will auto-update to VIP/Premium/Regular based on spending!");
-                    }
+                std::string name = getInput("Full Name (or 0 to cancel): ");
+                if (name == "0") {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
                 }
                 
-                if (success) {
+                std::string email = getInput("Email (or 0 to cancel): ");
+                if (email == "0") {
+                    UI::printInfo("Operation cancelled.");
                     Utils::pause();
+                    break;
                 }
+                
+                std::string phone = getInput("Phone (optional): ");
+                std::string remarks = getInput("Initial Remarks (optional): ");
+                
+                if (customerManager.createCustomer(name, email, phone, remarks)) {
+                    UI::printSuccess("Customer created successfully!");
+                } else {
+                    UI::printError("Failed to create customer!");
+                }
+                UI::printInfo("Note: Customer starts as 'New' and will auto-update to VIP/Premium/Regular based on spending!");
+                Utils::pause();
                 break;
             }
             
@@ -1004,51 +515,20 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                 UI::printSectionTitle("=== Update Customer Information ===");
                 UI::printInfo("Press Enter to keep current value");
                 
-                bool success = false;
-                while (!success) {
-                    std::string name = getInput("Full Name [" + customer->name + "]: ");
-                    if (name.empty()) name = customer->name;
-                    
-                    // Validate name length
-                    if (name.length() > 100) {
-                        UI::printError("Name must be 1-100 characters. Please try again.");
-                        continue;
-                    }
-                    
-                    std::string email = getInput("Email [" + customer->email + "]: ");
-                    if (email.empty()) email = customer->email;
-                    
-                    // Validate email format
-                    if (!Utils::isValidEmail(email)) {
-                        UI::printError("Invalid email format. Please try again.");
-                        UI::printTip("Example: user@example.com");
-                        continue;
-                    }
-                    
-                    std::string phone = getInput("Phone [" + customer->phone + "]: ");
-                    if (phone.empty()) phone = customer->phone;
-                    
-                    // Validate phone format if provided
-                    if (!phone.empty() && !Utils::isValidPhoneNumber(phone)) {
-                        UI::printError("Invalid phone number format. Please try again.");
-                        UI::printTip("Example: +1234567890 or 123-456-7890");
-                        continue;
-                    }
-                    
-                    std::string remarks = getInput("Remarks [current: " + customer->remarks.substr(0, 30) + "...]: ");
-                    if (remarks.empty()) remarks = customer->remarks;
-                    
-                    // Attempt to update customer - loop continues if it fails
-                    success = customerManager.updateCustomer(customerId, name, email, phone, remarks);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    }
-                }
+                std::string name = getInput("Full Name [" + customer->name + "]: ");
+                if (name.empty()) name = customer->name;
                 
-                if (success) {
-                    Utils::pause();
-                }
+                std::string email = getInput("Email [" + customer->email + "]: ");
+                if (email.empty()) email = customer->email;
+                
+                std::string phone = getInput("Phone [" + customer->phone + "]: ");
+                if (phone.empty()) phone = customer->phone;
+                
+                std::string remarks = getInput("Remarks [current: " + customer->remarks.substr(0, 30) + "...]: ");
+                if (remarks.empty()) remarks = customer->remarks;
+                
+                customerManager.updateCustomer(customerId, name, email, phone, remarks);
+                Utils::pause();
                 break;
             }
             
@@ -1113,7 +593,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. New (First-time buyers)" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. At-Risk (Inactive 90+ days)" << UI::COLOR_RESET << std::endl;
                 
-                int segChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 5);
+                int segChoice = getIntInput("Choice: ", 1, 5);
                 
                 CustomerSegment seg;
                 switch(segChoice) {
@@ -1184,7 +664,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
     }
 }
 
-void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser, AuthManager* authManager) {
+void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* currentUser) {
     // Loop to keep user in sales processing until they choose to exit
     bool continueSales = true;
     
@@ -1192,19 +672,18 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
         try {
             Utils::clearScreen();
             UI::printHeader("SALES PROCESSING", 60);
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_CREATE << " Add Item to Cart (by Barcode)" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_CREATE << " Add Item to Cart (by ID)" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_VIEW << " View Cart" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_DELETE << " Remove Item from Cart" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_UPDATE << " Update Item Quantity" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_UPDATE << " Apply Percentage Discount" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_UPDATE << " Apply Fixed Discount" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. " << UI::ICON_UPDATE << " Apply Coupon" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. " << UI::ICON_SALES << " Checkout" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. " << UI::ICON_DELETE << " Clear Cart" << UI::COLOR_RESET << std::endl;
-            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Add Item to Cart (by Barcode)" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Add Item to Cart (by ID)" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. View Cart" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Remove Item from Cart" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Update Item Quantity" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Apply Percentage Discount" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Apply Fixed Discount" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Apply Coupon" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. Checkout" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. Clear Cart" << UI::COLOR_RESET << std::endl;
+            std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
             UI::printLine('=', 60);
-            std::cout << std::endl;  // Add spacing before prompt
             
             int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
             
@@ -1214,32 +693,9 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     break;
                 
             case 1: {
-                // Show products table first for reference (barcode lookup)
-                Utils::clearScreen();
-                UI::printHeader("AVAILABLE PRODUCTS", 60);
-                InventoryManager invManager(currentUser);
-                auto products = invManager.getAllProducts();
-                invManager.displayProducts(products);
-                std::cout << "\n";
-                
-                UI::printInfo("Scan barcode or enter barcode from the list above");
                 std::string barcode = getInput("Scan/Enter Barcode: ");
-                if (barcode == "0") {
-                    UI::printInfo("Operation cancelled.");
-                    Utils::pause();
-                    break;
-                }
-                
                 int quantity = getIntInput("Quantity: ", 1, 10000);
-                if (quantity <= 0) {
-                    UI::printError("Quantity must be greater than 0.");
-                    Utils::pause();
-                    break;
-                }
-                
-                if (!salesModule.addToCart(barcode, quantity)) {
-                    UI::printError("Failed to add product to cart. Please check barcode and stock availability.");
-                }
+                salesModule.addToCart(barcode, quantity);
                 Utils::pause();
                 break;
             }
@@ -1253,44 +709,17 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 invManager.displayProducts(products);
                 
                 UI::printInfo("Enter Product ID from the list above");
-                bool validProduct = false;
-                while (!validProduct) {
-                    int productId = getIntInput("Product ID (or 0 to cancel): ", 0);
-                    
-                    if (productId == 0) {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Validate product exists
-                    bool productExists = false;
-                    for (const auto& prod : products) {
-                        if (prod->getProductId() == productId) {
-                            productExists = true;
-                            break;
-                        }
-                    }
-                    
-                    if (!productExists) {
-                        UI::printError("Product ID not found. Please enter a valid Product ID from the list above.");
-                        continue;
-                    }
-                    
-                    int quantity = getIntInput("Quantity: ", 1, 10000);
-                    if (quantity <= 0) {
-                        UI::printError("Quantity must be greater than 0. Please try again.");
-                        continue;
-                    }
-                    
-                    validProduct = true;
-                    if (!salesModule.addToCartById(productId, quantity)) {
-                        UI::printError("Failed to add product to cart. Please check stock availability.");
-                        validProduct = false;
-                        continue;
-                    }
+                int productId = getIntInput("Product ID (or 0 to cancel): ", 0);
+                
+                if (productId == 0) {
+                    std::cout << "Cancelled." << std::endl;
                     Utils::pause();
+                    break;
                 }
+                
+                int quantity = getIntInput("Quantity: ", 1, 10000);
+                salesModule.addToCartById(productId, quantity);
+                Utils::pause();
                 break;
             }
             
@@ -1405,7 +834,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             pstmt->setInt(1, customerId);
                             auto res = pstmt->executeQuery();
                             if (res && res->next()) {
-                                std::cout << "Customer selected: " << res->getString("name") << std::endl;
+                                std::cout << "[OK] Customer selected: " << res->getString("name") << std::endl;
                             } else {
                                 UI::printError("Customer ID not found. Using walk-in instead.");
                                 customerId = 0;
@@ -1431,7 +860,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                         auto customers = tempCM.searchCustomers(email.empty() ? name : email);
                         if (!customers.empty()) {
                             customerId = customers[0].getCustomerId();  // customers[0] is Customer object, not pointer
-                            std::cout << "New customer added successfully! ID: " << customerId << std::endl;
+                            std::cout << "[OK] New customer added successfully! ID: " << customerId << std::endl;
                             UI::printSuccess("Customer will earn loyalty points from this purchase!");
                         } else {
                             customerId = 0;
@@ -1446,7 +875,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     std::cout << "\n---------------------------------------" << std::endl;
                     std::cout << "   WALK-IN MEMBER REGISTRATION" << std::endl;
                     std::cout << "---------------------------------------" << std::endl;
-                    std::cout << "Capture customer info to track loyalty points" << std::endl;
+                    std::cout << "[*] Capture customer info to track loyalty points" << std::endl;
                     std::cout << std::endl;
                     
                     std::string name = getInput("Customer Name: ");
@@ -1471,7 +900,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             auto customers = tempCM.searchCustomers(finalEmail.empty() ? name : finalEmail);
                             if (!customers.empty()) {
                                 customerId = customers[0].getCustomerId();  // customers[0] is Customer object, not pointer
-                                std::cout << "\nWalk-in member registered successfully! ID: " << customerId << std::endl;
+                                std::cout << "\n[OK] Walk-in member registered successfully! ID: " << customerId << std::endl;
                                 UI::printSuccess("Customer will earn loyalty points from this purchase!");
                                 UI::printSuccess("They can return and provide ID: " + std::to_string(customerId) + " for future purchases");
                             } else {
@@ -1546,21 +975,20 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
     }  // End of while loop
 }
 
-void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager* authManager) {
+void MenuHandlers::handleReporting(ReportingModule& reportingModule) {
     try {
         Utils::clearScreen();
         UI::printHeader("REPORTING MODULE", 60);
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_CHART << " Sales Summary Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_INVENTORY << " Inventory Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_ALERTS << " Low Stock Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_USERS << " Employee Performance Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_CHART << " Daily Sales Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_CHART << " Monthly Sales Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_PACKAGE << " Product Performance Report" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. " << UI::ICON_AI << " Business Analytics Dashboard (AI)" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Sales Summary Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Inventory Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Low Stock Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Employee Performance Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Daily Sales Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. Monthly Sales Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. Product Performance Report" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. Business Analytics Dashboard (AI)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
-        std::cout << std::endl;  // Add spacing before prompt
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 8);
         
@@ -1571,164 +999,32 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             case 1: {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
-                if (reportingModule.generateSalesSummary(startDate, endDate)) {
-                    int exportChoice = MenuHandlers::getExportChoice();
-                    if (exportChoice == 1) {
-                        std::string query = "SELECT DATE(created_at) as sale_date, COUNT(*) as total_sales, "
-                                          "SUM(total_amount) as total_revenue, SUM(discount_amount) as total_discounts, "
-                                          "SUM(tax_amount) as total_tax, AVG(total_amount) as avg_sale "
-                                          "FROM sales WHERE DATE(created_at) BETWEEN ? AND ? "
-                                          "AND sale_status = 'COMPLETED' GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
-                        std::vector<std::string> headers = {"Date", "Sales Count", "Total Revenue", "Discounts", "Tax", "Avg Sale"};
-                        std::vector<std::string> params = {startDate, endDate};
-                        reportingModule.exportToCSV(query, headers, params, "sales_summary_" + startDate + "_to_" + endDate + ".csv", true);
-                    } else if (exportChoice == 2) {
-                        std::string content = "SALES SUMMARY REPORT\nPeriod: " + startDate + " to " + endDate + "\n";
-                        reportingModule.exportToText(content, "sales_summary_" + startDate + "_to_" + endDate + ".txt");
-                    } else if (exportChoice == 3) {
-                        std::string query = "SELECT DATE(created_at) as sale_date, COUNT(*) as total_sales, "
-                                          "SUM(total_amount) as total_revenue, SUM(discount_amount) as total_discounts, "
-                                          "SUM(tax_amount) as total_tax, AVG(total_amount) as avg_sale "
-                                          "FROM sales WHERE DATE(created_at) BETWEEN ? AND ? "
-                                          "AND sale_status = 'COMPLETED' GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
-                        std::vector<std::string> headers = {"Date", "Sales Count", "Total Revenue", "Discounts", "Tax", "Avg Sale"};
-                        std::vector<std::string> params = {startDate, endDate};
-                        reportingModule.exportToPDF(query, headers, params, "sales_summary_" + startDate + "_to_" + endDate + ".pdf", 
-                                                    "Sales Summary Report", true, "Report Period: " + startDate + " to " + endDate);
-                    }
-                }
+                reportingModule.generateSalesSummary(startDate, endDate);
                 Utils::pause();
                 break;
             }
             
-            case 2: {
-                if (reportingModule.generateInventoryReport()) {
-                    int exportChoice = MenuHandlers::getExportChoice();
-                    if (exportChoice == 1) {
-                        std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
-                                          "p.price, p.stock_quantity, "
-                                          "(p.price * p.stock_quantity) as inventory_value, "
-                                          "CASE WHEN p.price > 0 THEN ((p.price - p.cost) / p.price * 100) ELSE 0 END as profit_margin "
-                                          "FROM products p LEFT JOIN categories c ON p.category_id = c.category_id "
-                                          "WHERE p.is_active = TRUE ORDER BY p.product_name";
-                        std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", "Price", "Stock", "Value", "Margin%"};
-                        reportingModule.exportToCSV(query, headers, "inventory_report_" + Utils::getCurrentDate() + ".csv", true);
-                    } else if (exportChoice == 2) {
-                        std::string content = "INVENTORY STATUS REPORT\nGenerated: " + Utils::getCurrentDateTime() + "\n";
-                        reportingModule.exportToText(content, "inventory_report_" + Utils::getCurrentDate() + ".txt");
-                    } else if (exportChoice == 3) {
-                        std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
-                                          "p.price, p.stock_quantity, "
-                                          "(p.price * p.stock_quantity) as inventory_value, "
-                                          "CASE WHEN p.price > 0 THEN ((p.price - p.cost) / p.price * 100) ELSE 0 END as profit_margin "
-                                          "FROM products p LEFT JOIN categories c ON p.category_id = c.category_id "
-                                          "WHERE p.is_active = TRUE ORDER BY p.product_name";
-                        std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", "Price", "Stock", "Value", "Margin%"};
-                        reportingModule.exportToPDF(query, headers, "inventory_report_" + Utils::getCurrentDate() + ".pdf", 
-                                                    "Inventory Status Report", true);
-                    }
-                }
+            case 2:
+                reportingModule.generateInventoryReport();
                 Utils::pause();
                 break;
-            }
                 
-            case 3: {
-                if (reportingModule.generateLowStockReport()) {
-                    int exportChoice = MenuHandlers::getExportChoice();
-                    if (exportChoice == 1) {
-                        std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
-                                          "p.stock_quantity, p.reorder_level, COALESCE(p.supplier, 'N/A') as supplier "
-                                          "FROM products p LEFT JOIN categories c ON p.category_id = c.category_id "
-                                          "WHERE p.is_active = TRUE AND p.stock_quantity <= p.reorder_level "
-                                          "ORDER BY (p.stock_quantity - p.reorder_level) ASC";
-                        std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", "Stock", "Reorder", "Supplier"};
-                        reportingModule.exportToCSV(query, headers, "low_stock_report_" + Utils::getCurrentDate() + ".csv", false);
-                    } else if (exportChoice == 2) {
-                        std::string content = "LOW STOCK ALERT REPORT\nGenerated: " + Utils::getCurrentDateTime() + "\n";
-                        reportingModule.exportToText(content, "low_stock_report_" + Utils::getCurrentDate() + ".txt");
-                    } else if (exportChoice == 3) {
-                        std::string query = "SELECT p.product_id, p.barcode, p.product_name, c.category_name, "
-                                          "p.stock_quantity, p.reorder_level, COALESCE(p.supplier, 'N/A') as supplier "
-                                          "FROM products p LEFT JOIN categories c ON p.category_id = c.category_id "
-                                          "WHERE p.is_active = TRUE AND p.stock_quantity <= p.reorder_level "
-                                          "ORDER BY (p.stock_quantity - p.reorder_level) ASC";
-                        std::vector<std::string> headers = {"ID", "Barcode", "Product", "Category", "Stock", "Reorder", "Supplier"};
-                        reportingModule.exportToPDF(query, headers, "low_stock_report_" + Utils::getCurrentDate() + ".pdf", 
-                                                    "Low Stock Alert Report", false);
-                    }
-                }
+            case 3:
+                reportingModule.generateLowStockReport();
                 Utils::pause();
                 break;
-            }
                 
             case 4: {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
-                if (reportingModule.generateEmployeePerformanceReport(startDate, endDate)) {
-                    int exportChoice = MenuHandlers::getExportChoice();
-                    if (exportChoice == 1) {
-                        std::string query = "SELECT u.user_id, u.full_name, u.role, "
-                                          "COUNT(s.sale_id) as total_sales, COALESCE(SUM(s.total_amount), 0) as total_revenue, "
-                                          "COALESCE(AVG(s.total_amount), 0) as avg_sale_value "
-                                          "FROM users u LEFT JOIN sales s ON u.user_id = s.user_id "
-                                          "AND DATE(s.created_at) BETWEEN ? AND ? "
-                                          "AND s.sale_status = 'COMPLETED' "
-                                          "WHERE u.role IN ('Sales Associate', 'Store Manager', 'Admin', 'Superadmin') "
-                                          "GROUP BY u.user_id, u.username, u.full_name, u.role ORDER BY total_revenue DESC";
-                        std::vector<std::string> headers = {"ID", "Name", "Role", "Sales", "Revenue", "Avg Sale"};
-                        std::vector<std::string> params = {startDate, endDate};
-                        reportingModule.exportToCSV(query, headers, params, "employee_performance_" + startDate + "_to_" + endDate + ".csv", true);
-                    } else if (exportChoice == 2) {
-                        std::string content = "EMPLOYEE PERFORMANCE REPORT\nPeriod: " + startDate + " to " + endDate + "\n";
-                        reportingModule.exportToText(content, "employee_performance_" + startDate + "_to_" + endDate + ".txt");
-                    } else if (exportChoice == 3) {
-                        std::string query = "SELECT u.user_id, u.full_name, u.role, "
-                                          "COUNT(DISTINCT s.sale_id) as total_sales, "
-                                          "COALESCE(SUM(s.total_amount), 0) as total_revenue, "
-                                          "COALESCE(AVG(s.total_amount), 0) as avg_sale "
-                                          "FROM users u LEFT JOIN sales s ON u.user_id = s.user_id "
-                                          "AND DATE(s.created_at) BETWEEN ? AND ? "
-                                          "AND s.sale_status = 'COMPLETED' "
-                                          "WHERE u.role IN ('Sales Associate', 'Store Manager', 'Admin', 'Superadmin') "
-                                          "GROUP BY u.user_id, u.username, u.full_name, u.role ORDER BY total_revenue DESC";
-                        std::vector<std::string> headers = {"ID", "Name", "Role", "Sales", "Revenue", "Avg Sale"};
-                        std::vector<std::string> params = {startDate, endDate};
-                        reportingModule.exportToPDF(query, headers, params, "employee_performance_" + startDate + "_to_" + endDate + ".pdf", 
-                                                    "Employee Performance Report", true, "Report Period: " + startDate + " to " + endDate);
-                    }
-                }
+                reportingModule.generateEmployeePerformanceReport(startDate, endDate);
                 Utils::pause();
                 break;
             }
             
             case 5: {
                 std::string date = getInput("Date (YYYY-MM-DD): ");
-                if (reportingModule.generateDailySalesReport(date)) {
-                    int exportChoice = MenuHandlers::getExportChoice();
-                    if (exportChoice == 1) {
-                        std::string query = "SELECT sale_number, s.created_at, u.full_name as cashier, "
-                                          "subtotal, discount_amount, tax_amount, total_amount, payment_method "
-                                          "FROM sales s JOIN users u ON s.user_id = u.user_id "
-                                          "WHERE DATE(s.created_at) = ? "
-                                          "AND s.sale_status = 'COMPLETED' ORDER BY s.created_at";
-                        std::vector<std::string> headers = {"Sale#", "Time", "Cashier", "Subtotal", "Discount", "Tax", "Total", "Payment"};
-                        std::vector<std::string> params = {date};
-                        reportingModule.exportToCSV(query, headers, params, "daily_sales_" + date + ".csv", true);
-                    } else if (exportChoice == 2) {
-                        std::string content = "DAILY SALES REPORT\nDate: " + date + "\n";
-                        reportingModule.exportToText(content, "daily_sales_" + date + ".txt");
-                    } else if (exportChoice == 3) {
-                        std::string query = "SELECT s.sale_number, TIME(s.created_at) as sale_time, u.full_name as cashier, "
-                                          "s.subtotal, s.discount_amount, s.tax_amount, s.total_amount, s.payment_method "
-                                          "FROM sales s JOIN users u ON s.user_id = u.user_id "
-                                          "WHERE DATE(s.created_at) = ? "
-                                          "AND s.sale_status = 'COMPLETED' ORDER BY s.created_at";
-                        std::vector<std::string> headers = {"Sale#", "Time", "Cashier", "Subtotal", "Discount", "Tax", "Total", "Payment"};
-                        std::vector<std::string> params = {date};
-                        reportingModule.exportToPDF(query, headers, params, "daily_sales_" + date + ".pdf", 
-                                                    "Daily Sales Report", true, "Report Date: " + date);
-                    }
-                }
+                reportingModule.generateDailySalesReport(date);
                 Utils::pause();
                 break;
             }
@@ -1736,34 +1032,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             case 6: {
                 int month = getIntInput("Month (1-12): ", 1, 12);
                 int year = getIntInput("Year: ", 2000, 2100);
-                if (reportingModule.generateMonthlySalesReport(month, year)) {
-                    int exportChoice = MenuHandlers::getExportChoice();
-                    if (exportChoice == 1) {
-                        std::string monthStr = (month < 10 ? "0" : "") + std::to_string(month);
-                        std::string query = "SELECT DATE(created_at) as sale_date, COUNT(*) as total_sales, "
-                                          "SUM(total_amount) as total_revenue FROM sales "
-                                          "WHERE MONTH(created_at) = ? AND YEAR(created_at) = ? "
-                                          "AND sale_status = 'COMPLETED' GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
-                        std::vector<std::string> headers = {"Day", "Sales Count", "Revenue"};
-                        std::vector<std::string> params = {std::to_string(month), std::to_string(year)};
-                        reportingModule.exportToCSV(query, headers, params, "monthly_sales_" + std::to_string(year) + "_" + monthStr + ".csv", true);
-                    } else if (exportChoice == 2) {
-                        std::string monthStr = (month < 10 ? "0" : "") + std::to_string(month);
-                        std::string content = "MONTHLY SALES REPORT\nMonth: " + monthStr + "/" + std::to_string(year) + "\n";
-                        reportingModule.exportToText(content, "monthly_sales_" + std::to_string(year) + "_" + monthStr + ".txt");
-                    } else if (exportChoice == 3) {
-                        std::string monthStr = (month < 10 ? "0" : "") + std::to_string(month);
-                        std::string query = "SELECT DAY(created_at) as day, COUNT(*) as sales_count, SUM(total_amount) as revenue "
-                                          "FROM sales WHERE MONTH(created_at) = ? AND YEAR(created_at) = ? "
-                                          "AND sale_status = 'COMPLETED' GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
-                        std::vector<std::string> headers = {"Day", "Sales Count", "Revenue"};
-                        std::vector<std::string> params = {std::to_string(month), std::to_string(year)};
-                        std::string monthNames[] = {"", "January", "February", "March", "April", "May", "June", 
-                                                    "July", "August", "September", "October", "November", "December"};
-                        reportingModule.exportToPDF(query, headers, params, "monthly_sales_" + std::to_string(year) + "_" + monthStr + ".pdf", 
-                                                    "Monthly Sales Report", true, "Report Period: " + monthNames[month] + " " + std::to_string(year));
-                    }
-                }
+                reportingModule.generateMonthlySalesReport(month, year);
                 Utils::pause();
                 break;
             }
@@ -1771,39 +1040,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
             case 7: {
                 std::string startDate = getInput("Start Date (YYYY-MM-DD): ");
                 std::string endDate = getInput("End Date (YYYY-MM-DD): ");
-                if (reportingModule.generateProductPerformanceReport(startDate, endDate)) {
-                    int exportChoice = MenuHandlers::getExportChoice();
-                    if (exportChoice == 1) {
-                        std::string query = "SELECT p.product_id, p.product_name, c.category_name, "
-                                          "SUM(si.quantity) as total_sold, SUM(si.total) as total_revenue "
-                                          "FROM sale_items si JOIN sales s ON si.sale_id = s.sale_id "
-                                          "JOIN products p ON si.product_id = p.product_id "
-                                          "LEFT JOIN categories c ON p.category_id = c.category_id "
-                                          "WHERE DATE(s.created_at) BETWEEN ? AND ? "
-                                          "AND s.sale_status = 'COMPLETED' "
-                                          "GROUP BY p.product_id, p.product_name, c.category_name "
-                                          "ORDER BY total_revenue DESC LIMIT 50";
-                        std::vector<std::string> headers = {"Product ID", "Product", "Category", "Units Sold", "Revenue"};
-                        std::vector<std::string> params = {startDate, endDate};
-                        reportingModule.exportToCSV(query, headers, params, "product_performance_" + startDate + "_to_" + endDate + ".csv", true);
-                    } else if (exportChoice == 2) {
-                        std::string content = "PRODUCT PERFORMANCE REPORT\nPeriod: " + startDate + " to " + endDate + "\n";
-                        reportingModule.exportToText(content, "product_performance_" + startDate + "_to_" + endDate + ".txt");
-                    } else if (exportChoice == 3) {
-                        std::string query = "SELECT p.product_id, p.product_name, c.category_name, "
-                                          "SUM(si.quantity) as units_sold, SUM(si.quantity * si.unit_price) as total_revenue "
-                                          "FROM products p LEFT JOIN sale_items si ON p.product_id = si.product_id "
-                                          "LEFT JOIN sales s ON si.sale_id = s.sale_id LEFT JOIN categories c ON p.category_id = c.category_id "
-                                          "WHERE DATE(s.created_at) BETWEEN ? AND ? "
-                                          "AND s.sale_status = 'COMPLETED' "
-                                          "GROUP BY p.product_id, p.product_name, c.category_name "
-                                          "ORDER BY total_revenue DESC LIMIT 50";
-                        std::vector<std::string> headers = {"Product ID", "Product", "Category", "Units Sold", "Revenue"};
-                        std::vector<std::string> params = {startDate, endDate};
-                        reportingModule.exportToPDF(query, headers, params, "product_performance_" + startDate + "_to_" + endDate + ".pdf", 
-                                                    "Product Performance Report", true, "Report Period: " + startDate + " to " + endDate);
-                    }
-                }
+                reportingModule.generateProductPerformanceReport(startDate, endDate);
                 Utils::pause();
                 break;
             }
@@ -1844,9 +1081,9 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                 std::cout << "\n========================================" << std::endl;
                 std::cout << "  BUSINESS ANALYTICS DASHBOARD (AI)" << std::endl;
                 std::cout << "========================================" << std::endl;
-                std::cout << "Data Period: Last 30 Days" << std::endl;
-                std::cout << "Date Range: " << startDate << " to " << currentDate << std::endl;
-                std::cout << "Generated: " << currentDate << std::endl;
+                std::cout << "[*] Data Period: Last 30 Days" << std::endl;
+                std::cout << "[*] Date Range: " << startDate << " to " << currentDate << std::endl;
+                std::cout << "[*] Generated: " << currentDate << std::endl;
                 std::cout << UI::COLOR_BRIGHT_CYAN << std::string(40, '=') << UI::COLOR_RESET << "\n" << std::endl;
                 
                 aiAnalytics.displayAnalyticsDashboard();
@@ -1864,13 +1101,13 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
     }
 }
 
-void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager) {
+void MenuHandlers::handleAIFeatures(User* currentUser) {
     try {
         Utils::clearScreen();
         UI::printHeader("AI FEATURES", 60);
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_AI << " Inventory Forecasting & Demand Prediction" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_AI << " Sales Analytics & Trends" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Inventory Forecasting & Demand Prediction" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Sales Analytics & Trends" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 2);
@@ -1885,54 +1122,32 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                 
                 Utils::clearScreen();
                 UI::printSectionTitle("=== Inventory Forecasting ===");
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_CHART << " Forecast Single Product" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_ALERTS << " Reorder Recommendations" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_ALERTS << " Critical Stock Alerts" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_AI << " Predict Stockout Date" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back" << UI::COLOR_RESET << std::endl;
+                UI::printInfo("Use these tools to predict demand and know what to reorder before you run out.");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Forecast Single Product" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(54) << "- See future demand for one selected product" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Reorder Recommendations" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(54) << "- List of products that should be reordered, with quantities" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Critical Stock Alerts" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(54) << "- High-priority items that are at risk of going out of stock" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Predict Stockout Date" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(54) << "- Estimate when a product will run out based on current stock" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
                 
-                int forecChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 4);
+                int forecChoice = getIntInput("Choice: ", 0, 4);
                 
                 switch (forecChoice) {
                     case 1: {
-                        // Show products table first
-                        Utils::clearScreen();
-                        UI::printHeader("AVAILABLE PRODUCTS", 60);
-                        InventoryManager invManager(currentUser);
-                        auto products = invManager.getAllProducts();
-                        invManager.displayProducts(products);
-                        std::cout << "\n";
-                        
                         UI::printInfo("Enter 0 to cancel");
-                        bool validProduct = false;
-                        while (!validProduct) {
-                            int productId = getIntInput("Product ID: ", 0);
-                            if (productId == 0) {
-                                UI::printInfo("Operation cancelled.");
-                                Utils::pause();
-                                break;
-                            }
-                            
-                            // Validate product exists
-                            bool productExists = false;
-                            for (const auto& prod : products) {
-                                if (prod->getProductId() == productId) {
-                                    productExists = true;
-                                    break;
-                                }
-                            }
-                            
-                            if (!productExists) {
-                                UI::printError("Product ID not found. Please enter a valid Product ID from the list above.");
-                                continue;
-                            }
-                            
-                            validProduct = true;
-                            auto forecast = aiForec.forecastDemand(productId, 30);
-                            std::vector<ForecastResult> forecasts = {forecast};
-                            aiForec.displayForecast(forecasts);
+                        int productId = getIntInput("Product ID: ", 0);
+                        if (productId == 0) {
+                            std::cout << "Operation cancelled." << std::endl;
                             Utils::pause();
+                            break;
                         }
+                        auto forecast = aiForec.forecastDemand(productId, 30);
+                        std::vector<ForecastResult> forecasts = {forecast};
+                        aiForec.displayForecast(forecasts);
+                        Utils::pause();
                         break;
                     }
                     case 2: {
@@ -1948,43 +1163,16 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                         break;
                     }
                     case 4: {
-                        // Show products table first
-                        Utils::clearScreen();
-                        UI::printHeader("AVAILABLE PRODUCTS", 60);
-                        InventoryManager invManager(currentUser);
-                        auto products = invManager.getAllProducts();
-                        invManager.displayProducts(products);
-                        std::cout << "\n";
-                        
                         UI::printInfo("Enter 0 to cancel");
-                        bool validProduct = false;
-                        while (!validProduct) {
-                            int productId = getIntInput("Product ID: ", 0);
-                            if (productId == 0) {
-                                UI::printInfo("Operation cancelled.");
-                                Utils::pause();
-                                break;
-                            }
-                            
-                            // Validate product exists
-                            bool productExists = false;
-                            for (const auto& prod : products) {
-                                if (prod->getProductId() == productId) {
-                                    productExists = true;
-                                    break;
-                                }
-                            }
-                            
-                            if (!productExists) {
-                                UI::printError("Product ID not found. Please enter a valid Product ID from the list above.");
-                                continue;
-                            }
-                            
-                            validProduct = true;
-                            std::string prediction = aiForec.predictStockoutDate(productId);
-                            std::cout << "\nStockout Prediction: " << prediction << std::endl;
+                        int productId = getIntInput("Product ID: ", 0);
+                        if (productId == 0) {
+                            std::cout << "Operation cancelled." << std::endl;
                             Utils::pause();
+                            break;
                         }
+                        std::string prediction = aiForec.predictStockoutDate(productId);
+                        std::cout << "\nStockout Prediction: " << prediction << std::endl;
+                        Utils::pause();
                         break;
                     }
                 }
@@ -1997,15 +1185,22 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                 
                 Utils::clearScreen();
                 UI::printSectionTitle("=== Sales Analytics ===");
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_CHART << " Sales Trend Analysis" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_AI << " Predict Next Period Sales" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_CUSTOMER << " Customer Segment Analysis" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_PACKAGE << " Top Products" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_ALERTS << " Underperforming Products" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_AI << " Customer LTV & Churn Insights" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back" << UI::COLOR_RESET << std::endl;
+                UI::printInfo("Use these tools to understand sales trends, best products, and customer groups.");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Sales Trend Analysis" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(54) << "- Check if sales are increasing, decreasing, or stable" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Predict Next Period Sales" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(54) << "- Estimate how much you may sell in the next period" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Customer Segment Analysis" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(54) << "- See how different customer groups contribute to revenue" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Top Products" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(54) << "- Find your best-performing products (revenue, units, profit)" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. Underperforming Products" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(54) << "- Products with weak sales that may need action" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. [AI] Customer LTV & Churn Insights" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(54) << "- For a customer: show lifetime value and risk of leaving" << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
                 
-                int analyticsChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 6);
+                int analyticsChoice = getIntInput("Choice: ", 0, 6);
                 
                 switch (analyticsChoice) {
                     case 1: {
@@ -2041,7 +1236,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Custom Top N by Revenue" << UI::COLOR_RESET << std::endl;
                         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. Back" << UI::COLOR_RESET << std::endl;
                         
-                        int topChoice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 4);
+                        int topChoice = getIntInput("Choice: ", 0, 4);
                         
                         switch (topChoice) {
                             case 1: {
@@ -2049,7 +1244,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                                 auto products = aiAnalytics.getTopProducts(5);
                                 
                                 UI::printSectionTitle("=== TOP 5 PRODUCTS (RANKED BY REVENUE) ===");
-                                std::cout << "These products generated the highest total revenue\n" << std::endl;
+                                std::cout << "[*] These products generated the highest total revenue\n" << std::endl;
                                 
                                 std::cout << std::left << std::setw(5) << "Rank" 
                                           << std::setw(35) << "Product Name"
@@ -2073,7 +1268,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                                 auto products = aiAnalytics.getTopProductsByUnitsSold(5);
                                 
                                 UI::printSectionTitle("=== TOP 5 PRODUCTS (RANKED BY UNITS SOLD) ===");
-                                std::cout << "These are the best-selling products by quantity\n" << std::endl;
+                                std::cout << "[*] These are the best-selling products by quantity\n" << std::endl;
                                 
                                 std::cout << std::left << std::setw(5) << "Rank" 
                                           << std::setw(35) << "Product Name"
@@ -2097,7 +1292,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                                 auto products = aiAnalytics.getTopProductsByProfit(5);
                                 
                                 UI::printSectionTitle("=== TOP 5 PRODUCTS (RANKED BY PROFIT MARGIN) ===");
-                                std::cout << "These products have the highest profit margins\n" << std::endl;
+                                std::cout << "[*] These products have the highest profit margins\n" << std::endl;
                                 
                                 std::cout << std::left << std::setw(5) << "Rank" 
                                           << std::setw(35) << "Product Name"
@@ -2123,7 +1318,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                                 
                                 std::string title = "=== Top " + std::to_string(topN) + " Products (RANKED BY REVENUE) ===";
                                 UI::printSectionTitle(title);
-                                std::cout << "Products are ranked by total revenue generated\n" << std::endl;
+                                std::cout << "[*] Products are ranked by total revenue generated\n" << std::endl;
                                 
                                 std::cout << std::left << std::setw(5) << "Rank" 
                                           << std::setw(35) << "Product Name"
@@ -2149,7 +1344,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                         auto products = aiAnalytics.getUnderperformingProducts(10);
                         
                         UI::printSectionTitle("=== Underperforming Products (RANKED BY LOWEST REVENUE) ===");
-                        std::cout << "Products with low sales volume or revenue\n" << std::endl;
+                        std::cout << "[*] Products with low sales volume or revenue\n" << std::endl;
                         
                         for (int i = 0; i < static_cast<int>(products.size()); i++) {
                             std::cout << (i+1) << ". " << products[i].productName 
@@ -2181,21 +1376,12 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                             break;
                         }
                         
-                        // Verify customer exists and is active before calculating AI metrics
-                        CustomerManager customerManager(currentUser);
-                        auto customer = customerManager.getCustomer(customerId);
-                        if (!customer) {
-                            UI::printError("Customer not found or inactive. Please check the ID and try again.");
-                            Utils::pause();
-                            break;
-                        }
-                        
                         // Calculate LTV and churn risk
                         double ltv = aiAnalytics.calculateCustomerLTV(customerId);
                         double churnRisk = aiAnalytics.predictChurnRisk(customerId);
                         
                         std::cout << "\n";
-                        std::cout << "Customer ID: " << customerId << " | Name: " << customer->name << std::endl;
+                        std::cout << "Customer ID: " << customerId << std::endl;
                         std::cout << "Estimated Lifetime Value (LTV): " 
                                   << Utils::formatCurrency(ltv) << std::endl;
                         
@@ -2230,33 +1416,21 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
 }
 
 std::string MenuHandlers::getInput(const std::string& prompt) {
+    std::string input;
     try {
-        // Get timeout from config
-        Config* config = Config::getInstance();
-        int timeoutSeconds = config ? config->SESSION_TIMEOUT_SECONDS : 120;
-        
-        // Format prompt
-        std::string formattedPrompt;
+        // Check if prompt already has escape codes (pre-formatted)
         if (prompt.find("\033[") == std::string::npos) {
-            formattedPrompt = std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_YELLOW + prompt + UI::COLOR_RESET;
+            // Add left padding and color for non-formatted prompts
+            std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
         } else {
-            formattedPrompt = prompt;
+            // Use prompt as-is if already formatted
+            std::cout << prompt;
         }
-        
-        // Use timeout-aware input if auth manager is set and user is logged in
-        // This provides true idle detection while preserving UI formatting
-        std::string input;
-        if (globalAuthManager && globalAuthManager->isLoggedIn()) {
-            input = getInputWithTimeout(formattedPrompt, timeoutSeconds, globalAuthManager);
-            if (input == "__TIMEOUT__") {
-                return "";  // Timeout occurred, return empty to trigger logout
-            }
-        } else {
-            // No timeout checking if not logged in
-            std::cout << formattedPrompt;
-            std::getline(std::cin, input);
+        // Clear any remaining input
+        if (std::cin.peek() == '\n') {
+            std::cin.ignore();
         }
-        
+        std::getline(std::cin, input);
         return Utils::trim(input);
     } catch (...) {
         std::cin.clear();
@@ -2268,32 +1442,23 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
     std::string input;
     int result;
     
-    // Get timeout from config
-    Config* config = Config::getInstance();
-    int timeoutSeconds = config ? config->SESSION_TIMEOUT_SECONDS : 120;
-    
     while (true) {
         try {
-            // Format prompt
-            std::string formattedPrompt;
+            // Check if prompt already has escape codes (pre-formatted)
             if (prompt.find("\033[") == std::string::npos) {
-                formattedPrompt = std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_YELLOW + prompt + UI::COLOR_RESET;
+                // Add left padding and color for non-formatted prompts
+                std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
             } else {
-                formattedPrompt = prompt;
+                // Use prompt as-is if already formatted
+                std::cout << prompt;
             }
             
-            // Use timeout-aware input if auth manager is set and user is logged in
-            if (globalAuthManager && globalAuthManager->isLoggedIn()) {
-                input = getInputWithTimeout(formattedPrompt, timeoutSeconds, globalAuthManager);
-                if (input == "__TIMEOUT__") {
-                    return -999;  // Timeout occurred, return special value
-                }
-            } else {
-                // No timeout checking if not logged in
-                std::cout << formattedPrompt;
-                std::getline(std::cin, input);
+            // Clear input buffer first
+            if (std::cin.peek() == '\n') {
+                std::cin.ignore();
             }
             
+            std::getline(std::cin, input);
             input = Utils::trim(input);
             
             if (input.empty()) {
@@ -2352,48 +1517,27 @@ int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
     }
 }
 
-int MenuHandlers::getExportChoice() {
-    std::cout << "\n";
-    UI::printSectionTitle("=== Export Report ===");
-    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Export to CSV (Excel)" << UI::COLOR_RESET << std::endl;
-    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Export to Text (Notepad)" << UI::COLOR_RESET << std::endl;
-    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Export to PDF" << UI::COLOR_RESET << std::endl;
-    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. No Export" << UI::COLOR_RESET << std::endl;
-    UI::printLine('=', 60);
-    std::cout << std::endl;
-    return MenuHandlers::getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 4);
-}
-
 double MenuHandlers::getDoubleInput(const std::string& prompt, double min, double max) {
     std::string input;
     double result;
     
-    // Get timeout from config
-    Config* config = Config::getInstance();
-    int timeoutSeconds = config ? config->SESSION_TIMEOUT_SECONDS : 120;
-    
     while (true) {
         try {
-            // Format prompt
-            std::string formattedPrompt;
+            // Check if prompt already has escape codes (pre-formatted)
             if (prompt.find("\033[") == std::string::npos) {
-                formattedPrompt = std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_YELLOW + prompt + UI::COLOR_RESET;
+                // Add left padding and color for non-formatted prompts
+                std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << prompt << UI::COLOR_RESET;
             } else {
-                formattedPrompt = prompt;
+                // Use prompt as-is if already formatted
+                std::cout << prompt;
             }
             
-            // Use timeout-aware input if auth manager is set and user is logged in
-            if (globalAuthManager && globalAuthManager->isLoggedIn()) {
-                input = getInputWithTimeout(formattedPrompt, timeoutSeconds, globalAuthManager);
-                if (input == "__TIMEOUT__") {
-                    return -999;  // Timeout occurred, return special value
-                }
-            } else {
-                // No timeout checking if not logged in
-                std::cout << formattedPrompt;
-                std::getline(std::cin, input);
+            // Clear input buffer first
+            if (std::cin.peek() == '\n') {
+                std::cin.ignore();
             }
             
+            std::getline(std::cin, input);
             input = Utils::trim(input);
             
             if (input.empty()) {
@@ -2513,70 +1657,4 @@ void MenuHandlers::printSectionTitle(const std::string& title) {
     std::string leftPad = UI::getLeftPadding(static_cast<int>(title.length()));
     std::cout << "\n" << leftPad << UI::COLOR_BRIGHT_YELLOW << UI::COLOR_BOLD
               << "=== " << title << " ===" << UI::COLOR_RESET << std::endl;
-}
-
-void MenuHandlers::handleChangePassword(UserManager& userManager, User* currentUser) {
-    try {
-        if (!currentUser) {
-            UI::printError("No user logged in");
-            Utils::pause();
-            return;
-        }
-        
-        Utils::clearScreen();
-        UI::printHeader("CHANGE PASSWORD", 60);
-        UI::printSectionTitle("=== Change My Password ===");
-        UI::printInfo("Enter 0 at any prompt to cancel");
-        
-        std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Current Password: " << UI::COLOR_RESET;
-        std::string oldPassword = Utils::getPasswordInput();
-        std::cout << std::endl;
-        
-        if (oldPassword == "0") {
-            UI::printInfo("Operation cancelled.");
-            Utils::pause();
-            return;
-        }
-        
-        std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "New Password: " << UI::COLOR_RESET;
-        std::string newPassword = Utils::getPasswordInput();
-        std::cout << std::endl;
-        
-        if (newPassword == "0") {
-            UI::printInfo("Operation cancelled.");
-            Utils::pause();
-            return;
-        }
-        
-        std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Confirm New Password: " << UI::COLOR_RESET;
-        std::string confirmPassword = Utils::getPasswordInput();
-        std::cout << std::endl;
-        
-        if (confirmPassword == "0") {
-            UI::printInfo("Operation cancelled.");
-            Utils::pause();
-            return;
-        }
-        
-        if (newPassword != confirmPassword) {
-            UI::printError("New passwords do not match. Please try again.");
-            Utils::pause();
-            return;
-        }
-        
-        if (userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword)) {
-            UI::printSuccess("Password changed successfully!");
-        } else {
-            UI::printError("Failed to change password. Please check your current password and try again.");
-        }
-        
-        Utils::pause();
-        
-    } catch (const std::exception& e) {
-        std::cerr << "Error changing password: " << e.what() << std::endl;
-        Utils::pause();
-    } catch (...) {
-        std::cerr << "Unknown error changing password" << std::endl;
-        Utils::pause();
-    }
 }
