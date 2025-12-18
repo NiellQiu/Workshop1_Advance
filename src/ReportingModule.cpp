@@ -1149,7 +1149,8 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                         value = res->getString(i);
                     }
                     
-                    // Write value to PDF
+                    // Write value to PDF (BOLD + CENTERED)
+                    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
                     cairo_text_extents_t textExtents;
                     cairo_text_extents(cr, value.c_str(), &textExtents);
                     double maxWidth = cellWidth - (cellPadding * 2);
@@ -1167,12 +1168,19 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                         }
                     }
                     
+                    // Center the text in the cell
+                    cairo_text_extents(cr, value.c_str(), &textExtents);
+                    double xCentered = xPos + (cellWidth - textExtents.width) / 2.0 - cellPadding;
+                    
                     cairo_save(cr);
                     cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, rowHeight);
                     cairo_clip(cr);
-                    cairo_move_to(cr, xPos, yPos + 14);
+                    cairo_move_to(cr, xCentered, yPos + 14);
                     cairo_show_text(cr, value.c_str());
                     cairo_restore(cr);
+                    
+                    // Reset to normal font
+                    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
                     
                     xPos += cellWidth;
                     continue;
@@ -1375,12 +1383,17 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 }
                 
                 // Clip to cell boundaries
+                // Center the text in the cell
+                cairo_text_extents_t finalExtents;
+                cairo_text_extents(cr, value.c_str(), &finalExtents);
+                double xCentered = xPos + (cellWidth - finalExtents.width) / 2.0 - cellPadding;
+                
                 cairo_save(cr);
                 cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, rowHeight);
                 cairo_clip(cr);
                 
                 cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
-                cairo_move_to(cr, xPos, yPos + 14);
+                cairo_move_to(cr, xCentered, yPos + 14);
                 cairo_show_text(cr, value.c_str());
                 
                 cairo_restore(cr);

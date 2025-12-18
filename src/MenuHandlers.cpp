@@ -2287,6 +2287,7 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                     }
                     case 6: {
                         // Customer Lifetime Value & Churn Insights
+                        Utils::clearScreen();
                         UI::printSectionTitle("=== [AI] Customer LTV & Churn Insights ===");
                         UI::printInfo("This tool estimates how valuable a customer is over time and how likely they are to stop buying.");
                         std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN
@@ -2296,8 +2297,16 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                                   << "- Churn Risk: Chance this customer will become inactive soon" 
                                   << UI::COLOR_RESET << std::endl;
                         UI::printInfo("Tip: Use high-LTV + high-risk customers for special retention offers.");
-                        UI::printInfo("Enter 0 to cancel.");
+                        std::cout << "\n";
                         
+                        // Show customers table first
+                        UI::printHeader("AVAILABLE CUSTOMERS", 60);
+                        CustomerManager customerManager(currentUser);
+                        auto customers = customerManager.getAllCustomers();
+                        customerManager.displayCustomers(customers);
+                        std::cout << "\n";
+                        
+                        UI::printInfo("Enter 0 to cancel");
                         int customerId = getIntInput("Customer ID: ", 0);
                         if (customerId == 0) {
                             UI::printInfo("Operation cancelled.");
@@ -2306,10 +2315,9 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                         }
                         
                         // Strict validation: Check if customer exists and is active
-                        CustomerManager customerManager(currentUser);
                         auto customer = customerManager.getCustomer(customerId);
                         if (!customer) {
-                            UI::printError("Customer not found or inactive. Please check the ID and try again.");
+                            UI::printError("Customer ID not found or inactive. Please enter a valid Customer ID from the list above.");
                             Utils::pause();
                             break;
                         }
