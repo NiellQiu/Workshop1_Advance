@@ -176,7 +176,7 @@ flowchart TD
 **Key Steps:**
 1. **Add Items** → Scan/enter products, validate stock
 2. **Apply Discounts** → % off, fixed amount, or coupon (optional)
-3. **Calculate Total** → Subtotal - Discount + Tax (6%)
+3. **Calculate Total** → Subtotal - Discount + Tax (10%)
 4. **Select Customer** → Existing/New/Walk-in Member/Walk-in Guest
 5. **Payment** → Cash, Card, Mobile, Bank Transfer
 6. **Complete** → Update stock, points, print receipt
@@ -962,7 +962,7 @@ flowchart TD
 **Sections Included (9 Total):**
 1. ✅ System Overview (All role menu access)
 2. ✅ User Login (Authentication & security)
-3. ✅ Sales Process (4 customer types, 6% tax)
+3. ✅ Sales Process (4 customer types, 10% tax)
 4. ✅ Customer Management (10 options)
 5. ✅ Inventory Management (7 options)
 6. ✅ AI Features (2 main modules, 9 sub-options)

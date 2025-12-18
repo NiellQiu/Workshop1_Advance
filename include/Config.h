@@ -4,7 +4,10 @@
 #include <string>
 #include <map>
 
-// Loads and saves config settings
+/**
+ * Configuration Manager
+ * Handles system configuration and settings
+ */
 class Config {
 private:
     std::map<std::string, std::string> settings;
@@ -25,7 +28,6 @@ public:
     // Security settings
     int SESSION_TIMEOUT_SECONDS;
     int MAX_LOGIN_ATTEMPTS;
-    int ACCOUNT_LOCKOUT_MINUTES;
     bool REQUIRE_2FA_FOR_ADMIN;
     
     // System settings
@@ -33,16 +35,24 @@ public:
     std::string CURRENCY_SYMBOL;
     double DEFAULT_TAX_RATE;
     
-    // Load config from file (or use defaults if file missing)
+    /**
+     * Load configuration from file or set defaults
+     */
     void loadConfig();
     
-    // Save config to file
+    /**
+     * Save configuration to file
+     */
     void saveConfig();
     
-    // Get a config value
+    /**
+     * Get configuration value
+     */
     std::string get(const std::string& key);
     
-    // Set a config value
+    /**
+     * Set configuration value
+     */
     void set(const std::string& key, const std::string& value);
 };
 

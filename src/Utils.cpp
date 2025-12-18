@@ -10,20 +10,13 @@
 #include <limits>
 #include <random>
 #include <chrono>
-#include <numeric>
 
 #ifdef _WIN32
     #include <windows.h>
     #include <conio.h>
-    #include <stdlib.h>
-    #include <io.h>  // For _access
 #else
     #include <termios.h>
     #include <unistd.h>
-    #include <pwd.h>
-    #include <sys/types.h>
-    #include <sys/stat.h>  // For stat
-    #include <cstdlib>
 #endif
 
 namespace Utils {
@@ -32,9 +25,11 @@ bool isValidNumber(const std::string& str) {
     if (str.empty()) return false;
     
     try {
-        // Disallow any leading sign (+/-)
-        if (str[0] == '+' || str[0] == '-') return false;
         size_t start = 0;
+        if (str[0] == '-' || str[0] == '+') {
+            if (str.length() == 1) return false;
+            start = 1;
+        }
         
         bool hasDecimal = false;
         for (size_t i = start; i < str.length(); ++i) {
@@ -55,8 +50,13 @@ bool isValidInteger(const std::string& str) {
     if (str.empty()) return false;
     
     try {
-        // Disallow any leading sign (+/-)
-        for (size_t i = 0; i < str.length(); ++i) {
+        size_t start = 0;
+        if (str[0] == '-' || str[0] == '+') {
+            if (str.length() == 1) return false;
+            start = 1;
+        }
+        
+        for (size_t i = start; i < str.length(); ++i) {
             if (!std::isdigit(str[i])) {
                 return false;
             }
@@ -211,24 +211,6 @@ bool isValidDate(const std::string& date) {
     }
 }
 
-bool isValidCouponCode(const std::string& code) {
-    if (code.empty() || code.length() < 3 || code.length() > 20) {
-        return false;
-    }
-    
-    try {
-        // Coupon code should be alphanumeric and uppercase
-        for (char c : code) {
-            if (!std::isalnum(c)) {
-                return false;
-            }
-        }
-        return true;
-    } catch (...) {
-        return false;
-    }
-}
-
 bool isValidPhoneNumber(const std::string& phone) {
     if (phone.empty() || phone.length() < 10 || phone.length() > 15) {
         return false;
@@ -241,15 +223,6 @@ bool isValidPhoneNumber(const std::string& phone) {
             }
         }
         return true;
-    } catch (...) {
-        return false;
-    }
-}
-
-bool isValidLength(const std::string& str, int minLen, int maxLen) {
-    try {
-        int len = static_cast<int>(str.length());
-        return len >= minLen && len <= maxLen;
     } catch (...) {
         return false;
     }
@@ -373,25 +346,9 @@ std::string getCurrentDateTime() {
 
 std::string formatCurrency(double amount) {
     try {
-        // Round to 2 decimal places to avoid floating point precision issues
-        amount = std::round(amount * 100.0) / 100.0;
-        
-        // Format with exactly 2 decimal places (no more, no less)
         std::ostringstream oss;
-        oss << std::fixed << std::setprecision(2) << amount;
-        std::string numStr = oss.str();
-        
-        // std::setprecision(2) with std::fixed should give exactly 2 decimal places
-        // But ensure we don't have more than 2 decimal places (safety check)
-        size_t dotPos = numStr.find('.');
-        if (dotPos != std::string::npos) {
-            // Truncate to exactly 2 decimal places
-            if (numStr.length() > dotPos + 3) {
-                numStr = numStr.substr(0, dotPos + 3); // Keep exactly 2 decimal places
-            }
-        }
-        
-        return "$" + numStr;
+        oss << "$" << std::fixed << std::setprecision(2) << amount;
+        return oss.str();
     } catch (...) {
         return "$0.00";
     }
@@ -418,8 +375,8 @@ void clearScreen() {
 void pause() {
     std::cout << "\n";
     UI::printCentered("Press Enter to continue...", UI::COLOR_BRIGHT_GREEN);
-    // Wait for Enter key - single getline handles everything
     std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
+    std::cin.get();
 }
 
 std::string getPasswordInput() {
@@ -510,25 +467,13 @@ void printTableHeader(const std::vector<std::string>& headers,
     }
     
     try {
-        // Calculate total table width
-        int totalWidth = 1; // Start with left border
-        for (int width : widths) {
-            totalWidth += width + 3; // width + 2 spaces + 1 border
-        }
-        std::string leftPad = UI::getLeftPadding(totalWidth);
-        
-        // Style C: Ultra Minimal - Only header separator, no row separators
-        std::cout << leftPad << UI::COLOR_BRIGHT_CYAN << "|";
+        printSeparator(widths);
+        std::cout << UI::COLOR_BRIGHT_CYAN << "|";
         for (int i = 0; i < static_cast<int>(headers.size()); ++i) {
             std::cout << " " << UI::COLOR_BOLD << std::left << std::setw(widths[i]) << headers[i] << UI::COLOR_BRIGHT_CYAN << " |";
         }
         std::cout << UI::COLOR_RESET << std::endl;
-        // Print separator line after header only (Style C)
-        std::cout << leftPad << UI::COLOR_CYAN << "|";
-        for (int i = 0; i < static_cast<int>(widths.size()); ++i) {
-            std::cout << std::string(widths[i] + 2, '-') << "|";
-        }
-        std::cout << UI::COLOR_RESET << std::endl;
+        printSeparator(widths);
     } catch (...) {
         std::cerr << "Error printing table header" << std::endl;
     }
@@ -546,14 +491,7 @@ void printTableRow(const std::vector<std::string>& values,
         std::string rowColor = (rowCount % 2 == 0) ? UI::COLOR_WHITE : UI::COLOR_BRIGHT_WHITE;
         rowCount++;
         
-        // Calculate total table width
-        int totalWidth = 1; // Start with left border
-        for (int width : widths) {
-            totalWidth += width + 3; // width + 2 spaces + 1 border
-        }
-        std::string leftPad = UI::getLeftPadding(totalWidth);
-        
-        std::cout << leftPad << UI::COLOR_CYAN << "|" << rowColor;
+        std::cout << UI::COLOR_CYAN << "|" << rowColor;
         for (int i = 0; i < static_cast<int>(values.size()); ++i) {
             std::string val = values[i];
             if (val.length() > static_cast<size_t>(widths[i])) {
@@ -569,14 +507,7 @@ void printTableRow(const std::vector<std::string>& values,
 
 void printSeparator(const std::vector<int>& widths) {
     try {
-        // Calculate total table width
-        int totalWidth = 1; // Start with left border
-        for (int width : widths) {
-            totalWidth += width + 3; // width + 2 spaces + 1 border
-        }
-        std::string leftPad = UI::getLeftPadding(totalWidth);
-        
-        std::cout << leftPad << UI::COLOR_CYAN << "+";
+        std::cout << UI::COLOR_CYAN << "+";
         for (int width : widths) {
             std::cout << std::string(width + 2, '-') << "+";
         }
@@ -614,131 +545,6 @@ std::string formatDateTime(const std::chrono::system_clock::time_point& timePoin
         return oss.str();
     } catch (...) {
         return "0000-00-00 00:00:00";
-    }
-}
-
-std::string getDownloadsFolder() {
-    try {
-        #ifdef _WIN32
-            // Use USERPROFILE environment variable (works on all Windows versions)
-            char* userProfile = nullptr;
-            size_t len = 0;
-            if (_dupenv_s(&userProfile, &len, "USERPROFILE") == 0 && userProfile != nullptr) {
-                std::string downloadsPath = std::string(userProfile) + "\\Downloads\\";
-                free(userProfile);
-                return downloadsPath;
-            }
-            
-            // Last resort: Default to current directory
-            return ".\\";
-            
-        #else
-            // Linux/Mac: Use HOME environment variable
-            const char* home = getenv("HOME");
-            if (home != nullptr) {
-                return std::string(home) + "/Downloads/";
-            }
-            
-            // Fallback: Use getpwuid
-            struct passwd* pw = getpwuid(getuid());
-            if (pw != nullptr && pw->pw_dir != nullptr) {
-                return std::string(pw->pw_dir) + "/Downloads/";
-            }
-            
-            // Last resort: Current directory
-            return "./";
-        #endif
-    } catch (...) {
-        // On any error, return current directory
-        #ifdef _WIN32
-            return ".\\";
-        #else
-            return "./";
-        #endif
-    }
-}
-
-std::string getUniqueFilename(const std::string& filepath) {
-    try {
-        // Check if file exists
-        #ifdef _WIN32
-            if (_access(filepath.c_str(), 0) != 0) {
-                // File doesn't exist, return original
-                return filepath;
-            }
-        #else
-            struct stat buffer;
-            if (stat(filepath.c_str(), &buffer) != 0) {
-                // File doesn't exist, return original
-                return filepath;
-            }
-        #endif
-        
-        // File exists, need to generate unique name
-        // Split filename into name and extension
-        size_t lastDot = filepath.find_last_of('.');
-        size_t lastSlash = filepath.find_last_of("/\\");
-        
-        std::string directory;
-        std::string name;
-        std::string extension;
-        
-        if (lastSlash != std::string::npos) {
-            directory = filepath.substr(0, lastSlash + 1);
-            std::string fullName = filepath.substr(lastSlash + 1);
-            
-            if (lastDot != std::string::npos && lastDot > lastSlash) {
-                name = fullName.substr(0, lastDot - lastSlash - 1);
-                extension = fullName.substr(lastDot - lastSlash - 1);
-            } else {
-                name = fullName;
-                extension = "";
-            }
-        } else {
-            directory = "";
-            if (lastDot != std::string::npos) {
-                name = filepath.substr(0, lastDot);
-                extension = filepath.substr(lastDot);
-            } else {
-                name = filepath;
-                extension = "";
-            }
-        }
-        
-        // Try (2), (3), (4), ... until we find a unique filename
-        int counter = 2;
-        std::string newPath;
-        
-        while (counter < 1000) {  // Safety limit
-            std::ostringstream oss;
-            oss << directory << name << "(" << counter << ")" << extension;
-            newPath = oss.str();
-            
-            #ifdef _WIN32
-                if (_access(newPath.c_str(), 0) != 0) {
-                    // File doesn't exist, this is unique
-                    return newPath;
-                }
-            #else
-                struct stat buffer;
-                if (stat(newPath.c_str(), &buffer) != 0) {
-                    // File doesn't exist, this is unique
-                    return newPath;
-                }
-            #endif
-            
-            counter++;
-        }
-        
-        // If we reach here, couldn't find unique name (very unlikely)
-        // Return original with timestamp appended
-        std::ostringstream oss;
-        oss << directory << name << "_" << std::time(nullptr) << extension;
-        return oss.str();
-        
-    } catch (...) {
-        // On error, return original filename
-        return filepath;
     }
 }
 
@@ -793,25 +599,6 @@ void printHeader(const std::string& title, int width) {
     
     std::cout << leftPad << COLOR_BRIGHT_CYAN << COLOR_BOLD 
               << BOX_BOTTOM_LEFT << line << BOX_BOTTOM_RIGHT << COLOR_RESET << std::endl;
-}
-
-void printHeaderForTable(const std::string& title, const std::vector<int>& tableWidths) {
-    // Calculate total table width
-    int totalWidth = 1; // Start with left border
-    for (int width : tableWidths) {
-        totalWidth += width + 3; // width + 2 spaces + 1 border
-    }
-    
-    // Design Option 3: Bold Professional with double equals
-    std::string line(totalWidth, '=');
-    std::string leftPad = getLeftPadding(totalWidth);
-    
-    std::cout << "\n" << leftPad << line << std::endl;
-    
-    std::string centeredTitle = centerText(title, totalWidth - 2);
-    std::cout << leftPad << "|" << centeredTitle << "|" << std::endl;
-    
-    std::cout << leftPad << line << std::endl;
 }
 
 void printSectionHeader(const std::string& title, const std::string& icon) {
@@ -871,7 +658,6 @@ void printMenuBox(const std::string& title, const std::vector<std::string>& opti
     }
     
     printDoubleLine(MENU_WIDTH);
-    std::cout << std::endl;  // Ensure newline for prompt to appear on next line
 }
 
 void printSuccess(const std::string& message) {

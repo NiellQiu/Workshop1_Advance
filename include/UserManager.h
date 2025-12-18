@@ -6,7 +6,10 @@
 #include <vector>
 #include <memory>
 
-// User management and role-based access control
+/**
+ * User Manager
+ * Handles user CRUD operations and role management
+ */
 class UserManager {
 private:
     Database* db;
@@ -16,62 +19,79 @@ public:
     UserManager(User* user);
     ~UserManager();
     
-    // Create new user account (admin only)
+    /**
+     * Create new user
+     * Only Superadmin and Admin can create users
+     */
     bool createUser(const std::string& username, const std::string& password,
                    const std::string& email, const std::string& fullName,
                    UserRole role);
     
-    // Update user profile information
+    /**
+     * Update user information
+     */
     bool updateUser(int userId, const std::string& email, 
                    const std::string& fullName, UserRole role);
     
-    // Soft delete - marks user as inactive
-    bool deactivateUser(int userId);
+    /**
+     * Delete user (soft delete - set inactive)
+     */
+    bool deleteUser(int userId);
     
-    // Hard delete - permanently removes user and all related records
-    bool hardDeleteUser(int userId);
-    
-    // Returns the currently authenticated user
-    User* getCurrentUser() const;
-    
-    // Retrieve user by ID
+    /**
+     * Get user by ID
+     */
     std::unique_ptr<User> getUserById(int userId);
     
-    // Get password hash for verification purposes
-    std::string getUserPasswordHash(int userId);
-    
-    // Retrieve user by username
+    /**
+     * Get user by username
+     */
     std::unique_ptr<User> getUserByUsername(const std::string& username);
     
-    // Get all active users
+    /**
+     * Get all users
+     */
     std::vector<std::unique_ptr<User>> getAllUsers();
     
-    // Get users filtered by role
+    /**
+     * Get users by role
+     */
     std::vector<std::unique_ptr<User>> getUsersByRole(UserRole role);
     
-    // Search users by username, email, or full name
-    std::vector<std::unique_ptr<User>> searchUsers(const std::string& searchTerm);
-    
-    // User changes their own password (requires old password)
+    /**
+     * Change user password
+     */
     bool changePassword(int userId, const std::string& oldPassword, 
                        const std::string& newPassword);
     
-    // Admin password reset (no old password required)
+    /**
+     * Reset user password (admin action)
+     */
     bool resetPassword(int userId, const std::string& newPassword);
     
-    // Enable/disable two-factor authentication
+    /**
+     * Enable/Disable 2FA for user
+     */
     bool toggle2FA(int userId, bool enable);
     
-    // Activate or deactivate user account
+    /**
+     * Activate/Deactivate user account
+     */
     bool toggleUserStatus(int userId, bool active);
     
-    // Unlock account after failed login attempts
+    /**
+     * Unlock user account (clear failed login attempts and lock time)
+     */
     bool unlockUserAccount(int userId);
     
-    // Check if current user has permission to manage target role
+    /**
+     * Check if current user has permission to manage target user
+     */
     bool hasManagementPermission(UserRole targetRole);
     
-    // Display users in formatted table
+    /**
+     * Display all users in a formatted table
+     */
     void displayUsers(const std::vector<std::unique_ptr<User>>& users);
 };
 

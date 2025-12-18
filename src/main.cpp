@@ -34,11 +34,14 @@ void displaySalesAssociateMenu();
 bool handleLogin(AuthManager& authManager);
 
 int main() {
-    // Fix Windows console UTF-8 support (stops garbled characters)
+    // ============================================
+    // FIX: Enable UTF-8 support for Windows Console
+    // This fixes garbled UI characters in Visual Studio
+    // ============================================
     #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
-    // Enable colors in Windows console
+    // Enable ANSI escape sequences for colors
     HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD dwMode = 0;
     GetConsoleMode(hOut, &dwMode);
@@ -98,6 +101,7 @@ int main() {
             try {
                 if (!authManager.isLoggedIn()) {
                     displayMainMenu();
+                    
                     int choice = MenuHandlers::getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 1, 2);
                     
                     if (choice == 1) {
@@ -190,9 +194,6 @@ int main() {
                     continue;
                 }
                 
-                // Set global auth manager for timeout-aware input handling
-                MenuHandlers::setAuthManager(&authManager);
-                
                 // Session management handled by checkSessionTimeout()
                 
                 // Display role-specific menu
@@ -229,15 +230,6 @@ int main() {
                 
                 int choice = MenuHandlers::getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, maxChoice);
                 
-                // Check for timeout (special return value -999)
-                if (choice == -999 || !authManager.isLoggedIn()) {
-                    persistentSalesModule.reset();  // Clear cart on timeout
-                    continue;
-                }
-                
-                // Update activity time on every menu interaction
-                authManager.updateLastActivity();
-                
                 if (choice == 0) {
                     persistentSalesModule.reset();  // Clear cart on logout
                     authManager.logout();
@@ -265,11 +257,11 @@ int main() {
                 switch (choice) {
                     case 1: // User Management or Customer Management for Store Manager
                         if (role == UserRole::SALES_ASSOCIATE) {
-                            MenuHandlers::handleSalesProcessing(*persistentSalesModule, currentUser, &authManager);
+                            MenuHandlers::handleSalesProcessing(*persistentSalesModule, currentUser);
                         } else if (role == UserRole::STORE_MANAGER) {
-                            MenuHandlers::handleCustomerManagement(customerManager, &authManager);
+                            MenuHandlers::handleCustomerManagement(customerManager);
                         } else {
-                            MenuHandlers::handleUserManagement(userManager, &authManager);
+                            MenuHandlers::handleUserManagement(userManager);
                         }
                         break;
                         
@@ -279,11 +271,10 @@ int main() {
                             auto products = invManager.getAllProducts();
                             invManager.displayProducts(products);
                             Utils::pause();
-                            authManager.updateLastActivity();
                         } else if (role == UserRole::STORE_MANAGER) {
-                            MenuHandlers::handleInventoryManagement(invManager, &authManager);
+                            MenuHandlers::handleInventoryManagement(invManager);
                         } else {
-                            MenuHandlers::handleCustomerManagement(customerManager, &authManager);
+                            MenuHandlers::handleCustomerManagement(customerManager);
                         }
                         break;
                         
@@ -292,88 +283,163 @@ int main() {
                             // Quick customer lookup for Sales Associates
                             Utils::clearScreen();
                             UI::printHeader("CHECK CUSTOMER INFO", 60);
-                            
-                            // Display all customers first for reference
-                            UI::printSectionTitle("=== All Customers ===");
-                            auto allCustomers = customerManager.getAllCustomers();
-                            customerManager.displayCustomers(allCustomers);
-                            std::cout << "\n";
-                            
-                            UI::printSectionTitle("=== Search Customer ===");
-                            UI::printInfo("Search by name, phone, or email");
-                            UI::printInfo("Enter search term to filter the list above, or press Enter to see all");
-                            std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Enter customer name, phone, or email (or press Enter for all): " << UI::COLOR_RESET;
+                            std::cout << std::string(UI::getLeftPadding(30)) << UI::COLOR_BRIGHT_YELLOW << "Enter customer name, phone, or email: " << UI::COLOR_RESET;
                             std::string searchTerm;
                             std::getline(std::cin, searchTerm);
-                            
-                            if (searchTerm.empty()) {
-                                // Show all customers if no search term
-                                UI::printInfo("Showing all customers:");
-                                customerManager.displayCustomers(allCustomers);
-                            } else {
-                                auto customers = customerManager.searchCustomers(searchTerm);
-                                if (customers.empty()) {
-                                    UI::printWarning("No customers found matching: " + searchTerm);
-                                } else {
-                                    UI::printSuccess("Found " + std::to_string(customers.size()) + " customer(s) matching: " + searchTerm);
-                                    customerManager.displayCustomers(customers);
-                                }
-                            }
+                            auto customers = customerManager.searchCustomers(searchTerm);
+                            customerManager.displayCustomers(customers);
                             Utils::pause();
-                            authManager.updateLastActivity();
                         } else if (role == UserRole::STORE_MANAGER) {
-                            MenuHandlers::handleSalesProcessing(*persistentSalesModule, currentUser, &authManager);
+                            MenuHandlers::handleSalesProcessing(*persistentSalesModule, currentUser);
                         } else {
-                            MenuHandlers::handleInventoryManagement(invManager, &authManager);
+                            MenuHandlers::handleInventoryManagement(invManager);
                         }
                         break;
                         
                     case 4: // Sales (Superadmin/Admin) or Reports (Store Manager) or AI Features (Sales Associate)
                         if (role == UserRole::SALES_ASSOCIATE) {
-                            MenuHandlers::handleAIFeatures(currentUser, &authManager);
+                            MenuHandlers::handleAIFeatures(currentUser);
                         } else if (role == UserRole::STORE_MANAGER) {
-                            MenuHandlers::handleReporting(reportingModule, &authManager);
+                            MenuHandlers::handleReporting(reportingModule);
                         } else {
-                            MenuHandlers::handleSalesProcessing(*persistentSalesModule, currentUser, &authManager);
+                            MenuHandlers::handleSalesProcessing(*persistentSalesModule, currentUser);
                         }
                         break;
                         
                     case 5: // Reports (Superadmin/Admin) or Low Stock (Store Manager) or Change Password (Sales Associate)
                         if (role == UserRole::SALES_ASSOCIATE) {
-                            MenuHandlers::handleChangePassword(userManager, currentUser);
-                            authManager.updateLastActivity();
+                            // Change password for Sales Associate
+                            Utils::clearScreen();
+                            UI::printHeader("CHANGE MY PASSWORD", 60);
+                            std::cout << "\n";
+                            
+                            UI::printSectionHeader("PASSWORD REQUIREMENTS", UI::ICON_INFO);
+                            UI::printInfo("  - Minimum 8 characters");
+                            UI::printInfo("  - At least 1 uppercase letter (A-Z)");
+                            UI::printInfo("  - At least 1 lowercase letter (a-z)");
+                            UI::printInfo("  - At least 1 number (0-9)");
+                            UI::printInfo("  - At least 1 special character (!@#$%^&*)");
+                            UI::printTip("Example: MyPass123!");
+                            std::cout << "\n";
+                            
+                            UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(30)) << "Current Password: ";
+                            std::string currentPassword = Utils::getPasswordInput();
+                            
+                            std::cout << "\n";
+                            UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(30)) << "New Password: ";
+                            std::string newPassword = Utils::getPasswordInput();
+                            
+                            std::cout << "\n";
+                            UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(30)) << "Confirm Password: ";
+                            std::string confirmPassword = Utils::getPasswordInput();
+                            
+                            if (newPassword != confirmPassword) {
+                                UI::printError("Passwords don't match!");
+                                UI::printTip("Make sure you type the exact same password twice.");
+                            } else if (userManager.changePassword(currentUser->getUserId(), currentPassword, newPassword)) {
+                                UI::printSuccess("Password changed successfully!");
+                            } else {
+                                UI::printError("Failed to change password. Please check your current password.");
+                            }
+                            Utils::pause();
                         } else if (role == UserRole::STORE_MANAGER) {
                             invManager.displayLowStockAlerts();
                             Utils::pause();
-                            authManager.updateLastActivity();
                         } else {
-                            MenuHandlers::handleReporting(reportingModule, &authManager);
+                            MenuHandlers::handleReporting(reportingModule);
                         }
                         break;
                         
                     case 6: // Low Stock (Superadmin/Admin) or AI Features (Store Manager)
                         if (role == UserRole::STORE_MANAGER) {
-                            MenuHandlers::handleAIFeatures(currentUser, &authManager);
+                            MenuHandlers::handleAIFeatures(currentUser);
                         } else if (role != UserRole::SALES_ASSOCIATE) {
                             invManager.displayLowStockAlerts();
                             Utils::pause();
-                            authManager.updateLastActivity();
                         }
                         break;
                         
                     case 7: // AI Features (Superadmin/Admin) or Change Password (Manager)
                         if (role == UserRole::SUPERADMIN || role == UserRole::ADMIN) {
-                            MenuHandlers::handleAIFeatures(currentUser, &authManager);
+                            MenuHandlers::handleAIFeatures(currentUser);
                         } else if (role == UserRole::STORE_MANAGER) {
-                            MenuHandlers::handleChangePassword(userManager, currentUser);
-                            authManager.updateLastActivity();
+                            // Change password for Store Manager
+                            Utils::clearScreen();
+                            UI::printHeader("CHANGE MY PASSWORD", 60);
+                            std::cout << "\n";
+                            
+                            UI::printSectionHeader("PASSWORD REQUIREMENTS", UI::ICON_INFO);
+                            UI::printInfo("  - Minimum 8 characters");
+                            UI::printInfo("  - At least 1 uppercase letter (A-Z)");
+                            UI::printInfo("  - At least 1 lowercase letter (a-z)");
+                            UI::printInfo("  - At least 1 number (0-9)");
+                            UI::printInfo("  - At least 1 special character (!@#$%^&*)");
+                            UI::printTip("Example: MyPass123!");
+                            std::cout << "\n";
+                            
+                            UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(30)) << "Current Password: ";
+                            std::string oldPassword = Utils::getPasswordInput();
+                            
+                            std::cout << "\n";
+                            UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(30)) << "New Password: ";
+                            std::string newPassword = Utils::getPasswordInput();
+                            
+                            std::cout << "\n";
+                            UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(30)) << "Confirm Password: ";
+                            std::string confirmPassword = Utils::getPasswordInput();
+                            
+                            if (newPassword != confirmPassword) {
+                                UI::printError("Passwords don't match!");
+                                UI::printTip("Make sure you type the exact same password twice.");
+                            } else {
+                                userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword);
+                            }
+                            Utils::pause();
                         }
                         break;
                         
                     case 8: // Change My Password (Superadmin/Admin)
                         if (role == UserRole::SUPERADMIN || role == UserRole::ADMIN) {
-                            MenuHandlers::handleChangePassword(userManager, currentUser);
-                            authManager.updateLastActivity();
+                            Utils::clearScreen();
+                            UI::printHeader("CHANGE MY PASSWORD", 60);
+                            std::cout << "\n";
+                            
+                            UI::printSectionHeader("PASSWORD REQUIREMENTS", UI::ICON_INFO);
+                            UI::printInfo("  - Minimum 8 characters");
+                            UI::printInfo("  - At least 1 uppercase letter (A-Z)");
+                            UI::printInfo("  - At least 1 lowercase letter (a-z)");
+                            UI::printInfo("  - At least 1 number (0-9)");
+                            UI::printInfo("  - At least 1 special character (!@#$%^&*)");
+                            UI::printTip("Example: MyPass123!");
+                            std::cout << "\n";
+                            
+                            UI::printCentered("Enter your current password for verification", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(30)) << "Current Password: ";
+                            std::string oldPassword = Utils::getPasswordInput();
+                            
+                            std::cout << "\n";
+                            UI::printCentered("Enter your new password (must meet requirements above)", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(30)) << "New Password: ";
+                            std::string newPassword = Utils::getPasswordInput();
+                            
+                            std::cout << "\n";
+                            UI::printCentered("Re-enter your new password to confirm", UI::COLOR_BRIGHT_YELLOW);
+                            std::cout << std::string(UI::getLeftPadding(30)) << "Confirm Password: ";
+                            std::string confirmPassword = Utils::getPasswordInput();
+                            
+                            if (newPassword != confirmPassword) {
+                                UI::printError("Passwords don't match!");
+                                UI::printTip("Make sure you type the exact same password twice.");
+                            } else {
+                                userManager.changePassword(currentUser->getUserId(), oldPassword, newPassword);
+                            }
+                            Utils::pause();
                         }
                         break;
                         
@@ -420,8 +486,8 @@ void displayMainMenu() {
     UI::printHeader("DESIGNER RETAIL MANAGEMENT SYSTEM", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. " + UI::ICON_LOGIN + " Login",
-        "2. " + UI::ICON_EXIT + " Exit"
+        "1. " + UI::ICON_KEY + " Login",
+        "2. " + UI::ICON_USER + " Exit"
     };
     
     UI::printMenuBox("", options);
@@ -433,14 +499,14 @@ void displaySuperadminMenu() {
     
     std::vector<std::string> options = {
         "1. " + UI::ICON_USERS + " User Management",
-        "2. " + UI::ICON_CUSTOMER + " Customer Management",
-        "3. " + UI::ICON_INVENTORY + " Inventory Management",
-        "4. " + UI::ICON_SALES + " Sales Processing",
-        "5. " + UI::ICON_REPORTS + " Reports",
-        "6. " + UI::ICON_ALERTS + " Low Stock Alerts",
-        "7. " + UI::ICON_AI + " AI Features",
-        "8. " + UI::ICON_PASSWORD + " Change My Password",
-        "0. " + UI::ICON_LOGOUT + " Logout"
+        "2. " + UI::ICON_USERS + " Customer Management",
+        "3. " + UI::ICON_BOX + " Inventory Management",
+        "4. " + UI::ICON_CART + " Sales Processing",
+        "5. " + UI::ICON_CHART + " Reports",
+        "6. " + UI::ICON_WARNING + " Low Stock Alerts",
+        "7. " + UI::ICON_ROBOT + " AI Features",
+        "8. " + UI::ICON_KEY + " Change My Password",
+        "0. " + UI::ICON_USER + " Logout"
     };
     
     UI::printMenuBox("", options);
@@ -452,14 +518,14 @@ void displayAdminMenu() {
     
     std::vector<std::string> options = {
         "1. " + UI::ICON_USERS + " User Management",
-        "2. " + UI::ICON_CUSTOMER + " Customer Management",
-        "3. " + UI::ICON_INVENTORY + " Inventory Management",
-        "4. " + UI::ICON_SALES + " Sales Processing",
-        "5. " + UI::ICON_REPORTS + " Reports",
-        "6. " + UI::ICON_ALERTS + " Low Stock Alerts",
-        "7. " + UI::ICON_AI + " AI Features",
-        "8. " + UI::ICON_PASSWORD + " Change My Password",
-        "0. " + UI::ICON_LOGOUT + " Logout"
+        "2. " + UI::ICON_USERS + " Customer Management",
+        "3. " + UI::ICON_BOX + " Inventory Management",
+        "4. " + UI::ICON_CART + " Sales Processing",
+        "5. " + UI::ICON_CHART + " Reports",
+        "6. " + UI::ICON_WARNING + " Low Stock Alerts",
+        "7. " + UI::ICON_ROBOT + " AI Features",
+        "8. " + UI::ICON_KEY + " Change My Password",
+        "0. " + UI::ICON_USER + " Logout"
     };
     
     UI::printMenuBox("", options);
@@ -470,14 +536,14 @@ void displayStoreManagerMenu() {
     UI::printHeader("STORE MANAGER DASHBOARD", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. " + UI::ICON_CUSTOMER + " Customer Management",
-        "2. " + UI::ICON_INVENTORY + " Inventory Management",
-        "3. " + UI::ICON_SALES + " Sales Processing",
-        "4. " + UI::ICON_REPORTS + " Reports",
-        "5. " + UI::ICON_ALERTS + " Low Stock Alerts",
-        "6. " + UI::ICON_AI + " AI Features",
-        "7. " + UI::ICON_PASSWORD + " Change My Password",
-        "0. " + UI::ICON_LOGOUT + " Logout"
+        "1. " + UI::ICON_USERS + " Customer Management",
+        "2. " + UI::ICON_BOX + " Inventory Management",
+        "3. " + UI::ICON_CART + " Sales Processing",
+        "4. " + UI::ICON_CHART + " Reports",
+        "5. " + UI::ICON_WARNING + " Low Stock Alerts",
+        "6. " + UI::ICON_ROBOT + " AI Features",
+        "7. " + UI::ICON_KEY + " Change My Password",
+        "0. " + UI::ICON_USER + " Logout"
     };
     
     UI::printMenuBox("", options);
@@ -488,12 +554,12 @@ void displaySalesAssociateMenu() {
     UI::printHeader("SALES ASSOCIATE DASHBOARD", UI::MENU_WIDTH);
     
     std::vector<std::string> options = {
-        "1. " + UI::ICON_SALES + " Sales Processing",
-        "2. " + UI::ICON_VIEW + " View Products",
-        "3. " + UI::ICON_CUSTOMER + " Check Customer Points & Segment",
-        "4. " + UI::ICON_AI + " AI Product Recommendations",
-        "5. " + UI::ICON_PASSWORD + " Change My Password",
-        "0. " + UI::ICON_LOGOUT + " Logout"
+        "1. " + UI::ICON_CART + " Sales Processing",
+        "2. " + UI::ICON_SEARCH + " View Products",
+        "3. " + UI::ICON_USERS + " Check Customer Points & Segment",
+        "4. " + UI::ICON_ROBOT + " AI Product Recommendations",
+        "5. " + UI::ICON_KEY + " Change My Password",
+        "0. " + UI::ICON_USER + " Logout"
     };
     
     UI::printMenuBox("", options);

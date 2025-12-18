@@ -7,12 +7,9 @@
 #include <vector>
 #include <memory>
 
-// Forward declarations (Cairo types will be defined when Cairo is included)
-// Note: sql namespace is already defined by MySQL Connector headers included via Database.h
-// Use opaque pointer type to avoid cairo_t redefinition conflicts
-typedef void* CairoContext;
-
-// Types of reports we can generate
+/**
+ * Report Type Enumeration
+ */
 enum class ReportType {
     SALES_SUMMARY,
     INVENTORY_STATUS,
@@ -23,7 +20,9 @@ enum class ReportType {
     PRODUCT_PERFORMANCE
 };
 
-// Filter options for reports
+/**
+ * Report Filter
+ */
 struct ReportFilter {
     std::string startDate;
     std::string endDate;
@@ -34,88 +33,90 @@ struct ReportFilter {
     ReportFilter() : productId(-1), categoryId(-1), userId(-1) {}
 };
 
-// Generates reports and exports them
+/**
+ * Reporting Module
+ * Generates various reports and exports them
+ */
 class ReportingModule {
 private:
     Database* db;
     User* currentUser;
     
-    // Check if date is in YYYY-MM-DD format
+    /**
+     * Validate date format (YYYY-MM-DD)
+     */
     bool validateDateFormat(const std::string& date);
     
-    // Make sure start date is before end date
+    /**
+     * Validate date range
+     */
     bool validateDateRange(const std::string& startDate, const std::string& endDate);
     
 public:
     ReportingModule(User* user);
     ~ReportingModule();
     
-    // Generate sales summary for date range
+    /**
+     * Generate sales summary report
+     */
     bool generateSalesSummary(const std::string& startDate, const std::string& endDate);
     
-    // Generate inventory report
+    /**
+     * Generate inventory status report
+     */
     bool generateInventoryReport();
     
-    // Generate low stock alert report
+    /**
+     * Generate low stock report
+     */
     bool generateLowStockReport();
     
-    // Generate employee performance report
+    /**
+     * Generate employee performance report
+     */
     bool generateEmployeePerformanceReport(const std::string& startDate, 
                                           const std::string& endDate);
     
-    // Generate daily sales report
+    /**
+     * Generate daily sales report
+     */
     bool generateDailySalesReport(const std::string& date);
     
-    // Generate monthly sales report
+    /**
+     * Generate monthly sales report
+     */
     bool generateMonthlySalesReport(int month, int year);
     
-    // Generate product performance report
+    /**
+     * Generate product performance report
+     */
     bool generateProductPerformanceReport(const std::string& startDate,
                                          const std::string& endDate);
     
-    // Export to CSV file
+    /**
+     * Export report to CSV
+     */
     bool exportToCSV(const std::string& query, const std::string& filename);
     
-    // Export to CSV with custom formatting
-    bool exportToCSV(const std::string& query, const std::vector<std::string>& headers, 
-                     const std::string& filename, bool formatCurrency = false);
-    
-    // Export to text file
+    /**
+     * Export report to text file
+     */
     bool exportToText(const std::string& content, const std::string& filename);
     
-    // Export to PDF file using Cairo
-    bool exportToPDF(const std::string& query, const std::vector<std::string>& headers,
-                     const std::string& filename, const std::string& title = "Report",
-                     bool formatCurrency = false, const std::string& dateRange = "");
-    
-    // Helper functions for chart generation (always declared, implementation is conditional)
-    void drawPieChart(CairoContext* cr, double centerX, double centerY, double radius,
-                      const std::vector<double>& values, const std::vector<std::string>& labels,
-                      const std::string& chartTitle = "");
-    void drawBarChart(CairoContext* cr, double x, double y, double width, double height,
-                      const std::vector<double>& values, const std::vector<std::string>& labels,
-                      const std::string& chartTitle);
-    void drawLineChart(CairoContext* cr, double x, double y, double width, double height,
-                       const std::vector<double>& values, const std::vector<std::string>& labels,
-                       const std::string& chartTitle);
-    void addChartsToPDF(CairoContext* cr, sql::ResultSet* res, const std::string& title,
-                        const std::vector<std::string>& headers, double& yPos,
-                        double pageWidth, double pageHeight);
-    
-    // Compare sales month-over-month (uses some fancy SQL)
-    bool generateSalesComparisonReport(int month, int year);
-    
-    // Calculate and show stats (mean, median, std dev, etc)
-    void printStatisticalSummary(const std::vector<double>& revenues, const std::string& label);
-    
-    // Show report on screen
+    /**
+     * Display report on console
+     */
     void displayReport(const std::string& title, 
-                      sql::ResultSet* resultSet);
+                      std::unique_ptr<sql::ResultSet> resultSet);
     
-    // Check if user can view reports
+    /**
+     * Check if user has permission to view reports
+     */
     bool hasReportPermission() const;
     
-    // Get current user
+    /**
+     * Get current user (for AI Analytics integration)
+     */
     User* getCurrentUser() const { return currentUser; }
 };
 

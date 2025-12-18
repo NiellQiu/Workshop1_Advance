@@ -26,13 +26,13 @@ AuthManager::~AuthManager() {
     try {
         logout();
     } catch (...) {
-        // Don't throw in destructor
+        // Suppress exceptions in destructor
     }
 }
 
 bool AuthManager::login(const std::string& username, const std::string& password) {
     try {
-        // Make sure they actually entered something
+        // Input validation
         if (username.empty() || password.empty()) {
             UI::printError("Username and password cannot be empty");
             return false;
@@ -59,8 +59,8 @@ bool AuthManager::login(const std::string& username, const std::string& password
             return false;
         }
         
-        // Use prepared statement to avoid SQL injection
-        // BINARY makes username comparison case-sensitive
+        // Prepare query with parameterized statement to prevent SQL injection
+        // Using BINARY for case-sensitive username comparison
         std::string query = "SELECT user_id, username, password_hash, email, full_name, "
                           "role, is_active, two_factor_enabled, two_factor_secret "
                           "FROM users WHERE BINARY username = ? AND is_active = TRUE";
@@ -88,13 +88,13 @@ bool AuthManager::login(const std::string& username, const std::string& password
             return false;
         }
         
-        // Retrieve stored password hash from database
+        // Get stored password hash
         std::string storedHash = res->getString("password_hash");
         
-        // Hash the provided password for comparison
+        // Hash input password and compare
         std::string inputHash = hashPassword(password);
         
-        // Verify password hash matches
+        // Password verification
         if (inputHash != storedHash) {
             std::cout << "\n";
             UI::printError("LOGIN FAILED - INCORRECT PASSWORD");
@@ -112,7 +112,7 @@ bool AuthManager::login(const std::string& username, const std::string& password
             return false;
         }
         
-        // Login worked, create user object
+        // Login successful - create user object
         currentUser.reset(new User());
         if (!currentUser) {
             UI::printError("Failed to allocate memory for user");
@@ -125,7 +125,7 @@ bool AuthManager::login(const std::string& username, const std::string& password
         currentUser->setEmail(res->getString("email"));
         currentUser->setFullName(res->getString("full_name"));
         
-        // Convert role string from DB to enum
+        // Convert SQL string to UserRole string
         std::string roleStr = res->getString("role");
         currentUser->setRole(roleStr);
         
@@ -223,7 +223,6 @@ std::string AuthManager::hashPassword(const std::string& password) {
 bool AuthManager::validatePasswordStrength(const std::string& password) {
     // Minimum 8 characters
     if (password.length() < 8) {
-        UI::printError("Password must be at least 8 characters long");
         return false;
     }
     
@@ -237,28 +236,10 @@ bool AuthManager::validatePasswordStrength(const std::string& password) {
         if (std::isupper(c)) hasUpper = true;
         else if (std::islower(c)) hasLower = true;
         else if (std::isdigit(c)) hasDigit = true;
-        else if (!std::isspace(c)) hasSpecial = true; // Special char (not space, not alphanumeric)
+        else hasSpecial = true;
     }
     
-    // Provide specific error messages
-    if (!hasUpper) {
-        UI::printError("Password must contain at least one uppercase letter (A-Z)");
-        return false;
-    }
-    if (!hasLower) {
-        UI::printError("Password must contain at least one lowercase letter (a-z)");
-        return false;
-    }
-    if (!hasDigit) {
-        UI::printError("Password must contain at least one number (0-9)");
-        return false;
-    }
-    if (!hasSpecial) {
-        UI::printError("Password must contain at least one special character (!@#$%^&* etc.)");
-        return false;
-    }
-    
-    return true;
+    return hasUpper && hasLower && hasDigit && hasSpecial;
 }
 
 bool AuthManager::verifyPassword(const std::string& password, const std::string& hash) {
@@ -279,10 +260,8 @@ bool AuthManager::checkSessionTimeout() {
             return true;
         }
         
-        // Get timeout from config (default 2 minutes)
-        Config* config = Config::getInstance();
-        int sessionTimeout = config ? config->SESSION_TIMEOUT_SECONDS : 120; // Default 2 minutes
-        
+        // Session timeout: 30 minutes (1800 seconds)
+        const int sessionTimeout = 1800;
         std::time_t currentTime = std::time(nullptr);
         
         if (currentTime - lastActivityTime > sessionTimeout) {
@@ -347,11 +326,7 @@ void AuthManager::logLoginAttempt(const std::string& username, bool success) {
                 pstmt->executeUpdate();
             }
             
-            // Check if should lock account (from config)
-            Config* config = Config::getInstance();
-            int maxAttempts = config ? config->MAX_LOGIN_ATTEMPTS : 5;
-            int lockoutMinutes = config ? config->ACCOUNT_LOCKOUT_MINUTES : 15;
-            
+            // Check if should lock account (5 failed attempts)
             std::string checkQuery = "SELECT failed_login_attempts FROM users WHERE username = ?";
             auto checkStmt = db->prepareStatement(checkQuery);
             if (checkStmt) {
@@ -360,12 +335,11 @@ void AuthManager::logLoginAttempt(const std::string& username, bool success) {
                 
                 if (res && res->next()) {
                     int attempts = res->getInt("failed_login_attempts");
-                    if (attempts >= maxAttempts) {
-                        // Lock account for configured minutes
-                        std::ostringstream lockQuery;
-                        lockQuery << "UPDATE users SET account_locked_until = "
-                                 << "DATE_ADD(NOW(), INTERVAL " << lockoutMinutes << " MINUTE) WHERE username = ?";
-                        auto lockStmt = db->prepareStatement(lockQuery.str());
+                    if (attempts >= 5) {
+                        // Lock account for 15 minutes
+                        std::string lockQuery = "UPDATE users SET account_locked_until = "
+                                              "DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE username = ?";
+                        auto lockStmt = db->prepareStatement(lockQuery);
                         if (lockStmt) {
                             lockStmt->setString(1, username);
                             lockStmt->executeUpdate();

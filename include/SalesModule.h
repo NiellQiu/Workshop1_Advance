@@ -8,7 +8,9 @@
 #include <memory>
 #include <string>
 
-// Types of discounts we support
+/**
+ * Discount Type Enumeration
+ */
 enum class DiscountType {
     NONE,
     PERCENTAGE,
@@ -16,7 +18,9 @@ enum class DiscountType {
     COUPON
 };
 
-// Payment methods
+/**
+ * Payment Method Enumeration
+ */
 enum class PaymentMethod {
     CASH,
     CARD,
@@ -24,7 +28,9 @@ enum class PaymentMethod {
     BANK_TRANSFER
 };
 
-// Item in shopping cart
+/**
+ * Cart Item
+ */
 struct CartItem {
     std::unique_ptr<Product> product;
     int quantity;
@@ -36,7 +42,9 @@ struct CartItem {
     void calculateTotals();
 };
 
-// Sale/transaction data
+/**
+ * Sale
+ */
 class Sale {
 private:
     int saleId;
@@ -91,7 +99,10 @@ public:
     int getLoyaltyPoints() const { return loyaltyPoints; }
 };
 
-// Sales processing, cart management, checkout, and receipt generation
+/**
+ * Sales Module
+ * Handles checkout, discounts, tax calculations, and receipts
+ */
 class SalesModule {
 private:
     Database* db;
@@ -99,13 +110,19 @@ private:
     std::vector<std::unique_ptr<CartItem>> cart;
     Sale currentSale;
     
-    // Recalculate cart totals (subtotal, tax, discount, total)
+    /**
+     * Calculate cart totals
+     */
     void calculateCartTotals();
     
-    // Internal discount application logic
+    /**
+     * Apply discount to sale
+     */
     void applyDiscount(DiscountType type, double value, const std::string& code = "");
     
-    // Validate coupon code and retrieve discount details
+    /**
+     * Validate coupon
+     */
     bool validateCoupon(const std::string& couponCode, double& discountValue, 
                        DiscountType& type);
     
@@ -113,58 +130,97 @@ public:
     SalesModule(User* user);
     ~SalesModule();
     
-    // Add product to cart using barcode
+    /**
+     * Add item to cart
+     */
     bool addToCart(const std::string& barcode, int quantity = 1);
     
-    // Add product to cart using product ID
+    /**
+     * Add item to cart by product ID
+     */
     bool addToCartById(int productId, int quantity = 1);
     
-    // Remove item from cart by index
+    /**
+     * Remove item from cart
+     */
     bool removeFromCart(int index);
     
-    // Update quantity for cart item
+    /**
+     * Update item quantity in cart
+     */
     bool updateCartItemQuantity(int index, int newQuantity);
     
-    // Clear all items from cart
+    /**
+     * Clear cart
+     */
     void clearCart();
     
-    // Get read-only access to cart items
+    /**
+     * Get cart items
+     */
     const std::vector<std::unique_ptr<CartItem>>& getCartItems() const { return cart; }
     
-    // Display cart contents in formatted table
+    /**
+     * Display cart
+     */
     void displayCart();
     
-    // Apply percentage discount (0-100%)
+    /**
+     * Apply percentage discount
+     */
     bool applyPercentageDiscount(double percentage);
     
-    // Apply fixed dollar amount discount
+    /**
+     * Apply fixed amount discount
+     */
     bool applyFixedDiscount(double amount);
     
-    // Apply coupon code discount
+    /**
+     * Apply coupon discount
+     */
     bool applyCoupon(const std::string& couponCode);
     
-    // Display all available active coupons
+    /**
+     * Display available coupons
+     */
     void displayAvailableCoupons();
     
-    // Process checkout transaction (customerId = 0 for walk-in)
+    /**
+     * Checkout and process payment
+     * @param customerId Customer ID (0 for walk-in/no customer)
+     * @param method Payment method
+     * @param paymentAmount Amount paid
+     */
     bool checkout(int customerId, PaymentMethod method, double paymentAmount);
     
-    // Print receipt to console and save to file
+    /**
+     * Generate and print receipt
+     */
     void printReceipt(int saleId);
     
-    // Get cart subtotal before tax and discounts
+    /**
+     * Get current sale subtotal
+     */
     double getSubtotal() const;
     
-    // Get calculated tax amount
+    /**
+     * Get current sale tax
+     */
     double getTaxAmount() const;
     
-    // Get final total after discounts and tax
+    /**
+     * Get current sale total
+     */
     double getTotal() const;
     
-    // Get total discount amount applied
+    /**
+     * Get discount amount
+     */
     double getDiscountAmount() const;
     
-    // Generate unique sale number with timestamp
+    /**
+     * Generate unique sale number
+     */
     std::string generateSaleNumber();
 };
 

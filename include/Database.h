@@ -11,8 +11,18 @@
 #include <string>
 #include <mutex>
 
-// Singleton database connection manager
-// Manages MySQL connections, transactions, and prepared statements
+/**
+ * Singleton Database Connection Manager
+ * Handles MySQL connection pooling and thread-safe operations
+ * 
+ * Features:
+ * - Thread-safe singleton pattern
+ * - MySQL 8.0+ caching_sha2_password support
+ * - Automatic SSL configuration
+ * - Connection pooling and auto-reconnect
+ * - Transaction management
+ * - Prepared statements for SQL injection prevention
+ */
 class Database {
 private:
     static std::unique_ptr<Database> instance;
@@ -27,52 +37,76 @@ private:
     std::string database;
     int port;
     
-    // Private constructor for singleton pattern
+    // Private constructor for Singleton
     Database();
     
-    // Prevent copying
+    // Delete copy constructor and assignment operator
     Database(const Database&) = delete;
     Database& operator=(const Database&) = delete;
     
 public:
     ~Database();
     
-    // Get singleton instance
+    /**
+     * Get singleton instance
+     */
     static Database* getInstance();
     
-    // Establish connection to MySQL database
+    /**
+     * Initialize database connection
+     */
     bool connect(const std::string& host, const std::string& user, 
                  const std::string& password, const std::string& database, 
                  int port = 3306);
     
-    // Reconnect if connection was lost
+    /**
+     * Reconnect to database if connection is lost
+     */
     bool reconnect();
     
-    // Check connection status
+    /**
+     * Check if connection is alive
+     */
     bool isConnected();
     
-    // Get raw connection object
+    /**
+     * Get database connection
+     */
     sql::Connection* getConnection();
     
-    // Execute SELECT query and return result set
+    /**
+     * Execute a query (for SELECT statements)
+     */
     std::unique_ptr<sql::ResultSet> executeQuery(const std::string& query);
     
-    // Execute INSERT/UPDATE/DELETE and return affected rows
+    /**
+     * Execute an update (for INSERT, UPDATE, DELETE)
+     */
     int executeUpdate(const std::string& query);
     
-    // Create prepared statement for parameterized queries
+    /**
+     * Create a prepared statement
+     */
     std::unique_ptr<sql::PreparedStatement> prepareStatement(const std::string& query);
     
-    // Begin database transaction
+    /**
+     * Begin transaction
+     */
     void beginTransaction();
     
-    // Commit current transaction
+    /**
+     * Commit transaction
+     */
     void commit();
     
-    // Rollback current transaction
+    /**
+     * Rollback transaction
+     */
     void rollback();
     
-    // Escape string to prevent SQL injection
+    /**
+     * Escape string for SQL queries
+     */
     std::string escapeString(const std::string& str);
 };
 

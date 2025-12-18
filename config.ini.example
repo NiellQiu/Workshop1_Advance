@@ -19,7 +19,7 @@ REQUIRE_2FA_FOR_ADMIN=0
 # System Settings
 COMPANY_NAME=Designer Retail Management System
 CURRENCY_SYMBOL=$
-DEFAULT_TAX_RATE=6.00
+DEFAULT_TAX_RATE=0.10
 
 [Paths]
 # File Paths
@@ -62,8 +62,7 @@ ENABLE_EMAIL_NOTIFICATIONS=0
 #    Increase if needed for longer sessions
 #
 # 5. Tax Rate:
-#    Default: 6.00 (6%)
-#    Note: Tax rate is primarily set in database categories table
-#    This config value is a fallback (currently not used in calculations)
+#    Default: 0.10 (10%)
+#    Adjust based on your region
 #
 # ============================================

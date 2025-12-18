@@ -5,91 +5,129 @@
 #include <vector>
 #include <chrono>
 
-// Utility functions for validation, formatting, etc
+/**
+ * Utility Functions
+ * Provides common utility functions with robust error handling
+ */
 namespace Utils {
-    // Check if string is a valid number
+    /**
+     * Validate numeric input (prevents bad input errors)
+     */
     bool isValidNumber(const std::string& str);
     
-    // Check if string is a valid integer
+    /**
+     * Validate integer input
+     */
     bool isValidInteger(const std::string& str);
     
-    // Check if string is a valid double within range
+    /**
+     * Validate double input with range checking
+     */
     bool isValidDouble(const std::string& str, double min = 0.0, double max = 999999.99);
     
-    // Convert string to int safely (returns false if invalid)
+    /**
+     * Safe string to integer conversion with error handling
+     */
     bool safeStringToInt(const std::string& str, int& result);
     
-    // Convert string to double safely (returns false if invalid)
+    /**
+     * Safe string to double conversion with error handling
+     */
     bool safeStringToDouble(const std::string& str, double& result);
     
-    // Check if email format is valid
+    /**
+     * Validate email format
+     */
     bool isValidEmail(const std::string& email);
     
-    // Check if username is valid (3-50 alphanumeric + underscore)
+    /**
+     * Validate username (alphanumeric, underscore, 3-50 chars)
+     */
     bool isValidUsername(const std::string& username);
     
-    // Check if barcode format is valid
+    /**
+     * Validate barcode format
+     */
     bool isValidBarcode(const std::string& barcode);
     
-    // Check if date is in YYYY-MM-DD format
+    /**
+     * Validate date format (YYYY-MM-DD)
+     */
     bool isValidDate(const std::string& date);
     
-    // Check if coupon code format is valid (3-20 alphanumeric)
-    bool isValidCouponCode(const std::string& code);
-    
-    // Check if phone number format is valid
+    /**
+     * Validate phone number
+     */
     bool isValidPhoneNumber(const std::string& phone);
     
-    // Check if string length is within range
-    bool isValidLength(const std::string& str, int minLen, int maxLen);
-    
-    // Clean up input to prevent SQL injection
+    /**
+     * Sanitize string input (prevent SQL injection)
+     */
     std::string sanitizeInput(const std::string& input);
     
-    // Remove whitespace from start and end
+    /**
+     * Trim whitespace from string
+     */
     std::string trim(const std::string& str);
     
-    // Convert to uppercase
+    /**
+     * Convert string to uppercase
+     */
     std::string toUpperCase(const std::string& str);
     
-    // Convert to lowercase
+    /**
+     * Convert string to lowercase
+     */
     std::string toLowerCase(const std::string& str);
     
-    // Get today's date as YYYY-MM-DD
+    /**
+     * Get current date in YYYY-MM-DD format
+     */
     std::string getCurrentDate();
     
-    // Get current date and time as YYYY-MM-DD HH:MM:SS
+    /**
+     * Get current datetime in YYYY-MM-DD HH:MM:SS format
+     */
     std::string getCurrentDateTime();
     
-    // Format money amount
+    /**
+     * Format currency
+     */
     std::string formatCurrency(double amount);
     
-    // Format percentage
+    /**
+     * Format percentage
+     */
     std::string formatPercentage(double value);
     
-    // Clear screen (works on Windows and Linux)
+    /**
+     * Clear console screen (cross-platform)
+     */
     void clearScreen();
     
-    // Wait for user to press Enter
+    /**
+     * Pause and wait for user input
+     */
     void pause();
     
-    // Get password input (hides characters)
+    /**
+     * Get secure password input (hide characters)
+     */
     std::string getPasswordInput();
     
-    // Split string by delimiter
+    /**
+     * Split string by delimiter
+     */
     std::vector<std::string> split(const std::string& str, char delimiter);
     
-    // Generate random string
+    /**
+     * Generate random alphanumeric string
+     */
     std::string generateRandomString(int length);
     
-    // Get user's Downloads folder path (works on Windows, Linux, Mac)
-    std::string getDownloadsFolder();
-    
-    // Generate unique filename by appending (2), (3), etc. if file exists
-    // Example: "report.csv" -> "report(2).csv" -> "report(3).csv"
-    std::string getUniqueFilename(const std::string& filepath);
-    
-    // Safe memory allocation (returns false if fails)
+    /**
+     * Safe memory allocation check
+     */
     template<typename T>
     bool safeAllocate(T*& ptr, size_t size) {
         try {
@@ -101,25 +139,35 @@ namespace Utils {
         }
     }
     
-    // Print table header
+    /**
+     * Display formatted table header
+     */
     void printTableHeader(const std::vector<std::string>& headers, 
                          const std::vector<int>& widths);
     
-    // Print table row
+    /**
+     * Display formatted table row
+     */
     void printTableRow(const std::vector<std::string>& values, 
                       const std::vector<int>& widths);
     
-    // Print separator line
+    /**
+     * Display separator line
+     */
     void printSeparator(const std::vector<int>& widths);
     
-    // Format datetime for display
+    /**
+     * Format datetime for display
+     */
     std::string formatDateTime(const std::chrono::system_clock::time_point& timePoint);
 }
 
-// UI stuff - colors, formatting, etc
+// ========================================================================
+// UI DESIGN SYSTEM - Modern, Colorful, Centered Design
+// ========================================================================
 
 namespace UI {
-    // ANSI color codes
+    // ANSI Color Codes for Windows Console
     const std::string COLOR_RESET = "\033[0m";
     const std::string COLOR_BOLD = "\033[1m";
     const std::string COLOR_DIM = "\033[2m";
@@ -169,35 +217,27 @@ namespace UI {
     const std::string LINE_SINGLE = "-";
     const std::string LINE_HEAVY = "=";
     
-    // Icons - Clear and understandable symbols
+    // Icons & Symbols (VS Studio Compatible - NO EMOJIS)
     const std::string ICON_SUCCESS = "[OK]";
     const std::string ICON_ERROR = "[X]";
     const std::string ICON_WARNING = "[!]";
     const std::string ICON_INFO = "[i]";
     const std::string ICON_TIP = "[*]";
     const std::string ICON_STAR = "[*]";
-    
-    // Menu Icons - Clear and relevant
-    const std::string ICON_LOGIN = "->";      // Arrow indicates action/entry
-    const std::string ICON_LOGOUT = "<-";     // Arrow indicates exit
-    const std::string ICON_EXIT = "[X]";      // X for exit
-    const std::string ICON_USERS = "[Users]"; // Clear text
-    const std::string ICON_USER = "[User]";   // Clear text
-    const std::string ICON_CUSTOMER = "[Customer]"; // Clear text
-    const std::string ICON_INVENTORY = "[Inventory]"; // Clear text
-    const std::string ICON_SALES = "[Sales]"; // Clear text
-    const std::string ICON_REPORTS = "[Reports]"; // Clear text
-    const std::string ICON_ALERTS = "[!]";    // Exclamation for alerts
-    const std::string ICON_AI = "[AI]";       // AI label
-    const std::string ICON_PASSWORD = "[Password]"; // Clear text
-    const std::string ICON_SEARCH = "[Search]"; // Clear text
-    const std::string ICON_VIEW = "[View]";    // Clear text
-    const std::string ICON_CREATE = "[+]";     // Plus for create/add
-    const std::string ICON_UPDATE = "[Edit]";  // Edit label
-    const std::string ICON_DELETE = "[-]";    // Minus for delete
-    const std::string ICON_CHART = "[Chart]";  // Clear text
-    const std::string ICON_CLIPBOARD = "[History]"; // Clear text
-    const std::string ICON_PACKAGE = "[Product]"; // Clear text
+    const std::string ICON_SPARKLES = "[*]";
+    const std::string ICON_USER = "[U]";
+    const std::string ICON_USERS = "[UU]";
+    const std::string ICON_KEY = "[K]";
+    const std::string ICON_BOX = "[B]";
+    const std::string ICON_CART = "[$]";
+    const std::string ICON_MONEY = "[$]";
+    const std::string ICON_CHART = "[#]";
+    const std::string ICON_ROBOT = "[AI]";
+    const std::string ICON_SEARCH = "[?]";
+    const std::string ICON_SETTINGS = "[S]";
+    const std::string ICON_CLIPBOARD = "[C]";
+    const std::string ICON_PACKAGE = "[P]";
+    const std::string ICON_TAG = "[T]";
     
     // Standard Widths
     const int STANDARD_WIDTH = 80;
@@ -205,66 +245,101 @@ namespace UI {
     const int MENU_WIDTH = 60;
     const int CONSOLE_WIDTH = 120;  // For centering calculations
     
-    // Enable colors on Windows console
+    /**
+     * Enable ANSI color support on Windows console
+     */
     void enableColors();
     
-    // Print text centered on screen
+    /**
+     * Print centered line
+     */
     void printCentered(const std::string& text, const std::string& color = COLOR_RESET);
     
-    // Calculate left padding to center text
+    /**
+     * Get left padding for centering
+     */
     std::string getLeftPadding(int contentWidth);
     
-    // Print header box
+    /**
+     * Print a fancy header box (centered and colored)
+     */
     void printHeader(const std::string& title, int width = STANDARD_WIDTH);
     
-    // Print header that matches table width
-    void printHeaderForTable(const std::string& title, const std::vector<int>& tableWidths);
-    
-    // Print section header
+    /**
+     * Print a section header
+     */
     void printSectionHeader(const std::string& title, const std::string& icon = "");
     
-    // Print section title
+    /**
+     * Print section title (alias for compatibility)
+     */
     void printSectionTitle(const std::string& title);
     
-    // Print separator line
+    /**
+     * Print a simple separator line
+     */
     void printLine(char character = '=', int length = STANDARD_WIDTH);
     
-    // Print double separator
+    /**
+     * Print a double-line separator
+     */
     void printDoubleLine(int length = STANDARD_WIDTH);
     
-    // Print menu in a box
+    /**
+     * Print a menu box
+     */
     void printMenuBox(const std::string& title, const std::vector<std::string>& options);
     
-    // Print success message (green)
+    /**
+     * Print a success message
+     */
     void printSuccess(const std::string& message);
     
-    // Print error message (red)
+    /**
+     * Print an error message
+     */
     void printError(const std::string& message);
     
-    // Print warning message (yellow)
+    /**
+     * Print a warning message
+     */
     void printWarning(const std::string& message);
     
-    // Print info message (blue)
+    /**
+     * Print an info message
+     */
     void printInfo(const std::string& message);
     
-    // Print tip message (cyan)
+    /**
+     * Print a tip message
+     */
     void printTip(const std::string& message);
     
-    // Print boxed message
+    /**
+     * Print a boxed message
+     */
     void printBox(const std::string& title, const std::vector<std::string>& content, int width = MENU_WIDTH);
     
-    // Print formatted table
+    /**
+     * Print table with modern styling
+     */
     void printTable(const std::vector<std::string>& headers, 
                    const std::vector<std::vector<std::string>>& rows,
                    const std::vector<int>& widths);
     
-    // Center text in given width
+    /**
+     * Center text in a given width
+     */
     std::string centerText(const std::string& text, int width);
     
-    // Pad text on the right
+    /**
+     * Pad text to the right
+     */
     std::string padRight(const std::string& text, int width);
     
-    // Pad text on the left
+    /**
+     * Pad text to the left
+     */
     std::string padLeft(const std::string& text, int width);
 }
 

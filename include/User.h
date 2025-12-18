@@ -4,7 +4,9 @@
 #include <string>
 #include <ctime>
 
-// User roles
+/**
+ * User Role Enumeration
+ */
 enum class UserRole {
     SUPERADMIN,
     ADMIN,
@@ -12,7 +14,10 @@ enum class UserRole {
     STORE_MANAGER
 };
 
-// User class - stores user info and permissions
+/**
+ * User Entity Class
+ * Represents a system user with role-based access
+ */
 class User {
 private:
     int userId;
@@ -22,7 +27,7 @@ private:
     std::string fullName;
     UserRole role;
     bool isActive;
-    // TODO: Add 2FA later
+    // TODO: Implement proper TOTP 2FA in future
     // bool twoFactorEnabled;
     // std::string twoFactorSecret;
     std::time_t lastLogin;
@@ -63,19 +68,29 @@ public:
     void setLastLogin(std::time_t time) { lastLogin = time; }
     void setLastActivity(std::time_t time) { lastActivity = time; }
     
-    // Get role as string
+    /**
+     * Get role as string representation (alias for getRole)
+     */
     std::string getRoleString() const;
     
-    // Convert role string to enum
+    /**
+     * Convert string to UserRole
+     */
     static UserRole stringToRole(const std::string& roleStr);
     
-    // Check if user can do this action
+    /**
+     * Check if user has permission for action
+     */
     bool hasPermission(const std::string& action) const;
     
-    // Update activity timestamp
+    /**
+     * Update last activity timestamp
+     */
     void updateActivity();
     
-    // Check if session expired
+    /**
+     * Check if session has timed out
+     */
     bool isSessionExpired(int timeoutSeconds) const;
 };
 

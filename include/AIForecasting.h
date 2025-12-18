@@ -8,7 +8,10 @@
 #include <map>
 #include <memory>
 
-// AI forecasting - predicts demand, suggests reorder quantities
+/**
+ * AI-Powered Inventory Forecasting Engine
+ * Uses Time Series Analysis and Moving Averages
+ */
 
 struct ForecastResult {
     int productId;
@@ -51,54 +54,80 @@ private:
     Database* db;
     User* currentUser;
     
-    // Sales history: product_id -> list of (date, quantity)
+    // Historical sales data: product_id -> [(date, quantity)]
     std::map<int, std::vector<std::pair<std::string, int>>> salesHistory;
     
-    // Seasonal patterns per product
+    // Seasonal patterns: product_id -> SeasonalPattern
     std::map<int, SeasonalPattern> seasonalPatterns;
     
-    // Calculate moving average
+    /**
+     * Calculate moving average
+     */
     double calculateMovingAverage(const std::vector<int>& data, int window);
     
-    // Calculate exponential moving average
+    /**
+     * Calculate exponential moving average
+     */
     double calculateEMA(const std::vector<int>& data, double alpha = 0.3);
     
-    // Figure out if trend is up/down/stable
+    /**
+     * Detect trend (increasing, decreasing, stable)
+     */
     std::string detectTrend(const std::vector<int>& data);
     
-    // Get seasonal factor for a month
+    /**
+     * Calculate seasonal index for given month
+     */
     double calculateSeasonalIndex(int productId, int month);
     
-    // Load past sales data
+    /**
+     * Load historical sales data
+     */
     bool loadSalesHistory(int days = 90);
     
-    // Check if product has seasonal patterns
+    /**
+     * Detect seasonal patterns
+     */
     bool detectSeasonality(int productId);
     
 public:
     AIForecasting(User* user);
     ~AIForecasting();
     
-    // Predict demand for next N days
+    /**
+     * Forecast demand for next N days
+     */
     ForecastResult forecastDemand(int productId, int days = 30);
     
-    // Get reorder suggestions for all products
+    /**
+     * Get reorder recommendations for all products
+     */
     std::vector<ForecastResult> getReorderRecommendations();
     
-    // Get urgent stock alerts
+    /**
+     * Get critical stock alerts (urgent restocking needed)
+     */
     std::vector<ForecastResult> getCriticalStockAlerts();
     
-    // Predict when product will run out
+    /**
+     * Predict stockout date for a product
+     */
     std::string predictStockoutDate(int productId);
     
-    // Calculate optimal order quantity (EOQ formula)
+    /**
+     * Get optimal order quantity (Economic Order Quantity)
+     */
     int calculateOptimalOrderQty(int productId, double annualDemand, 
                                  double orderCost, double holdingCost);
     
-    // Train the model with past data
+    /**
+     * Train forecasting model with historical data
+     */
     bool trainModel();
     
-    // Show forecast results
+    /**
+     * Display forecast results
+     */
     void displayForecast(const std::vector<ForecastResult>& forecasts);
 };
 

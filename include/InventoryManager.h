@@ -7,7 +7,9 @@
 #include <vector>
 #include <memory>
 
-// Types of inventory transactions
+/**
+ * Transaction Type Enumeration
+ */
 enum class TransactionType {
     SALE,
     RESTOCK,
@@ -16,7 +18,10 @@ enum class TransactionType {
     RETURN
 };
 
-// Handles products, stock, inventory tracking
+/**
+ * Inventory Manager
+ * Handles inventory tracking, stock updates, and alerts
+ */
 class InventoryManager {
 private:
     Database* db;
@@ -26,62 +31,96 @@ public:
     InventoryManager(User* user);
     ~InventoryManager();
     
-    // Add new product to inventory
+    /**
+     * Add new product
+     */
     bool addProduct(const std::string& barcode, const std::string& name,
                    const std::string& description, int categoryId,
                    double price, double cost, int initialStock,
                    int reorderLevel, const std::string& supplier);
     
-    // Update existing product information
+    /**
+     * Update product information
+     */
     bool updateProduct(int productId, const std::string& name,
                       const std::string& description, int categoryId,
                       double price, double cost, int reorderLevel,
                       const std::string& supplier);
     
-    // Soft delete product (marks as inactive, preserves history)
+    /**
+     * Delete product (soft delete)
+     */
     bool deleteProduct(int productId);
     
-    // Retrieve product by ID
+    /**
+     * Get product by ID
+     */
     std::unique_ptr<Product> getProductById(int productId);
     
-    // Retrieve product by barcode
+    /**
+     * Get product by barcode
+     */
     std::unique_ptr<Product> getProductByBarcode(const std::string& barcode);
     
-    // Search products by name or barcode
+    /**
+     * Search products by name
+     */
     std::vector<std::unique_ptr<Product>> searchProducts(const std::string& searchTerm);
     
-    // Get all active products
+    /**
+     * Get all products
+     */
     std::vector<std::unique_ptr<Product>> getAllProducts();
     
-    // Get products that are low on stock
+    /**
+     * Get low stock products
+     */
     std::vector<std::unique_ptr<Product>> getLowStockProducts();
     
-    // Update stock (add or subtract)
+    /**
+     * Update stock quantity
+     */
     bool updateStock(int productId, int quantityChange, 
                     TransactionType type, const std::string& notes = "");
     
-    // Add stock (restock)
+    /**
+     * Restock product
+     */
     bool restockProduct(int productId, int quantity, const std::string& notes = "");
     
-    // Set stock to specific amount (for corrections)
+    /**
+     * Adjust stock (for audits and corrections)
+     */
     bool adjustStock(int productId, int newQuantity, const std::string& notes);
     
-    // Scan barcode and get product
+    /**
+     * Process barcode scan
+     */
     std::unique_ptr<Product> scanBarcode(const std::string& barcode);
     
-    // Calculate total inventory value
+    /**
+     * Get inventory value
+     */
     double getInventoryValue();
     
-    // Show products in a table
+    /**
+     * Display products in a formatted table
+     */
     void displayProducts(const std::vector<std::unique_ptr<Product>>& products);
     
-    // Show low stock warning
+    /**
+     * Display low stock alerts
+     */
     void displayLowStockAlerts();
     
-    // Show transaction history for a product
+    /**
+     * Get inventory transaction history
+     */
     void displayTransactionHistory(int productId, int limit = 20);
     
-    // Show all categories
+    /**
+     * Display available categories
+     */
     void displayCategories();
 };
 

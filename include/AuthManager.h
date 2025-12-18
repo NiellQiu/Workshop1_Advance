@@ -7,60 +7,99 @@
 #include <memory>
 #include <ctime>
 
-// Handles login, logout, password hashing, session stuff
-// Uses SHA-256 for passwords, locks accounts after too many failed attempts
+/**
+ * Authentication Manager
+ * Handles user login, logout, password hashing, and session management
+ * 
+ * Security Features:
+ * - SHA-256 password hashing
+ * - Account lockout after failed attempts
+ * - Session timeout management
+ * - Login attempt logging
+ */
 class AuthManager {
 private:
     Database* db;
     std::unique_ptr<User> currentUser;
     std::time_t lastActivityTime;
     
-    // Check if account got locked from too many failed logins
+    /**
+     * Check if account is locked
+     */
     bool isAccountLocked(const std::string& username);
     
-    // Log the login attempt (success or failure)
+    /**
+     * Log login attempt
+     */
     void logLoginAttempt(const std::string& username, bool success);
+    
+    /**
+     * Update last activity time
+     */
+    void updateLastActivity();
     
 public:
     AuthManager();
     ~AuthManager();
     
-    // Login - username and password are case-sensitive
-    // Default password is Admin@123
+    /**
+     * Login with username and password
+     * @param username Username (case-sensitive)
+     * @param password Password (case-sensitive, default: Admin@123)
+     * @return true if login successful
+     */
     bool login(const std::string& username, const std::string& password);
     
-    // Logout and clear session
+    /**
+     * Logout current user
+     */
     void logout();
     
-    // Get the currently logged in user (nullptr if not logged in)
+    /**
+     * Get current logged-in user
+     */
     User* getCurrentUser();
     
-    // Check if someone is logged in
+    /**
+     * Check if user is logged in
+     */
     bool isLoggedIn() const;
     
-    // Hash password with SHA-256 (static so UserManager can use it too)
-    // Returns 64-char hex string
+    /**
+     * Hash password using SHA-256 (PUBLIC STATIC for UserManager)
+     * @param password Plain text password
+     * @return SHA-256 hash (64 character hex string)
+     */
     static std::string hashPassword(const std::string& password);
     
-    // Check if password matches the hash
+    /**
+     * Verify password against hash
+     */
     static bool verifyPassword(const std::string& password, const std::string& hash);
     
-    // Make sure password meets requirements (8+ chars, uppercase, lowercase, number, special)
+    /**
+     * Validate password strength
+     */
     static bool validatePasswordStrength(const std::string& password);
     
-    // Update activity timestamp
+    /**
+     * Update last activity time
+     */
     void updateActivity();
     
-    // Update when user last did something (for session timeout)
-    void updateLastActivity();
-    
-    // Check if session expired (default 2 minutes)
+    /**
+     * Check if session has timed out
+     */
     bool checkSessionTimeout();
     
-    // User changes their own password
+    /**
+     * Change user password
+     */
     bool changePassword(const std::string& oldPassword, const std::string& newPassword);
     
-    // Admin resets someone else's password
+    /**
+     * Reset password (admin only)
+     */
     bool resetPassword(const std::string& username, const std::string& newPassword);
 };
 
