@@ -31,6 +31,9 @@ public:
     // Sales/checkout processing
     static void handleSalesProcessing(SalesModule& salesModule, User* currentUser, AuthManager* authManager = nullptr);
     
+    // Coupon management (used in sales processing)
+    static void handleCouponManagement(SalesModule& salesModule, User* currentUser);
+    
     // Reports and analytics
     static void handleReporting(ReportingModule& reportingModule, AuthManager* authManager = nullptr);
     
