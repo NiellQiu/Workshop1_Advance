@@ -1227,8 +1227,14 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                         std::transform(colNameLower.begin(), colNameLower.end(), colNameLower.begin(), ::tolower);
                         
                         // Focus on revenue and avg_sale columns specifically (as user mentioned these are the only ones with many zeros)
-                        // Also check numeric types (DOUBLE, DECIMAL)
-                        if (colType == sql::DataType::DOUBLE || colType == sql::DataType::DECIMAL ||
+                        // Also check numeric types (DOUBLE, DECIMAL) BUT exclude sold/units/quantity/count columns
+                        // Exclude columns that are counts, not currency values
+                        bool isCountColumn = (colNameLower.find("sold") != std::string::npos ||
+                                             colNameLower.find("units") != std::string::npos ||
+                                             colNameLower.find("quantity") != std::string::npos ||
+                                             colNameLower.find("count") != std::string::npos);
+                        
+                        if ((colType == sql::DataType::DOUBLE || colType == sql::DataType::DECIMAL) && !isCountColumn ||
                             colNameLower.find("revenue") != std::string::npos ||
                             (colNameLower.find("avg") != std::string::npos && colNameLower.find("sale") != std::string::npos) ||
                             colNameLower == "avg_sale") {
@@ -1254,6 +1260,19 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                                 } catch (...) {
                                     value = res->getString(i); // Fallback to raw string
                                 }
+                            }
+                        } else if (isCountColumn || colType == sql::DataType::INTEGER || colType == sql::DataType::BIGINT) {
+                            // For count/integer columns, display as integer (no decimals, no currency symbol)
+                            try {
+                                if (res->isNull(i)) {
+                                    value = "N/A";
+                                } else {
+                                    int intValue = res->getInt(i);
+                                    value = std::to_string(intValue);
+                                }
+                            } catch (...) {
+                                // If getInt fails, try getString
+                                value = res->getString(i);
                             }
                         } else {
                             value = res->getString(i);
