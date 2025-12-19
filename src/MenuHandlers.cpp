@@ -316,9 +316,10 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                     break;
                 }
                 
-                bool success = false;
-                while (!success) {
-                    std::string email = getInput("New Email: ");
+                // Step 1: Get and validate email (stay on this field until valid)
+                std::string email;
+                while (true) {
+                    email = getInput("New Email: ");
                     if (email == "0") {
                         UI::printInfo("Operation cancelled.");
                         Utils::pause();
@@ -329,10 +330,18 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                     if (!Utils::isValidEmail(email)) {
                         UI::printError("Invalid email format. Please try again.");
                         UI::printTip("Example: user@example.com");
-                        continue;
+                        continue;  // Stay on email field
                     }
                     
-                    std::string fullName = getInput("New Full Name: ");
+                    break;  // Valid email, proceed to full name
+                }
+                
+                if (email == "0") break;  // User cancelled
+                
+                // Step 2: Get and validate full name (stay on this field until valid)
+                std::string fullName;
+                while (true) {
+                    fullName = getInput("New Full Name: ");
                     if (fullName == "0") {
                         UI::printInfo("Operation cancelled.");
                         Utils::pause();
@@ -342,40 +351,39 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                     // Validate full name length
                     if (fullName.empty() || fullName.length() > 100) {
                         UI::printError("Full name must be 1-100 characters. Please try again.");
-                        continue;
+                        continue;  // Stay on full name field
                     }
                     
-                    UI::printSectionTitle("=== Select New Role ===");
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Store Manager" << UI::COLOR_RESET << std::endl;
-                    
-                    int roleChoice = getIntInput("Role: ", 1, 4);
-                    if (roleChoice == 0) {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    UserRole role;
-                    switch (roleChoice) {
-                        case 1: role = UserRole::SUPERADMIN; break;
-                        case 2: role = UserRole::ADMIN; break;
-                        case 3: role = UserRole::SALES_ASSOCIATE; break;
-                        case 4: role = UserRole::STORE_MANAGER; break;
-                        default: role = UserRole::SALES_ASSOCIATE; break;
-                    }
-                    
-                    // Attempt to update user - loop continues if it fails
-                    success = userManager.updateUser(userId, email, fullName, role);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    }
+                    break;  // Valid full name, proceed to role selection
                 }
                 
-                if (success) {
+                if (fullName == "0") break;  // User cancelled
+                
+                // Step 3: Select role
+                UI::printSectionTitle("=== Select New Role ===");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Store Manager" << UI::COLOR_RESET << std::endl;
+                
+                int roleChoice = getIntInput("Role: ", 1, 4);
+                if (roleChoice == 0) {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
+                
+                UserRole role;
+                switch (roleChoice) {
+                    case 1: role = UserRole::SUPERADMIN; break;
+                    case 2: role = UserRole::ADMIN; break;
+                    case 3: role = UserRole::SALES_ASSOCIATE; break;
+                    case 4: role = UserRole::STORE_MANAGER; break;
+                    default: role = UserRole::SALES_ASSOCIATE; break;
+                }
+                
+                // Step 4: Attempt to update user
+                if (userManager.updateUser(userId, email, fullName, role)) {
                     Utils::pause();
                 }
                 break;
@@ -558,96 +566,133 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 invManager.displayCategories();
                 std::cout << std::endl;
                 
-                bool success = false;
-                while (!success) {
-                    std::string barcode = getInput("Barcode (or 0 to cancel): ");
+                // Step 1: Get and validate barcode
+                std::string barcode;
+                while (true) {
+                    barcode = getInput("Barcode (or 0 to cancel): ");
                     if (barcode == "0") {
                         UI::printInfo("Operation cancelled.");
                         Utils::pause();
                         break;
                     }
                     
-                    // Validate barcode format
                     if (!Utils::isValidBarcode(barcode)) {
                         UI::printError("Invalid barcode format. Please try again.");
                         UI::printTip("Barcode must be 8-20 alphanumeric characters");
-                        continue;
+                        continue;  // Stay on barcode field
                     }
                     
-                    std::string name = getInput("Product Name (or 0 to cancel): ");
+                    break;  // Valid, proceed to name
+                }
+                
+                if (barcode == "0") break;
+                
+                // Step 2: Get and validate name
+                std::string name;
+                while (true) {
+                    name = getInput("Product Name (or 0 to cancel): ");
                     if (name == "0") {
                         UI::printInfo("Operation cancelled.");
                         Utils::pause();
                         break;
                     }
                     
-                    // Validate name length
                     if (name.empty() || name.length() > 200) {
                         UI::printError("Product name must be 1-200 characters. Please try again.");
-                        continue;
+                        continue;  // Stay on name field
                     }
                     
-                    std::string description = getInput("Description: ");
-                    
-                    int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
+                    break;  // Valid, proceed to description
+                }
+                
+                if (name == "0") break;
+                
+                // Step 3: Get description (no validation)
+                std::string description = getInput("Description: ");
+                
+                // Step 4: Get and validate category ID
+                int categoryId;
+                while (true) {
+                    categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
                     if (categoryId == 0) {
                         UI::printInfo("Operation cancelled.");
                         Utils::pause();
                         break;
                     }
                     
-                    // Validate category ID
                     if (categoryId <= 0) {
                         UI::printError("Invalid category ID. Please try again.");
-                        continue;
+                        continue;  // Stay on category field
                     }
                     
-                    double price = getDoubleInput("Price: ");
-                    // Validate price
-                    if (price <= 0.0 || price > 999999.99) {
-                        UI::printError("Price must be between 0.01 and 999999.99. Please try again.");
-                        continue;
-                    }
-                    
-                    double cost = getDoubleInput("Cost: ");
-                    // Validate cost
-                    if (cost < 0.0 || cost > price) {
-                        UI::printError("Cost cannot be negative or greater than price. Please try again.");
-                        continue;
-                    }
-                    
-                    int stock = getIntInput("Initial Stock: ", 0);
-                    // Validate stock
-                    if (stock < 0) {
-                        UI::printError("Initial stock cannot be negative. Please try again.");
-                        continue;
-                    }
-                    
-                    int reorderLevel = getIntInput("Reorder Level: ", 0);
-                    // Validate reorder level
-                    if (reorderLevel < 0) {
-                        UI::printError("Reorder level cannot be negative. Please try again.");
-                        continue;
-                    }
-                    
-                    // Supplier selection with common DIOR suppliers
-                    std::string supplier = selectSupplier();
-                    if (supplier == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Attempt to add product - loop continues if it fails
-                    success = invManager.addProduct(barcode, name, description, categoryId,
-                                                   price, cost, stock, reorderLevel, supplier);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    }
+                    break;  // Valid, proceed to price
                 }
                 
-                if (success) {
+                if (categoryId == 0) break;
+                
+                // Step 5: Get and validate price
+                double price;
+                while (true) {
+                    price = getDoubleInput("Price: ");
+                    
+                    if (price <= 0.0 || price > 999999.99) {
+                        UI::printError("Price must be between 0.01 and 999999.99. Please try again.");
+                        continue;  // Stay on price field
+                    }
+                    
+                    break;  // Valid, proceed to cost
+                }
+                
+                // Step 6: Get and validate cost
+                double cost;
+                while (true) {
+                    cost = getDoubleInput("Cost: ");
+                    
+                    if (cost < 0.0 || cost > price) {
+                        UI::printError("Cost cannot be negative or greater than price. Please try again.");
+                        continue;  // Stay on cost field
+                    }
+                    
+                    break;  // Valid, proceed to stock
+                }
+                
+                // Step 7: Get and validate stock
+                int stock;
+                while (true) {
+                    stock = getIntInput("Initial Stock: ", 0);
+                    
+                    if (stock < 0) {
+                        UI::printError("Initial stock cannot be negative. Please try again.");
+                        continue;  // Stay on stock field
+                    }
+                    
+                    break;  // Valid, proceed to reorder level
+                }
+                
+                // Step 8: Get and validate reorder level
+                int reorderLevel;
+                while (true) {
+                    reorderLevel = getIntInput("Reorder Level: ", 0);
+                    
+                    if (reorderLevel < 0) {
+                        UI::printError("Reorder level cannot be negative. Please try again.");
+                        continue;  // Stay on reorder level field
+                    }
+                    
+                    break;  // Valid, proceed to supplier
+                }
+                
+                // Step 9: Select supplier
+                std::string supplier = selectSupplier();
+                if (supplier == "0") {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
+                
+                // Step 10: Attempt to add product
+                if (invManager.addProduct(barcode, name, description, categoryId,
+                                         price, cost, stock, reorderLevel, supplier)) {
                     Utils::pause();
                 }
                 break;
@@ -694,76 +739,100 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 invManager.displayCategories();
                 std::cout << std::endl;
                 
-                bool success = false;
-                while (!success) {
-                    std::string name = getInput("Product Name (or 0 to cancel): ");
+                // Step 1: Get and validate name
+                std::string name;
+                while (true) {
+                    name = getInput("Product Name (or 0 to cancel): ");
                     if (name == "0") {
                         UI::printInfo("Operation cancelled.");
                         Utils::pause();
                         break;
                     }
                     
-                    // Validate name length
                     if (name.empty() || name.length() > 200) {
                         UI::printError("Product name must be 1-200 characters. Please try again.");
-                        continue;
+                        continue;  // Stay on name field
                     }
                     
-                    std::string description = getInput("Description: ");
-                    
-                    int categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
+                    break;  // Valid, proceed to description
+                }
+                
+                if (name == "0") break;
+                
+                // Step 2: Get description (no validation)
+                std::string description = getInput("Description: ");
+                
+                // Step 3: Get and validate category ID
+                int categoryId;
+                while (true) {
+                    categoryId = getIntInput("Category ID (or 0 to cancel): ", 0);
                     if (categoryId == 0) {
                         UI::printInfo("Operation cancelled.");
                         Utils::pause();
                         break;
                     }
                     
-                    // Validate category ID
                     if (categoryId <= 0) {
                         UI::printError("Invalid category ID. Please try again.");
-                        continue;
+                        continue;  // Stay on category field
                     }
                     
-                    double price = getDoubleInput("Price: ");
-                    // Validate price
+                    break;  // Valid, proceed to price
+                }
+                
+                if (categoryId == 0) break;
+                
+                // Step 4: Get and validate price
+                double price;
+                while (true) {
+                    price = getDoubleInput("Price: ");
+                    
                     if (price < BusinessConstants::MIN_PRODUCT_PRICE || price > BusinessConstants::MAX_PRODUCT_PRICE) {
                         UI::printError("Price must be between " + Utils::formatCurrency(BusinessConstants::MIN_PRODUCT_PRICE) + 
                                      " and " + Utils::formatCurrency(BusinessConstants::MAX_PRODUCT_PRICE) + ". Please try again.");
-                        continue;
+                        continue;  // Stay on price field
                     }
                     
-                    double cost = getDoubleInput("Cost: ");
-                    // Validate cost
-                    if (cost < 0.0 || cost > price) {
-                        UI::printError("Cost cannot be negative or greater than price. Please try again.");
-                        continue;
-                    }
-                    
-                    int reorderLevel = getIntInput("Reorder Level: ", 0);
-                    // Validate reorder level
-                    if (reorderLevel < 0) {
-                        UI::printError("Reorder level cannot be negative. Please try again.");
-                        continue;
-                    }
-                    
-                    // Supplier selection with common DIOR suppliers
-                    std::string supplier = selectSupplier();
-                    if (supplier == "0") {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    // Attempt to update product - loop continues if it fails
-                    success = invManager.updateProduct(productId, name, description, categoryId,
-                                                      price, cost, reorderLevel, supplier);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    }
+                    break;  // Valid, proceed to cost
                 }
                 
-                if (success) {
+                // Step 5: Get and validate cost
+                double cost;
+                while (true) {
+                    cost = getDoubleInput("Cost: ");
+                    
+                    if (cost < 0.0 || cost > price) {
+                        UI::printError("Cost cannot be negative or greater than price. Please try again.");
+                        continue;  // Stay on cost field
+                    }
+                    
+                    break;  // Valid, proceed to reorder level
+                }
+                
+                // Step 6: Get and validate reorder level
+                int reorderLevel;
+                while (true) {
+                    reorderLevel = getIntInput("Reorder Level: ", 0);
+                    
+                    if (reorderLevel < 0) {
+                        UI::printError("Reorder level cannot be negative. Please try again.");
+                        continue;  // Stay on reorder level field
+                    }
+                    
+                    break;  // Valid, proceed to supplier
+                }
+                
+                // Step 7: Select supplier
+                std::string supplier = selectSupplier();
+                if (supplier == "0") {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
+                
+                // Step 8: Attempt to update product
+                if (invManager.updateProduct(productId, name, description, categoryId,
+                                            price, cost, reorderLevel, supplier)) {
                     Utils::pause();
                 }
                 break;
@@ -980,56 +1049,74 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                 UI::printSectionTitle("=== Add New Customer ===");
                 UI::printInfo("Enter 0 to cancel");
                 
-                bool success = false;
-                while (!success) {
-                    std::string name = getInput("Full Name (or 0 to cancel): ");
+                // Step 1: Get and validate name
+                std::string name;
+                while (true) {
+                    name = getInput("Full Name (or 0 to cancel): ");
                     if (name == "0") {
                         UI::printInfo("Operation cancelled.");
                         Utils::pause();
                         break;
                     }
                     
-                    // Validate name length
                     if (name.empty() || name.length() > 100) {
                         UI::printError("Name must be 1-100 characters. Please try again.");
-                        continue;
+                        continue;  // Stay on name field
                     }
                     
-                    std::string email = getInput("Email (or 0 to cancel): ");
+                    break;  // Valid, proceed to email
+                }
+                
+                if (name == "0") break;
+                
+                // Step 2: Get and validate email
+                std::string email;
+                while (true) {
+                    email = getInput("Email (or 0 to cancel): ");
                     if (email == "0") {
                         UI::printInfo("Operation cancelled.");
                         Utils::pause();
                         break;
                     }
                     
-                    // Validate email format
                     if (!Utils::isValidEmail(email)) {
                         UI::printError("Invalid email format. Please try again.");
                         UI::printTip("Example: user@example.com");
-                        continue;
+                        continue;  // Stay on email field
                     }
                     
-                    std::string phone = getInput("Phone (optional): ");
-                    // Validate phone format if provided
+                    break;  // Valid, proceed to phone
+                }
+                
+                if (email == "0") break;
+                
+                // Step 3: Get and validate phone (optional)
+                std::string phone;
+                while (true) {
+                    phone = getInput("Phone (optional, or 0 to cancel): ");
+                    if (phone == "0") {
+                        UI::printInfo("Operation cancelled.");
+                        Utils::pause();
+                        break;
+                    }
+                    
                     if (!phone.empty() && !Utils::isValidPhoneNumber(phone)) {
                         UI::printError("Invalid phone number format. Please try again.");
                         UI::printTip("Example: +1234567890 or 123-456-7890");
-                        continue;
+                        continue;  // Stay on phone field
                     }
                     
-                    std::string remarks = getInput("Initial Remarks (optional): ");
-                    
-                    // Attempt to create customer - loop continues if it fails
-                    success = customerManager.createCustomer(name, email, phone, remarks);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    } else {
-                        UI::printInfo("Note: Customer starts as 'New' and will auto-update to VIP/Premium/Regular based on spending!");
-                    }
+                    break;  // Valid or empty, proceed to remarks
                 }
                 
-                if (success) {
+                if (phone == "0") break;
+                
+                // Step 4: Get remarks (no validation)
+                std::string remarks = getInput("Initial Remarks (optional): ");
+                
+                // Step 5: Attempt to create customer
+                if (customerManager.createCustomer(name, email, phone, remarks)) {
+                    UI::printInfo("Note: Customer starts as 'New' and will auto-update to VIP/Premium/Regular based on spending!");
                     Utils::pause();
                 }
                 break;
@@ -1064,49 +1151,56 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                 UI::printSectionTitle("=== Update Customer Information ===");
                 UI::printInfo("Press Enter to keep current value");
                 
-                bool success = false;
-                while (!success) {
-                    std::string name = getInput("Full Name [" + customer->name + "]: ");
+                // Step 1: Get and validate name
+                std::string name;
+                while (true) {
+                    name = getInput("Full Name [" + customer->name + "]: ");
                     if (name.empty()) name = customer->name;
                     
-                    // Validate name length
                     if (name.length() > 100) {
                         UI::printError("Name must be 1-100 characters. Please try again.");
-                        continue;
+                        continue;  // Stay on name field
                     }
                     
-                    std::string email = getInput("Email [" + customer->email + "]: ");
+                    break;  // Valid, proceed to email
+                }
+                
+                // Step 2: Get and validate email
+                std::string email;
+                while (true) {
+                    email = getInput("Email [" + customer->email + "]: ");
                     if (email.empty()) email = customer->email;
                     
-                    // Validate email format
                     if (!Utils::isValidEmail(email)) {
                         UI::printError("Invalid email format. Please try again.");
                         UI::printTip("Example: user@example.com");
-                        continue;
+                        continue;  // Stay on email field
                     }
                     
-                    std::string phone = getInput("Phone [" + customer->phone + "]: ");
+                    break;  // Valid, proceed to phone
+                }
+                
+                // Step 3: Get and validate phone
+                std::string phone;
+                while (true) {
+                    phone = getInput("Phone [" + customer->phone + "]: ");
                     if (phone.empty()) phone = customer->phone;
                     
-                    // Validate phone format if provided
                     if (!phone.empty() && !Utils::isValidPhoneNumber(phone)) {
                         UI::printError("Invalid phone number format. Please try again.");
                         UI::printTip("Example: +1234567890 or 123-456-7890");
-                        continue;
+                        continue;  // Stay on phone field
                     }
                     
-                    std::string remarks = getInput("Remarks [current: " + customer->remarks.substr(0, 30) + "...]: ");
-                    if (remarks.empty()) remarks = customer->remarks;
-                    
-                    // Attempt to update customer - loop continues if it fails
-                    success = customerManager.updateCustomer(customerId, name, email, phone, remarks);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    }
+                    break;  // Valid, proceed to remarks
                 }
                 
-                if (success) {
+                // Step 4: Get remarks (no validation)
+                std::string remarks = getInput("Remarks [current: " + customer->remarks.substr(0, 30) + "...]: ");
+                if (remarks.empty()) remarks = customer->remarks;
+                
+                // Step 5: Attempt to update customer
+                if (customerManager.updateCustomer(customerId, name, email, phone, remarks)) {
                     Utils::pause();
                 }
                 break;
