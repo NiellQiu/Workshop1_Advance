@@ -904,7 +904,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
         UI::printLine('=', 60);
         std::cout << std::endl;  // Add spacing before prompt
         
-        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 12);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 11);
         if (checkTimeout(choice)) return;
         
         switch (choice) {
