@@ -899,12 +899,13 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. " << UI::ICON_VIEW << " View by Segment (VIP, Premium, etc.)" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. " << UI::ICON_UPDATE << " Auto-Update All Segments" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. " << UI::ICON_CHART << " View Segment Statistics" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "11. " << UI::ICON_ALERTS << " Customers Needing Attention" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "11. " << UI::ICON_CHART << " View Segment Statistics" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "12. " << UI::ICON_ALERTS << " Customers Needing Attention" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         std::cout << std::endl;  // Add spacing before prompt
         
-        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 11);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 12);
         if (checkTimeout(choice)) return;
         
         switch (choice) {
@@ -1166,7 +1167,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                 break;
             }
             
-            case 6: {
+            case 7: {
                 // Display all customers first
                 auto customers = customerManager.getAllCustomers();
                 customerManager.displayCustomers(customers);
