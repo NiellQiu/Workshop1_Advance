@@ -359,26 +359,26 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 std::cout << "\n";
                 
                 UI::printSectionTitle("=== Delete User ===");
-                UI::printInfo("Enter row number (1-" + std::to_string(users.size()) + ") or 0 to cancel");
-                int rowSelection = getIntInput("Enter Row Number to delete: ", 0, static_cast<int>(users.size()));
-                if (rowSelection == 0) {
+                int idSelection = getIntInput("Enter User ID to delete (1-" + std::to_string(users.size()) + ") or 0 to cancel: ", 0, static_cast<int>(users.size()));
+                if (idSelection == 0) {
                     UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
                 
-                // Map row number to actual database ID
-                if (rowSelection < 1 || rowSelection > static_cast<int>(users.size())) {
-                    UI::printError("Invalid row number!");
+                // Validate ID selection
+                if (idSelection < 1 || idSelection > static_cast<int>(users.size())) {
+                    UI::printError("Invalid ID!");
                     Utils::pause();
                     break;
                 }
                 
-                int actualUserId = users[static_cast<size_t>(rowSelection) - 1]->getUserId();  // Get actual database ID
-                std::string username = users[static_cast<size_t>(rowSelection) - 1]->getUsername();
+                // Map display ID to actual database ID
+                int actualUserId = users[static_cast<size_t>(idSelection) - 1]->getUserId();
+                std::string username = users[static_cast<size_t>(idSelection) - 1]->getUsername();
                 
                 // Show which user is being deleted
-                UI::printInfo("Selected: Row " + std::to_string(rowSelection) + " -> User ID " + std::to_string(actualUserId) + " (" + username + ")");
+                UI::printInfo("Selected: User #" + std::to_string(idSelection) + " - " + username);
                 std::cout << "\n";
                 
                 // Strong confirmation for permanent delete
@@ -1090,26 +1090,26 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                 std::cout << "\n";
                 
                 UI::printSectionTitle("=== Delete Customer ===");
-                UI::printInfo("Enter row number (1-" + std::to_string(customers.size()) + ") or 0 to cancel");
-                int rowSelection = getIntInput("Enter Row Number to delete: ", 0, static_cast<int>(customers.size()));
-                if (rowSelection == 0) {
+                int idSelection = getIntInput("Enter Customer ID to delete (1-" + std::to_string(customers.size()) + ") or 0 to cancel: ", 0, static_cast<int>(customers.size()));
+                if (idSelection == 0) {
                     UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
                 
-                // Map row number to actual database ID
-                if (rowSelection < 1 || rowSelection > static_cast<int>(customers.size())) {
-                    UI::printError("Invalid row number!");
+                // Validate ID selection
+                if (idSelection < 1 || idSelection > static_cast<int>(customers.size())) {
+                    UI::printError("Invalid ID!");
                     Utils::pause();
                     break;
                 }
                 
-                int actualCustomerId = customers[static_cast<size_t>(rowSelection) - 1].customerId;  // Get actual database ID
-                std::string customerName = customers[static_cast<size_t>(rowSelection) - 1].name;
+                // Map display ID to actual database ID
+                int actualCustomerId = customers[static_cast<size_t>(idSelection) - 1].customerId;
+                std::string customerName = customers[static_cast<size_t>(idSelection) - 1].name;
                 
                 // Show which customer is being deleted
-                UI::printInfo("Selected: Row " + std::to_string(rowSelection) + " -> Customer ID " + std::to_string(actualCustomerId) + " (" + customerName + ")");
+                UI::printInfo("Selected: Customer #" + std::to_string(idSelection) + " - " + customerName);
                 std::cout << "\n";
                 
                 // Confirmation for delete
@@ -1145,22 +1145,21 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                 std::cout << "\n";
                 
                 UI::printSectionTitle("=== View Customer Details & History ===");
-                UI::printInfo("Enter row number (1-" + std::to_string(customers.size()) + ") or 0 to cancel");
-                int rowSelection = getIntInput("Enter Row Number: ", 0, static_cast<int>(customers.size()));
-                if (rowSelection == 0) {
+                int idSelection = getIntInput("Enter Customer ID (1-" + std::to_string(customers.size()) + ") or 0 to cancel: ", 0, static_cast<int>(customers.size()));
+                if (idSelection == 0) {
                     UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
                 
-                // Map row number to actual database ID
-                if (rowSelection < 1 || rowSelection > static_cast<int>(customers.size())) {
-                    UI::printError("Invalid row number!");
+                // Validate ID selection
+                if (idSelection < 1 || idSelection > static_cast<int>(customers.size())) {
+                    UI::printError("Invalid ID!");
                     Utils::pause();
                     break;
                 }
                 
-                int actualCustomerId = customers[static_cast<size_t>(rowSelection) - 1].customerId;
+                int actualCustomerId = customers[static_cast<size_t>(idSelection) - 1].customerId;
                 customerManager.viewCustomerPurchaseHistory(actualCustomerId);
                 Utils::pause();
                 break;

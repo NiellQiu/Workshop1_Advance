@@ -743,13 +743,13 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
             return;
         }
         
-        std::vector<std::string> headers = {"Row", "ID", "Barcode", "Name", "Category", "Price", "Stock", "Status"};
-        std::vector<int> widths = {4, 5, 13, 26, 13, 10, 8, 10};
+        std::vector<std::string> headers = {"ID", "Barcode", "Name", "Category", "Price", "Stock", "Status"};
+        std::vector<int> widths = {5, 13, 26, 13, 10, 8, 10};
         
         UI::printHeaderForTable("PRODUCT LIST", widths);
         Utils::printTableHeader(headers, widths);
         
-        int rowNum = 1;
+        int displayId = 1; // Sequential ID: 1, 2, 3... (auto-refreshes when products are deleted)
         for (const auto& product : products) {
             if (!product) continue;
             
@@ -768,8 +768,7 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
             }
             
             std::vector<std::string> row = {
-                std::to_string(rowNum++),             // Display row number for easy selection
-                std::to_string(product->getProductId()),  // Show actual database ID for reference
+                std::to_string(displayId++), // Sequential ID (database ID hidden)
                 product->getBarcode(),
                 product->getProductName(),
                 product->getCategoryName(),
@@ -783,7 +782,6 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
         
         Utils::printSeparator(widths);
         UI::printCentered("Total products: " + std::to_string(products.size()));
-        UI::printCentered("💡 TIP: Use Row number for selection, ID shown for reference", UI::COLOR_BRIGHT_YELLOW);
         
     } catch (...) {
         std::cerr << "Error displaying products" << std::endl;

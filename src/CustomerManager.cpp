@@ -716,6 +716,7 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
     UI::printHeaderForTable("CUSTOMER LIST", widths);
     Utils::printTableHeader(headers, widths);
     
+    int displayId = 1; // Sequential ID: 1, 2, 3... (auto-refreshes when customers are deleted)
     for (const auto& customer : customers) {
         std::string icon;
         std::string segmentStr;
@@ -736,7 +737,7 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
         }
         
         std::vector<std::string> row = {
-            std::to_string(customer.customerId),  // FIX: Use actual customer_id, not row number!
+            std::to_string(displayId++), // Sequential ID (database ID hidden)
             customer.name.substr(0, 24),
             customer.email.substr(0, 29),
             segmentStr,
