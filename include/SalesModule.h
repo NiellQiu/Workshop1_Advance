@@ -164,6 +164,9 @@ public:
     // Get total discount amount applied
     double getDiscountAmount() const;
     
+    // Get current sale object (for accessing sale details)
+    const Sale& getCurrentSale() const;
+    
     // Generate unique sale number with timestamp
     std::string generateSaleNumber();
 };
