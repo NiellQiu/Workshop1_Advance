@@ -115,13 +115,33 @@ bool InventoryManager::addProduct(const std::string& barcode, const std::string&
         if (result > 0) {
             UI::printSuccess("Product added successfully!");
             
-            // Log initial stock if any
+            // Log initial stock if any (NO NEED TO UPDATE STOCK - already set in INSERT!)
             if (initialStock > 0) {
                 int productId = 0;
                 auto idRes = db->executeQuery("SELECT LAST_INSERT_ID() as id");
                 if (idRes && idRes->next()) {
                     productId = idRes->getInt("id");
-                    updateStock(productId, initialStock, TransactionType::RESTOCK, "Initial stock");
+                    // Record transaction for audit trail (but stock already set correctly in INSERT)
+                    try {
+                        std::string logQuery = "INSERT INTO inventory_transactions "
+                                             "(product_id, transaction_type, quantity, previous_quantity, "
+                                             "new_quantity, user_id, notes) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                        
+                        auto logStmt = db->prepareStatement(logQuery);
+                        if (logStmt && currentUser) {
+                            logStmt->setInt(1, productId);
+                            logStmt->setString(2, "RESTOCK");
+                            logStmt->setInt(3, initialStock);
+                            logStmt->setInt(4, 0);  // Previous was 0
+                            logStmt->setInt(5, initialStock);  // New is initialStock
+                            logStmt->setInt(6, currentUser->getUserId());
+                            logStmt->setString(7, "Initial stock");
+                            
+                            logStmt->executeUpdate();
+                        }
+                    } catch (...) {
+                        // Log failure is non-critical
+                    }
                 }
             }
             
@@ -900,24 +920,25 @@ void InventoryManager::displayCategories() {
         }
         
         UI::printHeader("AVAILABLE CATEGORIES", 60);
-        std::cout << UI::COLOR_BRIGHT_CYAN << UI::COLOR_BOLD << std::left << std::setw(5) << "ID"
+        std::string padding = UI::getLeftPadding(30);  // Center the table
+        std::cout << padding << UI::COLOR_BRIGHT_CYAN << UI::COLOR_BOLD << std::left << std::setw(5) << "ID"
                   << std::setw(25) << "Category Name"
                   << std::setw(40) << "Description"
                   << std::setw(10) << "Tax Rate" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::COLOR_CYAN << std::string(80, '=') << UI::COLOR_RESET << std::endl;
+        std::cout << padding << UI::COLOR_CYAN << std::string(80, '=') << UI::COLOR_RESET << std::endl;
         
         int count = 0;
         while (res->next()) {
             count++;
             std::string rowColor = (count % 2 == 0) ? UI::COLOR_BRIGHT_WHITE : UI::COLOR_WHITE;
-            std::cout << rowColor << std::left << std::setw(5) << res->getInt("category_id")
+            std::cout << padding << rowColor << std::left << std::setw(5) << res->getInt("category_id")
                       << std::setw(25) << res->getString("category_name")
                       << std::setw(40) << res->getString("description")
                       << std::setw(10) << (res->getDouble("tax_rate")) << "%" << UI::COLOR_RESET << std::endl;
         }
         
-        std::cout << UI::COLOR_CYAN << std::string(80, '=') << UI::COLOR_RESET << std::endl;
-        std::cout << UI::COLOR_BRIGHT_YELLOW << "Total: " << count << " categories" << UI::COLOR_RESET << std::endl;
+        std::cout << padding << UI::COLOR_CYAN << std::string(80, '=') << UI::COLOR_RESET << std::endl;
+        std::cout << padding << UI::COLOR_BRIGHT_YELLOW << "Total: " << count << " categories" << UI::COLOR_RESET << std::endl;
         
         if (count == 0) {
             std::cout << "\n[!] No categories found in database!" << std::endl;
