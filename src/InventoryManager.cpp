@@ -919,8 +919,8 @@ void InventoryManager::displayCategories() {
             return;
         }
         
-        UI::printHeader("AVAILABLE CATEGORIES", 60);
-        std::string padding = UI::getLeftPadding(30);  // Center the table
+        UI::printHeader("AVAILABLE CATEGORIES", 80);  // Match table width (80 chars)
+        std::string padding = UI::getLeftPadding(20);  // Adjust padding for 80-wide table
         std::cout << padding << UI::COLOR_BRIGHT_CYAN << UI::COLOR_BOLD << std::left << std::setw(5) << "ID"
                   << std::setw(25) << "Category Name"
                   << std::setw(40) << "Description"
