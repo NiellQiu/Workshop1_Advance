@@ -1590,27 +1590,60 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     
                 } else if (customerChoice == 2) {
                     // NEW CUSTOMER (Quick Add)
-                    std::cout << "\n---------------------------------------" << std::endl;
-                    std::cout << "   QUICK ADD NEW CUSTOMER" << std::endl;
-                    std::cout << "---------------------------------------" << std::endl;
+                    std::cout << "\n";
+                    UI::printLine('-', 80);
+                    UI::printCentered("QUICK ADD NEW CUSTOMER", UI::COLOR_BRIGHT_CYAN + UI::COLOR_BOLD);
+                    UI::printLine('-', 80);
+                    std::cout << "\n";
+                    
                     std::string name = getInput("Customer Name: ");
-                    std::string phone = getInput("Phone Number: ");
+                    
+                    // Validate phone number with retry
+                    std::string phone;
+                    bool validPhone = false;
+                    while (!validPhone) {
+                        phone = getInput("Phone Number: ");
+                        if (phone.empty() || Utils::isValidPhoneNumber(phone)) {
+                            validPhone = true;
+                        } else {
+                            UI::printError("Invalid phone number format! Must be 10-15 digits.");
+                            UI::printTip("Example: 0123456789 or +60123456789");
+                            std::string retry = getInput("Try again? (y/n): ");
+                            if (Utils::toLowerCase(retry) != "y" && Utils::toLowerCase(retry) != "yes") {
+                                UI::printWarning("Registration cancelled. Proceeding as walk-in guest.");
+                                customerId = 0;
+                                validPhone = true;
+                                break;
+                            }
+                        }
+                    }
+                    
                     std::string email = getInput("Email (optional, press Enter to skip): ");
                     
-                    CustomerManager tempCM(currentUser);
-                    if (tempCM.createCustomer(name, email.empty() ? "no-email@unknown.com" : email, phone, "")) {
-                        // Get the customer ID after creation
-                        auto customers = tempCM.searchCustomers(email.empty() ? name : email);
-                        if (!customers.empty()) {
-                            customerId = customers[0].getCustomerId();  // customers[0] is Customer object, not pointer
-                            std::cout << "New customer added successfully! ID: " << customerId << std::endl;
-                            UI::printSuccess("Customer will earn loyalty points from this purchase!");
+                    if (customerId == 0) {
+                        // User cancelled phone validation
+                    } else {
+                        // Generate unique email if not provided
+                        std::string finalEmail = email;
+                        if (email.empty()) {
+                            std::time_t now = std::time(nullptr);
+                            finalEmail = "quick_" + std::to_string(now) + "@guest.com";
+                        }
+                        
+                        CustomerManager tempCM(currentUser);
+                        if (tempCM.createCustomer(name, finalEmail, phone, "Quick add")) {
+                            auto customers = tempCM.searchCustomers(finalEmail.empty() ? name : finalEmail);
+                            if (!customers.empty()) {
+                                customerId = customers[0].getCustomerId();
+                                UI::printSuccess("New customer added successfully! ID: " + std::to_string(customerId));
+                                UI::printSuccess("Customer will earn loyalty points from this purchase!");
+                            } else {
+                                customerId = 0;
+                            }
                         } else {
+                            UI::printError("Failed to add customer. Proceeding as walk-in guest.");
                             customerId = 0;
                         }
-                    } else {
-                        std::cerr << "✗ Failed to add customer. Proceeding as walk-in guest." << std::endl;
-                        customerId = 0;
                     }
                     
                 } else if (customerChoice == 3) {
@@ -1698,10 +1731,10 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 UI::printCentered("PAYMENT METHOD SELECTION", UI::COLOR_BRIGHT_CYAN + UI::COLOR_BOLD);
                 UI::printLine('=', 80);
                 std::cout << "\n";
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Cash" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Card" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Mobile" << UI::COLOR_RESET << std::endl;
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Bank Transfer" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(30) << "1. Cash" << std::endl;
+                std::cout << UI::getLeftPadding(30) << "2. Card" << std::endl;
+                std::cout << UI::getLeftPadding(30) << "3. Mobile" << std::endl;
+                std::cout << UI::getLeftPadding(30) << "4. Bank Transfer" << std::endl;
                 std::cout << "\n";
                 
                 int methodChoice = getIntInput("Select: ", 1, 4);
