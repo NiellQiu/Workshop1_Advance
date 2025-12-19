@@ -949,19 +949,18 @@ void UserManager::displayUsers(const std::vector<std::unique_ptr<User>>& users) 
             return;
         }
         
-        std::vector<std::string> headers = {"Row", "ID", "Username", "Full Name", "Email", "Role", "Status"};
-        std::vector<int> widths = {5, 5, 18, 23, 28, 16, 10};
+        std::vector<std::string> headers = {"ID", "Username", "Full Name", "Email", "Role", "Status"};
+        std::vector<int> widths = {5, 18, 23, 28, 16, 10};
         
         UI::printHeaderForTable("USER LIST", widths);
         Utils::printTableHeader(headers, widths);
         
-        int rowNum = 1;
+        int displayId = 1; // Sequential ID: 1, 2, 3... (auto-refreshes on delete)
         for (const auto& user : users) {
             if (!user) continue;
             
             std::vector<std::string> row = {
-                std::to_string(rowNum++),           // Display row number for easy selection
-                std::to_string(user->getUserId()),  // Show actual database ID for reference
+                std::to_string(displayId++),  // Sequential ID only (database ID hidden)
                 user->getUsername(),
                 user->getFullName(),
                 user->getEmail(),
@@ -974,7 +973,6 @@ void UserManager::displayUsers(const std::vector<std::unique_ptr<User>>& users) 
         
         Utils::printSeparator(widths);
         UI::printCentered("Total users: " + std::to_string(users.size()));
-        UI::printCentered("💡 TIP: Use Row number for selection, ID shown for reference", UI::COLOR_BRIGHT_YELLOW);
         
     } catch (...) {
         std::cerr << "Error displaying users" << std::endl;
