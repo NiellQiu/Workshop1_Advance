@@ -2,6 +2,7 @@
 #include "InventoryManager.h"
 #include "Utils.h"
 #include "Config.h"
+#include "Constants.h"
 #include <iostream>
 #include <iomanip>
 #include <sstream>
@@ -27,7 +28,7 @@ void CartItem::calculateTotals() {
         }
         
         subtotal = product->getPrice() * quantity;
-        taxAmount = (subtotal * product->getTaxRate()) / 100.0;
+        taxAmount = (subtotal * product->getTaxRate()) / BusinessConstants::PERCENTAGE_DIVISOR;
         total = subtotal + taxAmount;
         
     } catch (...) {
@@ -74,8 +75,8 @@ bool SalesModule::addToCart(const std::string& barcode, int quantity) {
             return false;
         }
         
-        if (quantity <= 0 || quantity > 10000) {
-            UI::printError("Invalid quantity (must be 1-10000)");
+        if (quantity <= 0 || quantity > BusinessConstants::MAX_QUANTITY_PER_ITEM) {
+            UI::printError("Invalid quantity (must be 1-" + std::to_string(BusinessConstants::MAX_QUANTITY_PER_ITEM) + ")");
             return false;
         }
         
@@ -702,8 +703,8 @@ bool SalesModule::checkout(int customerId, PaymentMethod method, double paymentA
             currentSale.setPaymentAmount(paymentAmount);
             currentSale.setChangeAmount(paymentAmount - currentSale.getTotalAmount());
             
-            // Calculate loyalty points (1 point per $10 spent)
-            int loyaltyPoints = static_cast<int>(currentSale.getTotalAmount() / 10.0);
+            // Calculate loyalty points (1 point per configured ratio)
+            int loyaltyPoints = static_cast<int>(currentSale.getTotalAmount() / BusinessConstants::LOYALTY_POINTS_RATIO);
             currentSale.setLoyaltyPoints(loyaltyPoints);
             
             // Insert sale record

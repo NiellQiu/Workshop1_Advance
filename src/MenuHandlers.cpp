@@ -5,6 +5,7 @@
 #include "Utils.h"
 #include "Database.h"
 #include "Config.h"
+#include "Constants.h"
 #include <iostream>
 #include <iomanip>
 #include <sstream>
@@ -365,14 +366,28 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                     Utils::pause();
                     break;
                 }
-                std::string confirm = getInput("Are you sure? (yes/no): ");
+                // Strong confirmation for permanent delete
+                UI::printWarning("╔═══════════════════════════════════════════════════╗");
+                UI::printWarning("║         ⚠️  PERMANENT DELETE WARNING  ⚠️          ║");
+                UI::printWarning("╚═══════════════════════════════════════════════════╝");
+                UI::printError("This will permanently delete ALL data associated with this user:");
+                UI::printError("  • User account and profile");
+                UI::printError("  • Sales transactions history");
+                UI::printError("  • Activity logs");
+                UI::printError("  • This action CANNOT be undone!");
+                std::cout << "\n";
                 
-                if (Utils::toLowerCase(confirm) == "yes") {
+                std::string confirm = getInput("Type 'DELETE' to confirm (or anything else to cancel): ");
+                
+                if (confirm == "DELETE") {
+                    UI::printInfo("Processing deletion...");
                     if (userManager.hardDeleteUser(userId)) {
-                        UI::printSuccess("User deleted successfully.");
+                        UI::printSuccess("User permanently deleted from system.");
                     } else {
                         UI::printError("Failed to delete user.");
                     }
+                } else {
+                    UI::printInfo("Delete operation cancelled. No changes made.");
                 }
                 Utils::pause();
                 break;
@@ -665,8 +680,9 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                     
                     double price = getDoubleInput("Price: ");
                     // Validate price
-                    if (price <= 0.0 || price > 999999.99) {
-                        UI::printError("Price must be between 0.01 and 999999.99. Please try again.");
+                    if (price < BusinessConstants::MIN_PRODUCT_PRICE || price > BusinessConstants::MAX_PRODUCT_PRICE) {
+                        UI::printError("Price must be between " + Utils::formatCurrency(BusinessConstants::MIN_PRODUCT_PRICE) + 
+                                     " and " + Utils::formatCurrency(BusinessConstants::MAX_PRODUCT_PRICE) + ". Please try again.");
                         continue;
                     }
                     
@@ -1472,7 +1488,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             }
             
             case 6: {
-                double percentage = getDoubleInput("Discount Percentage: ", 0.0, 100.0);
+                double percentage = getDoubleInput("Discount Percentage: ", BusinessConstants::MIN_PERCENTAGE, BusinessConstants::MAX_PERCENTAGE);
                 salesModule.applyPercentageDiscount(percentage);
                 salesModule.displayCart();
                 Utils::pause();

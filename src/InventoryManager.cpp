@@ -1,5 +1,6 @@
 #include "InventoryManager.h"
 #include "Utils.h"
+#include "Constants.h"
 #include <iostream>
 #include <iomanip>
 
@@ -46,8 +47,9 @@ bool InventoryManager::addProduct(const std::string& barcode, const std::string&
             return false;
         }
         
-        if (price <= 0.0 || price > 999999.99) {
-            UI::printError("Price must be between 0 and 999999.99");
+        if (price < BusinessConstants::MIN_PRODUCT_PRICE || price > BusinessConstants::MAX_PRODUCT_PRICE) {
+            UI::printError("Price must be between " + Utils::formatCurrency(BusinessConstants::MIN_PRODUCT_PRICE) + 
+                         " and " + Utils::formatCurrency(BusinessConstants::MAX_PRODUCT_PRICE));
             return false;
         }
         
@@ -383,7 +385,7 @@ std::vector<std::unique_ptr<Product>> InventoryManager::searchProducts(const std
                           "LEFT JOIN categories c ON p.category_id = c.category_id "
                           "WHERE (p.product_name LIKE ? OR p.barcode LIKE ?) "
                           "AND p.is_active = TRUE "
-                          "ORDER BY p.product_id ASC LIMIT 100";
+                          "ORDER BY p.product_id ASC LIMIT " + std::to_string(BusinessConstants::MAX_SEARCH_RESULTS);
         
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
@@ -439,7 +441,7 @@ std::vector<std::unique_ptr<Product>> InventoryManager::getAllProducts() {
                           "FROM products p "
                           "LEFT JOIN categories c ON p.category_id = c.category_id "
                           "WHERE p.is_active = TRUE "
-                          "ORDER BY p.product_id ASC LIMIT 1000";
+                          "ORDER BY p.product_id ASC LIMIT " + std::to_string(BusinessConstants::MAX_PRODUCTS_DISPLAY);
         
         auto res = db->executeQuery(query);
         
