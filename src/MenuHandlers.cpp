@@ -1537,7 +1537,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 std::cout << "   - Faster checkout" << std::endl;
                 UI::printLine('=', 60);
                 
-                int customerChoice = getIntInput("Select option: ", 1, 4);
+                int customerChoice = getIntInput("   Select option: ", 1, 4);
                 int customerId = 0;  // 0 for walk-in guest
                 
                 if (customerChoice == 1) {
@@ -1605,13 +1605,13 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     UI::printCentered("Capture customer info to track loyalty points", UI::COLOR_BRIGHT_YELLOW);
                     std::cout << "\n";
                     
-                    std::string name = getInput("Customer Name: ");
+                    std::string name = getInput("   Customer Name: ");
                     if (name.empty()) {
                         UI::printError("Name is required. Proceeding as walk-in guest.");
                         customerId = 0;
                     } else {
-                        std::string phone = getInput("Phone Number: ");
-                        std::string email = getInput("Email (optional, press Enter to skip): ");
+                        std::string phone = getInput("   Phone Number: ");
+                        std::string email = getInput("   Email (optional, press Enter to skip): ");
                         
                         // Generate unique email if not provided
                         std::string finalEmail = email;
