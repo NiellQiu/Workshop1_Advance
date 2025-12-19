@@ -835,20 +835,14 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                     break;
                 }
                 
-                // Validate product exists
-                bool productExists = false;
-                for (const auto& prod : products) {
-                    if (prod->getProductId() == productId) {
-                        productExists = true;
-                        break;
-                    }
-                }
-                
-                if (!productExists) {
-                    UI::printError("Product ID not found. Please enter a valid Product ID from the list above.");
+                // Map row number to actual database ID
+                if (rowSelection < 1 || rowSelection > static_cast<int>(products.size())) {
+                    UI::printError("Invalid row number!");
                     Utils::pause();
                     break;
                 }
+                
+                int actualProductId = products[rowSelection - 1]->getProductId();
                 
                 bool success = false;
                 while (!success) {
@@ -861,7 +855,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                     std::string notes = getInput("Notes: ");
                     
                     // Attempt to adjust stock - loop continues if it fails
-                    success = invManager.adjustStock(productId, newQuantity, notes);
+                    success = invManager.adjustStock(actualProductId, newQuantity, notes);
                     if (!success) {
                         UI::printWarning("Please correct the errors above and try again.");
                         std::cout << std::endl;
