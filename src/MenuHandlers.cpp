@@ -178,9 +178,10 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                 UI::printSectionTitle("=== Create New User ===");
                 UI::printInfo("Enter 0 at any prompt to cancel");
                 
-                bool success = false;
-                while (!success) {
-                    std::string username = getInput("Username: ");
+                // Step 1: Get and validate username (stay on this field until valid)
+                std::string username;
+                while (true) {
+                    username = getInput("Username: ");
                     if (username == "0") {
                         UI::printInfo("Operation cancelled.");
                         Utils::pause();
@@ -190,26 +191,47 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                     // Validate username length
                     if (username.length() < 3 || username.length() > 50) {
                         UI::printError("Username must be 3-50 characters. Please try again.");
-                        continue;
+                        continue;  // Stay on username field
                     }
                     
                     // Validate username format
                     if (!Utils::isValidUsername(username)) {
                         UI::printError("Invalid username format. Use only letters, numbers, and underscores. Please try again.");
-                        continue;
+                        continue;  // Stay on username field
                     }
                     
+                    break;  // Valid username, proceed to password
+                }
+                
+                if (username == "0") break;  // User cancelled
+                
+                // Step 2: Get and validate password (stay on this field until valid)
+                std::string password;
+                while (true) {
                     std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_YELLOW << "Password: " << UI::COLOR_RESET;
-                    std::string password = Utils::getPasswordInput();
+                    password = Utils::getPasswordInput();
                     std::cout << std::endl;
                     
-                    // Validate password strength
-                    if (password.length() < 8) {
-                        UI::printError("Password must be at least 8 characters. Please try again.");
-                        continue;
+                    if (password == "0") {
+                        UI::printInfo("Operation cancelled.");
+                        Utils::pause();
+                        break;
                     }
                     
-                    std::string email = getInput("Email: ");
+                    // Validate password strength
+                    if (!AuthManager::validatePasswordStrength(password)) {
+                        continue;  // Stay on password field
+                    }
+                    
+                    break;  // Valid password, proceed to email
+                }
+                
+                if (password == "0") break;  // User cancelled
+                
+                // Step 3: Get and validate email (stay on this field until valid)
+                std::string email;
+                while (true) {
+                    email = getInput("Email: ");
                     if (email == "0") {
                         UI::printInfo("Operation cancelled.");
                         Utils::pause();
@@ -220,10 +242,18 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                     if (!Utils::isValidEmail(email)) {
                         UI::printError("Invalid email format. Please try again.");
                         UI::printTip("Example: user@example.com");
-                        continue;
+                        continue;  // Stay on email field, don't revert to username/password
                     }
                     
-                    std::string fullName = getInput("Full Name: ");
+                    break;  // Valid email, proceed to full name
+                }
+                
+                if (email == "0") break;  // User cancelled
+                
+                // Step 4: Get and validate full name (stay on this field until valid)
+                std::string fullName;
+                while (true) {
+                    fullName = getInput("Full Name: ");
                     if (fullName == "0") {
                         UI::printInfo("Operation cancelled.");
                         Utils::pause();
@@ -233,40 +263,39 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                     // Validate full name length
                     if (fullName.empty() || fullName.length() > 100) {
                         UI::printError("Full name must be 1-100 characters. Please try again.");
-                        continue;
+                        continue;  // Stay on full name field
                     }
                     
-                    UI::printSectionTitle("=== Select Role ===");
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
-                    std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Store Manager" << UI::COLOR_RESET << std::endl;
-                    
-                    int roleChoice = getIntInput("Role: ", 1, 4);
-                    if (roleChoice == 0) {
-                        UI::printInfo("Operation cancelled.");
-                        Utils::pause();
-                        break;
-                    }
-                    
-                    UserRole role;
-                    switch (roleChoice) {
-                        case 1: role = UserRole::SUPERADMIN; break;
-                        case 2: role = UserRole::ADMIN; break;
-                        case 3: role = UserRole::SALES_ASSOCIATE; break;
-                        case 4: role = UserRole::STORE_MANAGER; break;
-                        default: role = UserRole::SALES_ASSOCIATE; break;
-                    }
-                    
-                    // Attempt to create user - loop continues if it fails
-                    success = userManager.createUser(username, password, email, fullName, role);
-                    if (!success) {
-                        UI::printWarning("Please correct the errors above and try again.");
-                        std::cout << std::endl;
-                    }
+                    break;  // Valid full name, proceed to role selection
                 }
                 
-                if (success) {
+                if (fullName == "0") break;  // User cancelled
+                
+                // Step 5: Select role
+                UI::printSectionTitle("=== Select Role ===");
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Superadmin" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Admin" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Sales Associate" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Store Manager" << UI::COLOR_RESET << std::endl;
+                
+                int roleChoice = getIntInput("Role: ", 1, 4);
+                if (roleChoice == 0) {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
+                
+                UserRole role;
+                switch (roleChoice) {
+                    case 1: role = UserRole::SUPERADMIN; break;
+                    case 2: role = UserRole::ADMIN; break;
+                    case 3: role = UserRole::SALES_ASSOCIATE; break;
+                    case 4: role = UserRole::STORE_MANAGER; break;
+                    default: role = UserRole::SALES_ASSOCIATE; break;
+                }
+                
+                // Step 6: Attempt to create user (only database errors would fail here)
+                if (userManager.createUser(username, password, email, fullName, role)) {
                     Utils::pause();
                 }
                 break;
