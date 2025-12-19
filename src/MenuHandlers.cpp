@@ -491,6 +491,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
         std::cout << std::endl;  // Add spacing before prompt
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
+        if (checkTimeout(choice)) return;
         
         switch (choice) {
             case 0:
@@ -897,6 +898,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
         std::cout << std::endl;  // Add spacing before prompt
         
         int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
+        if (checkTimeout(choice)) return;
         
         switch (choice) {
             case 0:
@@ -1223,6 +1225,7 @@ void MenuHandlers::handleCouponManagement(SalesModule& salesModule, User* curren
             std::cout << std::endl;
             
             int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 4);
+            if (checkTimeout(choice)) return;
             
             switch (choice) {
                 case 0:
@@ -1376,6 +1379,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             std::cout << std::endl;  // Add spacing before prompt
             
             int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
+            if (checkTimeout(choice)) return;
             
             switch (choice) {
                 case 0:
@@ -1549,7 +1553,8 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 std::cout << "\n";
                 UI::printLine('=', 80);
                 
-                int customerChoice = getIntInput(UI::getLeftPadding(30) + "Select option: ", 1, 4);
+                int customerChoice = getIntInput("Select option: ", 1, 4);
+                if (checkTimeout(customerChoice)) return;
                 int customerId = 0;  // 0 for walk-in guest
                 
                 if (customerChoice == 1) {
@@ -1617,13 +1622,36 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     UI::printCentered("Capture customer info to track loyalty points", UI::COLOR_BRIGHT_YELLOW);
                     std::cout << "\n";
                     
-                    std::string name = getInput(UI::getLeftPadding(30) + "Customer Name: ");
+                    std::string name = getInput("Customer Name: ");
                     if (name.empty()) {
                         UI::printError("Name is required. Proceeding as walk-in guest.");
                         customerId = 0;
                     } else {
-                        std::string phone = getInput(UI::getLeftPadding(30) + "Phone Number: ");
-                        std::string email = getInput(UI::getLeftPadding(30) + "Email (optional, press Enter to skip): ");
+                        // Validate phone number with retry
+                        std::string phone;
+                        bool validPhone = false;
+                        while (!validPhone) {
+                            phone = getInput("Phone Number: ");
+                            if (phone.empty() || Utils::isValidPhoneNumber(phone)) {
+                                validPhone = true;
+                            } else {
+                                UI::printError("Invalid phone number format! Must be 10-15 digits.");
+                                UI::printTip("Example: 0123456789 or +60123456789");
+                                // Ask if user wants to retry or cancel
+                                std::string retry = getInput("Try again? (y/n): ");
+                                if (Utils::toLowerCase(retry) != "y" && Utils::toLowerCase(retry) != "yes") {
+                                    UI::printWarning("Registration cancelled. Proceeding as walk-in guest.");
+                                    customerId = 0;
+                                    validPhone = true; // Exit loop
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        if (customerId == 0) {
+                            // User cancelled, skip email
+                        } else {
+                            std::string email = getInput("Email (optional, press Enter to skip): ");
                         
                         // Generate unique email if not provided
                         std::string finalEmail = email;
@@ -1633,8 +1661,8 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                             finalEmail = "walkin_" + std::to_string(now) + "@guest.com";
                         }
                         
-                        CustomerManager tempCM(currentUser);
-                        if (tempCM.createCustomer(name, finalEmail, phone, "Walk-in member")) {
+                            CustomerManager tempCM(currentUser);
+                            if (tempCM.createCustomer(name, finalEmail, phone, "Walk-in member")) {
                             // Get the customer ID after creation
                             auto customers = tempCM.searchCustomers(finalEmail.empty() ? name : finalEmail);
                             if (!customers.empty()) {
@@ -1643,11 +1671,12 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                                 UI::printSuccess("Customer will earn loyalty points from this purchase!");
                                 UI::printSuccess("They can return and provide ID: " + std::to_string(customerId) + " for future purchases");
                             } else {
+                                    customerId = 0;
+                                }
+                            } else {
+                                UI::printError("Failed to register walk-in member. Proceeding as guest.");
                                 customerId = 0;
                             }
-                        } else {
-                            std::cerr << "✗ Failed to register walk-in member. Proceeding as guest." << std::endl;
-                            customerId = 0;
                         }
                     }
                     
@@ -1676,6 +1705,8 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 std::cout << "\n";
                 
                 int methodChoice = getIntInput("Select: ", 1, 4);
+                if (checkTimeout(methodChoice)) return;
+                
                 PaymentMethod method;
                 
                 switch (methodChoice) {
@@ -1733,7 +1764,8 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                          << UI::COLOR_RESET << std::endl;
                 std::cout << "\n";
                 
-                int paymentChoice = getIntInput(UI::getLeftPadding(35) + "Select option (1 or 0): ", 0, 1);
+                int paymentChoice = getIntInput("Select option (1 or 0): ", 0, 1);
+                if (checkTimeout(paymentChoice)) return;
                 
                 if (paymentChoice == 0) {
                     UI::printWarning("Transaction cancelled.");
@@ -2495,6 +2527,24 @@ std::string MenuHandlers::getInput(const std::string& prompt) {
         std::cin.clear();
         return "";
     }
+}
+
+// Helper function to check if timeout occurred and handle logout
+bool MenuHandlers::checkTimeout(int value) {
+    if (value == -999) {
+        Utils::clearScreen();
+        UI::printWarning("╔════════════════════════════════════════════════╗");
+        UI::printWarning("║      ⏱️  SESSION TIMEOUT - AUTO LOGOUT  ⏱️      ║");
+        UI::printWarning("╚════════════════════════════════════════════════╝");
+        UI::printError("Your session has expired due to inactivity.");
+        UI::printInfo("Please log in again to continue.");
+        Utils::pause();
+        if (globalAuthManager) {
+            globalAuthManager->logout();
+        }
+        return true;
+    }
+    return false;
 }
 
 int MenuHandlers::getIntInput(const std::string& prompt, int min, int max) {
