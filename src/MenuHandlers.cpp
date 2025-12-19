@@ -1605,13 +1605,13 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     UI::printCentered("Capture customer info to track loyalty points", UI::COLOR_BRIGHT_YELLOW);
                     std::cout << "\n";
                     
-                    std::string name = getInput(UI::getLeftPadding(40) + "Customer Name: ");
+                    std::string name = getInput("Customer Name: ");
                     if (name.empty()) {
                         UI::printError("Name is required. Proceeding as walk-in guest.");
                         customerId = 0;
                     } else {
-                        std::string phone = getInput(UI::getLeftPadding(40) + "Phone Number: ");
-                        std::string email = getInput(UI::getLeftPadding(40) + "Email (optional, press Enter to skip): ");
+                        std::string phone = getInput("Phone Number: ");
+                        std::string email = getInput("Email (optional, press Enter to skip): ");
                         
                         // Generate unique email if not provided
                         std::string finalEmail = email;
@@ -1674,40 +1674,64 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     default: method = PaymentMethod::CASH; break;
                 }
                 
-                // Get total amount
-                double totalAmount = salesModule.getCurrentSale().getTotalAmount();
+                // Get sale details for breakdown
+                const Sale& currentSale = salesModule.getCurrentSale();
+                double subtotal = currentSale.getSubtotal();
+                double discount = currentSale.getDiscountAmount();
+                double tax = currentSale.getTaxAmount();
+                double totalAmount = currentSale.getTotalAmount();
                 
-                // Display payment input with total highlighted
+                // Display payment breakdown
                 std::cout << "\n";
                 UI::printLine('=', 80);
-                UI::printCentered("PAYMENT AMOUNT", UI::COLOR_BRIGHT_CYAN + UI::COLOR_BOLD);
+                UI::printCentered("PAYMENT SUMMARY", UI::COLOR_BRIGHT_CYAN + UI::COLOR_BOLD);
                 UI::printLine('=', 80);
                 std::cout << "\n";
                 
-                // Show total clearly
-                std::string amountDue = "Amount Due: " + Utils::formatCurrency(totalAmount);
-                UI::printCentered(amountDue, UI::COLOR_BRIGHT_YELLOW + UI::COLOR_BOLD);
-                std::cout << "\n";
+                // Breakdown with proper alignment
+                std::cout << UI::getLeftPadding(35) << std::setw(20) << std::left << "Subtotal:" 
+                         << UI::COLOR_BRIGHT_WHITE << std::setw(15) << std::right 
+                         << Utils::formatCurrency(subtotal) << UI::COLOR_RESET << std::endl;
                 
-                UI::printCentered("Quick Options:", UI::COLOR_BRIGHT_CYAN);
-                std::cout << UI::getLeftPadding(40) << "1. Pay Exact Amount (" << UI::COLOR_BRIGHT_GREEN 
-                         << Utils::formatCurrency(totalAmount) << UI::COLOR_RESET << ")" << std::endl;
-                std::cout << UI::getLeftPadding(40) << "2. Enter Custom Amount" << std::endl;
-                std::cout << "\n";
-                
-                int paymentChoice = getIntInput("Select option (1-2): ", 1, 2);
-                double payment = 0.0;
-                
-                if (paymentChoice == 1) {
-                    // Exact amount
-                    payment = totalAmount;
-                    UI::printSuccess("Exact amount selected: " + Utils::formatCurrency(payment));
-                } else {
-                    // Custom amount - show hint
-                    std::cout << "\n";
-                    UI::printTip("Enter amount (minimum " + Utils::formatCurrency(totalAmount) + ")");
-                    payment = getDoubleInput("Payment Amount: ");
+                if (discount > 0) {
+                    std::cout << UI::getLeftPadding(35) << std::setw(20) << std::left << "Discount:" 
+                             << UI::COLOR_BRIGHT_GREEN << std::setw(15) << std::right 
+                             << "-" + Utils::formatCurrency(discount) << UI::COLOR_RESET << std::endl;
                 }
+                
+                std::cout << UI::getLeftPadding(35) << std::setw(20) << std::left << "Tax:" 
+                         << UI::COLOR_BRIGHT_WHITE << std::setw(15) << std::right 
+                         << Utils::formatCurrency(tax) << UI::COLOR_RESET << std::endl;
+                
+                std::cout << UI::getLeftPadding(35) << std::string(35, '-') << std::endl;
+                
+                std::cout << UI::getLeftPadding(35) << std::setw(20) << std::left << "TOTAL AMOUNT DUE:" 
+                         << UI::COLOR_BRIGHT_YELLOW + UI::COLOR_BOLD << std::setw(15) << std::right 
+                         << Utils::formatCurrency(totalAmount) << UI::COLOR_RESET << std::endl;
+                
+                std::cout << "\n";
+                UI::printLine('=', 80);
+                UI::printCentered("PAYMENT OPTIONS", UI::COLOR_BRIGHT_CYAN + UI::COLOR_BOLD);
+                UI::printLine('=', 80);
+                std::cout << "\n";
+                
+                std::cout << UI::getLeftPadding(35) << UI::COLOR_BRIGHT_GREEN << "1. Proceed with Payment (" 
+                         << Utils::formatCurrency(totalAmount) << ")" << UI::COLOR_RESET << std::endl;
+                std::cout << UI::getLeftPadding(35) << UI::COLOR_BRIGHT_RED << "0. Cancel Transaction" 
+                         << UI::COLOR_RESET << std::endl;
+                std::cout << "\n";
+                
+                int paymentChoice = getIntInput(UI::getLeftPadding(35) + "Select option (1 or 0): ", 0, 1);
+                
+                if (paymentChoice == 0) {
+                    UI::printWarning("Transaction cancelled.");
+                    Utils::pause();
+                    break;
+                }
+                
+                // Proceed with payment
+                double payment = totalAmount;
+                UI::printSuccess("Processing payment of " + Utils::formatCurrency(payment) + "...");
                 
                 if (salesModule.checkout(customerId, method, payment)) {
                     std::cout << "\n"; UI::printSuccess("Transaction completed successfully!");
