@@ -268,8 +268,6 @@ bool InventoryManager::deleteProduct(int productId) {
         
         if (result > 0) {
             UI::printSuccess("Product permanently deleted from system!");
-            // Log the deletion
-            logActivity("DELETE_PRODUCT", "Permanently deleted product ID: " + std::to_string(productId));
             return true;
         }
         
