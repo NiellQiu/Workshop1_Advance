@@ -1815,25 +1815,18 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     auto customers = tempCM.getAllCustomers();
                     tempCM.displayCustomers(customers);
                     
-                UI::printInfo("Select customer from list above");
-                UI::printInfo("Or enter 0 to cancel and use walk-in");
-                    customerId = getIntInput("Enter Customer ID: ", 0);
+                    UI::printInfo("Select customer from list above");
+                    UI::printInfo("Or enter 0 to cancel and use walk-in");
+                    int rowSelection = getIntInput("Enter Customer ID: ", 0, static_cast<int>(customers.size()));
                     
-                    if (customerId > 0) {
-                        // Verify customer exists
-                        try {
-                            Database* db = Database::getInstance();
-                            auto pstmt = db->prepareStatement("SELECT customer_id, name FROM customers WHERE customer_id = ? AND is_active = TRUE");
-                            pstmt->setInt(1, customerId);
-                            auto res = pstmt->executeQuery();
-                            if (res && res->next()) {
-                                std::cout << "Customer selected: " << res->getString("name") << std::endl;
-                            } else {
-                                UI::printError("Customer ID not found. Using walk-in instead.");
-                                customerId = 0;
-                            }
-                        } catch (...) {
-                            std::cerr << "Error verifying customer" << std::endl;
+                    if (rowSelection > 0) {
+                        // Map display ID (row number) to actual database ID
+                        if (rowSelection > 0 && rowSelection <= static_cast<int>(customers.size())) {
+                            customerId = customers[static_cast<size_t>(rowSelection) - 1].customerId;
+                            std::string customerName = customers[static_cast<size_t>(rowSelection) - 1].name;
+                            UI::printSuccess("Customer selected: " + customerName);
+                        } else {
+                            UI::printError("Invalid selection. Using walk-in instead.");
                             customerId = 0;
                         }
                     }
