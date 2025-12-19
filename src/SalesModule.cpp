@@ -1082,3 +1082,7 @@ double SalesModule::getTotal() const {
 double SalesModule::getDiscountAmount() const {
     return currentSale.getDiscountAmount();
 }
+
+const Sale& SalesModule::getCurrentSale() const {
+    return currentSale;
+}
