@@ -49,6 +49,9 @@ public:
     // Get decimal input with range check
     static double getDoubleInput(const std::string& prompt, double min = 0.0, double max = 999999.99);
     
+    // Check for timeout and handle auto-logout
+    static bool checkTimeout(int value);
+    
     // Show export menu and get user choice (1=CSV, 2=Text, 3=No)
     static int getExportChoice();
     
