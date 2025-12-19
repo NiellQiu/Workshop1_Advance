@@ -1517,25 +1517,37 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     break;
                 }
                 
-                // CUSTOMER SELECTION - IMPROVED UX
-                UI::printHeader("SELECT CUSTOMER", 60);
-                UI::printTip("Link customers to track loyalty points!");
-                UI::printLine('=', 60);
-                std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Existing Customer (Browse & Select)" << UI::COLOR_RESET << std::endl;
-                std::cout << "   - Earn loyalty points" << std::endl;
-                std::cout << "   - Track purchase history" << std::endl;
-                std::cout << "\n2. New Customer (Quick Add)" << std::endl;
-                std::cout << "   - Create customer account" << std::endl;
-                std::cout << "   - Start earning points immediately" << std::endl;
-                std::cout << "\n3. Walk-in Member (Quick Register)" << std::endl;
-                std::cout << "   - Customer wants loyalty points" << std::endl;
-                std::cout << "   - Capture basic info (name, phone, email)" << std::endl;
-                std::cout << "   - Earn points from this purchase" << std::endl;
-                std::cout << "\n4. Walk-in Guest (Anonymous)" << std::endl;
-                std::cout << "   - No customer record needed" << std::endl;
-                std::cout << "   - No points earned" << std::endl;
-                std::cout << "   - Faster checkout" << std::endl;
-                UI::printLine('=', 60);
+                // CUSTOMER SELECTION - Clean aligned layout
+                std::cout << "\n";
+                UI::printLine('=', 80);
+                UI::printCentered("SELECT CUSTOMER", UI::COLOR_BRIGHT_CYAN + UI::COLOR_BOLD);
+                UI::printLine('=', 80);
+                UI::printCentered("[*] TIP: Link customers to track loyalty points!", UI::COLOR_BRIGHT_YELLOW);
+                UI::printLine('=', 80);
+                std::cout << "\n";
+                
+                std::cout << "   " << UI::COLOR_BRIGHT_GREEN << "1. Existing Customer (Browse & Select)" << UI::COLOR_RESET << std::endl;
+                std::cout << "      - Earn loyalty points" << std::endl;
+                std::cout << "      - Track purchase history" << std::endl;
+                std::cout << std::endl;
+                
+                std::cout << "   " << UI::COLOR_BRIGHT_GREEN << "2. New Customer (Quick Add)" << UI::COLOR_RESET << std::endl;
+                std::cout << "      - Create customer account" << std::endl;
+                std::cout << "      - Start earning points immediately" << std::endl;
+                std::cout << std::endl;
+                
+                std::cout << "   " << UI::COLOR_BRIGHT_GREEN << "3. Walk-in Member (Quick Register)" << UI::COLOR_RESET << std::endl;
+                std::cout << "      - Customer wants loyalty points" << std::endl;
+                std::cout << "      - Capture basic info (name, phone, email)" << std::endl;
+                std::cout << "      - Earn points from this purchase" << std::endl;
+                std::cout << std::endl;
+                
+                std::cout << "   " << UI::COLOR_BRIGHT_GREEN << "4. Walk-in Guest (Anonymous)" << UI::COLOR_RESET << std::endl;
+                std::cout << "      - No customer record needed" << std::endl;
+                std::cout << "      - No points earned" << std::endl;
+                std::cout << "      - Faster checkout" << std::endl;
+                std::cout << "\n";
+                UI::printLine('=', 80);
                 
                 int customerChoice = getIntInput("   Select option: ", 1, 4);
                 int customerId = 0;  // 0 for walk-in guest
