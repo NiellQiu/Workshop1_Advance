@@ -497,15 +497,16 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. " << UI::ICON_VIEW << " View All Products" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_CREATE << " Add New Product" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_UPDATE << " Update Product" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_SEARCH << " Search Products" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_UPDATE << " Restock Product" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_UPDATE << " Adjust Stock" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_ALERTS << " View Low Stock Products" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_DELETE << " Delete Product" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_SEARCH << " Search Products" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_UPDATE << " Restock Product" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_UPDATE << " Adjust Stock" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. " << UI::ICON_ALERTS << " View Low Stock Products" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         std::cout << std::endl;  // Add spacing before prompt
         
-        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 7);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 8);
         if (checkTimeout(choice)) return;
         
         switch (choice) {
@@ -769,35 +770,30 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 break;
             }
             
-            case 5: {
+            case 6: {
+                // RESTOCK PRODUCT
                 // Display all products first
                 UI::printInfo("Loading products...");
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
                 std::cout << "\n";
                 
-                UI::printInfo("Enter 0 to cancel");
-                int productId = getIntInput("Enter Product ID: ", 0);
-                if (productId == 0) {
+                UI::printInfo("Enter row number (1-" + std::to_string(products.size()) + ") or 0 to cancel");
+                int rowSelection = getIntInput("Enter Row Number: ", 0, static_cast<int>(products.size()));
+                if (rowSelection == 0) {
                     UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
                 }
                 
-                // Validate product exists
-                bool productExists = false;
-                for (const auto& prod : products) {
-                    if (prod->getProductId() == productId) {
-                        productExists = true;
-                        break;
-                    }
-                }
-                
-                if (!productExists) {
-                    UI::printError("Product ID not found. Please enter a valid Product ID from the list above.");
+                // Map row number to actual database ID
+                if (rowSelection < 1 || rowSelection > static_cast<int>(products.size())) {
+                    UI::printError("Invalid row number!");
                     Utils::pause();
                     break;
                 }
+                
+                int actualProductId = products[rowSelection - 1]->getProductId();
                 
                 bool success = false;
                 while (!success) {
@@ -810,7 +806,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                     std::string notes = getInput("Notes: ");
                     
                     // Attempt to restock - loop continues if it fails
-                    success = invManager.restockProduct(productId, quantity, notes);
+                    success = invManager.restockProduct(actualProductId, quantity, notes);
                     if (!success) {
                         UI::printWarning("Please correct the errors above and try again.");
                         std::cout << std::endl;
@@ -823,16 +819,17 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 break;
             }
             
-            case 6: {
+            case 7: {
+                // ADJUST STOCK
                 // Display all products first
                 UI::printInfo("Loading products...");
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
                 std::cout << "\n";
                 
-                UI::printInfo("Enter 0 to cancel");
-                int productId = getIntInput("Enter Product ID: ", 0);
-                if (productId == 0) {
+                UI::printInfo("Enter row number (1-" + std::to_string(products.size()) + ") or 0 to cancel");
+                int rowSelection = getIntInput("Enter Row Number: ", 0, static_cast<int>(products.size()));
+                if (rowSelection == 0) {
                     UI::printInfo("Operation cancelled.");
                     Utils::pause();
                     break;
