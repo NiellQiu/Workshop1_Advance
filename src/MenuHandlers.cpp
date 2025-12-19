@@ -839,7 +839,64 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
             }
             
             case 4: {
-                // Display all products first for reference
+                // DELETE PRODUCT
+                UI::printSectionTitle("=== All Products ===");
+                UI::printInfo("Loading products...");
+                auto products = invManager.getAllProducts();
+                invManager.displayProducts(products);
+                std::cout << "\n";
+                
+                UI::printSectionTitle("=== Delete Product ===");
+                int idSelection = getIntInput("Enter Product ID to delete (1-" + std::to_string(products.size()) + ") or 0 to cancel: ", 0, static_cast<int>(products.size()));
+                if (idSelection == 0) {
+                    UI::printInfo("Operation cancelled.");
+                    Utils::pause();
+                    break;
+                }
+                
+                // Validate ID selection
+                if (idSelection < 1 || idSelection > static_cast<int>(products.size())) {
+                    UI::printError("Invalid ID!");
+                    Utils::pause();
+                    break;
+                }
+                
+                // Map display ID to actual database ID
+                int actualProductId = products[static_cast<size_t>(idSelection) - 1]->getProductId();
+                std::string productName = products[static_cast<size_t>(idSelection) - 1]->getProductName();
+                
+                // Show which product is being deleted
+                UI::printInfo("Selected: Product #" + std::to_string(idSelection) + " - " + productName);
+                std::cout << "\n";
+                
+                // Confirmation for delete
+                UI::printLine('=', 80);
+                UI::printCentered("⚠️  DELETE PRODUCT WARNING  ⚠️", UI::COLOR_BRIGHT_RED + UI::COLOR_BOLD);
+                UI::printLine('=', 80);
+                UI::printError("This will permanently delete this product:");
+                UI::printError("  • Product information");
+                UI::printError("  • Stock records");
+                UI::printError("  • Transaction history");
+                std::cout << "\n";
+                
+                std::string confirm = getInput("Type 'DELETE' to confirm (or anything else to cancel): ");
+                
+                if (confirm == "DELETE") {
+                    UI::printInfo("Processing deletion...");
+                    if (invManager.deleteProduct(actualProductId)) {
+                        UI::printSuccess("Product permanently deleted from system.");
+                    } else {
+                        UI::printError("Failed to delete product.");
+                    }
+                } else {
+                    UI::printInfo("Delete operation cancelled. No changes made.");
+                }
+                Utils::pause();
+                break;
+            }
+            
+            case 5: {
+                // SEARCH PRODUCTS
                 UI::printSectionTitle("=== All Products ===");
                 UI::printInfo("Loading products...");
                 auto allProducts = invManager.getAllProducts();
