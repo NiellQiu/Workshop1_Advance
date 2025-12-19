@@ -482,6 +482,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 return;
                 
             case 1: {
+                UI::printInfo("Loading products...");
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
                 Utils::pause();
@@ -593,6 +594,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
             
             case 3: {
                 // Display all products first
+                UI::printInfo("Loading products...");
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
                 std::cout << "\n";
@@ -708,6 +710,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
             case 4: {
                 // Display all products first for reference
                 UI::printSectionTitle("=== All Products ===");
+                UI::printInfo("Loading products...");
                 auto allProducts = invManager.getAllProducts();
                 invManager.displayProducts(allProducts);
                 std::cout << "\n";
@@ -736,6 +739,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
             
             case 5: {
                 // Display all products first
+                UI::printInfo("Loading products...");
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
                 std::cout << "\n";
@@ -789,6 +793,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
             
             case 6: {
                 // Display all products first
+                UI::printInfo("Loading products...");
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
                 std::cout << "\n";
@@ -1365,6 +1370,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 // Show products table first for reference (barcode lookup)
                 Utils::clearScreen();
                 UI::printHeader("AVAILABLE PRODUCTS", 60);
+                UI::printInfo("Loading products...");
                 InventoryManager invManager(currentUser);
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
@@ -1396,6 +1402,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                 // IMPROVED UX: Show products first before asking for ID
                 Utils::clearScreen();
                 UI::printHeader("BROWSE PRODUCTS", 60);
+                UI::printInfo("Loading products...");
                 InventoryManager invManager(currentUser);
                 auto products = invManager.getAllProducts();
                 invManager.displayProducts(products);
@@ -1575,19 +1582,20 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     
                 } else if (customerChoice == 3) {
                     // WALK-IN MEMBER (Quick Register)
-                    std::cout << "\n---------------------------------------" << std::endl;
-                    std::cout << "   WALK-IN MEMBER REGISTRATION" << std::endl;
-                    std::cout << "---------------------------------------" << std::endl;
-                    std::cout << "Capture customer info to track loyalty points" << std::endl;
-                    std::cout << std::endl;
+                    std::cout << "\n";
+                    UI::printLine('-', 80);
+                    UI::printCentered("WALK-IN MEMBER REGISTRATION", UI::COLOR_BRIGHT_CYAN + UI::COLOR_BOLD);
+                    UI::printLine('-', 80);
+                    UI::printCentered("Capture customer info to track loyalty points", UI::COLOR_BRIGHT_YELLOW);
+                    std::cout << "\n";
                     
-                    std::string name = getInput("Customer Name: ");
+                    std::string name = getInput(UI::getLeftPadding(40) + "Customer Name: ");
                     if (name.empty()) {
-                        std::cerr << "✗ Name is required. Proceeding as walk-in guest." << std::endl;
+                        UI::printError("Name is required. Proceeding as walk-in guest.");
                         customerId = 0;
                     } else {
-                        std::string phone = getInput("Phone Number: ");
-                        std::string email = getInput("Email (optional, press Enter to skip): ");
+                        std::string phone = getInput(UI::getLeftPadding(40) + "Phone Number: ");
+                        std::string email = getInput(UI::getLeftPadding(40) + "Email (optional, press Enter to skip): ");
                         
                         // Generate unique email if not provided
                         std::string finalEmail = email;
@@ -1617,20 +1625,27 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     
                 } else {
                     // WALK-IN GUEST (Anonymous)
-                    std::cout << "\n---------------------------------------" << std::endl;
-                    std::cout << "   WALK-IN GUEST (ANONYMOUS)" << std::endl;
-                    std::cout << "---------------------------------------" << std::endl;
+                    std::cout << "\n";
+                    UI::printLine('-', 80);
+                    UI::printCentered("WALK-IN GUEST (ANONYMOUS)", UI::COLOR_BRIGHT_CYAN + UI::COLOR_BOLD);
+                    UI::printLine('-', 80);
                     customerId = 0;
-                    UI::printSuccess("Proceeding without customer record");
-                    UI::printWarning("Note: No loyalty points will be accumulated");
+                    UI::printCentered("Proceeding without customer record", UI::COLOR_BRIGHT_GREEN);
+                    UI::printCentered("Note: No loyalty points will be accumulated", UI::COLOR_BRIGHT_YELLOW);
+                    std::cout << "\n";
                 }
                 
                 // PAYMENT
-                std::cout << "\nPayment Method:" << std::endl;
+                std::cout << "\n";
+                UI::printLine('=', 80);
+                UI::printCentered("PAYMENT METHOD SELECTION", UI::COLOR_BRIGHT_CYAN + UI::COLOR_BOLD);
+                UI::printLine('=', 80);
+                std::cout << "\n";
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. Cash" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Card" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. Mobile" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. Bank Transfer" << UI::COLOR_RESET << std::endl;
+                std::cout << "\n";
                 
                 int methodChoice = getIntInput("Select: ", 1, 4);
                 PaymentMethod method;
@@ -1643,7 +1658,40 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
                     default: method = PaymentMethod::CASH; break;
                 }
                 
-                double payment = getDoubleInput("Payment Amount: ");
+                // Get total amount
+                double totalAmount = salesModule.getCurrentSale().getTotalAmount();
+                
+                // Display payment input with total highlighted
+                std::cout << "\n";
+                UI::printLine('=', 80);
+                UI::printCentered("PAYMENT AMOUNT", UI::COLOR_BRIGHT_CYAN + UI::COLOR_BOLD);
+                UI::printLine('=', 80);
+                std::cout << "\n";
+                
+                // Show total clearly
+                std::string amountDue = "Amount Due: " + Utils::formatCurrency(totalAmount);
+                UI::printCentered(amountDue, UI::COLOR_BRIGHT_YELLOW + UI::COLOR_BOLD);
+                std::cout << "\n";
+                
+                UI::printCentered("Quick Options:", UI::COLOR_BRIGHT_CYAN);
+                std::cout << UI::getLeftPadding(40) << "1. Pay Exact Amount (" << UI::COLOR_BRIGHT_GREEN 
+                         << Utils::formatCurrency(totalAmount) << UI::COLOR_RESET << ")" << std::endl;
+                std::cout << UI::getLeftPadding(40) << "2. Enter Custom Amount" << std::endl;
+                std::cout << "\n";
+                
+                int paymentChoice = getIntInput("Select option (1-2): ", 1, 2);
+                double payment = 0.0;
+                
+                if (paymentChoice == 1) {
+                    // Exact amount
+                    payment = totalAmount;
+                    UI::printSuccess("Exact amount selected: " + Utils::formatCurrency(payment));
+                } else {
+                    // Custom amount - show hint
+                    std::cout << "\n";
+                    UI::printTip("Enter amount (minimum " + Utils::formatCurrency(totalAmount) + ")");
+                    payment = getDoubleInput("Payment Amount: ");
+                }
                 
                 if (salesModule.checkout(customerId, method, payment)) {
                     std::cout << "\n"; UI::printSuccess("Transaction completed successfully!");
@@ -2301,9 +2349,10 @@ void MenuHandlers::handleAIFeatures(User* currentUser, AuthManager* authManager)
                         
                         // Show customers table first
                         UI::printHeader("AVAILABLE CUSTOMERS", 60);
-                        CustomerManager customerManager(currentUser);
-                        auto customers = customerManager.getAllCustomers();
-                        customerManager.displayCustomers(customers);
+                    UI::printInfo("Loading customers...");
+                    CustomerManager customerManager(currentUser);
+                    auto customers = customerManager.getAllCustomers();
+                    customerManager.displayCustomers(customers);
                         std::cout << "\n";
                         
                         UI::printInfo("Enter 0 to cancel");
