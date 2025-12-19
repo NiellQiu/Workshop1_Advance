@@ -1009,10 +1009,10 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                     }
                 }
                 
-                if (low < len && low > 3) {
-                    headerText = headerText.substr(0, low - 3) + "...";
+                if (static_cast<size_t>(low) < len && low > 3) {
+                    headerText = headerText.substr(0, static_cast<size_t>(low) - 3) + "...";
                 } else {
-                    headerText = headerText.substr(0, low);
+                    headerText = headerText.substr(0, static_cast<size_t>(low));
                 }
             }
             
@@ -1130,8 +1130,8 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 
                 // Use header name if column name is empty (MySQL doesn't return aliases properly)
                 std::string effectiveName = columnName;
-                if (effectiveName.empty() && (size_t)i <= headers.size()) {
-                    effectiveName = headers[i - 1]; // headers is 0-based, columns are 1-based
+                if (effectiveName.empty() && static_cast<size_t>(i) <= headers.size()) {
+                    effectiveName = headers[static_cast<size_t>(i) - 1]; // headers is 0-based, columns are 1-based
                 }
                 
                 // Format currency columns (check both lowercase and case-insensitive)

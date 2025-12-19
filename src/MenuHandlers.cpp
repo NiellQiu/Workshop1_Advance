@@ -374,8 +374,8 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                     break;
                 }
                 
-                int actualUserId = users[rowSelection - 1]->getUserId();  // Get actual database ID
-                std::string username = users[rowSelection - 1]->getUsername();
+                int actualUserId = users[static_cast<size_t>(rowSelection) - 1]->getUserId();  // Get actual database ID
+                std::string username = users[static_cast<size_t>(rowSelection) - 1]->getUsername();
                 
                 // Show which user is being deleted
                 UI::printInfo("Selected: Row " + std::to_string(rowSelection) + " -> User ID " + std::to_string(actualUserId) + " (" + username + ")");
@@ -793,7 +793,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                     break;
                 }
                 
-                int actualProductId = products[rowSelection - 1]->getProductId();
+                int actualProductId = products[static_cast<size_t>(rowSelection) - 1]->getProductId();
                 
                 bool success = false;
                 while (!success) {
@@ -842,7 +842,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                     break;
                 }
                 
-                int actualProductId = products[rowSelection - 1]->getProductId();
+                int actualProductId = products[static_cast<size_t>(rowSelection) - 1]->getProductId();
                 
                 bool success = false;
                 while (!success) {
@@ -1105,8 +1105,8 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                     break;
                 }
                 
-                int actualCustomerId = customers[rowSelection - 1].customerId;  // Get actual database ID
-                std::string customerName = customers[rowSelection - 1].name;
+                int actualCustomerId = customers[static_cast<size_t>(rowSelection) - 1].customerId;  // Get actual database ID
+                std::string customerName = customers[static_cast<size_t>(rowSelection) - 1].name;
                 
                 // Show which customer is being deleted
                 UI::printInfo("Selected: Row " + std::to_string(rowSelection) + " -> Customer ID " + std::to_string(actualCustomerId) + " (" + customerName + ")");
@@ -1160,7 +1160,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                     break;
                 }
                 
-                int actualCustomerId = customers[rowSelection - 1].customerId;
+                int actualCustomerId = customers[static_cast<size_t>(rowSelection) - 1].customerId;
                 customerManager.viewCustomerPurchaseHistory(actualCustomerId);
                 Utils::pause();
                 break;

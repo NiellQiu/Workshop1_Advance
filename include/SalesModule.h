@@ -99,12 +99,6 @@ private:
     std::vector<std::unique_ptr<CartItem>> cart;
     Sale currentSale;
     
-public:
-    // Allow access to current sale for payment display
-    Sale& getCurrentSale() { return currentSale; }
-    
-private:
-    
     // Recalculate cart totals (subtotal, tax, discount, total)
     void calculateCartTotals();
     
@@ -118,6 +112,9 @@ private:
 public:
     SalesModule(User* user);
     ~SalesModule();
+    
+    // Allow access to current sale for payment display
+    const Sale& getCurrentSale() const;
     
     // Add product to cart using barcode
     bool addToCart(const std::string& barcode, int quantity = 1);
