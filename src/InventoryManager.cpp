@@ -255,8 +255,9 @@ bool InventoryManager::deleteProduct(int productId) {
             return false;
         }
         
-        // Soft delete
-        std::string query = "UPDATE products SET is_active = FALSE WHERE product_id = ?";
+        // HARD DELETE - permanently removes product from database
+        // WARNING: This will cascade delete all related records (sales_items, inventory_transactions, etc.)
+        std::string query = "DELETE FROM products WHERE product_id = ?";
         auto pstmt = db->prepareStatement(query);
         if (!pstmt) {
             return false;
@@ -266,7 +267,9 @@ bool InventoryManager::deleteProduct(int productId) {
         int result = pstmt->executeUpdate();
         
         if (result > 0) {
-            UI::printSuccess("Product deactivated successfully!");
+            UI::printSuccess("Product permanently deleted from system!");
+            // Log the deletion
+            logActivity("DELETE_PRODUCT", "Permanently deleted product ID: " + std::to_string(productId));
             return true;
         }
         
