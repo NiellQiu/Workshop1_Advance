@@ -920,24 +920,34 @@ void InventoryManager::displayCategories() {
             return;
         }
         
-        UI::printHeader("AVAILABLE CATEGORIES", 80);  // Match table width (80 chars)
-        std::string padding = UI::getLeftPadding(20);  // Adjust padding for 80-wide table
-        std::cout << padding << UI::COLOR_BRIGHT_CYAN << UI::COLOR_BOLD << std::left << std::setw(5) << "ID"
+        UI::printHeader("AVAILABLE CATEGORIES", 80);
+        
+        // Calculate padding to center the 80-char table
+        const int tableWidth = 80;
+        std::string padding = UI::getLeftPadding(tableWidth);
+        
+        // Table header
+        std::cout << padding << UI::COLOR_BRIGHT_CYAN << UI::COLOR_BOLD << std::left 
+                  << std::setw(5) << "ID"
                   << std::setw(25) << "Category Name"
                   << std::setw(40) << "Description"
                   << std::setw(10) << "Tax Rate" << UI::COLOR_RESET << std::endl;
         std::cout << padding << UI::COLOR_CYAN << std::string(80, '=') << UI::COLOR_RESET << std::endl;
         
+        // Table rows
         int count = 0;
         while (res->next()) {
             count++;
             std::string rowColor = (count % 2 == 0) ? UI::COLOR_BRIGHT_WHITE : UI::COLOR_WHITE;
-            std::cout << padding << rowColor << std::left << std::setw(5) << res->getInt("category_id")
+            std::cout << padding << rowColor << std::left 
+                      << std::setw(5) << res->getInt("category_id")
                       << std::setw(25) << res->getString("category_name")
                       << std::setw(40) << res->getString("description")
-                      << std::setw(10) << (res->getDouble("tax_rate")) << "%" << UI::COLOR_RESET << std::endl;
+                      << std::setw(10) << (res->getDouble("tax_rate")) << "%" 
+                      << UI::COLOR_RESET << std::endl;
         }
         
+        // Table footer
         std::cout << padding << UI::COLOR_CYAN << std::string(80, '=') << UI::COLOR_RESET << std::endl;
         std::cout << padding << UI::COLOR_BRIGHT_YELLOW << "Total: " << count << " categories" << UI::COLOR_RESET << std::endl;
         
