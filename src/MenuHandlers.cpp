@@ -868,7 +868,7 @@ void MenuHandlers::handleInventoryManagement(InventoryManager& invManager, AuthM
                 break;
             }
             
-            case 7: {
+            case 8: {
                 auto products = invManager.getLowStockProducts();
                 invManager.displayProducts(products);
                 Utils::pause();
@@ -904,7 +904,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
         UI::printLine('=', 60);
         std::cout << std::endl;  // Add spacing before prompt
         
-        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 11);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 12);
         if (checkTimeout(choice)) return;
         
         switch (choice) {
@@ -1200,7 +1200,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                 break;
             }
             
-            case 7: {
+            case 8: {
                 UI::printSectionTitle("=== Select Segment ===");
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "1. VIP (Top customers $20,000+)" << UI::COLOR_RESET << std::endl;
                 std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. Premium (Good customers $5,000+)" << UI::COLOR_RESET << std::endl;
@@ -1226,7 +1226,7 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                 break;
             }
             
-            case 8: {
+            case 9: {
                 UI::printSectionTitle("=== Auto-Update All Customer Segments ===");
                 UI::printInfo("This will automatically update customer segments based on:");
                 std::cout << UI::getLeftPadding(30) << UI::COLOR_BRIGHT_CYAN << "  - VIP: $20,000+ total spending" << UI::COLOR_RESET << std::endl;
@@ -1246,13 +1246,13 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
                 break;
             }
             
-            case 9: {
+            case 10: {
                 customerManager.displaySegmentStatistics();
                 Utils::pause();
                 break;
             }
             
-            case 10: {
+            case 11: {
                 UI::printSectionTitle("=== Customers Needing Attention ===");
                 UI::printInfo("Showing At-Risk customers and New customers without 2nd purchase:");
                 std::cout << "\n";
@@ -1449,7 +1449,7 @@ void MenuHandlers::handleSalesProcessing(SalesModule& salesModule, User* current
             UI::printLine('=', 60);
             std::cout << std::endl;  // Add spacing before prompt
             
-            int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
+            int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 11);
             if (checkTimeout(choice)) return;
             
             switch (choice) {
@@ -2187,7 +2187,7 @@ void MenuHandlers::handleReporting(ReportingModule& reportingModule, AuthManager
                 std::string currentDate(dateBuffer);
                 
                 // Calculate 30 days ago for data range
-                time_t thirtyDaysAgo = now - (30 * 24 * 60 * 60);
+                time_t thirtyDaysAgo = now - (30LL * 24 * 60 * 60);
                 tm thirtyDaysAgoTm_struct;
                 tm* thirtyDaysAgoTm;
                 #ifdef _WIN32

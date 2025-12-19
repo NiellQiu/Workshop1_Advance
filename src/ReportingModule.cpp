@@ -17,13 +17,19 @@
 // Check if Cairo is available
 #if defined(_WIN32) && defined(_MSC_VER)
     // Windows/MSVC - try to include Cairo (vcpkg integration should make it available)
+    #pragma warning(push)
+    #pragma warning(disable: 26812)  // Suppress unscoped enum warning from Cairo library
     #include <cairo/cairo.h>
     #include <cairo/cairo-pdf.h>
+    #pragma warning(pop)
     #define CAIRO_AVAILABLE 1
 #elif __has_include(<cairo/cairo.h>) && __has_include(<cairo/cairo-pdf.h>)
     #define CAIRO_AVAILABLE 1
+    #pragma warning(push)
+    #pragma warning(disable: 26812)  // Suppress unscoped enum warning from Cairo library
     #include <cairo/cairo.h>
     #include <cairo/cairo-pdf.h>
+    #pragma warning(pop)
 #else
     #define CAIRO_AVAILABLE 0
 #endif
@@ -1010,17 +1016,12 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 }
             }
             
-            // Clip header to cell and CENTER the text
+            // Clip header to cell
             cairo_save(cr);
             cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, headerHeight);
             cairo_clip(cr);
             
-            // Center header text in cell
-            cairo_text_extents_t finalHeaderExtents;
-            cairo_text_extents(cr, headerText.c_str(), &finalHeaderExtents);
-            double xHeaderCentered = xPos + (cellWidth - finalHeaderExtents.width) / 2.0 - cellPadding;
-            
-            cairo_move_to(cr, xHeaderCentered, yPos + 17);
+            cairo_move_to(cr, xPos, yPos + 17);
             cairo_show_text(cr, headerText.c_str());
             
             cairo_restore(cr);
@@ -1029,7 +1030,7 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
         
         yPos += headerHeight;
         
-        // Draw table rows - all text bold and centered
+        // Draw table rows
         cairo_set_font_size(cr, 9);
         cairo_set_source_rgb(cr, 0.0, 0.0, 0.0); // Black text
         int rowNum = 0;
@@ -1085,24 +1086,18 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                         }
                     }
                     
-                    // Clip header to cell and CENTER the text
+                    // Clip header to cell
                     cairo_save(cr);
                     cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, headerHeight);
                     cairo_clip(cr);
                     
-                    // Center header text in cell
-                    cairo_text_extents_t finalHeaderExtents;
-                    cairo_text_extents(cr, headerText.c_str(), &finalHeaderExtents);
-                    double xHeaderCentered = xPos + (cellWidth - finalHeaderExtents.width) / 2.0 - cellPadding;
-                    
-                    cairo_move_to(cr, xHeaderCentered, yPos + 17);
+                    cairo_move_to(cr, xPos, yPos + 17);
                     cairo_show_text(cr, headerText.c_str());
                     
                     cairo_restore(cr);
                     xPos += cellWidth;
                 }
                 yPos += headerHeight;
-                cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
                 cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
             }
             
@@ -1148,6 +1143,7 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                     columnNameLower == "total_sold" || columnNameLower == "quantity" ||
                     columnNameLower == "sales_count" || columnNameLower == "units sold" || 
                     columnNameLower == "sales count") {
+                    
                     // Display as integer with no currency formatting (same as Sales Count)
                     try {
                         if (res->isNull(i)) {
@@ -1160,7 +1156,7 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                         value = res->getString(i);
                     }
                     
-                    // Write value to PDF (same style as other columns - black bold centered)
+                    // Write value to PDF
                     cairo_text_extents_t textExtents;
                     cairo_text_extents(cr, value.c_str(), &textExtents);
                     double maxWidth = cellWidth - (cellPadding * 2);
@@ -1178,17 +1174,10 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                         }
                     }
                     
-                    // Center the text in the cell
-                    cairo_text_extents(cr, value.c_str(), &textExtents);
-                    double xCentered = xPos + (cellWidth - textExtents.width) / 2.0 - cellPadding;
-                    
                     cairo_save(cr);
                     cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, rowHeight);
                     cairo_clip(cr);
-                    
-                    // Ensure black color (same as other columns)
-                    cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
-                    cairo_move_to(cr, xCentered, yPos + 14);
+                    cairo_move_to(cr, xPos, yPos + 14);
                     cairo_show_text(cr, value.c_str());
                     cairo_restore(cr);
                     
@@ -1393,19 +1382,12 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
                 }
                 
                 // Clip to cell boundaries
-                // Center the text in the cell (all columns same style)
-                cairo_text_extents_t finalExtents;
-                cairo_text_extents(cr, value.c_str(), &finalExtents);
-                double xCentered = xPos + (cellWidth - finalExtents.width) / 2.0 - cellPadding;
-                
                 cairo_save(cr);
                 cairo_rectangle(cr, xPos - cellPadding, yPos, cellWidth, rowHeight);
                 cairo_clip(cr);
                 
-                // Ensure black bold text for all columns
                 cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
-                cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
-                cairo_move_to(cr, xCentered, yPos + 14);
+                cairo_move_to(cr, xPos, yPos + 14);
                 cairo_show_text(cr, value.c_str());
                 
                 cairo_restore(cr);

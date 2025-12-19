@@ -99,6 +99,12 @@ private:
     std::vector<std::unique_ptr<CartItem>> cart;
     Sale currentSale;
     
+public:
+    // Allow access to current sale for payment display
+    Sale& getCurrentSale() { return currentSale; }
+    
+private:
+    
     // Recalculate cart totals (subtotal, tax, discount, total)
     void calculateCartTotals();
     
@@ -163,9 +169,6 @@ public:
     
     // Get total discount amount applied
     double getDiscountAmount() const;
-    
-    // Get current sale object (for accessing sale details)
-    const Sale& getCurrentSale() const;
     
     // Generate unique sale number with timestamp
     std::string generateSaleNumber();
