@@ -367,9 +367,10 @@ void MenuHandlers::handleUserManagement(UserManager& userManager, AuthManager* a
                     break;
                 }
                 // Strong confirmation for permanent delete
-                UI::printWarning("╔═══════════════════════════════════════════════════╗");
-                UI::printWarning("║         ⚠️  PERMANENT DELETE WARNING  ⚠️          ║");
-                UI::printWarning("╚═══════════════════════════════════════════════════╝");
+                std::cout << "\n";
+                UI::printLine('=', 80);
+                UI::printCentered("⚠️  PERMANENT DELETE WARNING  ⚠️", UI::COLOR_BRIGHT_RED + UI::COLOR_BOLD);
+                UI::printLine('=', 80);
                 UI::printError("This will permanently delete ALL data associated with this user:");
                 UI::printError("  • User account and profile");
                 UI::printError("  • Sales transactions history");
@@ -887,17 +888,18 @@ void MenuHandlers::handleCustomerManagement(CustomerManager& customerManager, Au
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "2. " << UI::ICON_SEARCH << " Search Customer" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "3. " << UI::ICON_CREATE << " Add New Customer" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "4. " << UI::ICON_UPDATE << " Update Customer" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_CLIPBOARD << " View Customer Details & History" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_UPDATE << " Add Customer Remark/Note" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_VIEW << " View by Segment (VIP, Premium, etc.)" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. " << UI::ICON_UPDATE << " Auto-Update All Segments" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. " << UI::ICON_CHART << " View Segment Statistics" << UI::COLOR_RESET << std::endl;
-        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. " << UI::ICON_ALERTS << " Customers Needing Attention" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "5. " << UI::ICON_DELETE << " Delete Customer" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "6. " << UI::ICON_CLIPBOARD << " View Customer Details & History" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "7. " << UI::ICON_UPDATE << " Add Customer Remark/Note" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "8. " << UI::ICON_VIEW << " View by Segment (VIP, Premium, etc.)" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "9. " << UI::ICON_UPDATE << " Auto-Update All Segments" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "10. " << UI::ICON_CHART << " View Segment Statistics" << UI::COLOR_RESET << std::endl;
+        std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "11. " << UI::ICON_ALERTS << " Customers Needing Attention" << UI::COLOR_RESET << std::endl;
         std::cout << UI::getLeftPadding(50) << UI::COLOR_BRIGHT_GREEN << "0. " << UI::ICON_LOGOUT << " Back to Main Menu" << UI::COLOR_RESET << std::endl;
         UI::printLine('=', 60);
         std::cout << std::endl;  // Add spacing before prompt
         
-        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 10);
+        int choice = getIntInput(std::string(UI::getLeftPadding(30)) + UI::COLOR_BRIGHT_CYAN + "Enter your choice: " + UI::COLOR_RESET, 0, 11);
         if (checkTimeout(choice)) return;
         
         switch (choice) {
@@ -2566,9 +2568,10 @@ std::string MenuHandlers::getInput(const std::string& prompt) {
 bool MenuHandlers::checkTimeout(int value) {
     if (value == -999) {
         Utils::clearScreen();
-        UI::printWarning("╔════════════════════════════════════════════════╗");
-        UI::printWarning("║      ⏱️  SESSION TIMEOUT - AUTO LOGOUT  ⏱️      ║");
-        UI::printWarning("╚════════════════════════════════════════════════╝");
+        std::cout << "\n";
+        UI::printLine('=', 80);
+        UI::printCentered("⏱️  SESSION TIMEOUT - AUTO LOGOUT  ⏱️", UI::COLOR_BRIGHT_RED + UI::COLOR_BOLD);
+        UI::printLine('=', 80);
         UI::printError("Your session has expired due to inactivity.");
         UI::printInfo("Please log in again to continue.");
         Utils::pause();

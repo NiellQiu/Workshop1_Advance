@@ -749,7 +749,6 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
         UI::printHeaderForTable("PRODUCT LIST", widths);
         Utils::printTableHeader(headers, widths);
         
-        int rowNumber = 1;
         for (const auto& product : products) {
             if (!product) continue;
             
@@ -768,7 +767,7 @@ void InventoryManager::displayProducts(const std::vector<std::unique_ptr<Product
             }
             
             std::vector<std::string> row = {
-                std::to_string(rowNumber++),
+                std::to_string(product->getProductId()),  // FIX: Use actual product_id, not row number!
                 product->getBarcode(),
                 product->getProductName(),
                 product->getCategoryName(),

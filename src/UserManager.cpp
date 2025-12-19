@@ -955,12 +955,11 @@ void UserManager::displayUsers(const std::vector<std::unique_ptr<User>>& users) 
         UI::printHeaderForTable("USER LIST", widths);
         Utils::printTableHeader(headers, widths);
         
-        int rowNumber = 1;
         for (const auto& user : users) {
             if (!user) continue;
             
             std::vector<std::string> row = {
-                std::to_string(rowNumber++),
+                std::to_string(user->getUserId()),  // FIX: Use actual user_id, not row number!
                 user->getUsername(),
                 user->getFullName(),
                 user->getEmail(),

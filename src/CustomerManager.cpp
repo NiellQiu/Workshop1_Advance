@@ -716,7 +716,6 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
     UI::printHeaderForTable("CUSTOMER LIST", widths);
     Utils::printTableHeader(headers, widths);
     
-    int rowNumber = 1;
     for (const auto& customer : customers) {
         std::string icon;
         std::string segmentStr;
@@ -737,7 +736,7 @@ void CustomerManager::displayCustomers(const std::vector<Customer>& customers) {
         }
         
         std::vector<std::string> row = {
-            std::to_string(rowNumber++),
+            std::to_string(customer.customerId),  // FIX: Use actual customer_id, not row number!
             customer.name.substr(0, 24),
             customer.email.substr(0, 29),
             segmentStr,
