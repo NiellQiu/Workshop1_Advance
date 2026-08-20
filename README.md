@@ -26,7 +26,7 @@ The current codebase demonstrates:
 | Bootstrap accounts | Legacy setup material contains shared demonstration credentials | P0: replace with first-run provisioning or environment-supplied values |
 | Query handling | Prepared statements are present in reviewed authentication flows | P1: audit every database call and add negative tests |
 | Security assurance | Legacy reports describe manual scenarios, but no executable automated test suite is present | P1: add repeatable unit, integration and abuse-case tests |
-| Build reproducibility | The solution references `Workshop1_Danil.vcxproj`, which is absent from the repository | P1: restore or recreate the build manifest and verify a clean build |
+| Build reproducibility | VS2019 project/filter files and local dependency templates are present; isolated C++17 validation passes | P1: verify the same configuration with genuine MSVC v142 and vendor binaries |
 
 See [Security Review](docs/security-review.md) and [Threat Model](docs/threat-model.md) for the evidence and limitations behind this table.
 
@@ -49,6 +49,8 @@ The diagram is intentionally high-level. The [Architecture Notes](docs/architect
 | --- | --- |
 | `src/` | C++ implementation |
 | `include/` | Public project headers |
+| `Workshop1_Danil.sln` / `.vcxproj` | Visual Studio 2019 x64 Debug/Release build |
+| `BUILDING_VS2019.md` | Clean-machine dependency and build instructions |
 | `00_CLEAN_DATABASE_SETUP.sql` | Legacy schema and demonstration seed data; review before use |
 | `config.ini.example` | Example local configuration; never commit a real `config.ini` |
 | `docs/` | Portfolio architecture, threat model and source review |
@@ -58,18 +60,13 @@ The documentation index distinguishes design evidence from legacy test claims: [
 
 ## Build status
 
-The project is Windows-oriented and currently references:
+The cleanup branch now includes a Visual Studio 2019 **v142**, **C++17**, **x64** project with Debug and Release configurations. MySQL Connector/C++ and OpenSSL paths are supplied through an ignored `Local.Build.props`; Cairo-backed PDF export is optional and automatically disabled when its headers are unavailable.
 
-- Visual Studio with C++17 support
-- MySQL 8.x
-- MySQL Connector/C++
-- OpenSSL 3.x
-
-A fresh-clone build has **not** been verified because `Workshop1_Danil.vcxproj` is missing. Until the build manifest is restored and tested, this repository should be reviewed as source and documentation rather than as a runnable release.
+Isolated validation covered all 18 application translation units with Oracle MySQL Connector/C++ 8.0.33 headers, both normal and Windows-only preprocessor paths, full native linking through test doubles, and a bounded startup/exit smoke test. This is useful build evidence, but it is **not** a substitute for a genuine Visual Studio 2019 build with the actual x64 libraries or a live MySQL integration test. Follow [the VS2019 build guide](BUILDING_VS2019.md) for that final environment-specific check.
 
 ## Hardening roadmap
 
-1. Restore a reproducible build and dependency instructions.
+1. Record a clean Visual Studio 2019 build with the real x64 dependencies.
 2. Replace raw SHA-256 password storage and migrate legacy hashes safely.
 3. Remove shared bootstrap credentials and require secure first-run provisioning.
 4. Correct password-reset authorization and test every role boundary.
@@ -84,4 +81,3 @@ The original system was created for academic work. This cleanup branch is a post
 ## Responsible use
 
 Use synthetic data only. Do not deploy this application as an authentication or retail system in its current state. For reporting a security concern, follow [SECURITY.md](SECURITY.md).
-

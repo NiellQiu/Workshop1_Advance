@@ -14,22 +14,23 @@
     #define M_PI 3.14159265358979323846
 #endif
 
-// Check if Cairo is available
-#if defined(_WIN32) && defined(_MSC_VER)
-    // Windows/MSVC - try to include Cairo (vcpkg integration should make it available)
-    #pragma warning(push)
-    #pragma warning(disable: 26812)  // Suppress unscoped enum warning from Cairo library
-    #include <cairo/cairo.h>
-    #include <cairo/cairo-pdf.h>
-    #pragma warning(pop)
-    #define CAIRO_AVAILABLE 1
-#elif __has_include(<cairo/cairo.h>) && __has_include(<cairo/cairo-pdf.h>)
-    #define CAIRO_AVAILABLE 1
-    #pragma warning(push)
-    #pragma warning(disable: 26812)  // Suppress unscoped enum warning from Cairo library
-    #include <cairo/cairo.h>
-    #include <cairo/cairo-pdf.h>
-    #pragma warning(pop)
+// Cairo-backed PDF export is optional. Keep the application buildable when
+// Cairo is not installed and enable the feature only when both headers exist.
+#if defined(__has_include)
+    #if __has_include(<cairo/cairo.h>) && __has_include(<cairo/cairo-pdf.h>)
+        #if defined(_MSC_VER)
+            #pragma warning(push)
+            #pragma warning(disable: 26812)  // External Cairo enum warning
+        #endif
+        #include <cairo/cairo.h>
+        #include <cairo/cairo-pdf.h>
+        #if defined(_MSC_VER)
+            #pragma warning(pop)
+        #endif
+        #define CAIRO_AVAILABLE 1
+    #else
+        #define CAIRO_AVAILABLE 0
+    #endif
 #else
     #define CAIRO_AVAILABLE 0
 #endif
@@ -882,7 +883,7 @@ bool ReportingModule::exportToText(const std::string& content, const std::string
 bool ReportingModule::exportToPDF(const std::string& query, const std::vector<std::string>& headers,
                                    const std::string& filename, const std::string& title, bool formatCurrency,
                                    const std::string& dateRange) {
-#ifdef CAIRO_AVAILABLE
+#if CAIRO_AVAILABLE
     try {
         if (!db || !db->isConnected()) {
             UI::printError("Database not connected");
@@ -1429,7 +1430,7 @@ bool ReportingModule::exportToPDF(const std::string& query, const std::vector<st
 #endif
 }
 
-#ifdef CAIRO_AVAILABLE
+#if CAIRO_AVAILABLE
 void ReportingModule::drawPieChart(CairoContext* cr_ptr, double centerX, double centerY, double radius,
                                     const std::vector<double>& values, const std::vector<std::string>& labels,
                                     const std::string& chartTitle) {
@@ -2268,4 +2269,3 @@ bool ReportingModule::generateSalesComparisonReport(int month, int year) {
         return false;
     }
 }
-

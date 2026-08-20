@@ -6,7 +6,7 @@
 
 ## Review limitations
 
-The application was not compiled, executed, fuzzed or penetration-tested during this review. The Visual Studio solution references a missing project file, and the required native dependencies were not reproduced in a clean environment. Findings below are therefore source-review findings, not proof of runtime exploitability or comprehensive coverage.
+The baseline security review was static: the application was not fuzzed, penetration-tested or exercised against a live database. Later cleanup work restored the Visual Studio project and passed isolated C++17 syntax, link and startup/exit checks, including Oracle Connector/C++ 8.0.33 API headers and Windows-only code paths. Those checks used test doubles and are not a genuine MSVC/vendor-library build or proof of runtime security. Findings below remain source-review findings, not comprehensive coverage.
 
 ## Findings
 
@@ -55,6 +55,8 @@ The application was not compiled, executed, fuzzed or penetration-tested during 
 
 **Recommended remediation:** Restore or recreate the project manifest, pin documented dependency versions and verify a clean Release build.
 
+**Cleanup status:** Project and filter files, dependency templates and VS2019 instructions are restored. Isolated validation passes; a clean MSVC v142 Release build with the real x64 libraries remains open.
+
 ### SR-06 — Example database guidance uses an over-privileged local account
 
 **Priority:** P1  
@@ -71,4 +73,3 @@ The reviewed source includes prepared statements in authentication flows, accoun
 ## Closure criteria
 
 A finding should be marked resolved only when the code change, regression test, clean-build result and updated documentation can all be linked from this file.
-

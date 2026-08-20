@@ -2,7 +2,7 @@
 
 ## Scope
 
-These notes describe the repository structure observed during source inspection. They do not claim that the application has been compiled or dynamically tested from a fresh clone.
+These notes describe the repository structure observed during source inspection and the build manifest restored on the cleanup branch. They do not claim a genuine MSVC build, live-database test or security test.
 
 ## Component map
 
@@ -38,9 +38,8 @@ flowchart TD
 2. **Application → MySQL:** every value crossing this boundary should use parameterised queries and least-privilege database credentials.
 3. **Configuration → process:** local configuration can expose database credentials if committed, logged or distributed incorrectly.
 4. **Application → files:** logs, reports, receipts and backups may contain business or personal data and need controlled paths and permissions.
-5. **External libraries → application:** MySQL Connector/C++ and OpenSSL add dependency and binary-loading risk that must be documented and patched.
+5. **External libraries → application:** MySQL Connector/C++, OpenSSL and optional Cairo add dependency and binary-loading risk that must be documented and patched.
 
-## Reproducibility gap
+## Build configuration
 
-`Workshop1_Danil.sln` references `Workshop1_Danil.vcxproj`, but that project file is absent. Dependency paths and build flags therefore cannot be verified from the repository alone. Restoring a version-controlled build manifest is required before adding a meaningful build badge or CI workflow.
-
+`Workshop1_Danil.sln` now references a version-controlled VS2019 project targeting v142, C++17 and x64 Debug/Release. Machine-local MySQL and OpenSSL paths are isolated in ignored `Local.Build.props`; the committed example contains placeholders only. Structural checks and isolated compiler/link smoke tests pass, but a clean MSVC v142 build with the actual Windows libraries remains required before adding a build badge or CI success claim.

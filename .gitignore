@@ -39,6 +39,7 @@ Makefile
 
 # Local configuration and secrets
 config.ini
+Local.Build.props
 .env
 .env.*
 !.env.example
@@ -70,4 +71,3 @@ Thumbs.db
 *~
 *.tmp
 *.temp
-

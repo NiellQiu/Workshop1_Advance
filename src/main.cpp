@@ -10,6 +10,7 @@
 #include "Logger.h"
 #include "Utils.h"
 #include <iostream>
+#include <iomanip>
 #include <string>
 #include <limits>
 #include <memory>
@@ -528,4 +529,3 @@ bool handleLogin(AuthManager& authManager) {
         return false;
     }
 }
-
