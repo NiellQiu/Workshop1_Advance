@@ -1,18 +1,24 @@
-# Build directories
-build/
-cmake-build-*/
-bin/
-obj/
-
-# IDE files
+# Visual Studio and editor state
+.vs/
 .vscode/
 .idea/
 *.suo
 *.user
 *.userosscache
 *.sln.docstates
+*.VC.db
+*.VC.opendb
 
-# Compiled files
+# Build directories
+build/
+cmake-build-*/
+bin/
+obj/
+x64/
+Debug/
+Release/
+
+# Compiled files and native dependencies
 *.exe
 *.out
 *.app
@@ -23,40 +29,45 @@ obj/
 *.dll
 *.a
 *.lib
+*.pdb
 
-# CMake files
+# Generated CMake files
 CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
 Makefile
 
-# Configuration files (sensitive)
+# Local configuration and secrets
 config.ini
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 
-# Log files
+# Logs, backups and generated output
 *.log
-
-# Database backups
 *.sql.backup
+*.sql.gz
+*.bak
 backups/
-
-# Test and verification files (keep out of repo)
-*TEST*.sql
-*VERIFY*.sql
-*CLASH*.sql
-
-# Receipts and reports
 receipts/*.txt
 reports/*.csv
 reports/*.txt
 
-# OS files
+# Temporary test and verification SQL
+*TEST*.sql
+*VERIFY*.sql
+*CLASH*.sql
+
+# Operating-system and temporary files
 .DS_Store
 Thumbs.db
 *.swp
 *.swo
 *~
-
-# Temporary files
 *.tmp
 *.temp
+
